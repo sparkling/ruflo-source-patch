@@ -150,6 +150,7 @@ const PLUGIN_PATCH_TARGETS = {
   'brain-transition-notice': brainTransitionNoticeCommand,
   'brain-transition-validation': brainTransitionValidationCommand,
   'ruflo-pattern-receipt': rufloPatternReceiptCommand,
+  'ruflo-pattern-search-empty': action => runPluginCommand('ruflo-pattern-search-empty', action),
   'ruflo-tier-consolidation': rufloTierConsolidationCommand,
   'ruflo-selective-learning': rufloSelectiveLearningCommand,
   'ruflo-pattern-withdrawal': rufloPatternWithdrawalCommand,
@@ -243,6 +244,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('brain-transition-validation')}validate full history once per transition; retain native checks and exact readback (#385)
   ${pad('ruflo-pattern-withdrawal')} selective native ReasoningBank exact get/hash-guarded delete (#3450/#829 context)
   ${pad('ruflo-pattern-receipt')}require successful fallback storage and exact pattern readback (#3691)
+  ${pad('ruflo-pattern-search-empty')}preserve healthy zero-hit native search; retain degraded results (#3288 regression)
   ${pad('ruflo-selective-learning')}learn only explicitly selected completed trajectories as native patterns (#2245)
   ${pad('ruflo-tier-consolidation')}preserve explicit evaluated episodes in the semantic tier; dry-run and hash-approved apply (#2977)
   ${pad('ruflo-flywheel-evidence')}encode fractional receipt evidence before identity/signing (#3229)
