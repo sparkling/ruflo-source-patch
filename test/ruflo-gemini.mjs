@@ -2,67 +2,66 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { normalize, translate, dispatch, definitions, matches } from '../lib/dual/ruflo-gemini-hook.mjs';
-import { configure } from '../lib/dual/ruflo-gemini.mjs';
+import { configure, installedCommands, mergeHooks } from '../lib/dual/ruflo-gemini.mjs';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-gemini-'));
-const write = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v)); };
-const cwd = path.join(root, 'project'); fs.mkdirSync(cwd);
+const write = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(value)); };
 const registry = { plugins: {} };
 for (const id of ['ruflo-core@ruflo', 'ruvnet-brain@ruvnet-brain']) {
   const installPath = path.join(root, id);
   registry.plugins[id] = [{ scope: 'user', installPath }];
-  write(path.join(installPath, 'hooks/hooks.json'), { hooks: { BeforeTool: [],
-    PreToolUse: [{ matcher: 'Write', hooks: [{ type: 'command', command: id }] }],
-    Stop: [{ hooks: [{ type: 'command', command: id }] }] } });
+  write(path.join(installPath, 'hooks/hooks.json'), { hooks: {
+    PostToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: id }] }],
+    PostToolUseFailure: [{ matcher: 'Bash', hooks: [{ type: 'command', command: id }] }],
+    SessionStart: [{ matcher: 'startup|resume', hooks: [{ type: 'command', command: id + '-restore' }] }],
+  } });
 }
 write(path.join(root, '.claude/plugins/installed_plugins.json'), registry);
 write(path.join(root, '.claude/settings.json'), { enabledPlugins: { 'ruflo-core@ruflo': true, 'ruvnet-brain@ruvnet-brain': true } });
-try {
-  const base = { cwd, session_id: 'native-test-session', hook_event_name: 'BeforeTool' };
-  assert.throws(() => normalize({ ...base, cwd: 'relative' }), /absolute/);
-  assert.equal(normalize({ ...base, tool_name: 'write_file', tool_input: { file_path: 'a' } }).tool_name, 'Write');
-  assert.equal(normalize({ ...base, tool_name: 'search', mcp_context: { server_name: 'ruvnet-brain', tool_name: 'search_ruvnet' } }).tool_name, 'mcp__ruvnet-brain__search_ruvnet');
-  const failed = normalize({ ...base, hook_event_name: 'AfterTool', tool_name: 'run_shell_command', tool_response: { error: { message: 'failed' }, llmContent: 'failed' } });
-  assert.equal(failed.tool_response.is_error, true);
-  assert.equal(failed.tool_response.exit_code, undefined, 'failed execution is never normalized to exit 0');
-  assert.equal(normalize({ ...base, hook_event_name: 'AfterAgent', prompt_response: 'actual final text' }).last_assistant_message, 'actual final text');
-  assert.equal(matches('^(Write|Edit)$', { tool_name: 'Write' }), true);
-  assert.equal(matches('startup|resume', { source: 'startup' }), true);
-  assert.equal(translate('{"hookSpecificOutput":{"permissionDecision":"deny","permissionDecisionReason":"real guard"}}', 0).decision, 'deny');
-  assert.deepEqual(translate('{"permission":"allow"}', 0), {}, 'advisory allow never bypasses Gemini permissions');
-  assert.deepEqual(translate('native context', 0), { hookSpecificOutput: { additionalContext: 'native context' } });
-  assert.equal(translate('', 2, 'blocked').reason, 'blocked');
-  const calls = [];
-  const result = dispatch({ ...base, tool_name: 'write_file' }, { home: root, env: {}, run: (command, options) => {
-    calls.push({ command, options }); return { status: 2, stdout: '', stderr: '' };
-  } });
-  assert.equal(result.decision, 'deny'); assert.equal(calls.length, 1, 'denial stops later hooks');
-  assert.equal(calls[0].options.cwd, cwd);
-  assert.equal(calls[0].options.env.CLAUDE_PROJECT_DIR, cwd);
-  assert.equal(calls[0].options.env.CLAUDE_SESSION_ID, base.session_id);
-  assert.equal(calls[0].options.env.RUVNET_HOOK_HOST, 'gemini');
-  assert.throws(() => dispatch({ ...base, tool_name: 'write_file' }, { home: root, run: () => ({ status: 1 }) }), /failed/);
-  write(path.join(root, '.gemini/settings.json'), { model: { name: 'unchanged' }, mcpServers: {
+const original = { model: { name: 'unchanged' }, security: { trust: 'unchanged' },
+  mcpServers: { ruflo: { command: '/native/node', args: ['/native/ruflo.js', 'mcp', 'start'] },
     knowledge_ai_ba: { httpUrl: 'http://127.0.0.1:4392/mcp/ai-ba', trust: true } },
-    hooks: { BeforeTool: [{ hooks: [{ name: 'existing', type: 'command', command: 'existing' }] }] } });
-  write(path.join(root, '.claude.json'), { mcpServers: { ruflo_user: {
-    type: 'http', url: 'http://127.0.0.1:19872/mcp', headers: { Authorization: 'Bearer fixture-only' } } } });
-  write(path.join(root, '.claude/ruvnet-brain/mcp/server.mjs'), {});
-  configure({ home: root, cwd, folder: '/stable/integration' });
-  const configured = fs.readFileSync(path.join(root, '.gemini/settings.json'), 'utf8');
-  const settings = JSON.parse(configured);
-  assert.equal(settings.model.name, 'unchanged');
-  assert.equal(settings.mcpServers.knowledge_ai_ba.httpUrl, 'http://127.0.0.1:4392/mcp/ai-ba');
-  assert.equal(settings.hooks.BeforeTool[0].hooks[0].name, 'existing');
-  assert.ok(settings.context.fileName.includes('AGENTS.md'));
-  configure({ home: root, cwd, folder: '/stable/integration' });
-  assert.equal(fs.readFileSync(path.join(root, '.gemini/settings.json'), 'utf8'), configured);
-  settings.mcpServers.ruflo_user.httpUrl = 'http://127.0.0.1:9999/mcp';
-  write(path.join(root, '.gemini/settings.json'), settings);
-  assert.throws(() => configure({ home: root, cwd, folder: '/stable/integration' }), /reconcile/);
-  write(path.join(cwd, '.claude/settings.json'), { enabledPlugins: { 'ruvnet-brain@ruvnet-brain': false } });
-  assert.throws(() => definitions(root, cwd), /required/);
-  assert.equal(translate('{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"Finish the check"}}', 0, '', 'Stop').decision, 'deny');
-  assert.equal(normalize({ ...base, transcript_path: '/native/transcript.jsonl' }).transcript_path, '/native/transcript.jsonl');
-  console.log('ruflo-gemini: focused checks passed');
+  hooks: { BeforeTool: [{ hooks: [{ name: 'existing', type: 'command', command: 'existing' },
+    { name: 'ruflo-native-integration', type: 'command', command: 'old-adapter' }] }] } };
+write(path.join(root, '.gemini/settings.json'), original);
+const invocations = [];
+const migrate = (executable, argv, options) => {
+  invocations.push({ executable, argv });
+  assert.deepEqual(argv, ['hooks', 'migrate', '--from-claude']);
+  const source = JSON.parse(fs.readFileSync(path.join(options.cwd, '.claude/settings.json')));
+  assert.equal(source.hooks.PostToolUseFailure, undefined);
+  write(path.join(options.cwd, '.gemini/settings.json'), { hooks: {
+    AfterTool: source.hooks.PostToolUse,
+    SessionStart: source.hooks.SessionStart,
+    BeforeTool: [{ hooks: [{ type: 'command', command: 'inherited-user-hook' }] }],
+  } });
+  return { status: 0 };
+};
+try {
+  configure({ home: root, gemini: '/native/gemini', run: migrate, dryRun: true });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, '.gemini/settings.json'))), original);
+  const result = configure({ home: root, gemini: '/native/gemini', run: migrate });
+  const text = fs.readFileSync(path.join(root, '.gemini/settings.json'), 'utf8');
+  const settings = JSON.parse(text);
+  assert.equal(result.nativeCommandHooks, 6);
+  assert.deepEqual(settings.hooks.SessionStart.map(g => g.matcher), ['startup', 'resume', 'startup', 'resume']);
+  for (const key of ['model', 'security', 'mcpServers']) assert.deepEqual(settings[key], original[key]);
+  assert.deepEqual(settings.hooks.BeforeTool[0].hooks.map(h => h.name), ['existing']);
+  assert.equal(JSON.stringify(settings).includes('inherited-user-hook'), false);
+  for (const group of settings.hooks.AfterTool) {
+    assert.equal(group.hooks[0].env.RUVNET_HOOK_HOST, 'gemini');
+    assert.ok(group.hooks[0].env.CLAUDE_PLUGIN_ROOT.startsWith(root));
+    assert.ok(!group.hooks[0].command.includes('ruflo-gemini'));
+  }
+  configure({ home: root, gemini: '/native/gemini', run: migrate });
+  assert.equal(fs.readFileSync(path.join(root, '.gemini/settings.json'), 'utf8'), text);
+  assert.deepEqual(mergeHooks(settings, { AfterTool: settings.hooks.AfterTool, SessionStart: settings.hooks.SessionStart }), settings);
+  assert.throws(() => configure({ home: root, run: () => ({ status: 1, stderr: 'fixture failure' }) }), /migration failed/);
+  assert.equal(fs.readFileSync(path.join(root, '.gemini/settings.json'), 'utf8'), text);
+  const plugin = path.join(root, 'ruflo-core@ruflo/hooks/hooks.json');
+  const bad = JSON.parse(fs.readFileSync(plugin)); bad.hooks.PostToolUseFailure[0].hooks[0].command = 'unmatched guard'; write(plugin, bad);
+  assert.throws(() => installedCommands(root), /Unmatched failure hook/);
+  settings.mcpServers.ruflo.args = ['/old/ruflo-gemini-mcp.mjs']; write(path.join(root, '.gemini/settings.json'), settings);
+  assert.throws(() => configure({ home: root, run: migrate }), /native Ruflo MCP/);
+  assert.ok(invocations.every(i => i.executable === '/native/gemini'));
+  console.log('ruflo-gemini: native migration, preservation and failure checks passed');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }

@@ -8,53 +8,95 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
-**28 November Google headless integration:** independent projects use the official
-Gemini CLI 0.71.1 from their own canonical working directories through the existing
-9router account route. There is no fleet queue or shared working directory.
-`ruflo-gemini run` installs user-level project/user memory and Brain registrations,
-loads `AGENTS.md`, and maps Gemini's seven native lifecycle events to the existing
-installed Ruflo/Brain hook implementations. Existing shared knowledge registrations,
-model settings, credentials and native owner guards are preserved. Each project
-must already have its canonical Ruflo owner, as it does for Claude and Codex.
+**28 November native Gemini headless integration:** independent projects use the
+installed official Gemini CLI 0.71.1 from their canonical project directories,
+through the existing approved 9router route. There is no fleet queue, shared
+working directory or imported conversation. Direct native Ruflo MCP registration
+and native skill installation are verified on both hosts. Existing project owners,
+separate user memory, shared knowledge connections, credentials and permissions
+remain unchanged.
 
-`brain-gemini-transcript` adds the native Gemini JSONL reader to Brain, including
-message updates, rewinds, terminal errors and incomplete tool calls. Turn recording
-uses the final native transcript instead of duplicated streaming hook text. This is a
-compatibility fix tracked in [Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554).
-It uses exact source anchors and the existing patch monitor. Retire both adaptations
-when upstream natively supplies the same headless lifecycle and transcript behavior
-and passes the parallel-project, denied-tool and exact memory readback checks.
+The earlier custom MCP wrapper had a concrete startup fault: a restricted service
+PATH sent its plugin launcher into an npx fallback that failed before exporting
+project tools. Direct registration passed the same PATH test: 401 native tools on
+macOS, 424 on HZ, and exact reads of the existing Codex-written laptop value and
+Oxigraph record. Native skill discovery exposes 132 enabled skills on macOS and
+107 on HZ.
 
-Release **4.46.201** is activated on the laptop and Hetzner. Two concurrent disposable
-projects passed distinct instructions, histories, tools, same-key/different-value
-storage, learning observations, turns and session checkpoints through real native
-Ruflo owners. Laptop isolation used a simulated provider; Hetzner's parallel runs
-used live Neon/high through the existing 9router account. Separate laptop live
-Neon/high and Carbon/high runs read the exact project value written by Codex;
-Neon also retrieved the existing shared user lesson. Native lifecycle events were
-observed headless; PreCompress is mapped and regression-tested but forced compaction
-was not exercised. Existing project authors remain halted.
+`ruflo-gemini run` is now **installation only**. It calls Gemini's native
+`hooks migrate --from-claude`, selects installed Ruflo/Brain command hooks and
+preserves unrelated settings. Gemini executes those installed handlers directly;
+the custom runtime hook dispatcher and MCP wrapper have been removed from the
+package. Claude-only mods remain Claude-only and are outside this baseline.
+Existing Claude helper configuration is untouched; Gemini uses the shared installed
+command handlers instead of duplicating generated helper scripts.
 
-All 156 code suites pass. The full test command still reports eight pre-existing
-Markdown findings in historical private reports; changed documentation passes lint.
-All eight Gemini transcript patch files pass installed status on each host. An
-unrelated newly discovered laptop npx protocol copy still fails the existing
-`ruflo-mcp-subscriptions` preflight and remains unchanged; this does not prevent
-the verified Gemini installation or change the active owner bindings.
+The native-installation gap is tracked in
+[Ruflo #5177](https://github.com/ruvnet/ruflo/issues/5177). Native migration also
+preserves Claude trigger alternatives as one literal string; the installer splits
+simple trigger alternatives into Gemini's exact native entries
+([Gemini #30514](https://github.com/google-gemini/gemini-cli/issues/30514)).
+Three named source patches address the verified native interoperability defects:
+
+- `brain-gemini-transcript` teaches Brain its native Gemini event and JSONL formats,
+  uses the actual final transcript, excludes failed/denied writes from completed
+  changes, and emits Gemini's context envelope. Both the active generation and
+  the registered shell's output boundary are covered. Plain stdout alone displays
+  a checkpoint without supplying it to the model
+  ([Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554)).
+- `ruflo-gemini-outcomes` classifies native AfterTool failures before the existing
+  Ruflo command/learning handler. A failing shell command stays a failed outcome
+  ([Ruflo #4127](https://github.com/ruvnet/ruflo/issues/4127)).
+- `gemini-precompress` moves the existing checkpoint event after native NOOP checks,
+  immediately before summarization. Small turns no longer trigger repeated false
+  compression checkpoints; actual manual and automatic paths retain the hook
+  ([Gemini #18083](https://github.com/google-gemini/gemini-cli/issues/18083)).
+
+All patches use exact source anchors, backups, reversal and monitor reapplication.
+Retire each when pristine upstream bytes pass the corresponding native regression;
+a closed issue alone is not proof. No guard is disabled and no model is substituted.
+
+Native qualification on both macOS and HZ proves two concurrent disposable projects with
+separate instructions, conversations and same-key/different-value stores. Exact
+native readbacks verify learning observations, success and failure command outcomes,
+turn records and SessionEnd checkpoints. A fresh session receives its own saved
+checkpoint in the actual provider request, with no other project's marker. A
+protected write is denied and absent, and is not recorded as a completed edit.
+These integration regressions use loopback simulated provider responses and real
+native Gemini/Ruflo processes. Earlier live Neon/high and Carbon/high MCP checks
+remain separate provider evidence. Forced model-based compaction is not claimed:
+manual/automatic positive compression paths are covered by direct service tests.
+The dense fixture uses existing production project-owner capacity settings; earlier
+failures at the lower default request limit remain recorded and are not relabelled.
+
+All 158 code suites pass; the latest changed tests also pass independently. The full
+command retains eight pre-existing Markdown findings in historical private reports.
+An unrelated npx protocol copy on each host still fails `ruflo-mcp-subscriptions`
+preflight and remains unchanged. Target-specific installation must be distinguished
+from that aggregate failure. The native command-hook configuration is active on
+both hosts: 27 command bindings on macOS and 25 on HZ, reflecting each host's
+enabled plugins. All other Gemini settings are unchanged. Both hosts have 24/24
+Brain files and 5/5 Ruflo files patched; Gemini has 4/4 bundle files patched on
+macOS and 7/7 on HZ. Release **4.46.202** contains the native installer and these
+patches. All project authors remain halted; installation does not resume them.
 
 ```bash
-ruflo-source-patch brain-gemini-transcript install
+# Register the installed native server, preserving project cwd.
+gemini mcp add --scope user --trust --env CLAUDE_FLOW_MCP_TRANSPORT=stdio \
+  ruflo "$(command -v node)" "$(command -v ruflo)" mcp start
+# Link an existing installed skill directory using Gemini's native command.
+gemini skills link /absolute/path/to/installed/ruflo-plugin/skills --scope user --consent
+# Migrate the installed shared command hooks; no runtime adapter is installed.
 ruflo-source-patch ruflo-gemini run
 cd /absolute/canonical/project
 gemini -m neon-high -p 'Your bounded task' --output-format stream-json
 ```
 
-The deployment config supplies explicit `neon-high` and `carbon-high` presets;
-preserve the requested model and effort for other assignments. A fresh invocation
-starts a fresh history; use the native explicit resume option only for an owned
-session. Shared user configuration and user memory do not merge conversations.
-AGY 1.5.19 remains held for new parallel work because of its separately reproduced
-startup-ownership issue. No original AGY history is migrated or replayed.
+The configured `neon-high` and `carbon-high` presets retain their explicit upstream
+models and HIGH effort. Preserve other assignments rather than substituting these
+presets. A fresh invocation starts a fresh history; resume only an explicitly owned
+native Gemini session. AGY 1.5.19 remains held for new parallel work because of its
+separate startup-ownership issue; no AGY history is migrated or replayed.
 
 **27 November MCP subscription correction:** `ruflo-mcp-subscriptions` addresses
 [Ruflo #5145](https://github.com/ruvnet/ruflo/issues/5145). The shared ADR-524

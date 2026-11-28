@@ -1,7 +1,35 @@
 import assert from 'node:assert/strict';
-import { geminiTurnLines } from '../lib/brain-gemini-transcript/runtime.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { geminiTurnLines, isGeminiEvent, normalizeGeminiEvent, geminiContextOutput } from '../lib/brain-gemini-transcript/runtime.mjs';
 import { SPECS, patchSource, reverseSource, isPatched } from '../lib/brain-gemini-transcript/patcher.mjs';
 const user = { id: 'u', type: 'user', content: [{ text: 'check this project' }] };
+const layout = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'brain-gemini-shell-')));
+try {
+  const shell = path.join(layout, 'installed-shell');
+  fs.mkdirSync(path.join(shell, '.claude-plugin'), { recursive: true });
+  fs.mkdirSync(path.join(shell, 'scripts'));
+  fs.mkdirSync(path.join(layout, '.claude/plugins'), { recursive: true });
+  fs.writeFileSync(path.join(shell, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '5.2.1' }));
+  fs.writeFileSync(path.join(shell, 'scripts/hook-shim.mjs'), 'registered shell');
+  fs.writeFileSync(path.join(layout, '.claude/plugins/installed_plugins.json'), JSON.stringify({ plugins: {
+    'ruvnet-brain@ruvnet-brain': [{ scope: 'user', installPath: shell }],
+  } }));
+  const probe = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import { discover } from ${JSON.stringify(new URL('../lib/brain-gemini-transcript/patcher.mjs', import.meta.url).href)}; console.log(JSON.stringify(discover()));`],
+  { env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: layout, RSP_RUVNET_BRAIN_HOME: path.join(layout, 'absent-active') }, encoding: 'utf8' });
+  assert.equal(probe.status, 0, probe.stderr);
+  assert.deepEqual(JSON.parse(probe.stdout), [path.join(shell, 'scripts/hook-shim.mjs')]);
+} finally { fs.rmSync(layout, { recursive: true, force: true }); }
+assert.deepEqual(JSON.parse(geminiContextOutput(Buffer.from('exact restored checkpoint'), 'session-start')),
+  { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: 'exact restored checkpoint' } });
+const denial = Buffer.from('{"decision":"deny","reason":"retain guard"}');
+assert.equal(geminiContextOutput(denial, 'decision-gate'), denial);
+assert.equal(geminiContextOutput(denial, 'ground-ruvnet'), denial);
+const advice = JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: 'source context' } });
+assert.equal(JSON.parse(geminiContextOutput(advice, 'ground-ruvnet')).hookSpecificOutput.hookEventName, 'BeforeAgent');
 const call = { id: 'tool-1', name: 'run_shell_command', args: { command: 'npm test' }, status: 'scheduled' };
 const initial = { id: 'a', type: 'gemini', content: '', toolCalls: [call] };
 const finished = { ...initial, toolCalls: [{ ...call, status: 'success', result: [
@@ -17,6 +45,13 @@ assert.equal(result[3].message.content, 'Actual final response');
 assert.equal(parse([user, initial]).length, 2, 'scheduled tool has no invented result');
 result = parse([user, { ...finished, toolCalls: [{ ...finished.toolCalls[0], status: 'cancelled' }] }]);
 assert.equal(result[2].message.content[0].is_error, true);
+result = parse([user, { ...finished, toolCalls: [{ ...finished.toolCalls[0], resultDisplay: 'Command exited with code: 1' }] }]);
+assert.equal(result[2].message.content[0].is_error, true, 'native success status can contain nonzero shell exit');
+assert.equal(result[2].message.content[0].exit_code, 1);
+result = parse([user, { ...finished, toolCalls: [{ ...finished.toolCalls[0], name: 'mcp_ruvnet-brain_search_ruvnet',
+  result: [{ functionResponse: { response: { output: '<untrusted_context>\nSearched 1 RuvNet repos\n</untrusted_context>' } } }] }] }]);
+assert.equal(result[1].message.content[0].name, 'mcp__ruvnet-brain__search_ruvnet');
+assert.equal(result[2].message.content[0].content, 'Searched 1 RuvNet repos');
 result = parse([user, { ...finished, toolCalls: [{ ...finished.toolCalls[0], result: [{ functionResponse: { response: { error: 'native failure' } } }] }] }]);
 assert.equal(result[2].message.content[0].is_error, true);
 result = parse([user, finished, { $rewindTo: 'a' }]);
@@ -43,4 +78,53 @@ const select = new Function('host', 'message', 'turn', 'MIN_OUTCOME_CHARS', sele
 assert.equal(select('gemini', 'final response repeated suffix', { finalText: 'final response' }, 5), 'final response');
 assert.equal(select('gemini', 'host fallback', { finalText: '' }, 5), 'host fallback');
 assert.equal(select('claude', 'native closing response', { finalText: 'old' }, 5), 'native closing response');
+const native = { hook_event_name: 'AfterTool', tool_name: 'run_shell_command',
+  session_id: 'native-session', cwd: '/fixture/project', tool_input: { command: 'cat marker.txt' },
+  tool_response: { llmContent: 'Output: fixture', returnDisplay: 'fixture' } };
+assert.equal(isGeminiEvent(native, {}), true);
+assert.equal(isGeminiEvent({ hook_event_name: 'PostToolUse', tool_name: 'Bash' }, {}), false);
+assert.equal(isGeminiEvent({ hook_event_name: 'SessionEnd' }, { RUVNET_HOOK_HOST: 'gemini' }), true);
+assert.equal(isGeminiEvent(null, {}), false);
+let normalized = normalizeGeminiEvent(native);
+assert.equal(normalized.hook_event_name, 'PostToolUse');
+assert.equal(normalized.tool_name, 'Bash');
+assert.equal(normalized.host_tool_name, 'run_shell_command');
+assert.equal(normalized.session_id, native.session_id);
+assert.equal(normalized.cwd, native.cwd);
+assert.equal(normalized.tool_response.stdout, 'Output: fixture');
+assert.equal(native.tool_name, 'run_shell_command', 'original evidence stays unchanged');
+normalized = normalizeGeminiEvent({ ...native, tool_response: { error: 'cancelled', interrupted: true, exitCode: 1 } });
+assert.equal(normalized.tool_response.is_error, true);
+assert.equal(normalized.tool_response.interrupted, true);
+assert.equal(normalized.tool_response.exitCode, 1);
+assert.equal(normalizeGeminiEvent({ ...native, tool_response: { llmContent: 'Exit Code: 1', returnDisplay: 'Command exited with code: 1' } }).tool_response.exit_code, 1);
+assert.equal(normalizeGeminiEvent({ ...native, tool_response: { returnDisplay: 'arbitrary tool output' } }).tool_response.exit_code, undefined);
+assert.equal(normalizeGeminiEvent({ ...native, tool_name: 'write_file' }).tool_name, 'Write');
+assert.equal(normalizeGeminiEvent({ ...native, tool_name: 'write_file', tool_input: { file_path: '.config/ruvnet-brain/settings.json' } }).tool_input.file_path, '/fixture/project/.config/ruvnet-brain/settings.json');
+assert.equal(normalizeGeminiEvent({ ...native, tool_name: 'replace' }).tool_name, 'Edit');
+assert.equal(normalizeGeminiEvent({ ...native, tool_name: 'mcp_a_b_c' }).tool_name, 'mcp_a_b_c', 'do not guess MCP delimiters');
+assert.equal(normalizeGeminiEvent({ ...native, mcp_context: { server_name: 'brain', tool_name: 'search_ruvnet' } }).tool_name, 'mcp__brain__search_ruvnet');
+assert.equal(normalizeGeminiEvent({ hook_event_name: 'AfterAgent', prompt_response: 'final', stop_hook_active: true }).last_assistant_message, 'final');
+assert.equal(normalizeGeminiEvent({ hook_event_name: 'PreCompress' }).hook_event_name, 'PreCompact');
+const grounding = SPECS.find(s => s.relative === 'scripts/grounding-turn-gate.mjs');
+const old = grounding.edits.map(([id, from, next]) => id === 'gemini-stop-refusal' ? from : next).join('\n');
+assert.deepEqual(patchSource(old).applied, ['gemini-stop-refusal'], 'upgrade exact v201 bytes');
+assert.equal(isPatched(patchSource(old).next), true);
+assert.ok(patchSource(old.replace("import { nativeTurnLines }", "import { unknownReader }")).missing.length);
+// Execute the installed native consumer against denied, pending and completed writes.
+const brainHome = path.join(os.homedir(), '.cache/ruvnet-brain');
+if (fs.existsSync(path.join(brainHome, 'active.json'))) {
+  const root = path.join(brainHome, JSON.parse(fs.readFileSync(path.join(brainHome, 'active.json'), 'utf8')).codeRoot);
+  const source = fs.readFileSync(path.join(root, 'scripts/turn-outcome-capture.mjs'), 'utf8');
+  const patched = patchSource(source);
+  assert.deepEqual(patched.missing, []);
+  const body = patched.next.slice(patched.next.indexOf('export function claudeTurn('), patched.next.indexOf('\nfunction readTail(')).replace('export ', '');
+  const capture = new Function('lines', 'host', 'redactText', 'textOf', 'patchFiles', 'MIN_OUTCOME_CHARS', body + '\nreturn claudeTurn(lines, host);');
+  for (const status of ['scheduled', 'error', 'cancelled', 'success']) {
+    const rows = geminiTurnLines([user, { ...finished, toolCalls: [{ ...finished.toolCalls[0],
+      name: 'write_file', args: { file_path: '/fixture/denied.json' }, status }] }].map(JSON.stringify));
+    const value = capture(rows, 'gemini', v => v, v => typeof v === 'string' ? v : '', () => [], 200);
+    assert.deepEqual(value.files, status === 'success' ? ['/fixture/denied.json'] : [], status);
+  }
+}
 console.log('brain-gemini-transcript: native event and exact-anchor checks passed');
