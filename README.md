@@ -184,25 +184,42 @@ on [AGY #1420](https://github.com/google-antigravity/antigravity-cli/issues/1420
 Retire the alias after a pristine AGY release selects a supported identity and
 passes the native parsing, escalation and permission checks.
 
-The external Codex credit-reset fix is **active** on the shared 9router 0.5.119
-release serving the laptop and HZ. This is downstream code; related upstream
-[PR #4305](https://github.com/decolua/9router/pull/4305#issuecomment-7204228434) remains open. Fresh usage
-reads now reconcile only matching, proven account/model quota locks when the
-provider explicitly reports capacity in every applicable window. Atomic snapshot
-comparison preserves concurrent account, credential and error changes. The
-combined release preserves Gemini tool/auth and image-complexity corrections;
-113 focused tests, build, compiled-route checks and isolated smoke passed. Native
-request drain completed before activation. All 16 live Codex quota reads returned
-the new availability fields, and HZ relay health passed; account identities,
-settings and model mappings were unchanged.
+The external Codex credit-reset repair is downstream code for the shared
+9router 0.5.119 installation serving the laptop and HZ. The 28 November recurrence
+proved the first repair incomplete: it reconciled locks only during a usage-page
+refresh. Normal requests still returned cached quota errors until the old
+30-minute model lock expired. Both affected HZ sessions resumed at expiry,
+before our fresh usage read confirmed restored provider capacity.
 
-No reset credit was consumed during verification. A fresh provider-site reset
-remains unobserved; regression tests cover the recovery transition. Legacy locks
-without per-model provenance, authentication failures and unrelated model/family
-locks remain untouched. Expired legacy fields can leave an availability badge
-stale until native successful-request cleanup, but do not prevent selection.
-Retire the downstream fix only after pristine upstream passes the external-reset,
-account-identity, family-isolation and concurrent-update cases.
+The request-path correction is built and verified; live activation is pending.
+Before rejecting an all-locked Codex request, it now performs an account-scoped
+quota check outside the selection mutex, then selects again for the same request.
+Checks share in-flight work, allow three simultaneous fetches, have an eight-second
+total deadline and throttle actual account probes for 30 seconds. Fair ordering
+prevents slow earlier accounts starving later reset accounts; queued-only expiry
+does not count as a probe. Retry hints are capped at 30 seconds for eligible
+proven locks. Only fresh, explicitly usable matching quota clears a lock, with
+atomic comparison preserving concurrent credentials, identities and errors.
+
+The [base patch](scripts/patches/9router-codex-quota-reset-base.patch) and
+[request-path patch](scripts/patches/9router-codex-quota-reset-request.patch) apply
+in that order to pristine 0.5.119 source and reproduce all 12 scoped files.
+Four exact GPT-6.2 registry entries are backported from upstream 0.5.123;
+existing runtime aliases remain unchanged. Related upstream
+[PR #4305](https://github.com/decolua/9router/pull/4305) handles in-router reset
+redemption/manual clearing, while [PR #4935](https://github.com/decolua/9router/pull/4935)
+changes cooldown duration. Neither supplies this external-reset request check.
+Both remained open and unmerged at verification.
+
+141 focused tests, the native CLI build, compiled request/route checks and an
+isolated HTTP smoke passed. Gemini tools/auth, image-complexity corrections and
+all installed runtime dependency bytes are preserved. Compiled verification
+uses synthetic quota responses; no reset credit or live model request was spent.
+Legacy locks without provenance, authentication failures and unknown model/family
+locks remain untouched. New GPT-6.2 quota failures can acquire provenance;
+existing unproved locks are not retroactively relabelled. Retire the downstream
+repair only after pristine upstream passes external-reset, account-identity,
+family-isolation, concurrency, deadline and fair-selection cases.
 
 The live non-AWS sources reside on HZ and are consumed from HZ and the laptop.
 AWS publishes separate authenticated endpoints; local client configuration does

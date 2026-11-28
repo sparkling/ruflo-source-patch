@@ -1,0 +1,463 @@
+--- a/src/sse/handlers/chat.js
++++ b/src/sse/handlers/chat.js
+@@ -28,6 +28,7 @@
+ import { stripModelContextMarker } from "open-sse/utils/modelMarkers.js";
+ import { getKeyAccessContext, enforceKeyAccess, filterAdapterModels } from "../services/keyAccess.js";
+ import { resolveSmartChoice } from "../services/systemoneRouter.js";
++import { refreshLockedCodexQuota, getCodexQuotaRetryHint } from "../services/codexQuotaRefresh.js";
+ 
+ /**
+  * Handle chat completion request
+@@ -275,13 +276,25 @@
+   let lastError = null;
+   let lastStatus = null;
+   let lastHeaders = null;
++  let quotaRechecked = false;
++  let quotaRetry = null;
+ 
+   while (true) {
+-    const credentials = await getProviderCredentials(provider, excludeConnectionIds, model, { requestedModel: requestedModel || model });
++    let credentials = await getProviderCredentials(provider, excludeConnectionIds, model, { requestedModel: requestedModel || model });
++    if (provider === "codex" && credentials?.allRateLimited && !quotaRechecked && !request?.signal?.aborted) {
++      quotaRechecked = true;
++      quotaRetry = await refreshLockedCodexQuota(model, excludeConnectionIds, requestedModel || model);
++      if (request?.signal?.aborted) return errorResponse(499, "Request aborted");
++      credentials = await getProviderCredentials(provider, excludeConnectionIds, model, { requestedModel: requestedModel || model });
++    }
+ 
+     // All accounts unavailable
+     if (!credentials || credentials.allRateLimited) {
+       if (credentials?.allRateLimited) {
++        if (provider === "codex" && !quotaRetry) quotaRetry = await getCodexQuotaRetryHint(model, requestedModel || model);
++        if (quotaRetry && Date.parse(quotaRetry.retryAfter) < Date.parse(credentials.retryAfter)) {
++          credentials = { ...credentials, ...quotaRetry };
++        }
+         const errorMsg = lastError || credentials.lastError || "Unavailable";
+         const status = HTTP_STATUS.SERVICE_UNAVAILABLE;
+         log.warn("CHAT", `[${provider}/${model}] ${errorMsg} (${credentials.retryAfterHuman})`);
+--- a/open-sse/services/codexQuotaRecovery.js
++++ b/open-sse/services/codexQuotaRecovery.js
+@@ -33,6 +33,16 @@
+   });
+ }
+ 
++export function getCodexQuotaLockFamily(connection, model) {
++  if (connection?.provider !== "codex") return null;
++  const proof = connection[`codexQuotaLock_${model}`];
++  const family = quotaFamily(model);
++  const accountId = getCodexAccountId(connection.providerSpecificData);
++  return accountId && family && proof?.accountId === accountId && proof.family === family
++    && connection[`modelLock_${model}`] && connection[`modelLock_${model}`] === proof.until
++    ? family : null;
++}
++
+ export function buildCodexQuotaRecoveryUpdate(connection, usage) {
+   if (connection?.provider !== "codex") return null;
+   const accountId = getCodexAccountId(connection.providerSpecificData);
+@@ -43,8 +53,7 @@
+     if (!key.startsWith("codexQuotaLock_") || !proof || proof.accountId !== accountId) continue;
+     const model = key.slice("codexQuotaLock_".length);
+     const lockKey = `modelLock_${model}`;
+-    if (!quotaFamily(model) || quotaFamily(model) !== proof.family) continue;
+-    if (!connection[lockKey] || connection[lockKey] !== proof.until || usage.quotaAvailability[proof.family] !== true) continue;
++    if (!getCodexQuotaLockFamily(connection, model) || usage.quotaAvailability[proof.family] !== true) continue;
+     patch[lockKey] = null;
+     patch[key] = null;
+     if (proof.errorAt === connection.lastErrorAt) clearsLastError = true;
+--- a/open-sse/services/usage/codex.js
++++ b/open-sse/services/usage/codex.js
+@@ -101,11 +101,12 @@
+   }) || null;
+ }
+ 
+-export async function getCodexUsage(accessToken, proxyOptions = null, providerSpecificData = null) {
++export async function getCodexUsage(accessToken, proxyOptions = null, providerSpecificData = null, options = {}) {
+   try {
+     const accountId = getCodexAccountId(providerSpecificData);
+     const response = await proxyAwareFetch(CODEX_CONFIG.usageUrl, {
+       method: "GET",
++      ...(options.signal ? { signal: options.signal } : {}),
+       headers: {
+         "Authorization": `Bearer ${accessToken}`,
+         "Accept": "application/json",
+--- /dev/null
++++ b/src/sse/services/codexQuotaRefresh.js
+@@ -0,0 +1,95 @@
++import { getProviderConnections, getProviderConnectionById, updateProviderConnection } from "@/lib/localDb";
++import { resolveConnectionProxyConfig } from "@/lib/network/connectionProxy";
++import { getCodexUsage } from "open-sse/services/usage/codex.js";
++import { buildCodexQuotaRecoveryUpdate, getCodexQuotaLockFamily } from "open-sse/services/codexQuotaRecovery.js";
++import { formatRetryAfter } from "open-sse/services/accountFallback.js";
++import * as log from "../utils/logger.js";
++
++const RECHECK_MS = 30_000;
++const DEADLINE_MS = 8_000;
++const checks = new Map();
++const queue = [];
++let running = 0;
++
++function drain() {
++  while (running < 3 && queue.length) {
++    const job = queue.shift();
++    job.signal.removeEventListener("abort", job.abort);
++    if (job.signal.aborted || Date.now() >= job.deadline) { job.reject(new Error("Quota recheck deadline")); continue; }
++    running++;
++    Promise.resolve().then(job.run).then(job.resolve, job.reject).finally(() => { running--; drain(); });
++  }
++}
++
++function schedule(run, signal, deadline) {
++  return new Promise((resolve, reject) => {
++    const job = { run, signal, deadline, resolve, reject };
++    job.abort = () => {
++      const index = queue.indexOf(job);
++      if (index >= 0) queue.splice(index, 1);
++      reject(signal.reason);
++    };
++    signal.addEventListener("abort", job.abort, { once: true });
++    queue.push(job);
++    drain();
++  });
++}
++
++function eligible(connection, model, excluded, requestedModel) {
++  if (!connection?.isActive || excluded.has(connection.id) || !connection.accessToken) return false;
++  const enabled = connection.providerSpecificData?.enabledModels;
++  if (Array.isArray(enabled) && enabled.length && !enabled.includes(requestedModel)) return false;
++  if (new Date(connection.modelLock___all).getTime() > Date.now()) return false;
++  return new Date(connection[`modelLock_${model}`]).getTime() > Date.now()
++    && !!getCodexQuotaLockFamily(connection, model);
++}
++
++function check(connection, model, excluded, requestedModel) {
++  const previous = checks.get(connection.id);
++  if (previous?.pending) return previous.pending;
++  if (previous?.lastProbeAt != null && Date.now() - previous.lastProbeAt < RECHECK_MS) return Promise.resolve();
++  const state = { at: Date.now(), lastProbeAt: previous?.lastProbeAt };
++  checks.set(connection.id, state);
++  const controller = new AbortController();
++  // The deadline starts while queued, so a large account pool cannot multiply it.
++  const timer = setTimeout(() => controller.abort(new Error("Codex quota recheck deadline")), DEADLINE_MS);
++  state.pending = schedule(async () => {
++    const current = await getProviderConnectionById(connection.id);
++    if (!eligible(current, model, excluded, requestedModel)) return;
++    const config = await resolveConnectionProxyConfig(current.providerSpecificData);
++    controller.signal.throwIfAborted();
++    state.lastProbeAt = Date.now();
++    const usage = await getCodexUsage(current.accessToken, { ...config, strictProxy: false }, current.providerSpecificData, { signal: controller.signal });
++    controller.signal.throwIfAborted();
++    if (!usage?.quotaAvailability) log.warn("QUOTA_RECHECK", `${connection.id.slice(0, 8)} unavailable; cooldown retained`);
++    const update = buildCodexQuotaRecoveryUpdate(current, usage);
++    if (update) await updateProviderConnection(current.id, update, current);
++  }, controller.signal, state.at + DEADLINE_MS).catch(() => {
++    // An unavailable quota endpoint or expired token never authorizes unlocking.
++    const category = controller.signal.aborted || Date.now() >= state.at + DEADLINE_MS ? "deadline" : "unavailable";
++    log.warn("QUOTA_RECHECK", `${connection.id.slice(0, 8)} ${category}; cooldown retained`);
++  }).finally(() => { clearTimeout(timer); state.pending = null; });
++  return state.pending;
++}
++
++// Called after getProviderCredentials returns, outside its global selection mutex.
++export async function refreshLockedCodexQuota(model, excluded = new Set(), requestedModel = model) {
++  const connections = await getProviderConnections({ provider: "codex", isActive: true });
++  const activeIds = new Set(connections.map(c => c.id));
++  for (const [id, state] of checks) {
++    if (!state.pending && !activeIds.has(id)) checks.delete(id);
++  }
++  // Queued-only expiry must not starve later accounts behind slow earlier ones.
++  await Promise.all(connections.filter(c => eligible(c, model, excluded, requestedModel))
++    .sort((a, b) => (checks.get(a.id)?.lastProbeAt ?? 0) - (checks.get(b.id)?.lastProbeAt ?? 0))
++    .map(c => check(c, model, excluded, requestedModel)));
++  return getCodexQuotaRetryHint(model, requestedModel);
++}
++
++export async function getCodexQuotaRetryHint(model, requestedModel = model) {
++  const latest = await getProviderConnections({ provider: "codex", isActive: true });
++  // Exclusions belong to this inference attempt; a new client request starts fresh.
++  if (!latest.some(c => eligible(c, model, new Set(), requestedModel))) return null;
++  const retryAfter = new Date(Date.now() + RECHECK_MS).toISOString();
++  return { retryAfter, retryAfterHuman: formatRetryAfter(retryAfter) };
++}
+--- /dev/null
++++ b/tests/unit/codex-quota-refresh.test.js
+@@ -0,0 +1,267 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { isDeepStrictEqual } from "node:util";
++
++const mocks = vi.hoisted(() => ({ rows: [], usage: vi.fn(), update: vi.fn(), core: vi.fn(), fetch: vi.fn() }));
++vi.mock("open-sse/index.js", () => ({}));
++vi.mock("@/lib/localDb", () => ({
++  getProviderConnections: async ({ provider, isActive } = {}) => structuredClone(mocks.rows.filter(c => (!provider || c.provider === provider) && (isActive === undefined || c.isActive === isActive))),
++  getProviderConnectionById: async id => structuredClone(mocks.rows.find(c => c.id === id)),
++  updateProviderConnection: mocks.update,
++  getSettings: async () => ({}), validateApiKey: async () => true, getProxyPools: async () => [],
++}));
++vi.mock("open-sse/services/usage/codex.js", () => ({ getCodexUsage: mocks.usage }));
++vi.mock("open-sse/utils/proxyFetch.js", () => ({ proxyAwareFetch: mocks.fetch }));
++vi.mock("@/lib/network/connectionProxy", () => ({ resolveConnectionProxyConfig: async () => ({}), pickProxyPoolId: vi.fn() }));
++vi.mock("@/sse/utils/logger.js", () => ({ info: vi.fn(), warn: vi.fn(), debug: vi.fn(), error: vi.fn() }));
++vi.mock("@/sse/services/antigravityQuota.js", () => ({ getAntigravityQuotaCache: vi.fn(), getAntigravityModelQuota: vi.fn(), clearAntigravityStrikes: vi.fn(), handleAntigravityQuotaError: vi.fn() }));
++vi.mock("@/sse/services/tokenRefresh.js", () => ({ checkAndRefreshToken: async (_p, c) => c, updateProviderCredentials: vi.fn() }));
++vi.mock("@/sse/services/model.js", () => ({ getModelInfo: async model => ({ provider: model.split("/")[0], model: model.split("/")[1] }), getComboModels: async () => null }));
++vi.mock("open-sse/handlers/chatCore.js", () => ({ handleChatCore: mocks.core }));
++vi.mock("@/lib/pxpipe/loader.js", () => ({ getTransform: vi.fn() }));
++vi.mock("@/lib/pxpipe/events.js", () => ({ appendPxpipeEvent: vi.fn() }));
++vi.mock("@/sse/services/systemoneRouter.js", () => ({ resolveSmartChoice: vi.fn() }));
++vi.mock("@/sse/services/keyAccess.js", () => ({ getKeyAccessContext: async () => null, enforceKeyAccess: async () => null, filterAdapterModels: async (_k, models) => models }));
++vi.mock("open-sse/services/combo.js", () => ({ detectRequiredCapabilities: () => new Set(), handleComboChat: vi.fn(), handleFusionChat: vi.fn() }));
++vi.mock("open-sse/services/capacityAdapter.js", () => ({ augmentModelsWithCapacityAdapter: models => models, getActiveAdapterStrategy: vi.fn() }));
++
++const model = "gpt-6-astra", lock = `modelLock_${model}`, proof = `codexQuotaLock_${model}`;
++const connection = (id = "a", modelId = model) => {
++  const until = new Date(Date.now() + 30 * 60_000).toISOString();
++  const errorAt = new Date(Date.now() - 60_000).toISOString();
++  return { id, provider: "codex", isActive: true, accessToken: `synthetic-${id}`, providerSpecificData: { chatgptAccountId: `workspace-${id}` },
++    testStatus: "unavailable", errorCode: 429, lastErrorAt: errorAt, [`modelLock_${modelId}`]: until,
++    [`codexQuotaLock_${modelId}`]: { until, errorAt, family: "normal", accountId: `workspace-${id}` } };
++};
++const usable = { quotaAvailability: { normal: true, review: false, spark: false } };
++const refresh = async (...args) => (await import("@/sse/services/codexQuotaRefresh.js")).refreshLockedCodexQuota(...args);
++const chat = async (signal, modelId = model) => (await import("@/sse/handlers/chat.js")).handleChat(new Request("http://localhost/v1/responses", { method: "POST", signal, body: JSON.stringify({ model: `codex/${modelId}`, messages: [{ role: "user", content: "synthetic" }] }) }));
++
++beforeEach(() => {
++  vi.resetModules(); vi.clearAllMocks();
++  mocks.rows = [connection()];
++  mocks.usage.mockResolvedValue(usable);
++  mocks.core.mockResolvedValue({ success: true, response: Response.json({ ok: true }) });
++  mocks.update.mockImplementation(async (id, patch, expected) => {
++    const row = mocks.rows.find(c => c.id === id);
++    if (expected && !isDeepStrictEqual(row, expected)) return null;
++    Object.assign(row, patch); return structuredClone(row);
++  });
++});
++afterEach(() => vi.useRealTimers());
++
++describe("Codex quota recheck on locally blocked inference", () => {
++  it.each(["gpt-6.2-astra", "gpt-6.2-sol"])("records native %s quota provenance and recovers the same request", async modelId => {
++    const { buildCodexQuotaLockProof } = await import("open-sse/services/codexQuotaRecovery.js");
++    const row = connection("a", modelId), lockKey = `modelLock_${modelId}`, proofKey = `codexQuotaLock_${modelId}`;
++    delete row[proofKey];
++    const recorded = buildCodexQuotaLockProof(row, modelId, 429, Date.now() + 3_600_000, { [lockKey]: row[lockKey] }, row.lastErrorAt);
++    expect(recorded[proofKey]).toEqual({ until: row[lockKey], errorAt: row.lastErrorAt, family: "normal", accountId: "workspace-a" });
++    Object.assign(row, recorded); mocks.rows = [row];
++    const response = await chat(undefined, modelId);
++    expect(response.status).toBe(200);
++    expect(row[lockKey]).toBeNull();
++    expect(mocks.usage).toHaveBeenCalledOnce();
++    expect(mocks.core).toHaveBeenCalledOnce();
++  });
++
++  it.each(["gpt-6.2-astra", "gpt-6.2-sol"])("retains pre-existing %s locks without recorded provenance", async modelId => {
++    const row = connection("a", modelId); delete row[`codexQuotaLock_${modelId}`]; mocks.rows = [row];
++    const response = await chat(undefined, modelId);
++    expect(response.status).toBe(503);
++    expect(row[`modelLock_${modelId}`]).toBeTruthy();
++    expect(mocks.usage).not.toHaveBeenCalled();
++    expect(mocks.core).not.toHaveBeenCalled();
++  });
++
++  it("forwards the actual abort signal and account header through the native usage transport", async () => {
++    const { getCodexUsage } = await vi.importActual("open-sse/services/usage/codex.js");
++    const controller = new AbortController();
++    mocks.fetch.mockImplementation((_url, options) => new Promise((_resolve, reject) => {
++      expect(options.signal).toBe(controller.signal);
++      expect(options.headers["ChatGPT-Account-ID"]).toBe("workspace-a");
++      options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true });
++    }));
++    const pending = getCodexUsage("synthetic-token", null, { chatgptAccountId: "workspace-a" }, { signal: controller.signal });
++    controller.abort(new Error("synthetic deadline"));
++    await expect(pending).rejects.toThrow("synthetic deadline");
++  });
++
++  it("resumes the same CLI request after an external reset without opening the dashboard", async () => {
++    const response = await chat();
++    expect(response.status).toBe(200);
++    expect(mocks.usage).toHaveBeenCalledOnce();
++    expect(mocks.rows[0][lock]).toBeNull();
++    expect(mocks.core).toHaveBeenCalledOnce();
++    expect(mocks.core.mock.calls[0][0].connectionId).toBe("a");
++    expect(mocks.update.mock.calls[0][2][lock]).toBeTruthy();
++  });
++
++  it("keeps exhausted quota locked and caps the native retry hint at 30 seconds", async () => {
++    mocks.usage.mockResolvedValue({ quotaAvailability: { normal: false } });
++    const response = await chat();
++    expect(response.status).toBe(503);
++    expect(Number(response.headers.get("retry-after"))).toBeLessThanOrEqual(30);
++    expect(Number(response.headers.get("retry-after"))).toBeGreaterThan(0);
++    expect(mocks.update).not.toHaveBeenCalled();
++    expect(mocks.core).not.toHaveBeenCalled();
++    await chat();
++    expect(mocks.usage).toHaveBeenCalledOnce();
++  });
++
++  it("caps the next retry after newly exhausted accounts without re-probing excluded accounts", async () => {
++    mocks.rows[0][lock] = null;
++    mocks.core.mockResolvedValue({ success: false, status: 429, error: "quota exhausted", resetsAtMs: Date.now() + 3_600_000, response: new Response(null, { headers: { "retry-after": "3600" } }) });
++    const response = await chat();
++    expect(response.status).toBe(503);
++    expect(Number(response.headers.get("retry-after"))).toBeLessThanOrEqual(30);
++    expect(mocks.usage).not.toHaveBeenCalled();
++    expect(mocks.core).toHaveBeenCalledOnce();
++  });
++
++  it("never probes or starts inference for a disconnected client", async () => {
++    const controller = new AbortController();
++    controller.abort();
++    await chat(controller.signal);
++    expect(mocks.usage).not.toHaveBeenCalled();
++    expect(mocks.core).not.toHaveBeenCalled();
++  });
++
++  it("does not start inference when the client disconnects during a shared quota check", async () => {
++    const controller = new AbortController();
++    mocks.usage.mockImplementation(async () => { controller.abort(); return usable; });
++    const response = await chat(controller.signal);
++    expect(response.status).toBe(499);
++    expect(mocks.core).not.toHaveBeenCalled();
++  });
++
++  it.each(["failure", "auth", "wrong-family", "missing-windows"])("retains locks on %s", async failure => {
++    if (failure === "failure") mocks.usage.mockRejectedValue(new Error("network unavailable"));
++    else mocks.usage.mockResolvedValue(failure === "auth" ? { message: "Usage unavailable (401)" } : failure === "wrong-family" ? { quotaAvailability: { review: true } } : {});
++    await refresh(model);
++    expect(mocks.update).not.toHaveBeenCalled();
++    expect(mocks.rows[0][lock]).toBeTruthy();
++  });
++
++  it.each(["account", "family", "replacement", "legacy", "unknown", "disabled", "global"])("does not probe a %s-ineligible lock", async kind => {
++    if (kind === "account") mocks.rows[0][proof].accountId = "different";
++    if (kind === "family") mocks.rows[0][proof].family = "review";
++    if (kind === "replacement") mocks.rows[0][lock] = "2099-01-01";
++    if (kind === "legacy") delete mocks.rows[0][proof];
++    if (kind === "unknown") { mocks.rows[0].modelLock_unknown = mocks.rows[0][lock]; mocks.rows[0].codexQuotaLock_unknown = mocks.rows[0][proof]; }
++    if (kind === "disabled") mocks.rows[0].isActive = false;
++    if (kind === "global") mocks.rows[0].modelLock___all = "2099-01-01";
++    expect(await refresh(kind === "unknown" ? "unknown" : model)).toBeNull();
++    expect(mocks.usage).not.toHaveBeenCalled();
++  });
++
++  it("preserves exclusions and enabledModels using the original requested model", async () => {
++    await refresh(model, new Set(["a"]));
++    mocks.rows[0].providerSpecificData.enabledModels = [`${model}[1m]`];
++    await refresh(model);
++    expect(mocks.usage).not.toHaveBeenCalled();
++    await refresh(model, new Set(), `${model}[1m]`);
++    expect(mocks.usage).toHaveBeenCalledOnce();
++  });
++
++  it("rejects a new lock or account identity arriving during the network call", async () => {
++    mocks.usage.mockImplementation(async () => { mocks.rows[0][lock] = "2099-01-01"; return usable; });
++    await refresh(model);
++    expect(mocks.rows[0][lock]).toBe("2099-01-01");
++    await expect(mocks.update.mock.results[0].value).resolves.toBeNull();
++  });
++
++  it("shares account checks and limits total concurrency to three across callers", async () => {
++    mocks.rows = Array.from({ length: 7 }, (_, i) => connection(String(i)));
++    let running = 0, maximum = 0;
++    const releases = [];
++    mocks.usage.mockImplementation(() => new Promise(resolve => {
++      maximum = Math.max(maximum, ++running);
++      releases.push(() => { running--; resolve(usable); });
++    }));
++    const one = refresh(model), two = refresh(model);
++    await vi.waitFor(() => expect(mocks.usage).toHaveBeenCalledTimes(3));
++    while (releases.length || mocks.usage.mock.calls.length < 7) {
++      while (releases.length) releases.shift()();
++      await new Promise(resolve => setTimeout(resolve, 0));
++    }
++    await Promise.all([one, two]);
++    expect(mocks.usage).toHaveBeenCalledTimes(7);
++    expect(maximum).toBe(3);
++  });
++
++  it("does not hold the selection mutex while quota is being fetched", async () => {
++    let finish;
++    mocks.usage.mockImplementation(() => new Promise(resolve => { finish = () => resolve(usable); }));
++    const pending = chat();
++    await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
++    mocks.rows.push({ ...connection("other"), provider: "claude", [lock]: null });
++    const { getProviderCredentials } = await import("@/sse/services/auth.js");
++    expect((await getProviderCredentials("claude", null, "claude-model")).connectionId).toBe("other");
++    finish(); await pending;
++  });
++
++  it("aborts active fetches and queued work within one eight-second deadline", async () => {
++    vi.useFakeTimers();
++    mocks.rows = Array.from({ length: 7 }, (_, i) => connection(String(i)));
++    const signals = [];
++    mocks.usage.mockImplementation((_token, _proxy, _data, { signal }) => new Promise((_resolve, reject) => {
++      signals.push(signal); signal.addEventListener("abort", () => reject(signal.reason), { once: true });
++    }));
++    const pending = refresh(model);
++    await vi.waitFor(() => expect(signals).toHaveLength(3));
++    await vi.advanceTimersByTimeAsync(8000);
++    await pending;
++    expect(signals.every(signal => signal.aborted)).toBe(true);
++    expect(mocks.usage).toHaveBeenCalledTimes(3);
++    expect(mocks.update).not.toHaveBeenCalled();
++    await vi.advanceTimersByTimeAsync(22_000);
++    mocks.usage.mockResolvedValue(usable);
++    await refresh(model);
++    expect(mocks.rows.every(c => c[lock] === null)).toBe(true);
++  });
++
++  it("reaches a later reset account across three cycles despite earlier hanging accounts", async () => {
++    vi.useFakeTimers();
++    mocks.rows = Array.from({ length: 16 }, (_, i) => connection(String(i)));
++    const calls = [];
++    let running = 0, maximum = 0;
++    mocks.usage.mockImplementation((token, _proxy, _data, { signal }) => {
++      calls.push(token);
++      if (token === "synthetic-6") return Promise.resolve(usable);
++      maximum = Math.max(maximum, ++running);
++      return new Promise((_resolve, reject) => signal.addEventListener("abort", () => {
++        running--; reject(signal.reason);
++      }, { once: true }));
++    });
++    for (let cycle = 0; cycle < 3; cycle++) {
++      const count = calls.length;
++      const pending = refresh(model);
++      await vi.waitFor(() => expect(calls.length).toBeGreaterThan(count));
++      await vi.advanceTimersByTimeAsync(8000);
++      await pending;
++      if (cycle < 2) await vi.advanceTimersByTimeAsync(30_000);
++    }
++    expect(calls.slice(0, 7)).toEqual(Array.from({ length: 7 }, (_, i) => `synthetic-${i}`));
++    expect(calls.filter(token => token === "synthetic-0")).toHaveLength(1);
++    expect(mocks.rows[6][lock]).toBeNull();
++    expect(maximum).toBe(3);
++  });
++
++  it("does not throttle an account whose previous check expired only in the queue", async () => {
++    vi.useFakeTimers();
++    mocks.rows = Array.from({ length: 4 }, (_, i) => connection(String(i)));
++    mocks.usage.mockImplementation((_token, _proxy, _data, { signal }) => new Promise((_resolve, reject) => {
++      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
++    }));
++    const first = refresh(model);
++    await vi.waitFor(() => expect(mocks.usage).toHaveBeenCalledTimes(3));
++    await vi.advanceTimersByTimeAsync(8000);
++    await first;
++    mocks.usage.mockResolvedValue(usable);
++    await refresh(model);
++    expect(mocks.usage).toHaveBeenCalledTimes(4);
++    expect(mocks.usage.mock.calls[3][0]).toBe("synthetic-3");
++    expect(mocks.rows[3][lock]).toBeNull();
++    expect(mocks.rows.slice(0, 3).every(c => c[lock])).toBe(true);
++  });
++});
+--- a/open-sse/providers/registry/codex.js
++++ b/open-sse/providers/registry/codex.js
+@@ -53,6 +53,10 @@
+     },
+   },
+   models: [
++    { id: "gpt-6.2-sol", name: "GPT 6.2 Sol", responsesLite: true, thinkingLevels: GPT_6_LITE_THINKING_LEVELS },
++    { id: "gpt-6.2-sol[1m]", name: "GPT 6.2 Sol (extended context)", upstreamModelId: "gpt-6.2-sol", responsesLite: true, thinkingLevels: GPT_6_LITE_THINKING_LEVELS },
++    { id: "gpt-6.2-astra", name: "GPT 6.2 Astra" },
++    { id: "gpt-6.2-astra[1m]", name: "GPT 6.2 Astra (extended context)", upstreamModelId: "gpt-6.2-astra" },
+     { id: "gpt-6.1-sol", name: "GPT 6.1 Sol", responsesLite: true, thinkingLevels: GPT_6_LITE_THINKING_LEVELS },
+     { id: "gpt-6.1-terra", name: "GPT 6.1 Terra", responsesLite: true, thinkingLevels: GPT_6_LITE_THINKING_LEVELS },
+     { id: "gpt-6-astra", name: "GPT 6.0 Astra" },

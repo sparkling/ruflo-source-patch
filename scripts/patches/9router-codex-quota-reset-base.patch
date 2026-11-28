@@ -1,0 +1,368 @@
+--- a/open-sse/services/usage.js
++++ b/open-sse/services/usage.js
+@@ -44,7 +44,7 @@
+   "gemini-cli": (c) => getGeminiUsage(c.accessToken, c.providerDataWithProjectId, c.proxyOptions),
+   antigravity: (c) => getAntigravityUsage(c.accessToken, c.providerSpecificData, c.proxyOptions),
+   claude: (c) => getClaudeUsage(c.accessToken, c.proxyOptions, { force: c.force }),
+-  codex: (c) => getCodexUsage(c.accessToken, c.proxyOptions),
++  codex: (c) => getCodexUsage(c.accessToken, c.proxyOptions, c.providerSpecificData),
+   kiro: (c) => getKiroUsage(c.accessToken, c.providerSpecificData, c.proxyOptions),
+   qoder: (c) => getQoderUsageFor(c),
+   "qoder-cn": (c) => getQoderUsageFor(c),
+--- a/open-sse/services/usage/codex.js
++++ b/open-sse/services/usage/codex.js
+@@ -4,6 +4,7 @@
+ 
+ import { proxyAwareFetch } from "../../utils/proxyFetch.js";
+ import { U, parseResetTime, toFiniteNumber } from "./shared.js";
++import { getCodexAccountId, isCodexQuotaUsable } from "../codexQuotaRecovery.js";
+ 
+ // Codex (OpenAI) API config
+ const CODEX_CONFIG = {
+@@ -26,10 +27,6 @@
+   if (typeof value === "string") return value;
+   if (typeof value.message === "string") return value.message;
+   return JSON.stringify(value);
+-}
+-
+-function getCodexAccountId(providerSpecificData) {
+-  return providerSpecificData?.workspaceId || providerSpecificData?.accountId || providerSpecificData?.chatgptAccountId || null;
+ }
+ 
+ function getCodexRateLimitBody(snapshot) {
+@@ -104,13 +101,15 @@
+   }) || null;
+ }
+ 
+-export async function getCodexUsage(accessToken, proxyOptions = null) {
++export async function getCodexUsage(accessToken, proxyOptions = null, providerSpecificData = null) {
+   try {
++    const accountId = getCodexAccountId(providerSpecificData);
+     const response = await proxyAwareFetch(CODEX_CONFIG.usageUrl, {
+       method: "GET",
+       headers: {
+         "Authorization": `Bearer ${accessToken}`,
+         "Accept": "application/json",
++        ...(accountId ? { "ChatGPT-Account-ID": accountId } : {}),
+       },
+     }, proxyOptions);
+ 
+@@ -130,6 +129,11 @@
+     appendCodexQuotaWindows(quotas, "spark", sparkRateLimit);
+ 
+     return {
++      quotaAvailability: {
++        normal: !!accountId && isCodexQuotaUsable(normalRateLimit),
++        review: !!accountId && isCodexQuotaUsable(reviewRateLimit),
++        spark: !!accountId && isCodexQuotaUsable(sparkRateLimit),
++      },
+       plan: data.plan_type || data.summary?.plan || "unknown",
+       limitReached: getCodexRateLimitBody(normalRateLimit)?.limit_reached || false,
+       reviewLimitReached: getCodexRateLimitBody(reviewRateLimit)?.limit_reached || false,
+--- a/src/app/api/usage/[connectionId]/route.js
++++ b/src/app/api/usage/[connectionId]/route.js
+@@ -2,6 +2,7 @@
+ import "open-sse/index.js";
+ 
+ import { getProviderConnectionById, updateProviderConnection } from "@/lib/localDb";
++import { buildCodexQuotaRecoveryUpdate } from "open-sse/services/codexQuotaRecovery.js";
+ import { getUsageForProvider } from "open-sse/services/usage.js";
+ import { isUnrecoverableRefreshError } from "open-sse/services/tokenRefresh.js";
+ import { getExecutor } from "open-sse/executors/index.js";
+@@ -197,6 +198,9 @@
+       }
+     }
+ 
++    const recovery = buildCodexQuotaRecoveryUpdate(connection, usage);
++    if (recovery) await updateProviderConnection(connection.id, recovery, connection);
++
+     return Response.json(usage);
+   } catch (error) {
+     const provider = connection?.provider ?? "unknown";
+--- a/src/lib/db/repos/connectionsRepo.js
++++ b/src/lib/db/repos/connectionsRepo.js
+@@ -1,3 +1,4 @@
++import { isDeepStrictEqual } from "node:util";
+ import { v4 as uuidv4 } from "uuid";
+ import { getAdapter } from "../driver.js";
+ import { parseJson, stringifyJson } from "../helpers/jsonCol.js";
+@@ -260,13 +261,15 @@
+ }
+ 
+ // Critical: OAuth refresh token race — atomic merge inside transaction
+-export async function updateProviderConnection(id, data) {
++export async function updateProviderConnection(id, data, expectedConnection = null) {
+   const db = await getAdapter();
+   let result;
+   db.transaction(() => {
+     const row = db.get(`SELECT * FROM providerConnections WHERE id = ?`, [id]);
+     if (!row) { result = null; return; }
+     const existing = rowToConn(row);
++    // A quota fetch must not overwrite newer errors, credentials or settings.
++    if (expectedConnection && !isDeepStrictEqual(existing, expectedConnection)) { result = null; return; }
+     const normalized = resetHealthStateOnActivation(existing, data);
+     const merged = { ...existing, ...normalized, updatedAt: new Date().toISOString() };
+     upsert(db, merged);
+--- a/src/sse/services/auth.js
++++ b/src/sse/services/auth.js
+@@ -1,6 +1,7 @@
+ import { getProviderConnections, validateApiKey, updateProviderConnection, getSettings, getProxyPools } from "@/lib/localDb";
+ import { resolveConnectionProxyConfig, pickProxyPoolId } from "@/lib/network/connectionProxy";
+ import { formatRetryAfter, checkFallbackError, isModelLockActive, buildModelLockUpdate, getEarliestModelLockUntil } from "open-sse/services/accountFallback.js";
++import { buildCodexQuotaLockProof } from "open-sse/services/codexQuotaRecovery.js";
+ import { MAX_RATE_LIMIT_COOLDOWN_MS } from "open-sse/config/errorConfig.js";
+ import { resolveProviderId, FREE_PROVIDERS } from "@/shared/constants/providers.js";
+ import { getAntigravityQuotaCache, getAntigravityModelQuota } from "./antigravityQuota.js";
+@@ -274,12 +275,14 @@
+   const reason = typeof errorText === "string" ? errorText.slice(0, 200) : "Provider error";
+   const lockUpdate = buildModelLockUpdate(githubResetAtMs ? null : model, cooldownMs);
+ 
++  const errorAt = new Date().toISOString();
+   await updateProviderConnection(connectionId, {
+     ...lockUpdate,
++    ...buildCodexQuotaLockProof(conn, model, status, resetsAtMs, lockUpdate, errorAt),
+     testStatus: "unavailable",
+     lastError: reason,
+     errorCode: status,
+-    lastErrorAt: new Date().toISOString(),
++    lastErrorAt: errorAt,
+     backoffLevel: newBackoffLevel ?? backoffLevel
+   });
+ 
+--- /dev/null
++++ b/open-sse/services/codexQuotaRecovery.js
+@@ -0,0 +1,60 @@
++import codex from "../providers/registry/codex.js";
++
++export function getCodexAccountId(data) {
++  const id = data?.workspaceId || data?.chatgptAccountId || data?.accountId;
++  return typeof id === "string" && id ? id : null;
++}
++
++// Unknown/custom and media models have no proven relationship to WHAM windows.
++function quotaFamily(model) {
++  const entry = codex.models.find((candidate) => candidate.id === model);
++  if (!entry || (entry.kind && entry.kind !== "chat")) return null;
++  return entry.quotaFamily || (model.includes("spark") ? "spark" : "normal");
++}
++
++export function buildCodexQuotaLockProof(connection, model, status, resetsAtMs, lockUpdate, errorAt) {
++  if (connection?.provider !== "codex" || !model) return {};
++  const key = `codexQuotaLock_${model}`;
++  const family = quotaFamily(model);
++  const accountId = getCodexAccountId(connection.providerSpecificData);
++  // CodexExecutor emits a precise reset only for a parsed usage_limit_reached
++  // response. Generic 429/auth/server errors do not establish quota provenance.
++  const proved = status === 429 && Number.isFinite(resetsAtMs) && resetsAtMs > Date.now() && family && accountId;
++  return { [key]: proved ? { until: lockUpdate[`modelLock_${model}`], family, accountId, errorAt } : null };
++}
++
++export function isCodexQuotaUsable(snapshot) {
++  const limit = snapshot?.rate_limit || snapshot;
++  if (limit?.allowed !== true || limit?.limit_reached !== false) return false;
++  const windows = [limit.primary_window || limit.primary, limit.secondary_window || limit.secondary].filter((value) => value != null);
++  return windows.length > 0 && windows.every((window) => {
++    const used = window?.used_percent ?? window?.percent_used;
++    return typeof used === "number" && Number.isFinite(used) && used >= 0 && used < 100;
++  });
++}
++
++export function buildCodexQuotaRecoveryUpdate(connection, usage) {
++  if (connection?.provider !== "codex") return null;
++  const accountId = getCodexAccountId(connection.providerSpecificData);
++  if (!accountId || !usage?.quotaAvailability) return null;
++  const patch = {};
++  let clearsLastError = false;
++  for (const [key, proof] of Object.entries(connection)) {
++    if (!key.startsWith("codexQuotaLock_") || !proof || proof.accountId !== accountId) continue;
++    const model = key.slice("codexQuotaLock_".length);
++    const lockKey = `modelLock_${model}`;
++    if (!quotaFamily(model) || quotaFamily(model) !== proof.family) continue;
++    if (!connection[lockKey] || connection[lockKey] !== proof.until || usage.quotaAvailability[proof.family] !== true) continue;
++    patch[lockKey] = null;
++    patch[key] = null;
++    if (proof.errorAt === connection.lastErrorAt) clearsLastError = true;
++  }
++  if (Object.keys(patch).length === 0) return null;
++  const otherLocks = Object.keys(connection).some((key) => key.startsWith("modelLock_") && connection[key] && !Object.hasOwn(patch, key));
++  // Activation clears every model lock in the repository. Only use it when
++  // every remaining lock has been proved recoverable and the last error matches.
++  if (!otherLocks && !connection.rateLimitedUntil && clearsLastError && connection.errorCode === 429 && connection.testStatus === "unavailable") {
++    Object.assign(patch, { testStatus: "active", lastError: null, lastErrorAt: null, errorCode: null, backoffLevel: 0 });
++  }
++  return patch;
++}
+--- /dev/null
++++ b/tests/unit/codex-external-reset.test.js
+@@ -0,0 +1,119 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const mocks = vi.hoisted(() => ({ fetch: vi.fn(), get: vi.fn(), update: vi.fn(), usage: vi.fn(), connections: vi.fn() }));
++vi.mock("open-sse/index.js", () => ({}));
++vi.mock("open-sse/utils/proxyFetch.js", () => ({ proxyAwareFetch: mocks.fetch }));
++vi.mock("@/lib/localDb", () => ({ getProviderConnectionById: mocks.get, updateProviderConnection: mocks.update, getProviderConnections: mocks.connections }));
++vi.mock("open-sse/services/usage.js", () => ({ getUsageForProvider: mocks.usage }));
++vi.mock("open-sse/executors/index.js", () => ({ getExecutor: () => ({ needsRefresh: () => false }) }));
++vi.mock("@/lib/network/connectionProxy", () => ({ resolveConnectionProxyConfig: async () => ({}) }));
++
++const until = "2099-01-01T00:00:00.000Z";
++const errorAt = "2026-11-26T08:00:00.000Z";
++const normalKey = "modelLock_gpt-6-astra";
++const proofKey = "codexQuotaLock_gpt-6-astra";
++const conn = () => ({
++  id: "account-a", provider: "codex", authType: "oauth", accessToken: "token-a",
++  providerSpecificData: { chatgptAccountId: "workspace-a" },
++  testStatus: "unavailable", errorCode: 429, lastErrorAt: errorAt,
++  [normalKey]: until,
++  [proofKey]: { until, family: "normal", accountId: "workspace-a", errorAt },
++});
++const usable = { quotaAvailability: { normal: true, review: false, spark: false } };
++const rawUsable = () => ({ allowed: true, limit_reached: false, primary_window: { used_percent: 1 }, secondary_window: { used_percent: 20 } });
++
++beforeEach(() => { vi.clearAllMocks(); mocks.get.mockResolvedValue(conn()); });
++
++describe("Codex external reset recovery", () => {
++  it("clears the proved quota lock after a fresh account-scoped usage refresh", async () => {
++    mocks.usage.mockResolvedValue(usable);
++    const { GET } = await import("../../src/app/api/usage/[connectionId]/route.js");
++    const response = await GET(new Request("http://localhost/api/usage/account-a"), { params: Promise.resolve({ connectionId: "account-a" }) });
++    expect(response.status).toBe(200);
++    expect(mocks.update).toHaveBeenCalledWith("account-a", expect.objectContaining({ [normalKey]: null, [proofKey]: null, testStatus: "active" }), conn());
++  });
++
++  it.each([
++    ["exhausted quota", { quotaAvailability: { normal: false } }],
++    ["missing windows", {}],
++    ["usage failure", { message: "Usage unavailable (401)" }],
++  ])("retains locks for %s", async (_label, usage) => {
++    mocks.usage.mockResolvedValue(usage);
++    const { GET } = await import("../../src/app/api/usage/[connectionId]/route.js");
++    await GET(new Request("http://localhost/api/usage/account-a"), { params: Promise.resolve({ connectionId: "account-a" }) });
++    expect(mocks.update).not.toHaveBeenCalled();
++  });
++
++  it("persists the quota cause with the actual model lock and invalidates it on a later auth error", async () => {
++    mocks.connections.mockResolvedValue([conn()]);
++    const { markAccountUnavailable } = await import("../../src/sse/services/auth.js");
++    await markAccountUnavailable("account-a", 429, "quota exhausted", "codex", "gpt-6-astra", Date.now() + 60000);
++    const first = mocks.update.mock.calls.at(-1)[1];
++    expect(first[proofKey]).toEqual({ until: first[normalKey], family: "normal", accountId: "workspace-a", errorAt: first.lastErrorAt });
++    await markAccountUnavailable("account-a", 401, "unauthorized", "codex", "gpt-6-astra");
++    expect(mocks.update.mock.calls.at(-1)[1][proofKey]).toBeNull();
++  });
++
++  it("only propagates a precise Codex reset for the structured usage_limit_reached error", async () => {
++    const { CodexExecutor } = await import("../../open-sse/executors/codex.js");
++    const { parseUpstreamError } = await import("../../open-sse/utils/error.js");
++    const resetsAt = Math.floor(Date.now() / 1000) + 3600;
++    for (const type of ["usage_limit_reached", "rate_limit_exceeded", "invalid_token"]) {
++      const parsed = await parseUpstreamError(new Response(JSON.stringify({ error: { type, resets_at: resetsAt, message: "quota" } }), { status: 429 }), new CodexExecutor());
++      expect(parsed.resetsAtMs).toBe(type === "usage_limit_reached" ? resetsAt * 1000 : undefined);
++    }
++  });
++
++  it("records quota provenance only for known Codex chat models with a precise quota reset", async () => {
++    const { buildCodexQuotaLockProof } = await import("../../open-sse/services/codexQuotaRecovery.js");
++    const proof = buildCodexQuotaLockProof(conn(), "gpt-6-astra", 429, Date.now() + 60000, { [normalKey]: until }, errorAt);
++    expect(proof).toEqual({ [proofKey]: conn()[proofKey] });
++    for (const [model, status, reset] of [["gpt-6-astra", 401, null], ["gpt-6-astra", 429, null], ["unknown-model", 429, Date.now() + 60000], ["gpt-image-2.5", 429, Date.now() + 60000]]) {
++      expect(Object.values(buildCodexQuotaLockProof(conn(), model, status, reset, {}, errorAt))).toEqual([null]);
++    }
++  });
++
++  it("preserves unrelated model auth locks and connection settings", async () => {
++    const { buildCodexQuotaRecoveryUpdate } = await import("../../open-sse/services/codexQuotaRecovery.js");
++    const c = { ...conn(), modelLock_other: until, errorCode: 401, lastError: "unauthorized", isActive: false, priority: 5 };
++    expect(buildCodexQuotaRecoveryUpdate(c, usable)).toEqual({ [normalKey]: null, [proofKey]: null });
++  });
++
++  it("preserves an unproved legacy account-wide cooldown", async () => {
++    const { buildCodexQuotaRecoveryUpdate } = await import("../../open-sse/services/codexQuotaRecovery.js");
++    expect(buildCodexQuotaRecoveryUpdate({ ...conn(), rateLimitedUntil: until }, usable)).toEqual({ [normalKey]: null, [proofKey]: null });
++  });
++
++  it.each([
++    ["legacy lock", { [proofKey]: undefined }],
++    ["changed account", { providerSpecificData: { chatgptAccountId: "workspace-b" } }],
++    ["replacement lock", { [normalKey]: "2099-02-01T00:00:00.000Z" }],
++    ["review family", { [proofKey]: { until, family: "review", accountId: "workspace-a", errorAt } }],
++  ])("does not clear %s", async (_label, changes) => {
++    const { buildCodexQuotaRecoveryUpdate } = await import("../../open-sse/services/codexQuotaRecovery.js");
++    expect(buildCodexQuotaRecoveryUpdate({ ...conn(), ...changes }, usable)).toBeNull();
++  });
++
++  it("requires every present provider quota window and explicit allowed/limit flags", async () => {
++    const { getCodexUsage } = await import("../../open-sse/services/usage/codex.js");
++    for (const rate_limit of [
++      rawUsable(), { ...rawUsable(), secondary_window: { used_percent: 100 } },
++      { ...rawUsable(), primary_window: {} }, { ...rawUsable(), allowed: undefined },
++      { ...rawUsable(), limit_reached: undefined }, { ...rawUsable(), allowed: false },
++      { ...rawUsable(), primary_window: { used_percent: "garbage" } },
++      { allowed: true, limit_reached: false },
++    ]) {
++      mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ rate_limit }) });
++      const usage = await getCodexUsage("token-a", null, { chatgptAccountId: "workspace-a" });
++      expect(usage.quotaAvailability.normal).toBe(rate_limit.primary_window?.used_percent === 1 && rate_limit.secondary_window?.used_percent === 20 && rate_limit.allowed === true && rate_limit.limit_reached === false);
++    }
++    expect(mocks.fetch).toHaveBeenLastCalledWith(expect.any(String), expect.objectContaining({ headers: expect.objectContaining({ "ChatGPT-Account-ID": "workspace-a" }) }), null);
++  });
++
++  it("does not use normal quota to clear an independently exhausted review quota", async () => {
++    const { getCodexUsage } = await import("../../open-sse/services/usage/codex.js");
++    mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ rate_limit: rawUsable(), code_review_rate_limit: { ...rawUsable(), limit_reached: true } }) });
++    const usage = await getCodexUsage("token-a", null, { chatgptAccountId: "workspace-a" });
++    expect(usage.quotaAvailability).toEqual({ normal: true, review: false, spark: false });
++  });
++});
+--- /dev/null
++++ b/tests/unit/codex-quota-recovery-race.test.js
+@@ -0,0 +1,49 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++const mocks = vi.hoisted(() => ({ row: null, run: vi.fn(), inTransaction: false }));
++vi.mock("uuid", () => ({ v4: vi.fn() }));
++vi.mock("@/lib/db/driver.js", () => ({
++  getAdapter: async () => ({
++    transaction: (callback) => { mocks.inTransaction = true; try { callback(); } finally { mocks.inTransaction = false; } },
++    get: () => { expect(mocks.inTransaction).toBe(true); return mocks.row; },
++    run: (...args) => { expect(mocks.inTransaction).toBe(true); mocks.run(...args); },
++  }),
++}));
++const base = () => ({
++  id: "account-a", provider: "codex", authType: "oauth", name: "A", email: null,
++  priority: 3, isActive: 1, createdAt: "2026-01-01", updatedAt: "2026-11-26T08:00:00.000Z",
++  data: JSON.stringify({ accessToken: "token-a", providerSpecificData: { chatgptAccountId: "workspace-a" }, modelLock_model: "2099-01-01", testStatus: "unavailable" }),
++});
++function snapshot(row) {
++  return { ...JSON.parse(row.data), id: row.id, provider: row.provider, authType: row.authType, name: row.name, email: row.email, priority: row.priority, isActive: true, createdAt: row.createdAt, updatedAt: row.updatedAt };
++}
++beforeEach(() => { mocks.row = base(); mocks.run.mockClear(); });
++const update = async (...args) => (await import("@/lib/db/repos/connectionsRepo.js")).updateProviderConnection(...args);
++
++describe("quota reconciliation compare-and-update", () => {
++  it("updates an unchanged connection atomically", async () => {
++    const expected = snapshot(mocks.row);
++    const result = await update("account-a", { modelLock_model: null }, expected);
++    expect(result.modelLock_model).toBeNull();
++    expect(result.priority).toBe(3);
++    expect(result.providerSpecificData).toEqual({ chatgptAccountId: "workspace-a" });
++    expect(mocks.run).toHaveBeenCalledOnce();
++  });
++  it.each([
++    ["a new auth failure", { modelLock_model: "2099-02-01", errorCode: 401 }],
++    ["another model lock", { modelLock_other: "2099-01-01" }],
++    ["different credentials", { accessToken: "token-b" }],
++    ["a different account", { providerSpecificData: { chatgptAccountId: "workspace-b" } }],
++  ])("rejects %s arriving during quota fetch even in the same timestamp millisecond", async (_label, newer) => {
++    const expected = snapshot(mocks.row);
++    mocks.row.data = JSON.stringify({ ...JSON.parse(mocks.row.data), ...newer });
++    expect(await update("account-a", { modelLock_model: null, testStatus: "active" }, expected)).toBeNull();
++    expect(mocks.run).not.toHaveBeenCalled();
++  });
++  it("accepts equivalent snapshots independent of property insertion order", async () => {
++    const expected = Object.fromEntries(Object.entries(snapshot(mocks.row)).reverse());
++    expect(await update("account-a", { modelLock_model: null }, expected)).not.toBeNull();
++  });
++  it("preserves existing unguarded callers", async () => {
++    expect(await update("account-a", { priority: undefined, lastError: "error" })).not.toBeNull();
++  });
++});
