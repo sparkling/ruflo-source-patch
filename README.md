@@ -18,18 +18,29 @@ model settings, credentials and native owner guards are preserved. Each project
 must already have its canonical Ruflo owner, as it does for Claude and Codex.
 
 `brain-gemini-transcript` adds the native Gemini JSONL reader to Brain, including
-message updates, rewinds, terminal errors and incomplete tool calls. This is a
+message updates, rewinds, terminal errors and incomplete tool calls. Turn recording
+uses the final native transcript instead of duplicated streaming hook text. This is a
 compatibility fix tracked in [Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554).
 It uses exact source anchors and the existing patch monitor. Retire both adaptations
 when upstream natively supplies the same headless lifecycle and transcript behavior
 and passes the parallel-project, denied-tool and exact memory readback checks.
 
-Two concurrent disposable projects passed distinct instructions, histories, tools,
-same-key/different-value storage, learning observations, turns and session checkpoints
-through real native Ruflo owners. The provider was simulated for that isolation test.
-A separate laptop live Neon/high run through 9router read the exact project value
-written by Codex and the existing shared user lesson. Hetzner activation and live
-qualification are pending. Existing project authors remain halted.
+Release **4.46.201** is activated on the laptop and Hetzner. Two concurrent disposable
+projects passed distinct instructions, histories, tools, same-key/different-value
+storage, learning observations, turns and session checkpoints through real native
+Ruflo owners. Laptop isolation used a simulated provider; Hetzner's parallel runs
+used live Neon/high through the existing 9router account. Separate laptop live
+Neon/high and Carbon/high runs read the exact project value written by Codex;
+Neon also retrieved the existing shared user lesson. Native lifecycle events were
+observed headless; PreCompress is mapped and regression-tested but forced compaction
+was not exercised. Existing project authors remain halted.
+
+All 156 code suites pass. The full test command still reports eight pre-existing
+Markdown findings in historical private reports; changed documentation passes lint.
+All eight Gemini transcript patch files pass installed status on each host. An
+unrelated newly discovered laptop npx protocol copy still fails the existing
+`ruflo-mcp-subscriptions` preflight and remains unchanged; this does not prevent
+the verified Gemini installation or change the active owner bindings.
 
 ```bash
 ruflo-source-patch brain-gemini-transcript install

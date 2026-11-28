@@ -38,4 +38,9 @@ for (const spec of SPECS) {
   assert.equal(reverseSource(patched.next), before);
   assert.ok(patchSource(before + '\n' + spec.edits[0][1]).missing.length, 'ambiguous anchors refuse');
 }
+const selectFinal = SPECS.find(s => s.relative.endsWith('turn-outcome-capture.mjs')).edits[0][2];
+const select = new Function('host', 'message', 'turn', 'MIN_OUTCOME_CHARS', selectFinal + '\nreturn turn.finalText;');
+assert.equal(select('gemini', 'final response repeated suffix', { finalText: 'final response' }, 5), 'final response');
+assert.equal(select('gemini', 'host fallback', { finalText: '' }, 5), 'host fallback');
+assert.equal(select('claude', 'native closing response', { finalText: 'old' }, 5), 'native closing response');
 console.log('brain-gemini-transcript: native event and exact-anchor checks passed');
