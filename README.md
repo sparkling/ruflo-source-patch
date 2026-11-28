@@ -213,12 +213,17 @@ changes cooldown duration. Neither supplies this external-reset request check.
 Both remained open and unmerged at verification.
 
 141 focused tests, the native CLI build, compiled request/route checks and an
-isolated HTTP smoke passed. Native drain and activation completed; laptop and HZ
-health checks passed, and subsequent natural Astra, GPT-6.2 Astra and Claude
+isolated HTTP smoke passed. Activation completed; laptop and HZ health checks
+passed, and subsequent natural Astra, GPT-6.2 Astra and Claude
 requests succeeded. Account identities, settings, runtime aliases, Gemini
 tools/auth, image-complexity corrections and installed dependency bytes are
 preserved. Compiled reset verification uses synthetic quota responses; no reset
 credit was consumed or synthetic prompt sent to a live model.
+The deployment used normal SIGTERM, but a client recorded a stream disconnect
+and brief connection retries: the SQLite adapters call `process.exit(0)` on that
+signal, so Next's graceful-drain handler alone did not prove preservation of
+every in-flight response. Original provider settlement is not asserted; no author
+session was restarted. Future activation must not treat process exit as drain proof.
 Legacy locks without provenance, authentication failures and unknown model/family
 locks remain untouched. New GPT-6.2 quota failures can acquire provenance;
 existing unproved locks are not retroactively relabelled. Retire the downstream
