@@ -118,6 +118,21 @@ original evidence. Its native settings loader resolves 10 main-chat attempts and
 permission settings unchanged. Adoption remains with the project owner; no author
 was restarted and no unknown request was replayed.
 
+**28 November session-summary routing:** Gemini's native `summarizer-default`
+resolves to `gemini-3.1-flash-lite` on the configured API-key route. 9router lacked
+that bare-name alias, so the helper received `model_not_found` despite the same
+model being available through the approved provider. The shared router now maps
+`gemini-3.1-flash-lite` to `ag/gemini-3.1-flash-lite`. The identical synthetic
+request changed from HTTP 404 to 200; laptop and HZ both returned the intended
+model. Existing aliases, author models, native retries and permissions are
+unchanged. This is a deployed configuration correction, not a client source patch.
+
+The historical session report does not establish a remaining shared-session defect;
+that repair is not reopened. The affected original transcript is absent from its
+expected location, and the bounded backup search found no exact native copy.
+Its resume remains unverified: no transcript was reconstructed, no real session
+listing or continuation was run, and no project hold was released.
+
 **27 November MCP subscription correction:** `ruflo-mcp-subscriptions` addresses
 [Ruflo #5145](https://github.com/ruvnet/ruflo/issues/5145). The shared ADR-524
 stdio protocol module advertised `tools.listChanged` to modern clients without
