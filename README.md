@@ -77,8 +77,13 @@ from that aggregate failure. The native command-hook configuration is active on
 both hosts: 27 command bindings on macOS and 25 on HZ, reflecting each host's
 enabled plugins. All other Gemini settings are unchanged. Both hosts have 24/24
 Brain files and 5/5 Ruflo files patched; Gemini has 4/4 bundle files patched on
-macOS and 7/7 on HZ. Release **4.46.202** contains the native installer and these
-patches. All project authors remain halted; installation does not resume them.
+macOS and 7/7 on HZ. Release **4.46.202** is installed: all 385 packaged files
+match the immutable artifact in three global installations, and both stable
+monitor libraries match that release. The obsolete runtime adapters are archived
+and have no configuration references. HZ monitor registration succeeded, but its
+aggregate command returned nonzero for existing legacy Claude swarm-manifest drift;
+that separate update warning remains unresolved. All project authors remain halted;
+installation does not resume them.
 
 ```bash
 # Register the installed native server, preserving project cwd.
