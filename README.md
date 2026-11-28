@@ -114,7 +114,13 @@ when available; native background tasks and subagents retain their own lifecycle
 Check results, stderr and background state instead of treating exit 0 as completion.
 Hooks use documented `hooks.json` files: 1.5.19 rejects hooks in `--settings`.
 No new scheduler or native binary patch was installed. The owning project root
-controls application of recovery to the original sessions, which remain held.
+subsequently interrupted the real legacy client, settled its Python/Chrome task,
+and verified exact original-Carbon cancellation plus a guarded restart. The same
+Carbon history then completed two distinct headless turns with native `SUCCESS`,
+no pending client tools and no automatic-recovery announcement. The shared-profile
+workaround remains: the upstream ownership bug is not fixed, the idle legacy TUI
+produced no durable-cancellation acknowledgment, and old provider outcomes remain
+unknown. Research acceptance and continuation stay with the originating project.
 
 Global user instructions on both hosts now select `agy -p` through 9router for
 Gemini 4+ workers, including Carbon and Neon, following
