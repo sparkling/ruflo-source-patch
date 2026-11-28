@@ -103,6 +103,7 @@ import { rufloChampionAuthorityCommand } from '../lib/ruflo-champion-authority/c
 import { rufloPolicySerializationCommand } from '../lib/ruflo-policy-serialization/commands.mjs';
 import { rufloPolicyLedgerCommand } from '../lib/ruflo-policy-ledger/commands.mjs';
 import { brainManagedCliDiagnosticsCommand } from '../lib/brain-managed-cli-diagnostics/commands.mjs';
+import { brainGeminiTranscriptCommand } from '../lib/brain-gemini-transcript/commands.mjs';
 import { runPluginCommand, installPluginTargets } from '../lib/plugin-command.mjs';
 import { COMPOSE_TARGETS } from '../lib/plugin-compose.mjs';
 import { brainUserLearningRootCommand } from '../lib/brain-user-learning-root/commands.mjs';
@@ -186,6 +187,7 @@ const PLUGIN_PATCH_TARGETS = {
   'ruflo-flywheel-evidence': rufloFlywheelEvidenceCommand,
   'ruflo-champion-authority': rufloChampionAuthorityCommand,
   'brain-managed-cli-diagnostics': brainManagedCliDiagnosticsCommand,
+  'brain-gemini-transcript': brainGeminiTranscriptCommand,
   'brain-user-learning-root': brainUserLearningRootCommand,
   'ruflo-memory-entries-only': action => runPluginCommand('ruflo-memory-entries-only', action),
   'ruflo-memory-owner': action => runPluginCommand('ruflo-memory-owner', action),
@@ -300,6 +302,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('ruflo-policy-serialization')}serialize verified policy state once, preserving all receipts and authorization (#3164)
   ${pad('ruflo-policy-ledger')}durable segmented receipt history; explicit initial migration, complete audit (#3164)
   ${pad('brain-managed-cli-diagnostics')}retain error and signal evidence alongside command output (#386)
+  ${pad('brain-gemini-transcript')}parse native Gemini headless turn evidence without changing memory or permissions (#554)
   ${pad('brain-learning-receipts')}mark capture only after verified readback (#377)
   ${pad('ruflo-memory-entries-only')}withdraw capture adapter; retain retrieve failure reporting (#4666)
   ${pad('ruflo-memory-owner')}route configured clients through authenticated native owners (#4654)

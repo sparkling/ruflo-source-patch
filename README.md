@@ -8,6 +8,43 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**28 November Google headless integration:** independent projects use the official
+Gemini CLI 0.71.1 from their own canonical working directories through the existing
+9router account route. There is no fleet queue or shared working directory.
+`ruflo-gemini run` installs user-level project/user memory and Brain registrations,
+loads `AGENTS.md`, and maps Gemini's seven native lifecycle events to the existing
+installed Ruflo/Brain hook implementations. Existing shared knowledge registrations,
+model settings, credentials and native owner guards are preserved. Each project
+must already have its canonical Ruflo owner, as it does for Claude and Codex.
+
+`brain-gemini-transcript` adds the native Gemini JSONL reader to Brain, including
+message updates, rewinds, terminal errors and incomplete tool calls. This is a
+compatibility fix tracked in [Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554).
+It uses exact source anchors and the existing patch monitor. Retire both adaptations
+when upstream natively supplies the same headless lifecycle and transcript behavior
+and passes the parallel-project, denied-tool and exact memory readback checks.
+
+Two concurrent disposable projects passed distinct instructions, histories, tools,
+same-key/different-value storage, learning observations, turns and session checkpoints
+through real native Ruflo owners. The provider was simulated for that isolation test.
+A separate laptop live Neon/high run through 9router read the exact project value
+written by Codex and the existing shared user lesson. Hetzner activation and live
+qualification are pending. Existing project authors remain halted.
+
+```bash
+ruflo-source-patch brain-gemini-transcript install
+ruflo-source-patch ruflo-gemini run
+cd /absolute/canonical/project
+gemini -m neon-high -p 'Your bounded task' --output-format stream-json
+```
+
+The deployment config supplies explicit `neon-high` and `carbon-high` presets;
+preserve the requested model and effort for other assignments. A fresh invocation
+starts a fresh history; use the native explicit resume option only for an owned
+session. Shared user configuration and user memory do not merge conversations.
+AGY 1.5.19 remains held for new parallel work because of its separately reproduced
+startup-ownership issue. No original AGY history is migrated or replayed.
+
 **27 November MCP subscription correction:** `ruflo-mcp-subscriptions` addresses
 [Ruflo #5145](https://github.com/ruvnet/ruflo/issues/5145). The shared ADR-524
 stdio protocol module advertised `tools.listChanged` to modern clients without
@@ -107,8 +144,8 @@ failure is retained; the separate interruption/cancellation cases used a parsed
 FlashLite verdict with the severe monitor natively skipped. See the
 [upstream evidence and limits](https://github.com/google-antigravity/antigravity-cli/issues/1884#issuecomment-7239402694).
 
-User rules on both hosts now temporarily queue independent top-level AGY processes
-sharing a conversation store until an upstream ownership fix is qualified. Planned
+The earlier temporary queue rule was withdrawn by the owner on 28 November.
+It is not a supported final design or permission to negotiate slots. Planned
 follow-ups reuse the documented [stream-json input channel](https://antigravity.google/docs/cli/headless/)
 when available; native background tasks and subagents retain their own lifecycle.
 Check results, stderr and background state instead of treating exit 0 as completion.
@@ -122,14 +159,13 @@ workaround remains: the upstream ownership bug is not fixed, the idle legacy TUI
 produced no durable-cancellation acknowledgment, and old provider outcomes remain
 unknown. Research acceptance and continuation stay with the originating project.
 
-Global user instructions on both hosts now select `agy -p` through 9router for
-Gemini 4+ workers, including Carbon and Neon, following
+The 26 November user instructions selected `agy -p` through 9router for
+Gemini 4+ workers, including Carbon and Neon. That default is superseded by the
+28 November independent-project requirement and Gemini CLI qualification above.
+See
 [Google's current client guidance](https://github.com/google-gemini/gemini-cli#gemini-cli).
-The rule distinguishes the executing CLI from 9router's Antigravity provider,
-preserves explicit model/effort/account assignments, and retains Gemini CLI for
-explicitly selected enterprise or legacy work. Codex, Claude Code, Gemini CLI
-and AGY receive it through their user instruction files; the conflicting HZ
-direct-OAuth-only rule was replaced. Existing authors were not restarted.
+The executing CLI is separate from 9router's Antigravity provider. Preserve
+explicit model, effort and account assignments. Existing authors were not restarted.
 
 The full AGY test exposed a second 9router 0.5.119 compatibility defect: the
 Gemini adapter did not carry `x-goog-api-key` into the internal authenticated
