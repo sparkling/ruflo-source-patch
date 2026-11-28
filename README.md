@@ -103,6 +103,21 @@ presets. A fresh invocation starts a fresh history; resume only an explicitly ow
 native Gemini session. AGY 1.5.19 remains held for new parallel work because of its
 separate startup-ownership issue; no AGY history is migrated or replayed.
 
+**28 November retry policy correction:** use Gemini CLI's native retry defaults.
+The proposed one-attempt patch was never implemented or deployed; its optional
+feature request, [Gemini #30515](https://github.com/google-gemini/gemini-cli/issues/30515),
+is withdrawn and closed as not planned. `general.maxAttempts` governs main chat,
+so different internal budgets do not establish a broken global retry contract.
+Laptop and HZ user settings already omit retry overrides. Shared client rules now
+explicitly allow native model-generation and read-only retries while preserving
+reconciliation of writes or external actions with unknown outcomes.
+
+Oxigraph's staged configuration has a new native-defaults variant, preserving the
+original evidence. Its native settings loader resolves 10 main-chat attempts and
+`retryFetchErrors: true`, with all 55 model mappings and protected MCP, hook and
+permission settings unchanged. Adoption remains with the project owner; no author
+was restarted and no unknown request was replayed.
+
 **27 November MCP subscription correction:** `ruflo-mcp-subscriptions` addresses
 [Ruflo #5145](https://github.com/ruvnet/ruflo/issues/5145). The shared ADR-524
 stdio protocol module advertised `tools.listChanged` to modern clients without
