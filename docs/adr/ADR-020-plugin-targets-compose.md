@@ -2,6 +2,13 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-29. Ruflo #954 recurrence adds a no-response branch for
+unhandled notifications in all three native stdio dispatchers. Existing handlers
+and request errors, including falsy IDs, remain intact. Native Gemini's root-change
+listener reproduces the error against pristine published bytes; isolated protocol
+tests qualify the correction without author or memory calls. The separate #5145
+target accepts exact published 3.80.12 bytes after executable validation of upstream
+PR #5146, while preserving older-version corrections and unknown-source refusal.
 **Updated**: 2026-11-29. Gemini retention (#27270/#28643) uses the same installed-source
 composition: preserve unclassified session files and delete only independently
 selected candidates. Native retention settings, owner/session state and resumption

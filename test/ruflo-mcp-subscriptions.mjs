@@ -17,6 +17,13 @@ assert.equal(patch.reverse(changed.next), source);
 assert.equal(patch.patchSource(changed.next).next, changed.next);
 const load = text => import('data:text/javascript;base64,' + Buffer.from(text).toString('base64'));
 const before = await load(source), after = await load(changed.next);
+const nativeSource = fs.readFileSync(new URL('./fixtures/mcp-subscriptions/native-3.80.12.js', import.meta.url), 'utf8');
+const native = await load(nativeSource);
+assert(patch.nativeSatisfied(nativeSource));
+assert.equal(patch.patchSource(nativeSource).next, nativeSource);
+assert.deepEqual(patch.patchSource(nativeSource).missing, []);
+assert.equal(patch.reverse(nativeSource), nativeSource);
+assert(!patch.nativeSatisfied(nativeSource.replace('delete copy.listChanged;', '')));
 const identity = { name: 'fixture', version: '3.80.8' };
 const caps = Object.freeze({ tools: Object.freeze({ listChanged: true, fixture: 'retained' }), resources: Object.freeze({}) });
 const request = (method, params = {}) => ({ jsonrpc: '2.0', id: 'bounded-regression', method, params });
@@ -50,6 +57,20 @@ for (const modernFlag of [false, true]) {
     before.finalizeResponse(response, 'tools/list', context, identity));
 }
 assert.equal(caps.tools.listChanged, true, 'legacy shared capability object remains untouched');
+const nativeCaps = Object.freeze({ tools: Object.freeze({ listChanged: true, other: 1 }),
+  resources: Object.freeze({ listChanged: true }), prompts: Object.freeze({ listChanged: true }), logging: true });
+for (const params of [{}, modern]) {
+  const result = native.protocolPreflight(request('server/discover', params), nativeCaps, identity);
+  assert.deepEqual(result.response.result.capabilities, { tools: { other: 1 }, resources: {}, prompts: {}, logging: true });
+}
+assert.equal(nativeCaps.tools.listChanged, true);
+for (const protocolVersion of [...after.LEGACY_PROTOCOL_VERSIONS, 'unknown']) {
+  assert.deepEqual(native.protocolPreflight(request('initialize', { protocolVersion }), nativeCaps, identity),
+    before.protocolPreflight(request('initialize', { protocolVersion }), nativeCaps, identity));
+}
+for (const call of [request('tools/list', modern), request('tools/list', { _meta: { [after.META_PROTOCOL_VERSION]: 'unknown' } })]) {
+  assert.deepEqual(native.protocolPreflight(call, nativeCaps, identity), before.protocolPreflight(call, nativeCaps, identity));
+}
 for (const mutant of [source + '\n', source + source, source.replace('capabilities,\n', 'capabilities: {},\n'),
   changed.next.replace('delete capabilities.tools.listChanged;', ''), changed.next.replace(patch.MARKER, patch.MARKER + ' changed')]) {
   assert(patch.patchSource(mutant).missing.length);
@@ -73,6 +94,14 @@ try {
   assert.equal(compose.applyComposed([patch.NAME]).patched, 0);
   assert.equal(compose.reconcile([], [patch.NAME]).errors, 0);
   assert.equal(fs.readFileSync(file, 'utf8'), source);
+  fs.writeFileSync(file, nativeSource);
+  assert(!fs.existsSync(file + '.rsp-backup'), 'prior uninstall removed its own backup');
+  assert(patch.preflight([file]).ok);
+  const nativeApply = compose.applyComposed([patch.NAME]);
+  assert.equal(nativeApply.errors, 0); assert.equal(nativeApply.incomplete, 0);
+  assert.equal(fs.readFileSync(file, 'utf8'), nativeSource);
+  assert.equal(compose.reconcile([], [patch.NAME]).errors, 0);
+  assert.equal(fs.readFileSync(file, 'utf8'), nativeSource);
   fs.appendFileSync(path.join(root, 'bin/mcp-server.js'), '// subscriptions/listen now implemented upstream');
   assert(!patch.preflight([file]).ok, 'new subscription implementation requires upstream retirement review');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

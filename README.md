@@ -8,6 +8,41 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**29 November MCP notification correction:** `ruflo-mcp-notifications` addresses
+the recurrence of [Ruflo #954](https://github.com/ruvnet/ruflo/issues/954).
+All three native stdio dispatchers return a method-not-found error for an unhandled
+notification. Because a notification has no request ID, Gemini rejects that reply
+as a response for an unknown ID. The patch returns no response from the unhandled
+branch when `message.id === undefined`; unsupported requests still receive their
+original error, including request IDs `0`, `""` and `null`. Existing handlers,
+root/store authority and permissions are unchanged. Ruflo does not maintain a
+client-root cache that needs updating in these dispatchers.
+
+Integrity-verified published Ruflo 3.80.7, 3.80.8 and 3.80.12 contain the same
+faulty dispatch branches. Native Gemini 0.71.1's workspace-change listener
+reproduces the exact error against pristine source and passes against the
+candidate on macOS and HZ. The test uses real native client/protocol code with inert memory and
+policy dependencies in disposable directories; it makes no model or managed-store
+calls. Legacy and modern dispatch, exact restoration, drift refusal and falsy
+request IDs are covered. Retire this patch only after pristine upstream dispatch
+passes these checks. Release **4.46.205** contains the correction; installed
+activation is pending. Original authors stay held. The full run passes 160 of 161
+code suites, retaining the previously reproduced `monitor-internals` failure on
+an incomplete legacy Brain fixture and eight historical Markdown findings. Both
+focused protocol suites and all changed documentation pass.
+
+The separate subscription fix is now published in Ruflo 3.80.12 via
+[PR #5146](https://github.com/ruvnet/ruflo/pull/5146). Its native modern capability
+projection and unchanged legacy initialization pass executable checks. The
+`ruflo-mcp-subscriptions` target accepts those exact qualified native bytes without
+rewriting them, while retaining its correction for older packages. Unknown
+revisions still require qualification. This resolves the previously reported npx
+protocol preflight gap once the updated target is installed.
+
+```bash
+npx github:sparkling/ruflo-source-patch ruflo-mcp-notifications install
+```
+
 **28 November native Gemini headless integration:** independent projects use the
 installed official Gemini CLI 0.71.1 from their canonical project directories,
 through the existing approved 9router route. There is no fleet queue, shared
@@ -71,8 +106,9 @@ failures at the lower default request limit remain recorded and are not relabell
 
 All 158 code suites pass; the latest changed tests also pass independently. The full
 command retains eight pre-existing Markdown findings in historical private reports.
-An unrelated npx protocol copy on each host still fails `ruflo-mcp-subscriptions`
-preflight and remains unchanged. Target-specific installation must be distinguished
+At that release, an unrelated npx protocol copy on each host failed
+`ruflo-mcp-subscriptions` preflight and remained unchanged; see the 29 November
+native qualification above. Target-specific installation must be distinguished
 from that aggregate failure. The native command-hook configuration is active on
 both hosts: 27 command bindings on macOS and 25 on HZ, reflecting each host's
 enabled plugins. All other Gemini settings are unchanged. Both hosts have 24/24
@@ -3870,6 +3906,7 @@ They preserve the native store and policy owners. Actions: `install` · `uninsta
 | **`ruflo-aidefence-schema`** | Advertises the native scan limit of 10,000 UTF-16 code units while retaining the exact validator, detector and original input. | [#4886](https://github.com/ruvnet/ruflo/issues/4886) |
 | **`ruflo-tier-value-schema`** | Advertises the native hierarchical-store nonempty/10,000 UTF-16-unit value contract and corrects the misleading empty-value message; preserves storage and supersedes behavior. | [#4892](https://github.com/ruvnet/ruflo/issues/4892) |
 | **`ruflo-mcp-subscriptions`** | Omits unsupported modern tools.listChanged advertisement from qualified ADR-524 discovery; preserves legacy initialization and all owner guards. Unknown protocol or caller revisions require qualification before application or retirement. | [#5145](https://github.com/ruvnet/ruflo/issues/5145) |
+| **`ruflo-mcp-notifications`** | Suppresses responses only for unhandled notifications without an ID in all three native stdio dispatchers; preserves unsupported-request errors and existing handlers. | [#954](https://github.com/ruvnet/ruflo/issues/954) |
 | **`ruflo-hook-id-schema`** | Advertises native task/agent/parent identifier constraints on older source; accepts the behaviorally qualified 3.75.0 native schemas unchanged. | [#4887](https://github.com/ruvnet/ruflo/issues/4887) |
 | **`ruflo-atomic-write`** | Drains short writes before publication on older source; accepts the qualified 3.75.0 native loop unchanged, preserving failure cleanup and sibling safety guards. | [#4888](https://github.com/ruvnet/ruflo/issues/4888) |
 | **`ruflo-worktree-memory`** | Prepares external memory-package bindings through the native resolver before invoking the unchanged signed AutoMemory helper. Exact generated hook forms migrate during native init upgrade; custom commands remain intact. `ruflo hooks auto-memory-hook --action prepare --scope project` prepares and verifies without importing memory, so managed launchers can require success before starting an author. User helpers remain pinned to HOME and data roots remain separate. Retire on proven equivalent native startup, migration and failure behavior. | [#4851](https://github.com/ruvnet/ruflo/issues/4851) |
