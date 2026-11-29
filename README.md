@@ -133,6 +133,26 @@ expected location, and the bounded backup search found no exact native copy.
 Its resume remains unverified: no transcript was reconstructed, no real session
 listing or continuation was run, and no project hold was released.
 
+**29 November headless MCP diagnostics:** `gemini-mcp-diagnostics` addresses
+[Gemini #30517](https://github.com/google-gemini/gemini-cli/issues/30517).
+The native manager attaches an Error, but headless feedback renders only the
+generic message; startup diagnostics can instead suggest the interactive
+`/mcp list` command. Headless feedback now includes the underlying message through
+Gemini's existing secret sanitizer. Interactive output, disconnection handling,
+tool results, permissions and retry defaults remain native. Distinct error messages
+remain visible and identical messages remain deduplicated. Retire the patch when
+pristine upstream bytes pass the same headless and interactive regressions.
+The candidate has passed focused tests and native transport-error checks; rollout
+and affected-session verification are in progress.
+
+The AI Strategy handoff's separate `read_file` refusal came from `.gitignore`
+excluding `.local`. A project `.geminiignore` now admits only that exact handoff
+through Gemini's supported filtering rules. Native Carbon read it successfully;
+the original file and unrelated private exclusions are unchanged. Four controlled
+Carbon reads succeeded without reproducing the earlier generic Ruflo notification.
+Its historical cause remains unknown. A separate Clearcut telemetry HTTP 400 is
+not a failed MCP read or proof that the transport defect recurred.
+
 **27 November MCP subscription correction:** `ruflo-mcp-subscriptions` addresses
 [Ruflo #5145](https://github.com/ruvnet/ruflo/issues/5145). The shared ADR-524
 stdio protocol module advertised `tools.listChanged` to modern clients without
