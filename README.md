@@ -41,8 +41,12 @@ corrupt-store preservation and owner/policy dispatch remain in force. No direct
 production JSON edit, replacement swarm, client restart or agent action is part
 of installation.
 
-Source activation is pending exact installed composition. The intended loaded
-owner must advertise the new tool before the original root uses it. Prefer that
+Release 4.46.213 is installed on eight qualified modules per host: eight modern
+modules on macOS, and seven modern plus one prevention-only legacy module on
+Linux. Exact package/pristine/inverse and installed-function fixture checks pass;
+the next scheduled monitor ticks retained all sixteen module hashes. The intended
+loaded owner must still advertise the new tool before the original root uses it.
+Loaded-owner activation and original-record recovery remain pending. Prefer that
 native MCP tool; the existing native `mcp exec` surface can invoke it only after
 fresh CLI-help qualification and normal owner forwarding. Installation alone does
 not refresh a loaded owner or recover existing records. Retire this target when
