@@ -8,6 +8,51 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**29 November Brain 5.4.1 reconciliation (4.46.207):** all 49 physical claimant
+groups pass forward composition, exact pristine reversal, provenance and syntax.
+The native decision-envelope, Codex input-reader and bounded shell-policy fixes
+are accepted without their old overlays
+([#515](https://github.com/stuinfla/ruvnet-brain/issues/515),
+[#525](https://github.com/stuinfla/ruvnet-brain/issues/525),
+[#526](https://github.com/stuinfla/ruvnet-brain/issues/526)). Native restore failure
+classification and its 16-second SessionStart envelope are also preserved.
+Remaining capture ownership, readback diagnostics, reconciliation, recall reuse
+and status profiles now compose with the published native implementations. The
+transcript patch's inverse now selects one complete owned file profile, preventing
+an unrelated native `path` import from being removed during composition.
+
+The upstream audit reconciles 698 issues/PRs across 60 repositories: 511 relevant
+records, 187 explicit exclusions and all 100 pre-existing patch targets. The new
+generation-lifetime target is separately mapped to #554. All discussion
+pages completed. Historical private references were corrected in place. A closed
+issue or a fix on upstream main is kept distinct from a tested released replacement;
+the audit does not claim every historical report was reproduced anew.
+
+`brain-gemini-generations` extends
+[Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554) using Brain's existing
+`.in_use` PID/incarnation leases. Gemini's native HookRegistry leases enabled Brain
+hook generations after native trust processing. The native collector retains
+currently configured generations and uncertain live consumers, preserving legacy
+roots without creating new lease directories. Actual native HookRegistry/pruner
+fixtures cover live generation changes, process exit, stale and foreign leases,
+changed configuration and exact restoration; independent review passes. This is
+not a replacement runtime or a queue. The final process-census/unlink race is not
+transactionally eliminated; hooks added or enabled against a new generation after
+initialization are outside the tested scope. Old processes acquire no retroactive
+lease and therefore remain a conservative retention case.
+
+All 162 code suites pass, including the repaired monitor fixture; all 352 packaged
+ESM modules pass syntax checking. The full test command retains eight pre-existing
+Markdown findings in historical reports. Both changed documentation files pass.
+
+This release qualifies the code update; Brain activation and fresh Gemini lifecycle
+verification are separate rollout checks. The latest GitHub release lacks the
+canonical KB zip asset expected by the native refresh resolver, while npm still
+publishes 5.0.0. The exact failure and positive control are reported in
+[Brain #77](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
+The native code-only host synchronization route does not repair corpus freshness;
+no corpus mirror, cache deletion or replacement updater is introduced.
+
 **29 November Ruflo 3.80.12 qualification:** the published package passes all 110
 pristine patch-claim checks and the 73-file composed installation is idempotent.
 The native root resolver's additional backend diagnostics are accepted by exact
@@ -22,8 +67,11 @@ the focused regressions, and altered dependencies remain refused.
 Fifteen native dependency checks, native memory write/exact-read/reopen and the
 actual AgentDB RVF persistence/reopen path pass in disposable qualification stores.
 Existing Ruflo/ADR plugin compositions match all 126 laptop and 124 HZ physical
-files inspected. Release **4.46.206** carries this compatibility change; live
-package replacement and client activation are separate checks and are pending.
+files inspected. Release **4.46.206** carries this compatibility change. The ten
+laptop and nineteen HZ native memory owners were refreshed sequentially after
+readiness checks. All 48 loaded Codex MCP connections now report 3.80.12 (13 laptop,
+35 HZ); current project identity and separate user-memory exact readback pass.
+Additional project-local and npx package copies are qualified independently.
 The latest-client audit has updated Claude Code to 2.1.332 on both hosts, and the
 older HZ Codex/Gemini copies to 0.172.0/0.71.1. Main Codex and Gemini installations
 already matched those versions. Existing loaded author sessions are not restarted.
@@ -102,7 +150,7 @@ The native-installation gap is tracked in
 preserves Claude trigger alternatives as one literal string; the installer splits
 simple trigger alternatives into Gemini's exact native entries
 ([Gemini #30514](https://github.com/google-gemini/gemini-cli/issues/30514)).
-Three named source patches address the verified native interoperability defects:
+Named source patches address the verified native interoperability defects:
 
 - `brain-gemini-transcript` teaches Brain its native Gemini event and JSONL formats,
   uses the actual final transcript, excludes failed/denied writes from completed
@@ -117,6 +165,9 @@ Three named source patches address the verified native interoperability defects:
   immediately before summarization. Small turns no longer trigger repeated false
   compression checkpoints; actual manual and automatic paths retain the hook
   ([Gemini #18083](https://github.com/google-gemini/gemini-cli/issues/18083)).
+- `brain-gemini-generations` adds native generation leases and conservative
+  collection for initialized enabled Gemini hooks; see the scope and limits above
+  ([Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554)).
 
 All patches use exact source anchors, backups, reversal and monitor reapplication.
 Retire each when pristine upstream bytes pass the corresponding native regression;

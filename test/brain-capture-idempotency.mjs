@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { HANDOFF_HELPER, HANDOFF_EDITS, LEGACY_HANDOFF_EDITS } from '../lib/brain-capture-idempotency/handoff.mjs';
-import { NATIVE_PAIR_EDITS } from '../lib/brain-capture-idempotency/native-pair.mjs';
+import { NATIVE_PAIR_EDITS, NATIVE_PAIR_HELPER } from '../lib/brain-capture-idempotency/native-pair.mjs';
 import { EDITS, patchSource, reverseSource, isPatched } from '../lib/brain-capture-idempotency/patcher.mjs';
 import { patchSource as diagnose, reverseSource as undiagnose, isPatched as diagnosed } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource, COMPOSE_TARGETS } from '../lib/plugin-compose.mjs';
@@ -27,6 +27,13 @@ const release162 = [...NATIVE_PAIR_EDITS, ...LEGACY_HANDOFF_EDITS].reduce((sourc
 assert.equal(patchSource(release162).next, patched.next, 'exact two-slot release migration');
 assert.equal(reverseSource(release162), native, 'two-slot release remains reversible');
 const composed = diagnose(patched.next).next;
+const modernEntry = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json',import.meta.url))).sources['scripts/turn-outcome-capture.mjs'];
+assert.equal(hash(modernEntry.source),modernEntry.sha256);
+const modernBefore=diagnose(modernEntry.source).next, modern=patchSource(modernBefore);
+assert.deepEqual(modern.missing,[]);assert(isPatched(modern.next));
+assert.equal(reverseSource(modern.next),modernBefore);
+assert.equal(patchSource(modern.next).next,modern.next);
+assert(!isPatched(modern.next.replace("if (turn.actions.length) parts.push", "if (false) parts.push")));
 assert.equal(composed, patchSource(diagnose(native).next).next);
 assert(diagnosed(composed) && isPatched(composed), 'each owner still recognizes exact composition');
 assert.equal(undiagnose(reverseSource(composed)), native);
@@ -68,6 +75,9 @@ const atFirst = '2026-11-02T10:00:00.000Z', atRetry = '2026-11-02T11:00:00.000Z'
 const outcome = 'The synthetic native turn concluded that exact committed data should retain its original capture time. '
   + 'All output fields must match the existing constructor, and a failed read remains unverified. '.repeat(2);
 function harness(source) {
+  // The modern patch places shared helpers at the native child-driver boundary;
+  // this VM already injects those exact helpers once above the selected bodies.
+  source = source.replace(NATIVE_PAIR_HELPER + HANDOFF_HELPER, '');
   const project = path.join(sandbox, 'project-' + sequence++), home = path.join(project, 'brain');
   fs.mkdirSync(home, { recursive: true });
   const db = path.join(project, 'inert-memory.db'), values = new Map(), failures = [], calls = [];
@@ -125,7 +135,7 @@ try {
   assert.equal(oldRetry.receipt.error, 'duplicate turn key holds different content');
   assert.notEqual(oldRetry.value, old.values.get(oldRetry.key));
 
-  for (const source of [patched.next, composed]) {
+  for (const source of [patched.next, composed, modern.next]) {
     const h = harness(source); h.unavailable = true;
     const first = h.capture(); assert.equal(first.recorded, false);
     const committed = h.values.get(first.key); h.unavailable = false;
@@ -140,6 +150,12 @@ try {
     assert(!receiptText.includes(outcome), 'receipts expose value identity, not another durable payload');
     assert.equal(h.capture({ at: atRetry }).skipped, 'same turn outcome already queued or verified');
     assert.equal(h.calls.length, 3, 'native dedup continues after exact existing-record proof');
+    const equal = harness(source); equal.unavailable = true; equal.capture(); equal.unavailable = false;
+    assert.equal(equal.capture().alreadyRecorded,true,'same-time reconciliation retains original committed identity');
+    for(const terminal of [{error:Error('terminal failure')},{signal:'SIGTERM'}]) {
+      const refused=harness(source);refused.terminal=terminal;
+      assert.equal(refused.capture().recorded,false,'stdout plus terminal failure cannot prove persistence');
+    }
   }
 
   const fresh = harness(composed), first = fresh.capture();

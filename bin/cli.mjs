@@ -190,6 +190,7 @@ const PLUGIN_PATCH_TARGETS = {
   'ruflo-champion-authority': rufloChampionAuthorityCommand,
   'brain-managed-cli-diagnostics': brainManagedCliDiagnosticsCommand,
   'brain-gemini-transcript': brainGeminiTranscriptCommand,
+  'brain-gemini-generations': action => runPluginCommand('brain-gemini-generations', action),
   'ruflo-gemini-outcomes': action => runPluginCommand('ruflo-gemini-outcomes', action),
   'gemini-precompress': action => runPluginCommand('gemini-precompress', action),
   'gemini-mcp-diagnostics': action => runPluginCommand('gemini-mcp-diagnostics', action),
@@ -310,6 +311,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('ruflo-policy-ledger')}durable segmented receipt history; explicit initial migration, complete audit (#3164)
   ${pad('brain-managed-cli-diagnostics')}retain error and signal evidence alongside command output (#386)
   ${pad('brain-gemini-transcript')}parse native Gemini headless turn evidence without changing memory or permissions (#554)
+  ${pad('brain-gemini-generations')}retain cached Gemini hook generations through native host leases (#554/#153)
   ${pad('ruflo-gemini-outcomes')}preserve native Gemini tool failure outcomes in Ruflo (#4127)
   ${pad('gemini-precompress')}emit Gemini checkpoint events only before summarization (gemini-cli#18083)
   ${pad('gemini-mcp-diagnostics')} retain sanitized headless MCP error details (gemini-cli#30517)

@@ -15,6 +15,21 @@ INPUT="\${INPUT:0:${cap}}"
 printf '%s' "$INPUT"`;
 const run = (source, input, env = process.env) => spawnSync('/bin/bash', ['-c', source],
   { input, env, encoding: 'utf8', timeout: 5000, maxBuffer: 2 ** 22 });
+const published = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-policy-input/native-5.4.1.json', import.meta.url), 'utf8'));
+for (const [file, fragment] of Object.entries(published)) {
+  const cap = file === 'hijack-ruvnet.sh' ? 32768 : 65536;
+  const source = fragment + '\nprintf \'%s\' "$INPUT"';
+  assert.deepEqual(patchSource(source), { next: source, applied: [], missing: [] });
+  assert(isPatched(source));
+  assert.equal(reverseSource(source), source, 'native bounded reader is not downgraded');
+  assert(patchSource(source.replace(' * 4)', ' * 40)')).missing.length);
+  for (const input of ['', 'a\nb\nc', 'x'.repeat(cap + 5000),
+    ...['é', '漢', '🙂'].flatMap(c => [0, 1, 2, 3].map(n => 'x'.repeat(n) + c.repeat(cap + 10)))]) {
+    const result = run(source, input), expected = run(reader(cap), input);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, expected.stdout, `published native input prefix: ${file}`);
+  }
+}
 for (const cap of [32768, 65536]) {
   const source = reader(cap), patched = patchSource(source);
   assert.deepEqual(patched.missing, []);
@@ -53,6 +68,9 @@ assert.equal((await openPipe(reader(65536))).early, null, 'mutation: old loop wa
 const bounded = await openPipe(patchSource(reader(65536)).next);
 assert(bounded.early, 'counted reader completes while pipe remains open');
 assert.equal(bounded.result.output, 'x'.repeat(65536));
+for (const fragment of Object.values(published))
+  assert((await openPipe(fragment + '\nprintf \'%s\' "$INPUT"')).early,
+    'published reader finishes after its bound while the pipe remains open');
 
 // Exercise the actual installed consent guard as an inert subprocess. The guard
 // only inspects an event; no tool dispatcher or application write is involved.

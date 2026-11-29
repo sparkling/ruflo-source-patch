@@ -2,6 +2,14 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-29. Release 4.46.207 composes the existing capture/recall
+contracts with published Brain 5.4.1, accepts qualified native input replacements,
+and confines transcript inversion to a complete owned file profile. Gemini's native
+HookRegistry and Brain's native pruner share existing PID/incarnation leases for
+enabled hooks at initialization (#554); legacy and unclassified consumers remain
+retained. Whole-chain restoration, behavioral fixtures and independent lifetime
+review precede activation. Post-initialization hook changes and the final native
+census/unlink race remain explicit limits, not a universal lifetime guarantee.
 **Updated**: 2026-11-29. Release 4.46.206 qualifies the exact Ruflo 3.80.12
 memory-root dependency after its diagnostics-only extension, preserving the native
 resolver and executable proof. Generated helper root declarations use a separately

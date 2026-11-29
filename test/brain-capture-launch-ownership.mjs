@@ -12,10 +12,18 @@ import { undoTiming } from '../lib/brain-capture-launch/diagnostics.mjs';
 import { undoWait } from '../lib/brain-capture-launch/backpressure.mjs';
 import { patchSource as diagnose, reverseSource as undiagnose } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource } from '../lib/plugin-compose.mjs';
+const modern = process.argv.includes('--native-541');
 const native = fs.readFileSync(new URL('./fixtures/brain-learning-receipts/native-4.7.28.mjs', import.meta.url), 'utf8');
-const current = patch.patchSource(native); assert.deepEqual(current.missing, []);
+const published = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url))).sources['scripts/learn-capture.mjs'];
+assert.equal(crypto.createHash('sha256').update(published.source).digest('hex'),published.sha256);
+const candidate = modern ? diagnose(published.source).next : native;
+const current = patch.patchSource(candidate); assert.deepEqual(current.missing, []);
+assert(patch.isPatched(current.next));
+assert.equal(patch.reverseSource(current.next),candidate);
+assert.equal(patch.patchSource(current.next).next,current.next);
 const v519 = legacy.PREVIOUS_EDITS.reduce((s, [, from, to]) => s.replace(from, () => to), native);
 const v521 = legacy.patchSource(native).next;
+if (!modern) {
 for (const source of [native, v519, v521]) {
   assert.equal(patch.patchSource(source).next, current.next);
   assert.equal(patch.reverseSource(source), native);
@@ -34,6 +42,7 @@ for (const [, from, to] of patch.OWNERSHIP_EDITS) {
   assert(!patch.isPatched(changed)); assert(patch.patchSource(changed).missing.length);
   assert.equal(patch.reverseSource(changed), changed);
 }
+}
 assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: current.next }).status, 0);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-capture-ownership-'));
 const keyOf = ({ session = '', tool, action }) => 'workflow-' + crypto.createHash('sha256').update(JSON.stringify([String(session), tool, action])).digest('hex');
@@ -43,7 +52,7 @@ let seq = 0;
 function harness({ source = current.next, launch, write } = {}) {
   const home = path.join(root, String(seq++)), failures = [], launched = [];
   let enabled = true, writes = 0, distills = 0, last;
-  const ctx = vm.createContext({ fs, os, path, Date, process, randomUUID: crypto.randomUUID,
+  const ctx = vm.createContext({ fs, os, path, Date, process, crypto, randomUUID: crypto.randomUUID,
     learningContext: () => ({ enabled }), resolveRuflo: () => '/inert/ruflo', observationKey: keyOf,
     recordLearningObservation: (...args) => { writes++; return write?.(...args); },
     distillObservations: () => { distills++; }, recordHookFailure: row => failures.push(row),
@@ -198,3 +207,7 @@ try {
   assert(cleanup.failures.filter(r => r.error === 'capture admission cleanup unavailable').length === 2, 'both cleanup failures remain visible after actual write');
   console.log('Capture ownership: native/historical composition, live/dead/unknown gate, token handoff, consent, failure cleanup, two authorized slots and native persistence boundaries PASS');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }
+if (!modern) {
+  const result=spawnSync(process.execPath,[new URL(import.meta.url).pathname,'--native-541'],{encoding:'utf8',timeout:20000});
+  assert.equal(result.status,0,result.stderr || result.stdout);
+}

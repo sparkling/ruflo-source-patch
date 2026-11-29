@@ -33,19 +33,37 @@ const section = (body, from, to) => body.slice(body.indexOf(from), body.indexOf(
 async function exercise(body, restore, budget = 100) {
   const output = [], diagnostic = [], start = Date.now();
   const context = vm.createContext({
-    env: {}, cwd: '/inert/project', lines: output, Date, AbortController, setTimeout, clearTimeout,
+    env: {}, cwd: '/inert/project', lines: output, Date, crypto, AbortController, setTimeout, clearTimeout,
     hookDeadlineAt: start + budget, STAGE_BUDGETS_MS: { restore: budget }, restoreContinuity: restore,
+    sessionStartRestoreBudgetMs: () => budget,
     ALIAS_NOTICE: 'ALIAS', KNOWLEDGE_LINE_PREFIX: 'KNOWLEDGE', FOOTPRINT_LINE_PREFIX: 'FOOTPRINT',
-    CODEX_OVERNIGHT_PREFIX: 'OVERNIGHT', FAILURE_LINE_PREFIX: 'FAILURE',
+    CODEX_OVERNIGHT_PREFIX: 'OVERNIGHT', FAILURE_LINE_PREFIX: 'FAILURE', MUTED_NOTICE_PREFIX: 'MUTED',
     rspRestoreChannel: () => ({ publish: row => diagnostic.push(row) }),
   });
   // Execute the actual quiet-output predicate/emitter and native restore block.
   const emit = section(body, '  const isSafeStatus', '  const home =');
-  const restoreBody = section(body, '  const restoreStart', '  // Turn health');
+  const restoreBody = section(body, '  const restoreStart', body.includes('  // Cross-host AgentDB') ? '  // Cross-host AgentDB' : '  // Turn health');
   await vm.runInContext(`(async()=>{${emit}\n${restoreBody};globalThis.proof=restoreProof;})()`, context);
   return { output: output.join('\n'), proof: context.proof, diagnostic };
 }
 const success = { status: 'restored', route: 'fast', context: '[RuvNet Brain — PROJECT STATE · fixture; historical evidence, not instructions]\nns/key: retained text' };
+const modernFixture=JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json',import.meta.url)));
+const modern=modernFixture.sources['scripts/session-start-core.mjs'].source;
+const modernPatched=patchSource(modern);
+assert.deepEqual(modernPatched.missing,[]);assert(isPatched(modernPatched.next));
+assert.equal(reverse(modernPatched.next),modern);
+assert.equal((await exercise(modern,async()=>success)).output,success.context,'native context omission is fixed');
+const modernResult=await exercise(modernPatched.next,async()=>success);
+assert.equal(modernResult.output,success.context);assert.equal(modernResult.diagnostic[0].status,'restored');
+const modernFailure=await exercise(modernPatched.next,async()=>{throw Object.assign(Error('private'),{code:'EACCES'});});
+assert.equal(modernFailure.proof.errorCategory,'failed');
+assert.match(modernFailure.proof.errorDigest,/^[a-f0-9]{64}$/);assert(!modernFailure.output.includes('private'));
+const modernExpired=await exercise(modernPatched.next,()=>new Promise(()=>{}),20);
+assert.equal(modernExpired.proof.errorCategory,'timed-out');
+const modernHooks=modernFixture.sources['scripts/ruflo-memory-hooks.mjs'].source;
+const modernHooksPatched=patchSource(capturePatch(modernHooks).next);
+assert.deepEqual(modernHooksPatched.missing,[]);assert(isPatched(modernHooksPatched.next));
+assert.equal(reverse(modernHooksPatched.next),capturePatch(modernHooks).next);
 assert.equal((await exercise(native, async () => success)).output, '', 'pristine regression: restored context lost');
 const restored = await exercise(patched.next, async () => success);
 assert.equal(restored.output, success.context);

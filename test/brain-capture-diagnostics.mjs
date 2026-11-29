@@ -10,6 +10,7 @@ import { INLINE_SNAPSHOT_SHA256, NATIVE_SNAPSHOT_SHA256, NATIVE_LEARNING_CALL, I
   prepareNativeLearningRoute, preservedRoutePath } from '../lib/brain-capture-diagnostics/native-route.mjs';
 import { writeIfChanged, restoreFromBackup } from '../lib/pristine.mjs';
 import { CHECKPOINT_HELPER } from '../lib/brain-capture-diagnostics/checkpoint.mjs';
+import { verifyNativeCaptureDiagnostics } from './brain-capture-diagnostics-native.mjs';
 
 const fixture = name => {
   const reused = {
@@ -490,5 +491,6 @@ try {
   assert.equal(turn.project, a.project); assert.equal(turn.session, a.session);
   assert.equal(turn.store, hash('/origin/memory.db')); assert.equal(turn.expectedKey, hash('expected-turn'));
   assert(!JSON.stringify(rows(home)).includes('/origin/'));
+  verifyNativeCaptureDiagnostics({digest,context,section,sandbox,rows,a,b});
   console.log('Brain#518: exact native PostToolUse restoration, preserved recovery/race refusal, actual detached route, scoped repeats, native stderr privacy, bounded ledger and unchanged shedding PASS');
 } finally { fs.rmSync(sandbox, { recursive: true, force: true }); }

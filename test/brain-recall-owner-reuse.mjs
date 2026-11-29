@@ -8,8 +8,13 @@ import dc from 'node:diagnostics_channel';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-const modernReader = process.argv.includes('--lf-reader');
+const nativeReader=process.argv.includes('--native-reader');
+const modernReader = process.argv.includes('--lf-reader') || nativeReader;
 const fixture = JSON.parse(fs.readFileSync(new URL(`./fixtures/brain-recall-native-${modernReader ? '5.0.0' : '4.7.28'}.json`, import.meta.url), 'utf8'));
+if(nativeReader) {
+  const entry=JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json',import.meta.url))).sources['scripts/agentdb-recall-reader.mjs'];
+  fixture.sources['agentdb-recall-reader.mjs']={...entry,installedSource:entry.source,installedSha256:entry.sha256};
+}
 const learningNative = fs.readFileSync(new URL('./fixtures/brain-user-learning-root/learning-store-native-4.7.21.mjs', import.meta.url), 'utf8');
 const nativeSource = file => path.basename(file) === 'learning-store.mjs' ? learningNative : fixture.sources[path.basename(file)].source;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -39,10 +44,12 @@ for (const [name, entry] of Object.entries(fixture.sources)) {
       edits: originalSpec.edits.map(([id, from, to]) => [id,
         from.replace('readline.createInterface({ input: process.stdin })', 'lfLineReader(process.stdin)'),
         to.replace('readline.createInterface({ input: process.stdin })', 'lfLineReader(process.stdin)')]) } : originalSpec;
-    const released = spec.edits.filter(([id]) => !['presence-only-option', 'presence-only-limit', 'turn-presence-only'].includes(id))
-      .reduce((text, [, from, to]) => text.replace(from, () => to), source);
-    assert.equal(patchSource(released).next, result.next, 'exact4.46.120 composition migrates');
-    assert.equal(reverseSource(patchSource(released).next), source, 'migration reverses to the same native source');
+    if (!nativeReader || name !== 'agentdb-recall-reader.mjs') {
+      const released = spec.edits.filter(([id]) => !['presence-only-option', 'presence-only-limit', 'turn-presence-only'].includes(id))
+        .reduce((text, [, from, to]) => text.replace(from, () => to), source);
+      assert.equal(patchSource(released).next, result.next, 'exact4.46.120 composition migrates');
+      assert.equal(reverseSource(patchSource(released).next), source, 'migration reverses to the same native source');
+    } else assert.equal(reverseSource(source), source, 'native EOF drain is never mistaken for an older owned edit');
     assert(patchSource(source.replace(spec.edits[0][1], 'changed upstream')).missing.length);
     assert(patchSource(source + '\n' + spec.edits[0][1]).missing.length);
     assert(patchSource(result.next.replace(PATCH_MARKER, PATCH_MARKER + '-changed')).missing.length);

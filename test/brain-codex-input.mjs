@@ -9,6 +9,11 @@ import { nativeOwnershipSatisfied } from '../lib/brain-wrapper-ownership/native.
 
 const native = fs.readFileSync(new URL('./fixtures/brain-codex-input/native-4.7.28.mjs', import.meta.url), 'utf8');
 const patched = patchSource(native);
+const currentNative = fs.readFileSync(new URL('./fixtures/brain-codex-input/native-5.4.1.mjs', import.meta.url), 'utf8');
+assert.deepEqual(patchSource(currentNative), { next: currentNative, applied: [], missing: [] });
+assert(isPatched(currentNative));
+assert.equal(reverseSource(currentNative), currentNative, 'native reader is never downgraded');
+assert(patchSource(currentNative.replace('250)', '251)')).missing.length);
 assert.deepEqual(patched.missing, []);
 assert(isPatched(patched.next));
 assert.equal(reverseSource(patched.next), native);
@@ -62,6 +67,10 @@ try {
   const limited = await run(patched.next, oversized, oversized.length);
   assert.equal(limited.length, 1024 * 1024, 'native input cap retained');
   assert.throws(() => JSON.parse(limited));
+  for (const [bytes, size, hold] of [[large, 4096, true], [unicode, 4097, true],
+    [partial, 4096, true], [invalid, 4096, false]])
+    assert.deepEqual(await run(currentNative, bytes, size, hold), bytes, 'published native reader contract');
+  assert.equal((await run(currentNative, oversized, oversized.length)).length, 1024 * 1024);
   // No stream events: exercise the unchanged polling fallback without a live pipe.
   const pollSource = readerSource(patched.next)
     + '\nconst b = await readHookInput(); globalThis.result = b.toString();';

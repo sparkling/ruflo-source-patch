@@ -23,6 +23,20 @@ process.env.RSP_RUVNET_BRAIN_MARKETPLACE = path.join(sandbox, 'marketplace');
 const patcher = await import('../lib/brain-adr-envelope/patcher.mjs');
 const { NAME, SPECS, patchSource, reverseSource, isPatched } = patcher;
 const nativeGate = SPECS[1].edits.map(([from]) => from).join('\n');
+const fixedShim = SPECS[0].edits[0][0].replace('65536', '1048576');
+const fixedGate = `export const TRANSPORT_CAP_BYTES = 1048576;
+import { normalizePayloadText, readStdinBounded } from './hook-input.mjs';
+  const payload = normalizePayloadText(await readPayload());
+async function readPayload() {
+  return (await readStdinBounded({ maxBytes: TRANSPORT_CAP_BYTES })).toString('utf8');
+}`;
+for (const source of [fixedShim, fixedGate]) {
+  assert.deepEqual(patchSource(source), { next: source, applied: [], missing: [] });
+  assert(isPatched(source));
+  assert.equal(reverseSource(source), source, 'published complete envelope remains native');
+  assert(patchSource(source.replaceAll('1048576', '65535')).missing.length);
+  assert(patchSource(source + '\n' + source).missing.length);
+}
 for (const spec of SPECS) {
   const source = spec.edits.map(([from]) => from).join('\n');
   const patched = patchSource(source);

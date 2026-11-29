@@ -73,6 +73,15 @@ for (const spec of SPECS) {
   assert.equal(reverseSource(patched.next), before);
   assert.ok(patchSource(before + '\n' + spec.edits[0][1]).missing.length, 'ambiguous anchors refuse');
 }
+const nativeImports = "import fs from 'node:fs';\nimport path from 'node:path';\n";
+assert.equal(reverseSource(nativeImports), nativeImports, 'unowned native imports remain unchanged');
+for (const relative of ['scripts/hook-shim.mjs', 'scripts/continuation-gate.mjs']) {
+  const spec = SPECS.find(s => s.relative === relative);
+  const before = nativeImports + spec.edits.map(([, from]) => from).join('\n');
+  const patched = patchSource(before);
+  assert.deepEqual(patched.missing, []);
+  assert.equal(reverseSource(patched.next), before, relative + ' inverse preserves native path import');
+}
 const selectFinal = SPECS.find(s => s.relative.endsWith('turn-outcome-capture.mjs')).edits[0][2];
 const select = new Function('host', 'message', 'turn', 'MIN_OUTCOME_CHARS', selectFinal + '\nreturn turn.finalText;');
 assert.equal(select('gemini', 'final response repeated suffix', { finalText: 'final response' }, 5), 'final response');
@@ -110,7 +119,10 @@ const grounding = SPECS.find(s => s.relative === 'scripts/grounding-turn-gate.mj
 const old = grounding.edits.map(([id, from, next]) => id === 'gemini-stop-refusal' ? from : next).join('\n');
 assert.deepEqual(patchSource(old).applied, ['gemini-stop-refusal'], 'upgrade exact v201 bytes');
 assert.equal(isPatched(patchSource(old).next), true);
+assert.equal(reverseSource(old), grounding.edits.map(([, from]) => from).join('\n'), 'known v201 profile restores native bytes');
 assert.ok(patchSource(old.replace("import { nativeTurnLines }", "import { unknownReader }")).missing.length);
+const unknownProfile = old.replace("import { nativeTurnLines }", "import { unknownReader }");
+assert.equal(reverseSource(unknownProfile), unknownProfile, 'unknown partial ownership is not destructively reversed');
 // Execute the installed native consumer against denied, pending and completed writes.
 const brainHome = path.join(os.homedir(), '.cache/ruvnet-brain');
 if (fs.existsSync(path.join(brainHome, 'active.json'))) {

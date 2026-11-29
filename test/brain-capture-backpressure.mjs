@@ -14,7 +14,9 @@ import { patchSource as diagnose } from '../lib/brain-capture-diagnostics/patche
 import { composeSource } from '../lib/plugin-compose.mjs';
 
 const self = fileURLToPath(import.meta.url);
-const native = fs.readFileSync(new URL('./fixtures/brain-learning-receipts/native-4.7.28.mjs', import.meta.url), 'utf8');
+const modern=process.env.RSP_TEST_BRAIN_NATIVE_541==='1';
+const native = modern ? JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json',import.meta.url))).sources['scripts/learn-capture.mjs'].source
+  : fs.readFileSync(new URL('./fixtures/brain-learning-receipts/native-4.7.28.mjs', import.meta.url), 'utf8');
 const candidate = patchSource(native); assert.deepEqual(candidate.missing, []);
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 const keyOf = ({ session = '', tool, action }) => 'workflow-' + sha(JSON.stringify([String(session), tool, action]));
@@ -24,7 +26,7 @@ function sandbox(cfg) {
   const env = { ...process.env, RUFLO_SOURCE_PATCH_HOME: cfg.home, RUVNET_BRAIN_HOME: cfg.home };
   const failures = [];
   const record = value => fs.appendFileSync(path.join(cfg.home, 'events.jsonl'), JSON.stringify(value) + '\n', { mode: 0o600 });
-  const ctx = vm.createContext({ fs, os, path, Date, process: { ...process, env, uptime: () => process.uptime() - started },
+  const ctx = vm.createContext({ fs, os, path, Date, crypto, process: { ...process, env, uptime: () => process.uptime() - started },
     randomUUID: crypto.randomUUID, captureTimingHash: crypto.createHash, observationKey: keyOf,
     learningContext: () => ({ enabled: !fs.existsSync(path.join(cfg.home, 'disabled')), scope: 'project', projectDir: cfg.home, home: cfg.home }),
     resolveRuflo: () => '/inert/ruflo', distillObservations() { throw Error('unexpected distillation'); },
@@ -100,6 +102,7 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
     return { h, release() { for (const row of held) h.ctx.releaseObserveSlot(row.slot, process.pid, row.token, dir); } };
   }
   try {
+    if(!modern) {
     const released = undoWait(undoSteps(undoFailureRetention(candidate.next)));
     assert.equal(sha(diagnose(released).next), '9eda5dd3e151e85e871641fba254856cf161a0ef45e46baa5b910f971c7dd863');
     assert.equal(historicalPatchSource(native, released).next, released);
@@ -107,6 +110,8 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
     assert.equal(reverseSource(candidate.next), native); assert.equal(reverseSource(released), native);
     assert.equal(composeSource(diagnose(released).next, ['brain-capture-launch', 'brain-capture-diagnostics']), diagnose(candidate.next).next);
     assert.equal(patchSource(diagnose(native).next).next, diagnose(candidate.next).next);
+    }
+    assert(isPatched(candidate.next));assert.equal(reverseSource(candidate.next),native);
     assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: candidate.next }).status, 0);
     for (const [, , to] of WAIT_EDITS) {
       const changed = candidate.next.replace(to, '// unknown edit'); assert.notEqual(changed, candidate.next);

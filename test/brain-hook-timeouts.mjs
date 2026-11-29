@@ -14,6 +14,19 @@ const nativeBudget=fs.readFileSync(new URL('./fixtures/brain-session-start-budge
 const budgetPatch=patchSource(nativeBudget);assert.deepEqual(budgetPatch.missing,[]);
 assert.equal(reverseSource(budgetPatch.next),nativeBudget);
 const manifests={};
+const published=JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json',import.meta.url))).sources;
+const modernBudget=published['scripts/session-start-budget.mjs'].source;
+assert(isPatched(modernBudget));assert.equal(patchSource(modernBudget).next,modernBudget);
+assert.equal(reverseSource(modernBudget),modernBudget);
+for(const name of ['hooks.json','codex-hooks.json']) {
+  const source=name==='codex-hooks.json'?captureBudget(published['hooks/'+name].source).next:published['hooks/'+name].source;
+  const fixed=patchSource(source);assert.deepEqual(fixed.missing,[]);assert(isPatched(fixed.next));
+  assert.equal(reverseSource(fixed.next),source);assert.equal(patchSource(fixed.next).next,fixed.next);
+  const before=JSON.parse(source),after=JSON.parse(fixed.next);
+  assert.deepEqual(after.hooks.SessionStart,before.hooks.SessionStart,'keep native 16-second SessionStart');
+  const snapshot=after.hooks.Stop.flatMap(group=>group.hooks||[]).filter(row=>/session-snapshot Stop(?: \|\| true)?$/.test(row.command));
+  assert.equal(snapshot.length,1);assert.equal(snapshot[0].timeout,40,'remaining capture mitigation retained');
+}
 for(const codex of [true,false]) {
   const command=(id,ms)=>codex?cmd(id,ms):`node "\${CLAUDE_PLUGIN_ROOT}/scripts/hook-shim.mjs" ${id} || true`;
   let source=JSON.stringify({description:'Native fixture',hooks:{

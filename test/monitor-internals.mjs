@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 //
 // So: set the sandbox FIRST, derive REPO from this file's own location, and load every lib module with
 // a dynamic import AFTERWARDS.
-const SB = process.argv[2];
+const SB = fs.realpathSync(process.argv[2]);
 const HOME = path.join(SB, 'home');
 const STATE = path.join(HOME, '.ruflo-source-patch');
 process.env.RUFLO_SOURCE_PATCH_HOME = HOME;      // <- BEFORE any lib/ module is loaded
@@ -357,6 +357,11 @@ const viOrphanCache = path.join(HOME, '.claude', 'plugins', 'cache', 'ruvnet-bra
 const viManifest = path.join(HOME, '.claude', 'plugins', 'installed_plugins.json');
 const writeVI = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
 const writeManifest = (installPath) => {
+  // A registered Brain shell has an identity and an executable hook surface.
+  // Keep this legacy retirement fixture complete for discovery by sibling targets.
+  fs.mkdirSync(path.join(installPath, '.claude-plugin'), { recursive: true });
+  fs.writeFileSync(path.join(installPath, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '3.3.0' }));
+  writeVI(path.join(installPath, 'scripts', 'hook-shim.mjs'), 'const r = { stdout: "" };\n  if (r.stdout?.length) { process.stdout.write(r.stdout); }\n');
   fs.mkdirSync(path.dirname(viManifest), { recursive: true });
   fs.writeFileSync(viManifest, JSON.stringify({ plugins: { 'ruvnet-brain@ruvnet-brain': [{ installPath }] } }));
 };

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NATIVE } from '../lib/brain-turn-status/native.mjs';
+import { NATIVE_541 } from '../lib/brain-turn-status/native-541.mjs';
 
 const sandbox = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-turn-status-')));
 process.env.RUFLO_SOURCE_PATCH_HOME = sandbox;
@@ -74,6 +75,42 @@ ${result.next}
   assert.match(invoke([],{'receipts.jsonl':[JSON.stringify(row('big',now,{padding:'x'.repeat(530000)}))]}).line,/exceeds bounded coverage/);
   const failure={at:new Date(now-10000).toISOString(),hook:'turn-capture',store:store.slice(0,16),session:'r6-session-hash',expectedKey:digest('r6').slice(0,16),error:'capacity exhausted before dispatch'};
   const ledger={'hook-failures.jsonl':[JSON.stringify(failure)]};
+  // The published 5.4.1 reader already preserves rotations/integrity. Keep it and
+  // exercise only the remaining warning/key-settlement defect in its real body.
+  const modern = patch.patchSource(NATIVE_541);
+  assert.deepEqual(modern.missing, []);
+  assert(patch.isPatched(modern.next));
+  assert.equal(patch.reverse(modern.next), NATIVE_541);
+  assert.equal(patch.patchSource(modern.next).next, modern.next);
+  assert(patch.patchSource(NATIVE_541 + NATIVE_541).missing.length);
+  assert(patch.patchSource(NATIVE_541.replace('const byKey = new Map()', 'const byKey = changed()')).missing.length);
+  const boundedReader = `
+const RECEIPTS_READ_BYTES=512*1024;
+const isLivePending=r=>turnAttemptPending(r);
+const readBoundedReceipts=file=>{
+  let malformedCount=0;
+  const rows=[path.basename(file)+'.1',path.basename(file)].flatMap((name,fileOrder)=>
+    (input[name]||[]).flatMap((line,lineOrder)=>{try{const row=JSON.parse(line);if(!row||typeof row!=='object'||Array.isArray(row))throw Error();return[{row,fileOrder,lineOrder}];}catch{malformedCount++;return[];}}));
+  return{rows,malformedCount,unreadable:!!input.unreadable,oversized:!!input.oversized};
+};`;
+  fs.writeFileSync(path.join(sandbox,'modern-runtime.mjs'),fixture.replace(result.next,boundedReader+'\n'+modern.next));
+  fs.writeFileSync(path.join(sandbox,'native-modern-runtime.mjs'),fixture.replace(result.next,boundedReader+'\n'+NATIVE_541));
+  const modernRuntime=await import(pathToFileURL(path.join(sandbox,'modern-runtime.mjs')));
+  const nativeModern=await import(pathToFileURL(path.join(sandbox,'native-modern-runtime.mjs')));
+  const modernInvoke=(rows,extra={},implementation=modernRuntime)=>{
+    implementation.configure({now,'receipts.jsonl':rows.map(JSON.stringify),...extra});
+    return implementation.turnRecordingStatus({home:'/fixture',env:{},now});
+  };
+  assert.equal(modernInvoke([pending]).state,'warn');
+  assert.equal(modernInvoke([pending],{},nativeModern).state,'unknown','published pending is hidden by the warn-only consumer');
+  assert.equal(modernInvoke([row('other',now)],ledger, nativeModern).state,'ok','published unrelated success masks the historical failure');
+  assert.match(modernInvoke([row('other',now)],ledger).line,/Project historical recording failure/);
+  assert.equal(modernInvoke([row('r6',now)],ledger).state,'ok');
+  assert.equal(modernInvoke([row('other',now)],{'hook-failures.jsonl':[JSON.stringify({...failure,key:'r6',expectedKey:undefined})]}).state,'warn');
+  assert.equal(modernInvoke([row('r6',now)],{'hook-failures.jsonl':[JSON.stringify({...failure,key:'r6',expectedKey:undefined})]}).state,'ok');
+  assert.equal(modernInvoke([row('other',now)],{unreadable:true}).state,'warn');
+  assert.equal(modernInvoke([row('other',now)],{oversized:true}).state,'warn');
+  assert.equal(modernInvoke([row('other',now)],{'hook-failures.jsonl':['null']}).state,'warn');
   status=invoke([row('other',now)],ledger);
   assert.match(status.line,/Project historical recording failure/);
   assert.match(status.line,/r6-session-hash/);
