@@ -118,6 +118,17 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
 
 ## Rules
 
+- Owner correction, 29 November 2026: use official Gemini, Antigravity, Claude
+  and Codex clients through their supported interfaces. Do not rewrite or patch
+  their vendor-owned toolsets, model selection, compression, retries, permissions,
+  session handling or lifecycle machinery, and do not build custom adapters that
+  replace those responsibilities. Fix model routing in 9router using verified,
+  explicit provider mappings; never conceal a model substitution behind an alias.
+  An upgrade or repair request does not authorize client-source modifications.
+  Inventory and disclose existing client patches and adapters; never describe a
+  modified client as stock. This restriction overrides broader patch authorization
+  for these clients. Ruflo/Brain plugin repairs remain a separate scope and must
+  use the clients' supported integration points.
 - Do what has been asked; nothing more, nothing less
 - Report every actual MCP, memory and hook error, including recovered incidents,
   under the owner's reporting rule. Reporting requires triage; it does not assign

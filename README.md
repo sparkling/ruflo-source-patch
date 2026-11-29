@@ -8,6 +8,16 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**29 November owner restriction:** official Gemini, Antigravity, Claude and Codex
+clients must retain their vendor-owned behavior. No new client-source patches or
+custom replacements for their tools, sessions, compression, retries or lifecycle
+are authorized. Use supported configuration and integrations; repair model routes
+in 9router without hiding model substitutions. This supersedes earlier broad
+repair authorization. The installed Gemini audit found four existing source
+changes: session retention, MCP diagnostics, PreCompress timing and Brain generation
+leases. They remain explicitly modified clients pending safe reconciliation;
+the Carbon compression-model override was never activated and is withdrawn.
+
 **29 November Brain 5.4.1 reconciliation (4.46.207):** all 49 physical claimant
 groups pass forward composition, exact pristine reversal, provenance and syntax.
 The native decision-envelope, Codex input-reader and bounded shell-policy fixes
