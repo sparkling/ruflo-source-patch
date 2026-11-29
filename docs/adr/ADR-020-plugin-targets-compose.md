@@ -2,7 +2,15 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-11-29. Release 4.46.212 adds Brain's native Antigravity hook
+**Updated**: 2026-11-29. Release 4.46.213 composes one native swarm module
+for PID-less lifetime preservation and explicit original-ID TTL recovery (#5194).
+The native store, corruption preservation, atomic save, lock and owner/policy
+dispatch remain shared. No author, heartbeat or new CLI runner is introduced.
+The existing lock is not a global CAS; original-owner mutation custody and
+loaded-tool qualification precede recovery. Pristine restoration reverses only
+this named contribution. Source activation and record recovery remain separate.
+
+Release 4.46.212 adds Brain's native Antigravity hook
 input and the existing shim's startup/write-gate JSON boundaries (#563).
 Exact anchors compose after the Gemini parser contribution; either target's
 inverse preserves its sibling. Canonical project cwd comes from native input,

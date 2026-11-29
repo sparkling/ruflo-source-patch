@@ -191,6 +191,7 @@ const PLUGIN_PATCH_TARGETS = {
   'brain-managed-cli-diagnostics': brainManagedCliDiagnosticsCommand,
   'brain-gemini-transcript': brainGeminiTranscriptCommand,
   'brain-antigravity-hook-contract': action => runPluginCommand('brain-antigravity-hook-contract', action),
+  'ruflo-swarm-lifetime': action => runPluginCommand('ruflo-swarm-lifetime', action),
   'brain-gemini-generations': action => runPluginCommand('brain-gemini-generations', action),
   'brain-plugin-lease-identity': action => runPluginCommand('brain-plugin-lease-identity', action),
   'ruflo-gemini-outcomes': action => runPluginCommand('ruflo-gemini-outcomes', action),
@@ -302,6 +303,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('ruflo-aidefence-schema')} advertise the native scan input limit without changing detection (#4886)
   ${pad('ruflo-hook-id-schema')} advertise native post-task identifier restrictions (#4887)
   ${pad('ruflo-mcp-subscriptions')} truthful modern MCP notification advertisement (#5145)
+  ${pad('ruflo-swarm-lifetime')} PID-less lifetimes; modern recovery, legacy prevention only (#5194)
   ${pad('ruflo-mcp-notifications')} do not reply to unhandled JSON-RPC notifications (#954)
   ${pad('ruflo-tier-value-schema')} advertise the native tier value limit (#4892)
   ${pad('ruflo-atomic-write')} complete native atomic writes before publication (#4888)

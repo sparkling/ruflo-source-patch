@@ -8,6 +8,48 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**29 November swarm lifetime repair (4.46.213):**
+`ruflo-swarm-lifetime` removes the false 24-hour expiry of intentionally PID-less
+swarm records ([Ruflo #5194](https://github.com/ruvnet/ruflo/issues/5194)). A read
+keeps an untracked lifetime unchanged; the native tracked-PID cleanup and explicit
+shutdown behavior remain intact. No heartbeat process or author orchestration is
+added.
+
+```bash
+npx github:sparkling/ruflo-source-patch ruflo-swarm-lifetime install
+```
+
+Qualified modern native swarm modules advertise `swarm_recover` for an original
+ID whose record has exactly the legacy PID-less TTL termination. The exact
+3.71.4 profile receives prevention only: its native reader treats failures as an
+empty store, so it receives no recovery tool or replacement storage code.
+On recovery-capable modules, `dryRun` defaults to `true` and previews eligibility
+without orphan reconciliation. Apply requires `dryRun: false`,
+`expectedUpdatedAt` and `expectedRecordSha256` from that exact preview. It refuses
+PID-bearing records, explicit stops, running/missing/malformed IDs, stale previews,
+unknown arguments and an existing `ttlRecovery` field. Agents, tasks, configuration,
+unknown fields and other records are preserved. The recovery receipt retains the
+old reason/time and digest; the obsolete current reason is cleared so a subsequent
+explicit shutdown cannot be revived by this repair. A failed write/readback reports
+an unknown outcome and must not be retried automatically.
+
+This is a narrow native administrative repair, not a general resume. The existing
+lock is not used by every native writer: the original coordinator must settle
+competing ledger mutations before applying recovery. The operation checks and
+saves synchronously, then verifies the complete native store readback. Existing
+corrupt-store preservation and owner/policy dispatch remain in force. No direct
+production JSON edit, replacement swarm, client restart or agent action is part
+of installation.
+
+Source activation is pending exact installed composition. The intended loaded
+owner must advertise the new tool before the original root uses it. Prefer that
+native MCP tool; the existing native `mcp exec` surface can invoke it only after
+fresh CLI-help qualification and normal owner forwarding. Installation alone does
+not refresh a loaded owner or recover existing records. Retire this target when
+upstream preserves PID-less lifetime behavior and owners have settled the required
+old-record recoveries, or an equivalent supported upstream recovery exists. A
+matching interface name is not required; no automatic fleet scan is introduced.
+
 **29 November native Antigravity hooks (4.46.212):**
 `brain-antigravity-hook-contract` repairs Brain's misclassification of native AGY
 payloads as Grok ([#563](https://github.com/stuinfla/ruvnet-brain/issues/563)).
@@ -4115,6 +4157,7 @@ They preserve the native store and policy owners. Actions: `install` · `uninsta
 | **`ruflo-aidefence-schema`** | Advertises the native scan limit of 10,000 UTF-16 code units while retaining the exact validator, detector and original input. | [#4886](https://github.com/ruvnet/ruflo/issues/4886) |
 | **`ruflo-tier-value-schema`** | Advertises the native hierarchical-store nonempty/10,000 UTF-16-unit value contract and corrects the misleading empty-value message; preserves storage and supersedes behavior. | [#4892](https://github.com/ruvnet/ruflo/issues/4892) |
 | **`ruflo-mcp-subscriptions`** | Omits unsupported modern tools.listChanged advertisement from qualified ADR-524 discovery; preserves legacy initialization and all owner guards. Unknown protocol or caller revisions require qualification before application or retirement. | [#5145](https://github.com/ruvnet/ruflo/issues/5145) |
+| **`ruflo-swarm-lifetime`** | Preserve intentionally PID-less swarm lifetimes; guarded native preview/apply recovers only exact legacy TTL-terminated IDs while retaining agents/tasks/configuration. Loaded-owner activation and original-root recovery are separate | [#5194](https://github.com/ruvnet/ruflo/issues/5194) |
 | **`ruflo-mcp-notifications`** | Suppresses responses only for unhandled notifications without an ID in all three native stdio dispatchers; preserves unsupported-request errors and existing handlers. | [#954](https://github.com/ruvnet/ruflo/issues/954) |
 | **`ruflo-hook-id-schema`** | Advertises native task/agent/parent identifier constraints on older source; accepts the behaviorally qualified 3.75.0 native schemas unchanged. | [#4887](https://github.com/ruvnet/ruflo/issues/4887) |
 | **`ruflo-atomic-write`** | Drains short writes before publication on older source; accepts the qualified 3.75.0 native loop unchanged, preserving failure cleanup and sibling safety guards. | [#4888](https://github.com/ruvnet/ruflo/issues/4888) |
