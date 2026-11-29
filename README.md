@@ -8,6 +8,60 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**29 November native retirement (4.46.209):** the exact twenty candidates from
+the complete 101-target review now have installed-source retirement checks. A
+candidate retires only when every discovered physical claimant passes its native
+boundary and dependency proof and carries no target-owned edit. Unknown or older
+patched copies retain compatibility. Retirement preserves source and backup bytes
+and uses the existing terminal retirement record; it neither migrates policy data
+nor removes a historical segmented-ledger reader.
+
+Fresh qualification permits sixteen retirements on macOS and eight on HZ. The
+table records qualification, not completed installation or activation. HZ has
+Claude Brain 5.5.0, Codex/runtime 5.0.0 and a restart-required native convergence
+verdict. An older CLI 3.71.4 claimant and a Brain 4.3.8-dev installer remain in its
+inventory. No version is removed or manually upgraded to obtain retirement.
+
+| Candidate | macOS | HZ | Upstream |
+|---|---|---|---|
+| `init` | Qualified | Retained: older claimant | [#2640](https://github.com/ruvnet/ruflo/issues/2640) |
+| `ruflo-sqlite-owner` | Qualified | Qualified | [#3693](https://github.com/ruvnet/ruflo/issues/3693) |
+| `brain-release-lockstep` | Qualified | Retained: older claimant | [#77](https://github.com/stuinfla/ruvnet-brain/issues/77) |
+| `ruflo-pii-policy` | Qualified | Qualified | [#4861](https://github.com/ruvnet/ruflo/issues/4861) |
+| `ruflo-aidefence-config` | Qualified | Retained: older claimant | [#4785](https://github.com/ruvnet/ruflo/issues/4785) |
+| `ruflo-aidefence-schema` | Qualified | Retained: older claimant | [#4886](https://github.com/ruvnet/ruflo/issues/4886) |
+| `ruflo-hook-id-schema` | Qualified | Retained: older claimant | [#4887](https://github.com/ruvnet/ruflo/issues/4887) |
+| `ruflo-mcp-subscriptions` | Retained: older claimant | Qualified | [#5145](https://github.com/ruvnet/ruflo/issues/5145) |
+| `ruflo-tier-value-schema` | Qualified | Retained: older claimant | [#4892](https://github.com/ruvnet/ruflo/issues/4892) |
+| `ruflo-atomic-write` | Qualified | Retained: older claimant | [#4888](https://github.com/ruvnet/ruflo/issues/4888) |
+| `ruflo-selective-learning` | Qualified | Qualified | [#4693](https://github.com/ruvnet/ruflo/issues/4693) |
+| `ruflo-controller-inventory` | Qualified | Retained: older claimant | [#4707](https://github.com/ruvnet/ruflo/issues/4707) |
+| `ruflo-policy-serialization` | Qualified | Qualified | [#3164](https://github.com/ruvnet/ruflo/issues/3164) |
+| `ruflo-policy-ledger` | Qualified | Qualified | [#3164](https://github.com/ruvnet/ruflo/issues/3164) |
+| `brain-recall-runtime` | Qualified | Qualified | [#514](https://github.com/stuinfla/ruvnet-brain/issues/514) |
+| `brain-adr-envelope` | Retained: older claimant | Retained: older claimant | [#515](https://github.com/stuinfla/ruvnet-brain/issues/515) |
+| `brain-policy-input` | Retained: older claimant | Retained: older claimant | [#526](https://github.com/stuinfla/ruvnet-brain/issues/526) |
+| `brain-learning-native-owner` | Qualified | Qualified | [#4666](https://github.com/ruvnet/ruflo/issues/4666) |
+| `brain-codex-input` | Retained: older claimant | Retained: older claimant | [#525](https://github.com/stuinfla/ruvnet-brain/issues/525) |
+| `ruflo-context-guidance` | Qualified | Retained: older claimant | [#4691](https://github.com/ruvnet/ruflo/issues/4691) |
+
+The native SQLite proof executes the published shared resolver with inert modern
+and legacy dependency owners. Native init keeps bounded skill materialization
+and both opt-outs. Existing behavioral suites cover schema limits, partial writes,
+inventory contracts, learning refusal, policy history and Brain input boundaries.
+The new regression covers mixed-version refusal, source drift, symlinks, retained
+backups/co-owners and idempotent terminal retirement. Native guidance and selected
+learning now return the retirement framework's synchronous `superseded` verdict.
+
+Validation covers 164 code suites across the full run and affected reruns. The
+full run caught one obsolete PII status assertion; the corrected terminal-state
+regression passes. All 354 packaged ESM modules pass syntax checks. Aggregate test
+commands still report eight existing Markdown findings; changed README passes.
+
+Release installation and live retirement remain pending coordinated activation.
+The four withdrawn vendor-client targets and all other audit recommendations are
+outside this slice.
+
 **29 November owner restriction:** official Gemini, Antigravity, Claude and Codex
 clients must retain their vendor-owned behavior. No new client-source patches or
 custom replacements for their tools, sessions, compression, retries or lifecycle

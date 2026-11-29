@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-native-retire-')));
+process.env.RUFLO_SOURCE_PATCH_HOME = tmp;
+process.env.RUFLO_NPX_ROOT = path.join(tmp, 'npx');
+process.env.RUFLO_GLOBAL_ROOT = path.join(tmp, 'global');
+process.env.RSP_CODEX_HOME = path.join(tmp, '.codex');
+const { checkNativeFiles, nativeTargetSupersessions, brainRetirementFiles } = await import('../lib/native-retirements.mjs');
+const { evaluate, retireSuperseded } = await import('../lib/supersede.mjs');
+const { readState, addPluginTargets } = await import('../lib/cwd/state.mjs');
+const { exerciseSharedSqliteSources } = await import('../lib/ruflo-sqlite-owner/native-shared.mjs');
+const { nativeFunction } = await import('../lib/cwd/native-root-contract.mjs');
+const { findVendorRootWith } = await import('./fixtures.mjs');
+const write = (file, source) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, source); };
+try {
+  assert.equal(Object.keys(nativeTargetSupersessions).length, 19, 'SQLite keeps its existing registry owner');
+  const file = path.join(tmp, 'native.js'); write(file, 'native');
+  const check = options => checkNativeFiles({ name: 'fixture', files: [file], native: s => s === 'native', ...options });
+  assert.equal(check({}).state, 'superseded');
+  assert.equal(check({ files: [] }).state, 'unknown');
+  assert.equal(check({ hasPatch: () => true }).state, 'live', 'an owned edit is never native proof');
+  assert.equal(check({ preflight: () => ({ ok: false, errors: ['missing sibling'] }) }).state, 'unknown');
+  const old = path.join(tmp, 'old.js'); write(old, 'old');
+  assert.equal(check({ files: [file, old] }).state, 'live', 'one older claimant blocks whole-target retirement');
+  const link = path.join(tmp, 'link.js'); fs.symlinkSync(file, link);
+  assert.equal(check({ files: [link] }).state, 'unknown');
+  assert.equal(check({ native: () => { write(file, 'changed'); return true; } }).state, 'unknown');
+
+  // Full published protocol, real discovery, native preservation and terminal
+  // state. Only fixture source/state may change; a sibling target stays selected.
+  const patch = await import('../lib/ruflo-mcp-subscriptions/patcher.mjs');
+  const current = fs.readFileSync(new URL('./fixtures/mcp-subscriptions/native-3.80.12.js', import.meta.url), 'utf8');
+  const legacy = fs.readFileSync(new URL('./fixtures/mcp-subscriptions/native-3.80.8.js', import.meta.url), 'utf8');
+  const root = path.join(process.env.RUFLO_GLOBAL_ROOT, '@claude-flow/cli');
+  const protocol = path.join(root, 'dist/src/mcp-protocol.js');
+  const caller = "import './mcp-protocol.js';\nconst caps={ tools: { listChanged: true }, resources: {} };\nprotocolPreflight(message,caps);\n";
+  for (const name of ['bin/cli.js', 'bin/mcp-server.js', 'dist/src/mcp-server.js']) write(path.join(root, name), caller);
+  write(protocol, patch.patchSource(legacy).next); write(protocol + '.rsp-backup', legacy);
+  addPluginTargets([patch.NAME, 'brain-scratch-preservation']);
+  assert.equal(evaluate(patch.NAME).state, 'live');
+  assert.equal(retireSuperseded(readState()).retired, 0);
+  assert(readState().pluginTargets.includes(patch.NAME));
+  // Native package replacement: an unknown old backup cannot overwrite it.
+  write(protocol, current); write(protocol + '.rsp-backup', '// unrelated old evidence\n');
+  assert.equal(evaluate(patch.NAME).state, 'superseded');
+  const result = retireSuperseded(readState());
+  assert.equal(result.retired, 1, JSON.stringify(result));
+  assert.equal(fs.readFileSync(protocol, 'utf8'), current);
+  assert.equal(fs.readFileSync(protocol + '.rsp-backup', 'utf8'), '// unrelated old evidence\n');
+  assert.deepEqual(readState().pluginTargets, ['brain-scratch-preservation']);
+  assert(readState().retired[patch.NAME].evidence.includes('1 physical'));
+  assert.equal(retireSuperseded(readState()).retired, 0);
+
+  const vendor = findVendorRootWith('dist/src/memory/shared-sqlite.js', ['export function resolveSqliteOwnerEntry(']);
+  const memory = path.join(vendor, '@claude-flow/cli/dist/src/memory');
+  const sources = Object.fromEntries([['shared', 'shared-sqlite.js'], ['graph', 'graph-edge-writer.js'],
+    ['bridge', 'memory-bridge.js'], ['initializer', 'memory-initializer.js']]
+    .map(([key, name]) => [key, fs.readFileSync(path.join(memory, name), 'utf8')]));
+  assert.deepEqual(exerciseSharedSqliteSources(sources), { ok: true });
+  for (const mutant of [
+    { shared: sources.shared.replace('return entry;', 'return null;') },
+    { graph: sources.graph.replace('BetterSqlite3 = await loadBetterSqlite3();', 'BetterSqlite3 = null;') },
+    { initializer: sources.initializer.replaceAll('Database = await loadBetterSqlite3();', 'Database = null;') },
+    { bridge: sources.bridge.replace('resolveAgentdbBetterSqlite3() ??', 'null ??') },
+  ]) assert.equal(exerciseSharedSqliteSources({ ...sources, ...mutant }).ok, false);
+
+  // Execute the published bounded skill materialization, with no filesystem or
+  // process access. Both native opt-outs and idempotence remain available.
+  const init = fs.readFileSync(path.join(vendor, '@claude-flow/cli/dist/src/commands/init.js'), 'utf8');
+  const fn = nativeFunction(init, 'maybeInstallSkillsSh');
+  let exists = false; const writes = [];
+  const context = vm.createContext({ path, process: { env: {} }, RUFLO_PLATFORM_SKILL_MD: 'native skill',
+    fs: { existsSync: () => exists, mkdirSync() {}, writeFileSync: (...args) => writes.push(args) },
+    isBloatedRufloSkillDir: () => false,
+    output: { writeln() {}, printInfo() {}, dim: x => x, success: x => x },
+  }, { microtaskMode: 'afterEvaluate' });
+  const run = code => vm.runInContext(code, context, { timeout: 1000 }); run(fn);
+  run("maybeInstallSkillsSh({cwd:'/proof',flags:{skillsSh:false}})"); assert.equal(writes.length, 0);
+  run("maybeInstallSkillsSh({cwd:'/proof',flags:{'no-skills-sh':true}})"); assert.equal(writes.length, 0);
+  run("maybeInstallSkillsSh({cwd:'/proof',flags:{}})"); assert.equal(writes.length, 1);
+  assert.equal(writes[0][0], '/proof/.agents/skills/ruflo/SKILL.md'); assert.equal(writes[0][1], 'native skill');
+  exists = true; run("maybeInstallSkillsSh({cwd:'/proof',flags:{}})"); assert.equal(writes.length, 1);
+  // A registered host shell is a claimant even when active.json is absent or
+  // points elsewhere. Missing native members cannot silently drop that shell.
+  const shell = path.join(tmp, '.claude/plugins/cache/ruvnet-brain/ruvnet-brain/5.5.0');
+  write(path.join(shell, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '5.5.0' }));
+  write(path.join(shell, 'scripts/hook-shim.mjs'), '// registered native shell');
+  const member = path.join(shell, 'scripts/proof.mjs'); write(member, 'native');
+  write(path.join(tmp, '.claude/plugins/installed_plugins.json'), JSON.stringify({
+    plugins: { 'ruvnet-brain@ruvnet-brain': [{ installPath: shell }] },
+  }));
+  assert.deepEqual(brainRetirementFiles({ discover: () => [] }, ['scripts/proof.mjs']), [member]);
+  fs.unlinkSync(member);
+  assert.throws(() => brainRetirementFiles({ discover: () => [] }, ['scripts/proof.mjs']), /Incomplete registered/);
+  console.log('Native retirement: all-claimant and host-shell refusal, retained source/backups/co-owners, terminal state, current SQLite owner and bounded native init passed.');
+} finally { fs.rmSync(tmp, { recursive: true, force: true }); }

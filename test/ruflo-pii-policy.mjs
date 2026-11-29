@@ -137,7 +137,13 @@ try {
     const result = spawnSync(process.execPath, [new URL('../bin/cli.mjs', import.meta.url).pathname,
       'ruflo-pii-policy', action], { cwd: scratch, env, encoding: 'utf8', timeout: 30000 });
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    if (action === 'status') assert.match(result.stdout, /3\/3 file\(s\) native restoration verified/);
+    if (action === 'status') {
+      assert.match(result.stdout, /RETIRED/);
+      assert.match(result.stdout, /3 physical ruflo-pii-policy claimants/);
+      const state = JSON.parse(fs.readFileSync(path.join(home, '.ruflo-source-patch/state.json'), 'utf8'));
+      assert(!state.pluginTargets.includes('ruflo-pii-policy'));
+      assert(state.retired['ruflo-pii-policy']);
+    }
     for (const native of nativeFiles) {
       assert.equal(fs.readFileSync(native.file, 'utf8'), native.source);
       assert.equal(fs.statSync(native.file).ino, native.ino, 'native file is not rewritten');

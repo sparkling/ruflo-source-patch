@@ -219,7 +219,7 @@ fs.unlinkSync(selected); write(selected, originals.get(selected));
 for (const [file, original] of originals) write(file, nativeText(patchSource(original).next));
 assert.equal(probeNativeGuidance().state, 'fixed');
 const { evaluate } = await import('../lib/supersede.mjs');
-assert.equal(evaluate(NAME).state, 'fixed', 'shared retirement predicate accepts corrected native guidance');
+assert.equal(evaluate(NAME).state, 'superseded', 'shared retirement predicate accepts corrected native guidance');
 applied = applyComposed([NAME]);
 assert.equal(applied.errors, 0, JSON.stringify(applied));
 assert.equal(applied.patched, 0, 'native fix is never repatched');
