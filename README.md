@@ -25,8 +25,15 @@ candidate on macOS and HZ. The test uses real native client/protocol code with i
 policy dependencies in disposable directories; it makes no model or managed-store
 calls. Legacy and modern dispatch, exact restoration, drift refusal and falsy
 request IDs are covered. Retire this patch only after pristine upstream dispatch
-passes these checks. Release **4.46.205** contains the correction; installed
-activation is pending. Original authors stay held. The full run passes 160 of 161
+passes these checks. Release **4.46.205** is active on all 24 laptop and 27 HZ
+dispatchers. Reversing only this contribution reproduces each file's prior hash;
+other patches and existing pristine backups are unchanged. All 389 package files
+match the release artifact in three installations, and both 384-file stable
+libraries match. Native Gemini clients on both hosts emit the roots notification
+without an error and complete the following ping against copies of the installed
+protocol bytes with inert backend dependencies. All 56 tracked plugin targets pass
+composition checks on both hosts. Original author recovery remains queen-owned;
+no author was launched or held research released. The full run passes 160 of 161
 code suites, retaining the previously reproduced `monitor-internals` failure on
 an incomplete legacy Brain fixture and eight historical Markdown findings. Both
 focused protocol suites and all changed documentation pass.
@@ -36,8 +43,9 @@ The separate subscription fix is now published in Ruflo 3.80.12 via
 projection and unchanged legacy initialization pass executable checks. The
 `ruflo-mcp-subscriptions` target accepts those exact qualified native bytes without
 rewriting them, while retaining its correction for older packages. Unknown
-revisions still require qualification. This resolves the previously reported npx
-protocol preflight gap once the updated target is installed.
+revisions still require qualification. Eight protocol copies per host now pass:
+seven retain the older correction and one uses the qualified native implementation
+unchanged. This resolves the previously reported npx protocol preflight gap.
 
 ```bash
 npx github:sparkling/ruflo-source-patch ruflo-mcp-notifications install
