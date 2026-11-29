@@ -142,6 +142,13 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   or file a new one. Record the reproduction, scope, downstream fix, validation,
   release and retirement condition. Update README in the same verified slice,
   including issue links, behavior, limits and actual activation status.
+- Upstream reports must be self-contained. Never refer maintainers to code,
+  commits, issues or evidence in our private repositories. Include the relevant
+  sanitized code or diff, affected upstream version/file, minimal reproduction,
+  expected and actual behavior, validation and remaining limits directly in the
+  upstream issue or comment. Link only to accessible upstream sources. Correct
+  earlier inaccessible references in place, preserve their original evidence
+  privately, and verify the published replacement after editing.
 - Use the model transport selected by the caller or harness. OpenRouter is
   permitted when configured; never silently switch transports or persist
   provider credentials in this repository.

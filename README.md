@@ -5549,6 +5549,28 @@ A test that cannot fail is worth nothing, and you only find out by making it fai
 Issue state is evidence to inspect, never the retirement signal. A source fix or closed issue becomes
 a retirement only after the installed native artifact passes the relevant behavior proof.
 
+Upstream reports must stand on their own. Include the affected upstream version and file,
+sanitized relevant code or diff, reproduction, expected and actual behavior, validation and
+remaining limits directly in the issue or comment. Never refer maintainers to private repository
+code, commits, issues or evidence. Link only to accessible upstream sources. Correct inaccessible
+references in place, preserve originals privately, and verify the complete published replacement.
+
+### Self-contained report audit of 2026-11-29
+
+Corrected 122 issue bodies, PR bodies and comments in place across 72 upstream threads:
+Ruflo, RuvNet Brain, Gemini CLI and RuVector. Private code, commit, issue and evidence
+pointers were replaced with inline descriptions, sanitized code/diffs and reproduction
+details where needed. Original reports and validation limits were preserved privately;
+every published body was read back in full and matched its reviewed replacement.
+
+Examples include the [Gemini session-retention fix](https://github.com/google-gemini/gemini-cli/issues/27270#issuecomment-7248340111),
+[Gemini headless MCP diagnostics](https://github.com/google-gemini/gemini-cli/issues/30517#issuecomment-7248174122)
+and [Brain native lifecycle integration](https://github.com/stuinfla/ruvnet-brain/issues/554#issuecomment-7245085889).
+These reports were also verified readable without GitHub authentication. The standing
+reporting rule is active for Codex, Claude and Gemini on the laptop and HZ. This was an
+editorial correction: issue states were unchanged, historical tests were not rerun,
+and it does not establish new patch retirement or runtime recovery.
+
 ### Live issue review of 2026-10-19
 
 All 120 distinct issues linked here were read through GitHub's live API: 88 closed,
