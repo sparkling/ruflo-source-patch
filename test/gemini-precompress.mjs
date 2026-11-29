@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { EARLY, READY, patchSource, reverse } from '../lib/gemini-precompress/patcher.mjs';
+import { EARLY, READY, historicalPatchSource as patchSource, reverse } from '../lib/gemini-precompress/patcher.mjs';
 // Native compression's pre-summarization control flow, with external work stubbed.
 const source = `var ChatCompressionService = class {
   async compress(chat, force, config2, hasFailedCompressionAttempt) {

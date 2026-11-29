@@ -311,11 +311,11 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('ruflo-policy-ledger')}durable segmented receipt history; explicit initial migration, complete audit (#3164)
   ${pad('brain-managed-cli-diagnostics')}retain error and signal evidence alongside command output (#386)
   ${pad('brain-gemini-transcript')}parse native Gemini headless turn evidence without changing memory or permissions (#554)
-  ${pad('brain-gemini-generations')}retain cached Gemini hook generations through native host leases (#554/#153)
+  ${pad('brain-gemini-generations')}WITHDRAWN: exact restoration only; no vendor client patch
   ${pad('ruflo-gemini-outcomes')}preserve native Gemini tool failure outcomes in Ruflo (#4127)
-  ${pad('gemini-precompress')}emit Gemini checkpoint events only before summarization (gemini-cli#18083)
-  ${pad('gemini-mcp-diagnostics')} retain sanitized headless MCP error details (gemini-cli#30517)
-  ${pad('gemini-session-retention')} preserve unclassified native sessions during retention (gemini-cli#27270)
+  ${pad('gemini-precompress')}WITHDRAWN: exact restoration only; no vendor client patch
+  ${pad('gemini-mcp-diagnostics')}WITHDRAWN: exact restoration only; no vendor client patch
+  ${pad('gemini-session-retention')}WITHDRAWN: exact restoration only; no vendor client patch
   ${pad('brain-learning-receipts')}mark capture only after verified readback (#377)
   ${pad('ruflo-memory-entries-only')}withdraw capture adapter; retain retrieve failure reporting (#4666)
   ${pad('ruflo-memory-owner')}route configured clients through authenticated native owners (#4654)

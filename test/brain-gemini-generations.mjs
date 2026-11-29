@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { brainGeminiGenerations } from '../lib/brain-gemini-generations/runtime.mjs';
-import { patchSource, reverse, isPatched, discover, boundary, MARKER,
+import { historicalPatchSource as patchSource, reverse, historicalIsPatched as isPatched, discover, boundary, MARKER,
   REGISTRY_START, REGISTRY_END, PRUNER_START, PRUNER_END } from '../lib/brain-gemini-generations/patcher.mjs';
 
 const repo = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -22,7 +22,16 @@ assert(brainFile && geminiFile, 'reviewed native Brain and Gemini installed sour
 const brain = reverse(fs.readFileSync(brainFile, 'utf8'));
 const gemini = reverse(fs.readFileSync(geminiFile, 'utf8'));
 const patchedBrain = patchSource(brain), patchedGemini = patchSource(gemini);
-for (const [label, source, result] of [['Brain', brain, patchedBrain], ['Gemini', gemini, patchedGemini]]) {
+const legacyGuard = '    if (!leaseCapable && now() - orphanedAt < graceMs) continue;';
+const modernGuard = `    if (!leaseCapable) {
+      if (now() - orphanedAt < graceMs) continue;
+      cleanupBlocked.push({ version: candidate.version, reason: 'legacy generation has no liveness lease; refusing destructive cleanup' });
+      continue;
+    }`;
+assert(brain.includes(modernGuard) !== brain.includes(legacyGuard), 'one reviewed legacy-retention profile');
+const peerBrain = brain.includes(modernGuard) ? brain.replace(modernGuard, legacyGuard) : brain.replace(legacyGuard, modernGuard);
+for (const [label, source, result] of [['Brain', brain, patchedBrain],
+  ['Brain reviewed peer', peerBrain, patchSource(peerBrain)], ['Gemini', gemini, patchedGemini]]) {
   assert.deepEqual(result.missing, [], label);
   assert(isPatched(result.next), label);
   assert.equal(patchSource(result.next).next, result.next, label + ' idempotent');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { START, VERBOSE, patchSource, reverse } from '../lib/gemini-mcp-diagnostics/patcher.mjs';
+import { START, VERBOSE, historicalPatchSource as patchSource, reverse } from '../lib/gemini-mcp-diagnostics/patcher.mjs';
 // Native manager control flow; no process, provider or managed store is started.
 const source = `var McpClientManager = class {
 ${START}

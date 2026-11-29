@@ -15,8 +15,14 @@ are authorized. Use supported configuration and integrations; repair model route
 in 9router without hiding model substitutions. This supersedes earlier broad
 repair authorization. The installed Gemini audit found four existing source
 changes: session retention, MCP diagnostics, PreCompress timing and Brain generation
-leases. They remain explicitly modified clients pending safe reconciliation;
-the Carbon compression-model override was never activated and is withdrawn.
+leases. All three Gemini 0.71.1 installations (one laptop, two HZ) have now been
+restored from the official package; all 473 published files match in each copy.
+Native histories and credentials are preserved. The documented
+[`general.sessionRetention.enabled: false`](https://geminicli.com/docs/cli/session-management/)
+setting protects retained histories while upstream retention defects remain.
+The Carbon compression-model override was never activated and is withdrawn.
+Three historical project-owned Gemini bridges were retired by their owner after
+caller/request reconciliation; old unknown outcomes remain unknown.
 
 **29 November Brain 5.4.1 reconciliation (4.46.207):** all 49 physical claimant
 groups pass forward composition, exact pristine reversal, provenance and syntax.
@@ -32,28 +38,32 @@ transcript patch's inverse now selects one complete owned file profile, preventi
 an unrelated native `path` import from being removed during composition.
 
 The upstream audit reconciles 698 issues/PRs across 60 repositories: 511 relevant
-records, 187 explicit exclusions and all 100 pre-existing patch targets. The new
+records, 187 explicit exclusions and all 100 pre-existing patch targets. The withdrawn
 generation-lifetime target is separately mapped to #554. All discussion
 pages completed. Historical private references were corrected in place. A closed
 issue or a fix on upstream main is kept distinct from a tested released replacement;
 the audit does not claim every historical report was reproduced anew.
 
-`brain-gemini-generations` extends
-[Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554) using Brain's existing
-`.in_use` PID/incarnation leases. Gemini's native HookRegistry leases enabled Brain
-hook generations after native trust processing. The native collector retains
-currently configured generations and uncertain live consumers, preserving legacy
-roots without creating new lease directories. Actual native HookRegistry/pruner
-fixtures cover live generation changes, process exit, stale and foreign leases,
-changed configuration and exact restoration; independent review passes. This is
-not a replacement runtime or a queue. The final process-census/unlink race is not
-transactionally eliminated; hooks added or enabled against a new generation after
-initialization are outside the tested scope. Old processes acquire no retroactive
-lease and therefore remain a conservative retention case.
+**Withdrawn client changes:** `brain-gemini-generations`, `gemini-precompress`,
+`gemini-mcp-diagnostics` and `gemini-session-retention` now provide exact restoration
+only. `all install` cannot reintroduce their vendor modifications. Historical
+transforms and tests remain solely to prove provenance and safe withdrawal;
+withdrawal does not mean the upstream defects are fixed. The generation lifetime
+report remains at [Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554).
+Use native hook registration and supported settings instead of modifying Gemini's
+HookRegistry or lifecycle code.
+Release **4.46.208** makes these targets restoration-only and corrects the existing
+Brain capture-diagnostics preflight to recognize its exact composition with the
+capture-launch patch. This preflight fix changes verification, not hook behavior.
+All 163 code suites pass, including 40 vendor-restoration cases. The full test
+command retains eight pre-existing Markdown findings in historical reports.
+Changed documentation passes separately.
 
-All 162 code suites pass, including the repaired monitor fixture; all 352 packaged
-ESM modules pass syntax checking. The full test command retains eight pre-existing
-Markdown findings in historical reports. Both changed documentation files pass.
+The stock compression helper's exact `gemini-3.1-pro-preview-customtools` request
+was tested through the existing 9router Antigravity provider without substitution.
+Google returned `404 NOT_FOUND`; a routing alias alone cannot recover that model
+on the tested account. No compression override or client-selection patch is active.
+This is separate from successful author-model calls and earlier protocol recovery.
 
 This release qualifies the code update; Brain activation and fresh Gemini lifecycle
 verification are separate rollout checks. The latest GitHub release lacks the
@@ -171,17 +181,11 @@ Named source patches address the verified native interoperability defects:
 - `ruflo-gemini-outcomes` classifies native AfterTool failures before the existing
   Ruflo command/learning handler. A failing shell command stays a failed outcome
   ([Ruflo #4127](https://github.com/ruvnet/ruflo/issues/4127)).
-- `gemini-precompress` moves the existing checkpoint event after native NOOP checks,
-  immediately before summarization. Small turns no longer trigger repeated false
-  compression checkpoints; actual manual and automatic paths retain the hook
-  ([Gemini #18083](https://github.com/google-gemini/gemini-cli/issues/18083)).
-- `brain-gemini-generations` adds native generation leases and conservative
-  collection for initialized enabled Gemini hooks; see the scope and limits above
-  ([Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554)).
-
-All patches use exact source anchors, backups, reversal and monitor reapplication.
-Retire each when pristine upstream bytes pass the corresponding native regression;
-a closed issue alone is not proof. No guard is disabled and no model is substituted.
+The four Gemini client overlays are withdrawn. The Brain transcript and Ruflo
+outcome fixes above remain plugin-side integrations through native hooks. They do
+not replace Gemini tools, model selection, compression, retry or session machinery.
+Historical qualification below used the then-modified Gemini client and does not
+establish full stock-client lifecycle parity after withdrawal.
 
 Native qualification on both macOS and HZ proves two concurrent disposable projects with
 separate instructions, conversations and same-key/different-value stores. Exact
@@ -261,27 +265,12 @@ expected location, and the bounded backup search found no exact native copy.
 Its resume remains unverified: no transcript was reconstructed, no real session
 listing or continuation was run, and no project hold was released.
 
-**29 November headless MCP diagnostics:** `gemini-mcp-diagnostics` addresses
+**Historical headless MCP diagnostics, now withdrawn:** Gemini CLI 0.71.1 can
+hide the attached transport Error behind a generic headless message. The finding
+and minimal reproduction remain in
 [Gemini #30517](https://github.com/google-gemini/gemini-cli/issues/30517).
-The native manager attaches an Error, but headless feedback renders only the
-generic message; startup diagnostics can instead suggest the interactive
-`/mcp list` command. Headless feedback now includes the underlying message through
-Gemini's existing secret sanitizer. Interactive output, disconnection handling,
-tool results, permissions and retry defaults remain native. Distinct error messages
-remain visible and identical messages remain deduplicated. Retire the patch when
-pristine upstream bytes pass the same headless and interactive regressions.
-Release **4.46.203** is active on four laptop and seven HZ bundle files. All 386
-packaged files match the release artifact in the three current installations, as
-do both stable monitor libraries. Native synthetic stdio faults on both hosts now
-produce the underlying error and retain the disconnected state, without model
-calls or managed stores. HZ's system-owned bundle required privileged composition;
-future writes to that prefix require the same privilege. Target tracking does not
-grant it. Existing unrelated npx patch preflight refusals remain unchanged.
-
-The focused regression passes. The full run passed 158 of 159 code suites;
-`monitor-internals` fails on an incomplete legacy Brain fixture and reproduces the
-same failure at the preceding commit. Eight historical Markdown findings also
-remain; changed documentation passes. These failures are not reported as passes.
+The local client-source correction is withdrawn; use native diagnostics when
+investigating failures. Removal does not certify that upstream fixed the omission.
 
 The AI Strategy handoff's separate `read_file` refusal came from `.gitignore`
 excluding `.local`. A project `.geminiignore` now admits only that exact handoff
@@ -299,26 +288,14 @@ its identity header, leaving it unresumable. An unrelated file sharing the eight
 suffix can also be swept into deletion. These are executable native-source findings;
 the original missing history has no retained unlink trace, so its cause remains qualified.
 
-`gemini-session-retention` preserves unclassified files and limits suffix expansion
-to files independently selected by native retention. Normal age/count cleanup and
-current-session checks remain unchanged. Unknown files remain on disk for explicit
-recovery; they are not fabricated into resumable sessions. The target uses exact
-anchors, pristine restoration and monitor composition, tracked under existing
+The local `gemini-session-retention` correction is withdrawn. Existing
 [Gemini #27270](https://github.com/google-gemini/gemini-cli/issues/27270) and
-[Gemini #28643](https://github.com/google-gemini/gemini-cli/issues/28643).
-Retire it when pristine upstream cleanup preserves concurrent/unknown histories
-and passes the native age, count, identity and selected-file regressions.
-Release **4.46.204** is active on all four laptop and seven HZ retention bundles.
-Disposable native cleanup, writer, loader and listing checks pass on every installed
-bundle. All 387 packaged files match the release artifact in the three installations,
-and both stable monitor libraries match. Protected settings and the preserved ADR133
-history remain byte-identical. No real-session startup or model call was used for
-this verification. HZ's system-owned prefix still requires privileged composition.
-The full run passed 159 of 160 code suites, with the same pre-existing
-`monitor-internals` fixture failure and eight historical Markdown findings noted above.
-The fresh ADR132 transcript has not been recovered: no intact copy was found in the
-bounded search, no transcript was reconstructed and no original author was launched.
-Its same-history continuation remains blocked; deployment does not release research.
+[Gemini #28643](https://github.com/google-gemini/gemini-cli/issues/28643) retain the
+self-contained reproductions. Gemini's documented
+[`general.sessionRetention.enabled` setting](https://geminicli.com/docs/cli/session-management/)
+can disable automatic cleanup while histories are preserved. This is native
+configuration, not a replacement retention implementation. No missing transcript
+has been reconstructed and withdrawal does not release held research.
 
 **27 November MCP subscription correction:** `ruflo-mcp-subscriptions` addresses
 [Ruflo #5145](https://github.com/ruvnet/ruflo/issues/5145). The shared ADR-524

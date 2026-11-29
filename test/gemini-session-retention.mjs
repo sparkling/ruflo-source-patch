@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { UNCLASSIFIED, SWEEP, patchSource, reverse } from '../lib/gemini-session-retention/patcher.mjs';
+import { UNCLASSIFIED, SWEEP, historicalPatchSource as patchSource, reverse } from '../lib/gemini-session-retention/patcher.mjs';
 // Preserve native age/count/current-session selection; only unknowns and broad suffix expansion differ.
 const source = `async function identifySessionsToDelete(allFiles, retentionConfig) {
   const sessionsToDelete = [];

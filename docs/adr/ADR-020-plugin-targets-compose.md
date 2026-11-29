@@ -2,6 +2,14 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-29. Release 4.46.208 withdraws all four vendor Gemini
+overlays. Their targets only authenticate and restore historical modifications;
+new installs cannot reapply them. Official client source and native responsibilities
+are preserved. Supported configuration/MCP/hooks/skills remain the integration
+boundary. Forty composition/restoration cases cover withdrawal; unknown edits
+remain refused. The Brain capture-diagnostics preflight separately recognizes
+the exact launch composition through inverse/forward proof without changing
+installed hook behavior. Earlier Gemini source-overlay decisions below are superseded.
 **Updated**: 2026-11-29. Release 4.46.207 composes the existing capture/recall
 contracts with published Brain 5.4.1, accepts qualified native input replacements,
 and confines transcript inversion to a complete owned file profile. Gemini's native
