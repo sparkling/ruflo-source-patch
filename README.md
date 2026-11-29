@@ -16,34 +16,35 @@ patched copies retain compatibility. Retirement preserves source and backup byte
 and uses the existing terminal retirement record; it neither migrates policy data
 nor removes a historical segmented-ledger reader.
 
-Fresh qualification permits sixteen retirements on macOS and eight on HZ. The
-table records qualification, not completed installation or activation. HZ has
-Claude Brain 5.5.0, Codex/runtime 5.0.0 and a restart-required native convergence
-verdict. An older CLI 3.71.4 claimant and a Brain 4.3.8-dev installer remain in its
-inventory. No version is removed or manually upgraded to obtain retirement.
+Activation on 29 November retired sixteen candidates on macOS at 17:34 UTC and
+eight on HZ at 17:36 UTC. The table records completed retirement or the remaining
+compatibility blocker. HZ has Claude Brain 5.5.0, Codex/runtime 5.0.0 and a
+restart-required native convergence verdict. An older CLI 3.71.4 claimant and a
+Brain 4.3.8-dev installer remain in its inventory. No version was removed or
+manually upgraded to obtain retirement.
 
 | Candidate | macOS | HZ | Upstream |
 |---|---|---|---|
-| `init` | Qualified | Retained: older claimant | [#2640](https://github.com/ruvnet/ruflo/issues/2640) |
-| `ruflo-sqlite-owner` | Qualified | Qualified | [#3693](https://github.com/ruvnet/ruflo/issues/3693) |
-| `brain-release-lockstep` | Qualified | Retained: older claimant | [#77](https://github.com/stuinfla/ruvnet-brain/issues/77) |
-| `ruflo-pii-policy` | Qualified | Qualified | [#4861](https://github.com/ruvnet/ruflo/issues/4861) |
-| `ruflo-aidefence-config` | Qualified | Retained: older claimant | [#4785](https://github.com/ruvnet/ruflo/issues/4785) |
-| `ruflo-aidefence-schema` | Qualified | Retained: older claimant | [#4886](https://github.com/ruvnet/ruflo/issues/4886) |
-| `ruflo-hook-id-schema` | Qualified | Retained: older claimant | [#4887](https://github.com/ruvnet/ruflo/issues/4887) |
-| `ruflo-mcp-subscriptions` | Retained: older claimant | Qualified | [#5145](https://github.com/ruvnet/ruflo/issues/5145) |
-| `ruflo-tier-value-schema` | Qualified | Retained: older claimant | [#4892](https://github.com/ruvnet/ruflo/issues/4892) |
-| `ruflo-atomic-write` | Qualified | Retained: older claimant | [#4888](https://github.com/ruvnet/ruflo/issues/4888) |
-| `ruflo-selective-learning` | Qualified | Qualified | [#4693](https://github.com/ruvnet/ruflo/issues/4693) |
-| `ruflo-controller-inventory` | Qualified | Retained: older claimant | [#4707](https://github.com/ruvnet/ruflo/issues/4707) |
-| `ruflo-policy-serialization` | Qualified | Qualified | [#3164](https://github.com/ruvnet/ruflo/issues/3164) |
-| `ruflo-policy-ledger` | Qualified | Qualified | [#3164](https://github.com/ruvnet/ruflo/issues/3164) |
-| `brain-recall-runtime` | Qualified | Qualified | [#514](https://github.com/stuinfla/ruvnet-brain/issues/514) |
+| `init` | Retired | Retained: older claimant | [#2640](https://github.com/ruvnet/ruflo/issues/2640) |
+| `ruflo-sqlite-owner` | Retired | Retired | [#3693](https://github.com/ruvnet/ruflo/issues/3693) |
+| `brain-release-lockstep` | Retired | Retained: older claimant | [#77](https://github.com/stuinfla/ruvnet-brain/issues/77) |
+| `ruflo-pii-policy` | Retired | Retired | [#4861](https://github.com/ruvnet/ruflo/issues/4861) |
+| `ruflo-aidefence-config` | Retired | Retained: older claimant | [#4785](https://github.com/ruvnet/ruflo/issues/4785) |
+| `ruflo-aidefence-schema` | Retired | Retained: older claimant | [#4886](https://github.com/ruvnet/ruflo/issues/4886) |
+| `ruflo-hook-id-schema` | Retired | Retained: older claimant | [#4887](https://github.com/ruvnet/ruflo/issues/4887) |
+| `ruflo-mcp-subscriptions` | Retained: older claimant | Retired | [#5145](https://github.com/ruvnet/ruflo/issues/5145) |
+| `ruflo-tier-value-schema` | Retired | Retained: older claimant | [#4892](https://github.com/ruvnet/ruflo/issues/4892) |
+| `ruflo-atomic-write` | Retired | Retained: older claimant | [#4888](https://github.com/ruvnet/ruflo/issues/4888) |
+| `ruflo-selective-learning` | Retired | Retired | [#4693](https://github.com/ruvnet/ruflo/issues/4693) |
+| `ruflo-controller-inventory` | Retired | Retained: older claimant | [#4707](https://github.com/ruvnet/ruflo/issues/4707) |
+| `ruflo-policy-serialization` | Retired | Retired | [#3164](https://github.com/ruvnet/ruflo/issues/3164) |
+| `ruflo-policy-ledger` | Retired | Retired | [#3164](https://github.com/ruvnet/ruflo/issues/3164) |
+| `brain-recall-runtime` | Retired | Retired | [#514](https://github.com/stuinfla/ruvnet-brain/issues/514) |
 | `brain-adr-envelope` | Retained: older claimant | Retained: older claimant | [#515](https://github.com/stuinfla/ruvnet-brain/issues/515) |
 | `brain-policy-input` | Retained: older claimant | Retained: older claimant | [#526](https://github.com/stuinfla/ruvnet-brain/issues/526) |
-| `brain-learning-native-owner` | Qualified | Qualified | [#4666](https://github.com/ruvnet/ruflo/issues/4666) |
+| `brain-learning-native-owner` | Retired | Retired | [#4666](https://github.com/ruvnet/ruflo/issues/4666) |
 | `brain-codex-input` | Retained: older claimant | Retained: older claimant | [#525](https://github.com/stuinfla/ruvnet-brain/issues/525) |
-| `ruflo-context-guidance` | Qualified | Retained: older claimant | [#4691](https://github.com/ruvnet/ruflo/issues/4691) |
+| `ruflo-context-guidance` | Retired | Retained: older claimant | [#4691](https://github.com/ruvnet/ruflo/issues/4691) |
 
 The native SQLite proof executes the published shared resolver with inert modern
 and legacy dependency owners. Native init keeps bounded skill materialization
@@ -58,9 +59,16 @@ full run caught one obsolete PII status assertion; the corrected terminal-state
 regression passes. All 354 packaged ESM modules pass syntax checks. Aggregate test
 commands still report eight existing Markdown findings; changed README passes.
 
-Release installation and live retirement remain pending coordinated activation.
-The four withdrawn vendor-client targets and all other audit recommendations are
-outside this slice.
+All 399 release files match the immutable 4.46.209 artifact in the two existing
+macOS prefixes and the existing HZ prefix. Both stable libraries match all 394
+shipped library files. Scoped activation changed only retirement state: all 431
+macOS and 408 HZ source/backup files remained byte-identical. Selected targets fell
+from 62 to 46 on macOS and 54 on HZ; terminal retirement records rose from 35 to
+51 and 43 respectively. The four withdrawn vendor-client targets remain absent.
+No native updater, client restart, cache cleanup or database operation was run.
+These retirement receipts do not claim refreshed live MCP processes. Other audit
+recommendations and the separately held Brain lease proposal are outside this
+release.
 
 **29 November owner restriction:** official Gemini, Antigravity, Claude and Codex
 clients must retain their vendor-owned behavior. No new client-source patches or
