@@ -35,8 +35,15 @@ Retirement requires reviewed upstream bytes passing the same identity and cleanu
 matrix, not a version label. Vendor clients, lease producers, native update
 ownership, cache contents and author sessions are outside the patch.
 
-Activation status: pending the verified 4.46.211 release and installed-byte proof.
-No updater or cache collector is invoked by source installation or qualification.
+Activation verified on 29 November: three macOS and four HZ installer copies
+match the exact reader-only composition and pristine inverse. All 400 packaged
+files in three framework installations and 395 stable library files per host
+match the immutable release. Extracted installed readers pass actual-process and
+disposable collector checks, including live retention, PID reuse and empty cleanup.
+All 165 code suites, 355 packaged module syntax checks and changed documentation
+pass; eight existing Markdown findings remain in historical reports. No updater
+or real cache collector was invoked. No identifiable updater was observed before
+activation; installing bytes does not refresh an already-loaded module.
 
 **29 November native retirement (4.46.209):** the exact twenty candidates from
 the complete 101-target review now have installed-source retirement checks. A
