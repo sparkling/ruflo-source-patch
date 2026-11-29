@@ -130,6 +130,15 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   for these clients. Ruflo/Brain plugin repairs remain a separate scope and must
   use the clients' supported integration points.
 - Do what has been asked; nothing more, nothing less
+- Owner instruction, 29 November 2026: delegate every incoming error report from
+  another project to a dedicated native `gpt-6-astra` subagent at `max` effort
+  for evaluation, necessary repair, verification and notification to the sender
+  when fixed. Reuse that incident's agent for material updates; do not create
+  duplicate investigations. Coordinate with the originating owner and preserve
+  live-call custody, project holds and the vendor-client restrictions above.
+  Verify already-recovered local errors without inventing a shared patch. Keep
+  one repair owner per affected file/service and retain the verified recovery
+  evidence and notification receipt.
 - Report every actual MCP, memory and hook error, including recovered incidents,
   under the owner's reporting rule. Reporting requires triage; it does not assign
   a shared patch. Classify each report as evidence-only local recovery, suspected
@@ -140,7 +149,8 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   with the originating agent/root. Correct guard enforcement is not a backend
   defect. When a repair request belongs locally, give the sender the evidence,
   responsible owner and concrete safe recovery steps. Evidence-only local reports
-  need no acknowledgment or recurring status relay. Preserve frozen trials and
+  need no routine acknowledgment or recurring status relay; the dedicated agent
+  sends the verified recovery outcome under the rule above. Preserve frozen trials and
   live-call custody; never bypass guards or replay uncertain writes.
 - Shared patches require evidence of a shared implementation or published
   interface defect. One project can establish that defect; repeated caller
