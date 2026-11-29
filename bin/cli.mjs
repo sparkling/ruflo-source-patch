@@ -191,6 +191,7 @@ const PLUGIN_PATCH_TARGETS = {
   'ruflo-gemini-outcomes': action => runPluginCommand('ruflo-gemini-outcomes', action),
   'gemini-precompress': action => runPluginCommand('gemini-precompress', action),
   'gemini-mcp-diagnostics': action => runPluginCommand('gemini-mcp-diagnostics', action),
+  'gemini-session-retention': action => runPluginCommand('gemini-session-retention', action),
   'brain-user-learning-root': brainUserLearningRootCommand,
   'ruflo-memory-entries-only': action => runPluginCommand('ruflo-memory-entries-only', action),
   'ruflo-memory-owner': action => runPluginCommand('ruflo-memory-owner', action),
@@ -309,6 +310,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('ruflo-gemini-outcomes')}preserve native Gemini tool failure outcomes in Ruflo (#4127)
   ${pad('gemini-precompress')}emit Gemini checkpoint events only before summarization (gemini-cli#18083)
   ${pad('gemini-mcp-diagnostics')} retain sanitized headless MCP error details (gemini-cli#30517)
+  ${pad('gemini-session-retention')} preserve unclassified native sessions during retention (gemini-cli#27270)
   ${pad('brain-learning-receipts')}mark capture only after verified readback (#377)
   ${pad('ruflo-memory-entries-only')}withdraw capture adapter; retain retrieve failure reporting (#4666)
   ${pad('ruflo-memory-owner')}route configured clients through authenticated native owners (#4654)

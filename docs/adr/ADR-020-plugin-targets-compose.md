@@ -2,6 +2,10 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-29. Gemini retention (#27270/#28643) uses the same installed-source
+composition: preserve unclassified session files and delete only independently
+selected candidates. Native retention settings, owner/session state and resumption
+remain separate; source qualification does not recover a missing transcript.
 **Updated**: 2026-11-27. Ruflo #5145 adds the exact-hash-qualified ADR-524
 modern discovery projection. Only unsupported tools.listChanged is omitted;
 legacy initialization and dispatch remain native. All three stdio callers must

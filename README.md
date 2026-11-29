@@ -163,6 +163,27 @@ Carbon reads succeeded without reproducing the earlier generic Ruflo notificatio
 Its historical cause remains unknown. A separate Clearcut telemetry HTTP 400 is
 not a failed MCP read or proof that the transport defect recurred.
 
+**29 November native session retention:** a new missing-history report prompted
+a fresh disposable reproduction on Gemini CLI 0.71.1. Its startup retention deletes
+every session that the listing parser cannot classify, including a fresh metadata-only
+file still being written by another process. Later appends recreate that file without
+its identity header, leaving it unresumable. An unrelated file sharing the eight-character
+suffix can also be swept into deletion. These are executable native-source findings;
+the original missing history has no retained unlink trace, so its cause remains qualified.
+
+`gemini-session-retention` preserves unclassified files and limits suffix expansion
+to files independently selected by native retention. Normal age/count cleanup and
+current-session checks remain unchanged. Unknown files remain on disk for explicit
+recovery; they are not fabricated into resumable sessions. The target uses exact
+anchors, pristine restoration and monitor composition, tracked under existing
+[Gemini #27270](https://github.com/google-gemini/gemini-cli/issues/27270) and
+[Gemini #28643](https://github.com/google-gemini/gemini-cli/issues/28643).
+Retire it when pristine upstream cleanup preserves concurrent/unknown histories
+and passes the native age, count, identity and selected-file regressions.
+Candidate verification is complete; activation is pending. The fresh ADR132 transcript
+has not been recovered: no intact copy was found in the bounded search, no transcript
+was reconstructed and no original author was launched.
+
 **27 November MCP subscription correction:** `ruflo-mcp-subscriptions` addresses
 [Ruflo #5145](https://github.com/ruvnet/ruflo/issues/5145). The shared ADR-524
 stdio protocol module advertised `tools.listChanged` to modern clients without
