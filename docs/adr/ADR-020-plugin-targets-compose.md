@@ -2,6 +2,15 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-29. Release 4.46.212 adds Brain's native Antigravity hook
+input and the existing shim's startup/write-gate JSON boundaries (#563).
+Exact anchors compose after the Gemini parser contribution; either target's
+inverse preserves its sibling. Canonical project cwd comes from native input,
+not the plugin process or shell-tool arguments. Unsupported body/event pairs
+do not dispatch. Vendor clients and active-generation ownership remain native;
+unqualified transcript/result/lifecycle contracts are explicit coverage limits.
+Installed source activation and original-owner registration/execution require
+separate evidence; pure fixtures do not establish complete lifecycle parity.
 **Updated**: 2026-11-29. Release 4.46.211 adds the narrow native Linux lease
 identity reader repair (#153). Exact upstream pruner and reader boundaries admit
 the contribution; the same immutable pristine restores it independently of other

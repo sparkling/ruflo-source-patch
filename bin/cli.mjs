@@ -190,6 +190,7 @@ const PLUGIN_PATCH_TARGETS = {
   'ruflo-champion-authority': rufloChampionAuthorityCommand,
   'brain-managed-cli-diagnostics': brainManagedCliDiagnosticsCommand,
   'brain-gemini-transcript': brainGeminiTranscriptCommand,
+  'brain-antigravity-hook-contract': action => runPluginCommand('brain-antigravity-hook-contract', action),
   'brain-gemini-generations': action => runPluginCommand('brain-gemini-generations', action),
   'brain-plugin-lease-identity': action => runPluginCommand('brain-plugin-lease-identity', action),
   'ruflo-gemini-outcomes': action => runPluginCommand('ruflo-gemini-outcomes', action),
@@ -312,6 +313,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('ruflo-policy-ledger')}durable segmented receipt history; explicit initial migration, complete audit (#3164)
   ${pad('brain-managed-cli-diagnostics')}retain error and signal evidence alongside command output (#386)
   ${pad('brain-gemini-transcript')}parse native Gemini headless turn evidence without changing memory or permissions (#554)
+  ${pad('brain-antigravity-hook-contract')}normalize native AGY input, startup context and write-gate output only (#563)
   ${pad('brain-gemini-generations')}WITHDRAWN: exact restoration only; no vendor client patch
   ${pad('brain-plugin-lease-identity')}match native Linux lease start ticks; preserve normal cleanup (#153)
   ${pad('ruflo-gemini-outcomes')}preserve native Gemini tool failure outcomes in Ruflo (#4127)
