@@ -8,6 +8,26 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**29 November Ruflo 3.80.12 qualification:** the published package passes all 110
+pristine patch-claim checks and the 73-file composed installation is idempotent.
+The native root resolver's additional backend diagnostics are accepted by exact
+whole-file hash and executable root checks; its implementation remains unchanged.
+Generated helpers now declare `PROJECT_ROOT`, so the existing
+[root-custody correction](https://github.com/ruvnet/ruflo/issues/2633) follows that
+new source shape. An explicit `CLAUDE_PROJECT_DIR` remains authoritative; otherwise
+generated helpers use their installed project directory instead of a nested caller
+directory. Native symlink containment is preserved. Both 3.80.7 and 3.80.12 pass
+the focused regressions, and altered dependencies remain refused.
+
+Fifteen native dependency checks, native memory write/exact-read/reopen and the
+actual AgentDB RVF persistence/reopen path pass in disposable qualification stores.
+Existing Ruflo/ADR plugin compositions match all 126 laptop and 124 HZ physical
+files inspected. Release **4.46.206** carries this compatibility change; live
+package replacement and client activation are separate checks and are pending.
+The latest-client audit has updated Claude Code to 2.1.332 on both hosts, and the
+older HZ Codex/Gemini copies to 0.172.0/0.71.1. Main Codex and Gemini installations
+already matched those versions. Existing loaded author sessions are not restarted.
+
 **29 November MCP notification correction:** `ruflo-mcp-notifications` addresses
 the recurrence of [Ruflo #954](https://github.com/ruvnet/ruflo/issues/954).
 All three native stdio dispatchers return a method-not-found error for an unhandled
@@ -32,8 +52,11 @@ match the release artifact in three installations, and both 384-file stable
 libraries match. Native Gemini clients on both hosts emit the roots notification
 without an error and complete the following ping against copies of the installed
 protocol bytes with inert backend dependencies. All 56 tracked plugin targets pass
-composition checks on both hosts. Original author recovery remains queen-owned;
-no author was launched or held research released. The full run passes 160 of 161
+composition checks on both hosts. The originating owner subsequently verified
+the actual Carbon/HIGH continuation: native skill activation sent the roots
+notification, the next identity request on the same Ruflo process succeeded,
+both calls settled without a protocol error, and exact turn/SessionEnd readbacks
+passed. Original history and research release remain queen-owned. The full run passes 160 of 161
 code suites, retaining the previously reproduced `monitor-internals` failure on
 an incomplete legacy Brain fixture and eight historical Markdown findings. Both
 focused protocol suites and all changed documentation pass.

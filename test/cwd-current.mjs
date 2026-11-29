@@ -17,7 +17,7 @@ const NPX = path.join(SB, 'npx');
 const NM = path.join(NPX, 'current', 'node_modules');
 const CLI = path.join(NM, '@claude-flow', 'cli');
 const AGENTDB = path.join(NM, 'agentdb');
-const SOURCE = findVendorRootWith('dist/src/permission/permission-audit.js', [
+const SOURCE = process.env.RSP_CURRENT_CWD_ROOT || findVendorRootWith('dist/src/permission/permission-audit.js', [
   "swarmDir ?? path.join(process.cwd(), '.swarm')",
 ]);
 const REL = {
@@ -376,6 +376,7 @@ process.chdir(priorCwd);
 const helpers = await import(`${pathToFileURL(path.join(CLI, REL.helpers)).href}?t=${Date.now()}`);
 const helperDir = path.join(project, '.claude', 'helpers');
 fs.mkdirSync(helperDir, { recursive: true });
+const helperEnv = { ...process.env }; delete helperEnv.CLAUDE_PROJECT_DIR;
 const generated = [
   ['session-manager.cjs', helpers.generateSessionManager(), ['start']],
   ['memory-helper.cjs', helpers.generateMemoryHelper(), ['set', 'answer', '42']],
@@ -384,15 +385,22 @@ const generated = [
 for (const [name, source, args] of generated) {
   const file = path.join(helperDir, name);
   fs.writeFileSync(file, source);
-  const run = spawnSync(process.execPath, [file, ...args], { cwd: deep, encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [file, ...args], { cwd: deep, env: helperEnv, encoding: 'utf8' });
   if (run.status !== 0) fail(`${name} failed from nested cwd:\n${out(run)}`);
+  if (source.includes('process.env.CLAUDE_PROJECT_DIR')) {
+    const explicit = path.join(SB, 'explicit-helper-root', name); fs.mkdirSync(path.join(explicit, '.claude-flow'), { recursive: true });
+    const pinned = spawnSync(process.execPath, [file, ...args], { cwd: deep,
+      env: { ...helperEnv, CLAUDE_PROJECT_DIR: explicit }, encoding: 'utf8' });
+    if (pinned.status !== 0 || !fs.existsSync(path.join(explicit, '.claude-flow/sessions/current.json')))
+      fail(`${name} ignored the explicit project root:\n${out(pinned)}`);
+  }
 }
 if (generated[0][1].includes('function assertSessionDirContained()')) {
   const flow = path.join(project, '.claude-flow'), saved = flow + '.fixture-saved';
   const outside = path.join(SB, 'outside-session-root'); fs.mkdirSync(outside);
   fs.renameSync(flow, saved); fs.symlinkSync(outside, flow, 'dir');
   try {
-    const run = spawnSync(process.execPath, [path.join(helperDir, 'session-manager.cjs'), 'start'], { cwd: deep, encoding: 'utf8' });
+    const run = spawnSync(process.execPath, [path.join(helperDir, 'session-manager.cjs'), 'start'], { cwd: deep, env: helperEnv, encoding: 'utf8' });
     if (run.status === 0 || !out(run).includes('Session directory resolves outside the project')) fail('native session containment guard was bypassed');
     if (fs.readdirSync(outside).length) fail('helper wrote through a planted session-directory symlink');
   } finally { fs.unlinkSync(flow); fs.renameSync(saved, flow); }

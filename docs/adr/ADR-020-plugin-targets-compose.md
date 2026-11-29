@@ -2,6 +2,12 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-29. Release 4.46.206 qualifies the exact Ruflo 3.80.12
+memory-root dependency after its diagnostics-only extension, preserving the native
+resolver and executable proof. Generated helper root declarations use a separately
+bounded source shape; explicit project roots and native containment remain intact.
+Pristine claim checks, composed idempotence and native persistence/reopen precede
+live owner replacement; installed bytes and loaded-client activation stay distinct.
 **Updated**: 2026-11-29. Ruflo #954 recurrence adds a no-response branch for
 unhandled notifications in all three native stdio dispatchers. Existing handlers
 and request errors, including falsy IDs, remain intact. Native Gemini's root-change
