@@ -117,6 +117,7 @@ SUITES+=(ruflo-memory-owner ruflo-memory-owner-retirement ruflo-owner-policy ruf
 SUITES+=(ruflo-operation-diagnostics)
 SUITES+=(hourly-regression)
 SUITES+=(ruflo-gemini brain-gemini-transcript brain-gemini-generations ruflo-gemini-outcomes gemini-precompress gemini-mcp-diagnostics gemini-session-retention vendor-client-withdrawal)
+SUITES+=(brain-plugin-lease-identity)
 # Explicit focused suites reuse every protection above; names cannot escape test/.
 if [ "$#" -gt 0 ]; then
   SUITES=()

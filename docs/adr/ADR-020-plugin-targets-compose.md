@@ -2,6 +2,14 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-29. Release 4.46.211 adds the narrow native Linux lease
+identity reader repair (#153). Exact upstream pruner and reader boundaries admit
+the contribution; the same immutable pristine restores it independently of other
+installer owners. The withdrawn Gemini generation target recognizes this sibling
+only through exact inverse/forward proof, without reviving vendor-client edits.
+Normal empty/dead generation cleanup remains native. Disposable Linux-child and
+collector fixtures, foreign-edit refusal and installed-function verification are
+separate from original-session recovery and historical deletion attribution.
 **Updated**: 2026-11-29. Release 4.46.208 withdraws all four vendor Gemini
 overlays. Their targets only authenticate and restore historical modifications;
 new installs cannot reapply them. Official client source and native responsibilities

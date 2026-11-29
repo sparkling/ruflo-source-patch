@@ -8,6 +8,36 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**29 November native lease identity (4.46.211):** `brain-plugin-lease-identity`
+repairs the current Linux lease-reader mismatch in Brain's installer
+([#153](https://github.com/stuinfla/ruvnet-brain/issues/153#issuecomment-7263141477)). Native Claude leases
+record `/proc/<pid>/stat` start ticks; the installed Brain 5.0.0 reader and upstream
+5.5.0 reader instead compare a formatted `ps lstart` date and classify a live
+numeric lease as dead. The target compares the exact native tick string, handles
+process names containing parentheses, and retains unknown identity when inspection
+fails. Reused PID ticks still classify as dead. Existing nonnumeric/Windows date
+handling and normal empty-directory cleanup remain unchanged.
+
+```bash
+npx github:sparkling/ruflo-source-patch brain-plugin-lease-identity install
+```
+
+The correction composes from the same immutable pristine as existing installer
+owners. The withdrawn Gemini generation overlay remains withdrawn. Tests exercise
+an actual disposable Linux child and collector fixtures without collecting any
+user cache; legacy date handling, unknown-state refusal, exact reversal and named
+install/status/uninstall are covered. The retained 4.3.8-dev installer has the
+same reader and is admitted only by its exact pruning hash; its older missing-lease
+grace policy remains unchanged. This proves the current reader defect, not
+the contents of the deleted historical 5.3.0 lease or the cause of that incident.
+The discarded 4.46.210 empty-directory retention proposal remains withdrawn.
+Retirement requires reviewed upstream bytes passing the same identity and cleanup
+matrix, not a version label. Vendor clients, lease producers, native update
+ownership, cache contents and author sessions are outside the patch.
+
+Activation status: pending the verified 4.46.211 release and installed-byte proof.
+No updater or cache collector is invoked by source installation or qualification.
+
 **29 November native retirement (4.46.209):** the exact twenty candidates from
 the complete 101-target review now have installed-source retirement checks. A
 candidate retires only when every discovered physical claimant passes its native
@@ -4181,6 +4211,7 @@ installed disposition; those historical version numbers are not a fresh fleet au
 | **`brain-console-lifecycle`** | **Still live, narrowed to the doctor delta.** Brain 4.7.21 retains native ownership of the whole-runtime digest, receipt, `/api/runtime`, token-bound shutdown, stale/foreign classification, and process replacement, so the patch preserves that launcher. The issue's acceptance contract also requires doctor to compare candidate bytes, persistent runtime, receipt, live endpoint, PID, and API identity; current pristine doctor still relies on `host-convergence.json`. The target adds that read-only live comparison and leaves Brain's updater and activation plane untouched | [stuinfla/ruvnet-brain#79 · closed](https://github.com/stuinfla/ruvnet-brain/issues/79) · [PR #110](https://github.com/stuinfla/ruvnet-brain/pull/110) |
 | **`brain-console-provider-keys`** | **Retired on executable proof in Brain 4.0.12.** A copied active runtime stages and validates `model-catalog.json`, detects synthetic OpenAI/Google keys, refuses activation with the catalog missing, and renders the explicit `keysVerified: false` “Not checked” state instead of a false credential negative | [stuinfla/ruvnet-brain#86 · closed](https://github.com/stuinfla/ruvnet-brain/issues/86) · [PR #110](https://github.com/stuinfla/ruvnet-brain/pull/110) |
 | **`brain-release-lockstep`** | Historical read-only version-drift repair; current native ADR-089/098 doctors retire the equality overlay after exact helper, check-assembly and verdict proof. Legacy sources retain the original repair. Historical restoration preserves sibling patches; unknown native code refuses qualification. No updater, downloads, versions, `active.json`, KB or host caches are changed | [stuinfla/ruvnet-brain#77 · closed](https://github.com/stuinfla/ruvnet-brain/issues/77) |
+| **`brain-plugin-lease-identity`** | Compare native Linux start ticks against `/proc/PID/stat` field 22; unknown identity retains, reused PID and empty/dead cleanup stay native. Exact installer/pristine composition only; no vendor lease writer, update or cache execution. Historical deletion cause remains unproved | [stuinfla/ruvnet-brain#153](https://github.com/stuinfla/ruvnet-brain/issues/153) |
 | **`brain-memory-doctor-roots`** | **Retired on executable proof in Brain 4.0.12.** The active standalone doctor finds common and configured roots without `~/Code`, preserves explicit-root scope, fails an all-invalid configured set, falls back safely from malformed configuration, and shares `candidateRoots()` / `findStores()` with the Console | [stuinfla/ruvnet-brain#81 · closed](https://github.com/stuinfla/ruvnet-brain/issues/81) · [PR #93](https://github.com/stuinfla/ruvnet-brain/pull/93) |
 | **`brain-scratch-preservation`** | Protects pre-call, post-call and footprint cleanup through one empty-directory-only removal helper. Nonempty stores, sidecars, unknown files, links and races are retained without raw database access. Independent KB archive proof and native update authority are preserved. Retirement requires the same native preservation behavior at all three call sites. | [stuinfla/ruvnet-brain#335](https://github.com/stuinfla/ruvnet-brain/issues/335#issuecomment-6523577872) |
 | **`brain-managed-memory-boundary`** | Retains the owner-required default raw-SQL refusal for both `.swarm/memory.db` and `.swarm/agentdb-memory.db`, plus the configured user store. Native detector/settings are preserved; the current native Brain-off route does not enforce this owner policy. The legacy exact diagnostic remains limited to ordinary stores and cannot inspect native controller stores. Brain's update plane is untouched | [stuinfla/ruvnet-brain#102 · closed](https://github.com/stuinfla/ruvnet-brain/issues/102) · [#103 · closed](https://github.com/stuinfla/ruvnet-brain/issues/103) · owner policy [ADR-028](docs/adr/ADR-028-managed-agentdb-interface-boundary.md) |
