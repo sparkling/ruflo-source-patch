@@ -131,14 +131,18 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   use the clients' supported integration points.
 - Do what has been asked; nothing more, nothing less
 - Owner instruction, 29 November 2026: delegate every incoming error report from
-  another project to a dedicated native `gpt-6-astra` subagent at `max` effort
-  for evaluation, necessary repair, verification and notification to the sender
-  when fixed. Reuse that incident's agent for material updates; do not create
-  duplicate investigations. Coordinate with the originating owner and preserve
-  live-call custody, project holds and the vendor-client restrictions above.
-  Verify already-recovered local errors without inventing a shared patch. Keep
-  one repair owner per affected file/service and retain the verified recovery
-  evidence and notification receipt.
+  another project to the same dedicated native `gpt-6-astra` subagent at `max`
+  effort. Its ongoing responsibility covers all incoming errors, not just its
+  initial Oxigraph incident. Reuse its history for new reports and material
+  updates; keep each incident's evidence separate and avoid duplicate investigations.
+  First establish whether a shared implementation/interface defect requires a
+  patch or whether caller, configuration, launch or permission mistakes need local
+  correction. Send concrete correction instructions to the originating owner for
+  local faults; preserve correct guards and do not invent a shared patch. Own
+  necessary shared repair, verification and notification to the sender when fixed.
+  Coordinate live-call custody, project holds and one repair owner per affected
+  file/service; retain recovery evidence and notification receipts. The vendor-client
+  restrictions above remain in force.
 - Report every actual MCP, memory and hook error, including recovered incidents,
   under the owner's reporting rule. Reporting requires triage; it does not assign
   a shared patch. Classify each report as evidence-only local recovery, suspected
