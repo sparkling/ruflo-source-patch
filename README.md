@@ -142,8 +142,18 @@ Gemini's existing secret sanitizer. Interactive output, disconnection handling,
 tool results, permissions and retry defaults remain native. Distinct error messages
 remain visible and identical messages remain deduplicated. Retire the patch when
 pristine upstream bytes pass the same headless and interactive regressions.
-The candidate has passed focused tests and native transport-error checks; rollout
-and affected-session verification are in progress.
+Release **4.46.203** is active on four laptop and seven HZ bundle files. All 386
+packaged files match the release artifact in the three current installations, as
+do both stable monitor libraries. Native synthetic stdio faults on both hosts now
+produce the underlying error and retain the disconnected state, without model
+calls or managed stores. HZ's system-owned bundle required privileged composition;
+future writes to that prefix require the same privilege. Target tracking does not
+grant it. Existing unrelated npx patch preflight refusals remain unchanged.
+
+The focused regression passes. The full run passed 158 of 159 code suites;
+`monitor-internals` fails on an incomplete legacy Brain fixture and reproduces the
+same failure at the preceding commit. Eight historical Markdown findings also
+remain; changed documentation passes. These failures are not reported as passes.
 
 The AI Strategy handoff's separate `read_file` refusal came from `.gitignore`
 excluding `.local`. A project `.geminiignore` now admits only that exact handoff
