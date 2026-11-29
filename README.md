@@ -41,9 +41,13 @@ not proven hook ABI parity. No import, model invocation or project continuation
 is part of activation. Retire this overlay when upstream passes the same parser,
 output, project-identity and restoration matrix without it.
 
-Activation is pending independent review and installed composition verification.
-Pure fixtures cover both qualified boundaries, failures, rejected event pairs,
-other hosts and exact sibling restoration; they do not establish live parity.
+Release 4.46.212 is source-activated on both hosts: all six parser/shim files
+per host match their exact compositions and pristine inverses. Extracted installed
+pure functions pass the originating identity/tool fixtures and startup/deny output
+checks; no real AGY hook body or model ran. The laptop passed a subsequent scheduled
+monitor tick after an already-loaded tick restored four files during activation.
+Pure fixtures also cover failures, rejected pairs and other hosts. Native AGY
+registration and original-session execution remain unqualified.
 
 **29 November native lease identity (4.46.211):** `brain-plugin-lease-identity`
 repairs the current Linux lease-reader mismatch in Brain's installer
