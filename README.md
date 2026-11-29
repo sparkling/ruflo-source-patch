@@ -180,9 +180,17 @@ anchors, pristine restoration and monitor composition, tracked under existing
 [Gemini #28643](https://github.com/google-gemini/gemini-cli/issues/28643).
 Retire it when pristine upstream cleanup preserves concurrent/unknown histories
 and passes the native age, count, identity and selected-file regressions.
-Candidate verification is complete; activation is pending. The fresh ADR132 transcript
-has not been recovered: no intact copy was found in the bounded search, no transcript
-was reconstructed and no original author was launched.
+Release **4.46.204** is active on all four laptop and seven HZ retention bundles.
+Disposable native cleanup, writer, loader and listing checks pass on every installed
+bundle. All 387 packaged files match the release artifact in the three installations,
+and both stable monitor libraries match. Protected settings and the preserved ADR133
+history remain byte-identical. No real-session startup or model call was used for
+this verification. HZ's system-owned prefix still requires privileged composition.
+The full run passed 159 of 160 code suites, with the same pre-existing
+`monitor-internals` fixture failure and eight historical Markdown findings noted above.
+The fresh ADR132 transcript has not been recovered: no intact copy was found in the
+bounded search, no transcript was reconstructed and no original author was launched.
+Its same-history continuation remains blocked; deployment does not release research.
 
 **27 November MCP subscription correction:** `ruflo-mcp-subscriptions` addresses
 [Ruflo #5145](https://github.com/ruvnet/ruflo/issues/5145). The shared ADR-524
