@@ -8,7 +8,7 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
-**30 November Ruflo native Codex export candidate (not installed):**
+**30 November Ruflo native Codex export candidate .223 (not installed):**
 Twenty-three published plugins expose Claude SDK `modules` but no Codex manifest
 or command exports. Native Codex rejects that schema. The existing
 [Ruflo #3688](https://github.com/ruvnet/ruflo/issues/3688) issue and draft
@@ -64,23 +64,30 @@ hash admission, collision refusal, restoration and real composer fixtures remain
 required; unknown replacements are preserved. Retire on equivalent upstream
 behavior, not a parsing manifest. Publication, installation and native trust/new-
 operation qualification remain pending for this Fabric candidate and its affected
-consumers. The separately installed .221 Brain repair does not activate these
+consumers. The separately installed .222 Brain repair does not activate these
 exports. Issue/README synchronization does not clear that custody boundary.
 
 Guest rollout qualification found two downstream discovery assumptions before
 installation: a legacy CLI exports its required `dist` source but not `package.json`,
-and an unselected registered Brain shell may lack its shim. The local corrections
-resolve the same native CLI source through its exported path and separate plugin
-identity inventory from selected-member readiness. A registered guest HOME alias
-also resolves to its canonical plugin directory before the same identity check;
+and an unselected registered Brain shell may lack its shim. Those two corrections
+are published in .222: they resolve the same native CLI source through its exported
+path and separate plugin identity inventory from selected-member readiness. The
+.223 candidate also resolves a registered guest HOME alias to its canonical plugin
+directory before the same identity check;
 selected member symlinks and version mismatches still refuse. Package identity, exported-source
 resolution, symlink checks and selected preflight refusals remain enforced. These
 are framework compatibility corrections, not upstream runtime or guard changes;
 [Ruflo PR #4190](https://github.com/ruvnet/ruflo/pull/4190) already covers the older
 package export omission. The guest's normal selected-set/monitor rollout also
-exposes 165 existing source differences and requires the existing managed-memory
-transaction before composition. That footprint is being qualified explicitly; it
-has not been applied or concealed behind the additive plugin install.
+exposes 165 existing source differences and requires three existing managed-memory
+helper updates before composition. Read-only qualification binds 521 physical files:
+those 168 changes, two classic-manifest restorations, 138 native exports, 46 logger
+backups and 167 unchanged files. Three already-native targets qualify for state-only
+retirement. The guest's existing all-mode update contract remains unchanged; this
+selected-set footprint does not authorize unreviewed future target adoption. Exact
+source, native export and boundary preflights are retained, including the explicit
+helper-preparation prerequisite. Installation and native consumer qualification
+remain pending; no source change is hidden behind the additive plugin install.
 
 **30 November Brain 5.5.2 compatibility is installed in .222:**
 The old selected-bundle diagnostics/status profiles refused the new native capture

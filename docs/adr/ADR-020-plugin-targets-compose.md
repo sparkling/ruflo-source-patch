@@ -29,7 +29,7 @@ are point observations, not enduring or loaded-byte clearance. The installed
 handback is delivered. New native lifecycle/semantic acceptance remains origin-owned;
 earlier .221 qualification remains limited to its recorded generation. No native
 hook/model/store/author operation was replayed for installation.
-**Updated**: 2026-11-30. The uninstalled `ruflo-codex-mod-exports` candidate adds
+**Updated**: 2026-11-30. The uninstalled .223 `ruflo-codex-mod-exports` candidate adds
 separate native Codex selectors/declarations/bundles for all twenty-three exact
 Ruflo plugin profiles using the existing upstream native runtime and pure guards.
 Claude modules remain immutable inputs. Exact generated artifacts compose with
@@ -51,16 +51,20 @@ prompt recall stays default-off/Claude-specific. Brain's separate native Codex
 prompt-recall route is source-supported, not actual Fabric registration/result
 proof or SDK parity. No client lifecycle, option store, MCP transport or permission
 override is introduced. Native trust/execution and affected-consumer custody remain
-pending; the separate .221 installation does not activate this Fabric candidate.
-The guest rollout now also qualifies the existing selected-set footprint. Two
-downstream discovery corrections remain local: resolve an older CLI's exported
-source before reading its adjacent identity manifest, and inventory a registered
-Brain shell without treating an unselected missing shim as a global provenance
-failure. Registered guest HOME aliases are canonicalized before the same plugin
-identity check; selected-member and version checks remain strict. No new runtime adapter, selection
-change or bypass is introduced. The normal managed-memory additive transaction
-must precede shared composition; the 165 existing selected-source differences
-remain unapplied pending exact rollout qualification and current consumer custody.
+pending; the separate .222 installation does not activate this Fabric candidate.
+The guest rollout qualifies its existing selected-set footprint. Two downstream
+discovery corrections published in .222 resolve an older CLI's exported source
+before its adjacent identity manifest, and inventory a registered Brain shell
+without treating an unselected missing shim as a global provenance failure. The
+.223 candidate also canonicalizes registered guest HOME aliases before that same
+identity check; selected-member and version checks remain strict. No new runtime
+adapter or bypass is introduced. The normal three-helper managed-memory transaction
+must precede shared composition. Read-only proof binds 521 physical files: 165
+existing selected-source changes, three helpers, two classic-manifest restorations,
+184 additive export/logger files and 167 unchanged files. Three native targets
+qualify for state-only retirement. Existing all-mode future adoption remains native;
+this exact selected-set proof does not authorize unknown future writes. Source
+installation and original-owner native approval/execution remain pending.
 **Updated**: 2026-11-30. Release 4.46.221 is published and installed. It removes
 only the extra mode-required line from the shared AGY context predicate. Official
 1.5.19 embedded descriptions define default creation and native refusal on an
