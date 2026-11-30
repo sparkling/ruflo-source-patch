@@ -82,18 +82,28 @@ has not been applied or concealed behind the additive plugin install.
 
 **30 November later Brain 5.5.2 generation compatibility remains unresolved:**
 After the native updater selected the newer active generation, the monitor restored
-the AGY contribution but refused the capture-diagnostics and turn-status boundaries
-on `turn-outcome-capture.mjs`. The retained file exactly matches published 5.5.2;
-this is an unqualified downstream composition, not evidence of corrupted upstream
-bytes or a new native AGY failure. Native 5.5.2 already preserves terminal readback
-errors/signals and settles raw-key failures using same-key exact evidence. Our
-older literal profiles do not recognize those changes. Pure retained-source
-fixtures also show that downstream `expectedKey`-only history and warning visibility
-still need qualification, so neither complete overlay retirement nor blind old-profile
-reapplication is justified. No repair has been installed for this later boundary;
-affected live consumers retain custody. The earlier .221 native operation below
-remains qualified for its recorded source generation. See
-[Brain #518](https://github.com/stuinfla/ruvnet-brain/issues/518),
+the AGY contribution but refused capture-diagnostics and turn-status profiles on
+`turn-outcome-capture.mjs`. The retained file equals published 5.5.2; this is
+unqualified downstream composition, not corrupted upstream bytes or a new AGY
+mode failure. Independent source review passes 33 inert cases and supports
+narrowing both targets, not wholesale retirement or old-body reapplication.
+Native error/signal/nonzero readback, one-terminator newline handling, duplicate
+classification, correlation and sanitized stderr should be reused. Native status
+retains raw/hashed key priority, repeat `since` settlement and the seven-day history
+horizon; the older whole-function replacement regresses repeat and expiry cases.
+SessionStart already displays incomplete-evidence unknown states, superseding the
+earlier warn-only premise and broad unknown-to-warn promotion.
+
+A conditional `expectedKey` historical alias requires evidence of actual retained
+need before compatibility is kept. Early detached-learning resolver failure still
+loses an already-known observation's session/key; only native correlation ordering
+is a proposed residual. Pending visibility and checkpoint stage observations need
+consumer qualification; unknown or live-pending is not a failed-write verdict.
+The source disposition reached the originating owner through its verified reverse
+pull. Minimum source preparation is accepted, but no narrowing, retirement or new
+activation is installed. Live consumers retain publication/monitor/source custody.
+Earlier .221 native qualification applies to its recorded generation, not this
+later active generation. See [Brain #518](https://github.com/stuinfla/ruvnet-brain/issues/518),
 [#524](https://github.com/stuinfla/ruvnet-brain/issues/524) and
 [#563](https://github.com/stuinfla/ruvnet-brain/issues/563).
 

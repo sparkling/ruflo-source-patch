@@ -2,15 +2,20 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-11-30. A later native active-generation change to Brain 5.5.2
-exposes an unresolved downstream capture-diagnostics/turn-status composition.
-The retained capture file equals published 5.5.2. Native terminal readback checks
-and raw-key status settlement supersede some old anchors; pure source fixtures
-still expose compatibility limits for retained expectedKey-only history and
-warning visibility. Missing anchors do not authorize complete retirement or an
-old-profile overwrite. This intake is read-only, with live-consumer custody and
-installation held. The preceding .221 native operation remains valid for its
-recorded generation; it is not qualification of this later active generation.
+**Updated**: 2026-11-30. Independent Brain 5.5.2 source review passes 33 inert
+cases and supports narrowing capture-diagnostics/turn-status, not whole-target
+retirement. Reuse native terminal/newline/duplicate readback, correlation and
+sanitized stderr. Preserve native key priority, repeated-row since and seven-day
+history; the old whole-status replacement regresses repeat settlement and expiry.
+Native SessionStart already exposes incomplete-evidence unknown states, so broad
+unknown-to-warn promotion is redundant there. Historical expectedKey compatibility
+requires actual retained need; early detached-learning resolver failure supports
+only a narrow native correlation-ordering residual. Pending/checkpoint observer
+consumers remain unqualified, without a failed-write inference. The originating
+owner verified the source report through reverse pull and accepted minimum source
+preparation. No new source activation or retirement is installed; live consumer
+publication/monitor custody holds. Earlier .221 execution remains qualified only
+for its recorded generation.
 **Updated**: 2026-11-30. The uninstalled `ruflo-codex-mod-exports` candidate adds
 separate native Codex selectors/declarations/bundles for all twenty-three exact
 Ruflo plugin profiles using the existing upstream native runtime and pure guards.
