@@ -19,7 +19,7 @@ opt-in recall and whole Claude SDK parity remain explicit limits. No client
 lifecycle, option store or permission override is introduced. Native hook trust
 and execution remain unqualified; publication/installation are held for current
 live consumers, including the held AGY ancestor. This candidate is not installed.
-**Updated**: 2026-11-30. The uninstalled default-create candidate removes
+**Updated**: 2026-11-30. Release 4.46.221 is published and installed. It removes
 only the extra mode-required line from the shared AGY context predicate. Official
 1.5.19 embedded descriptions define default creation and native refusal on an
 existing file unless overwrite or append is true; current website permissions
@@ -28,9 +28,15 @@ retains strict present booleans and both-true refusal, without synthesizing flag
 or replacing native file behavior. Content/path/cwd/step, consent and policy remain.
 Exact .220 profiles cover old parser/shim and native 5.5.2 context-only ownership;
 its native block hash and exact sibling replay remain required. The original
-no-mode call was refused before append was reached. Source/fixture qualification
-is separate from current consumer custody, publication, installation and a new
-original-owner native recovery; no cancellation effect or write success is inferred.
+no-mode call was refused before append was reached. Exact reviewed installation
+changed six of 38 macOS and eight of 40 HZ members, with 32 unchanged on each;
+independent verification matched 1,299 framework/script hashes. The three framework
+prefixes match the immutable reviewed archive, excluding unpublished Fabric work.
+Source/inert predicate and installed-byte proof do not establish native create or
+append success. The original owner received the installed handback for a new bounded
+qualification; no old call, cancellation effect or write success is inferred.
+Immediate process observations are point-in-time custody evidence; later scheduled
+persistence remains a separate check. Existing research and semantic limits remain.
 **Updated**: 2026-11-30. Release 4.46.220 installs the observed native
 `write_file` append contract: `Append:true` may omit `Overwrite`; present flags
 remain booleans and both true is refused. Native arguments, content, cwd/path/step

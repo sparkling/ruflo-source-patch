@@ -52,26 +52,37 @@ The expanded source-only candidate is also held behind the live AGY/Claude
 consumer boundary; pushing this checkout would expose its held AGY ancestor.
 Issue/README synchronization does not publish a source release or clear custody.
 
-**30 November Antigravity default-create contract candidate (not installed):**
-A new native `write_file` call supplied only `Path` and `Content`; the installed
+**30 November Antigravity default-create contract installed (4.46.221):**
+A native `write_file` call supplied only `Path` and `Content`; the previous
 mode-required condition refused it before the write gate. The append operation
-was never reached. This is another overly narrow downstream predicate. The exact
+was never reached. This was our overly narrow downstream predicate. The exact
 installed official AGY 1.5.19 description defines default creation and native
 refusal when a file exists unless overwrite or append is true. The website's
 permission documentation does not establish the argument schema.
 
-The candidate removes only the extra mode-required line. It covers the complete
+The correction removes only the extra mode-required line. It covers the complete
 omitted/false/true flag matrix: present values must be booleans and both true is
 refused. Arguments and absent flags are unchanged; native AGY continues to own
 file-existence checks and creation, append or overwrite. Path/content/cwd/step,
 consent and existing policy checks remain. Exact released .220 profiles preserve
 upgrade/restoration, including the native 5.5.2 context-only contribution and its
 block-hash admission. Inert fixtures cover original refusal, all mode combinations,
-other hosts, negative guards and real managed/composer upgrade. Publication and
-installation remain held for the new exact write-set and live-consumer boundary.
-No original call, hook or uncertain write is replayed; cancellation effects and
-native create/append recovery remain unqualified. See
-[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).
+other hosts, negative guards and real managed/composer upgrade.
+
+Release .221 is published and installed from its exact reviewed snapshot, excluding
+the separate unpublished Fabric candidate. Installation changed six of 38 macOS
+members and eight of 40 HZ members; 32 on each stayed unchanged. Independent review
+matched all 1,299 framework/script hashes across three framework prefixes. Exact
+inverses, pristine backups, the extracted mode matrix and stable libraries pass.
+Consumer settlement and immediate process/hash observations preceded publication
+and mutation; these are point observations, not enduring quiescence or loaded-byte
+proof. A scheduled Mac monitor settled normally before the explicit six-file apply.
+The installed handback was delivered; post-activation scheduled persistence is a
+separate retained check. Native default-create/append execution remains original-
+owner qualification through a new bounded operation. No failed call, hook or
+uncertain write is replayed; cancellation effects, guard/learning limits and
+research holds remain. This supersedes the .220 default-mode limitation below.
+See [Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).
 
 **30 November Antigravity append contract installed (4.46.220):**
 A native `write_file` request used `Append:true` without `Overwrite`. Our Brain
