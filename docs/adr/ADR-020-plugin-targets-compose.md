@@ -2,6 +2,15 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. A later native active-generation change to Brain 5.5.2
+exposes an unresolved downstream capture-diagnostics/turn-status composition.
+The retained capture file equals published 5.5.2. Native terminal readback checks
+and raw-key status settlement supersede some old anchors; pure source fixtures
+still expose compatibility limits for retained expectedKey-only history and
+warning visibility. Missing anchors do not authorize complete retirement or an
+old-profile overwrite. This intake is read-only, with live-consumer custody and
+installation held. The preceding .221 native operation remains valid for its
+recorded generation; it is not qualification of this later active generation.
 **Updated**: 2026-11-30. The uninstalled `ruflo-codex-mod-exports` candidate adds
 separate native Codex selectors/declarations/bundles for all twenty-three exact
 Ruflo plugin profiles using the existing upstream native runtime and pure guards.

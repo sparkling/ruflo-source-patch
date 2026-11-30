@@ -67,6 +67,23 @@ operation qualification remain pending for this Fabric candidate and its affecte
 consumers. The separately installed .221 Brain repair does not activate these
 exports. Issue/README synchronization does not clear that custody boundary.
 
+**30 November later Brain 5.5.2 generation compatibility remains unresolved:**
+After the native updater selected the newer active generation, the monitor restored
+the AGY contribution but refused the capture-diagnostics and turn-status boundaries
+on `turn-outcome-capture.mjs`. The retained file exactly matches published 5.5.2;
+this is an unqualified downstream composition, not evidence of corrupted upstream
+bytes or a new native AGY failure. Native 5.5.2 already preserves terminal readback
+errors/signals and settles raw-key failures using same-key exact evidence. Our
+older literal profiles do not recognize those changes. Pure retained-source
+fixtures also show that downstream `expectedKey`-only history and warning visibility
+still need qualification, so neither complete overlay retirement nor blind old-profile
+reapplication is justified. No repair has been installed for this later boundary;
+affected live consumers retain custody. The earlier .221 native operation below
+remains qualified for its recorded source generation. See
+[Brain #518](https://github.com/stuinfla/ruvnet-brain/issues/518),
+[#524](https://github.com/stuinfla/ruvnet-brain/issues/524) and
+[#563](https://github.com/stuinfla/ruvnet-brain/issues/563).
+
 **30 November Antigravity default-create contract installed (4.46.221):**
 A native `write_file` call supplied only `Path` and `Content`; the previous
 mode-required condition refused it before the write gate. The append operation
