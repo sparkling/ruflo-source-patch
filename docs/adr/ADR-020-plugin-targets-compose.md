@@ -2,6 +2,18 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. The uninstalled default-create candidate removes
+only the extra mode-required line from the shared AGY context predicate. Official
+1.5.19 embedded descriptions define default creation and native refusal on an
+existing file unless overwrite or append is true; current website permissions
+are not represented as an argument schema. The full omitted/false/true matrix
+retains strict present booleans and both-true refusal, without synthesizing flags
+or replacing native file behavior. Content/path/cwd/step, consent and policy remain.
+Exact .220 profiles cover old parser/shim and native 5.5.2 context-only ownership;
+its native block hash and exact sibling replay remain required. The original
+no-mode call was refused before append was reached. Source/fixture qualification
+is separate from current consumer custody, publication, installation and a new
+original-owner native recovery; no cancellation effect or write success is inferred.
 **Updated**: 2026-11-30. Release 4.46.220 installs the observed native
 `write_file` append contract: `Append:true` may omit `Overwrite`; present flags
 remain booleans and both true is refused. Native arguments, content, cwd/path/step

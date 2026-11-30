@@ -8,6 +8,27 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**30 November Antigravity default-create contract candidate (not installed):**
+A new native `write_file` call supplied only `Path` and `Content`; the installed
+mode-required condition refused it before the write gate. The append operation
+was never reached. This is another overly narrow downstream predicate. The exact
+installed official AGY 1.5.19 description defines default creation and native
+refusal when a file exists unless overwrite or append is true. The website's
+permission documentation does not establish the argument schema.
+
+The candidate removes only the extra mode-required line. It covers the complete
+omitted/false/true flag matrix: present values must be booleans and both true is
+refused. Arguments and absent flags are unchanged; native AGY continues to own
+file-existence checks and creation, append or overwrite. Path/content/cwd/step,
+consent and existing policy checks remain. Exact released .220 profiles preserve
+upgrade/restoration, including the native 5.5.2 context-only contribution and its
+block-hash admission. Inert fixtures cover original refusal, all mode combinations,
+other hosts, negative guards and real managed/composer upgrade. Publication and
+installation remain held for the new exact write-set and live-consumer boundary.
+No original call, hook or uncertain write is replayed; cancellation effects and
+native create/append recovery remain unqualified. See
+[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).
+
 **30 November Antigravity append contract installed (4.46.220):**
 A native `write_file` request used `Append:true` without `Overwrite`. Our Brain
 qualification required a boolean `Overwrite` and refused it before the write gate.

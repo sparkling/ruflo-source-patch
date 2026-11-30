@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { SPECS, patchSource, isPatched, reverseSource, historicalPatchSource } from '../lib/brain-antigravity-hook-contract/patcher.mjs';
 import { antigravityHookContext, antigravityHookOutput, normalizeAntigravityEvent } from '../lib/brain-antigravity-hook-contract/runtime.mjs';
-import { LEGACY_216_NORMALIZE, LEGACY_216_CONTEXT, LEGACY_219_CONTEXT } from '../lib/brain-antigravity-hook-contract/legacy.mjs';
+import { LEGACY_216_NORMALIZE, LEGACY_216_CONTEXT, LEGACY_219_CONTEXT, LEGACY_220_CONTEXT } from '../lib/brain-antigravity-hook-contract/legacy.mjs';
 import * as gemini from '../lib/brain-gemini-transcript/patcher.mjs';
 
 const originalHost = process.env.RUVNET_HOOK_HOST;
@@ -30,34 +30,42 @@ const writeWith = args => ({ ...writeFile, toolCall: { ...writeFile.toolCall, ar
 const appendArgs = { Append: true, Content: '\nExact append "quoted" $literal\n', Path: writeFile.toolCall.args.Path };
 const appendWrite = { ...writeWith(appendArgs), stepIdx: 535 };
 const appendFrozen = JSON.stringify(appendWrite);
+const createWrite = { ...writeWith({ Content: 'Create-mode fixture\n' + 'x'.repeat(330),
+  Path: '/fixture/project/new-note.md' }), stepIdx: 541 };
+assert.equal(Buffer.byteLength(createWrite.toolCall.args.Content), 350);
+const modeMatrix = [undefined, false, true].flatMap(Overwrite => [undefined, false, true].map(Append => ({
+  ...createWrite.toolCall.args, ...(Overwrite === undefined ? {} : { Overwrite }),
+  ...(Append === undefined ? {} : { Append }),
+})));
+const createFrozen = JSON.stringify(createWrite);
 const malformedModes = [
   ...[null, 0, 'true', {}, []].flatMap(value => [
     { ...appendArgs, Append: value }, { ...appendArgs, Overwrite: value }]),
-  { ...appendArgs, Append: false }, { ...appendArgs, Append: undefined },
   { ...appendArgs, Overwrite: true },
 ].map(writeWith);
 for (const hookEventName of ['PreToolUse', 'PostToolUse']) {
   const id = hookEventName === 'PreToolUse' ? 'decision-gate' : 'session-snapshot';
   const args = hookEventName === 'PreToolUse' ? ['write', hookEventName] : [hookEventName];
-  for (const modes of [appendArgs, { ...appendArgs, Overwrite: false },
-    { ...writeFile.toolCall.args, Append: false }]) {
+  for (const modes of modeMatrix.filter(m => !(m.Overwrite === true && m.Append === true))) {
     const input = { ...appendWrite, hookEventName, toolCall: { name: 'write_file', args: modes } };
     assert.equal(antigravityHookContext(JSON.stringify(input), id, args).cwd, input.cwd);
     assert.equal(normalized.antigravityHookContext(JSON.stringify(input), id, args).cwd, input.cwd);
     const mapped = normalized.normalizeHostEvent(input);
     assert.deepEqual(mapped.toolCall.args, modes); assert.equal(mapped.tool_input.content, modes.Content);
     assert.equal(mapped.tool_input.file_path, modes.Path); assert.equal(mapped.tool_input.Append, modes.Append);
-    assert.equal(Object.hasOwn(mapped.tool_input, 'Overwrite'), Object.hasOwn(modes, 'Overwrite'));
+    for (const flag of ['Overwrite', 'Append'])
+      assert.equal(Object.hasOwn(mapped.tool_input, flag), Object.hasOwn(modes, flag));
     assert.equal(mapped.tool_input.Overwrite, modes.Overwrite); assert.equal(mapped.tool_response, undefined);
   }
   for (const bad of malformedModes)
     assert.throws(() => antigravityHookContext(JSON.stringify({ ...bad, hookEventName }), id, args), /write_file argument\/step/);
 }
+assert.equal(JSON.stringify(createWrite), createFrozen, 'default creation preserves absent mode fields');
 assert.equal(JSON.stringify(appendWrite), appendFrozen, 'append intent/absence and content are never rewritten');
 
 const malformedWrites = [null, [], {}, { ...writeFile.toolCall.args, Path: 'relative.md' },
   { ...writeFile.toolCall.args, Path: '/fixture/\0bad' }, { ...writeFile.toolCall.args, Path: 2 },
-  { ...writeFile.toolCall.args, Content: null }, { ...writeFile.toolCall.args, Overwrite: undefined },
+  { ...writeFile.toolCall.args, Content: null },
   { ...writeFile.toolCall.args, Overwrite: 'true' }].map(writeWith)
   .concat([undefined, -1, 1.5, Number.MAX_SAFE_INTEGER + 1].map(stepIdx => ({ ...writeFile, stepIdx })));
 for (const hookEventName of ['PreToolUse', 'PostToolUse']) {
@@ -178,6 +186,22 @@ for (const source of [nativeInput, nativeShim, nativeLegacyShim]) {
   const foreign = previous.replace("typeof write.Overwrite !== 'boolean'", 'false');
   assert(patchSource(foreign).missing.length); assert.equal(reverseSource(foreign), foreign);
 }
+const released220 = source => patchSource(source).next
+  .replace(antigravityHookContext.toString(), () => LEGACY_220_CONTEXT)
+  .replace(antigravityHookContext.toString().replaceAll('path.isAbsolute', 'antigravityIsAbsolute'),
+    () => LEGACY_220_CONTEXT.replaceAll('path.isAbsolute', 'antigravityIsAbsolute'));
+for (const [source, expected] of [[nativeInput, 'c5c2439fab591f1364dd753c3f377b5dad57583789ef2b314b7d698a802e7641'],
+  [nativeShim, 'd47e8cb5e632e4ae8729fabd6dbaebac230fe38844e702ce9154aee3dfb1de55'],
+  [nativeLegacyShim, '856c169ffc23e7e424dfed86e533193cbabe2b603d1031f1b51c67cd99fb5c64']]) {
+  const sibling = gemini.patchSource(source).next, previous = released220(sibling);
+  assert.equal(createHash('sha256').update(previous).digest('hex'), expected);
+  assert.equal(reverseSource(previous), sibling); assert.equal(historicalPatchSource(sibling, previous).next, previous);
+  assert.equal(patchSource(previous).next, patchSource(sibling).next);
+  const foreign = previous.replace('write.Overwrite === true && write.Append === true', 'false');
+  assert(patchSource(foreign).missing.length); assert.equal(reverseSource(foreign), foreign);
+}
+const oldCreateParser = await moduleOf(released220(nativeInput));
+assert.throws(() => oldCreateParser.antigravityHookContext(JSON.stringify(createWrite), 'decision-gate', ['write', 'PreToolUse']), /write_file argument\/step/);
 // Native 5.5.2 already owns normalization: remove the exact old duplicate overlay,
 // preserve native bytes and add only the context export required by existing lifecycle bodies.
 const native552Fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-antigravity-input-5.5.2.json', import.meta.url), 'utf8'));
@@ -203,6 +227,13 @@ assert.equal(nativeBoth552.next, gemini.patchSource(minimal552.next).next, 'both
 assert(isPatched(nativeBoth552.next)); assert(gemini.isPatched(nativeBoth552.next));
 assert.equal(reverseSource(nativeBoth552.next), nativeGemini552.next);
 assert.equal(gemini.reverseSource(nativeBoth552.next), minimal552.next);
+const previous552 = released220(nativeGemini552.next);
+assert.equal(createHash('sha256').update(previous552).digest('hex'), '2c8ebfaa7c9c602a096a1631e94f481a3ac41a84cd5efa60af66e1a24b9e8154');
+assert.equal(reverseSource(previous552), nativeGemini552.next);
+assert.equal(historicalPatchSource(nativeGemini552.next, previous552).next, previous552);
+assert.equal(patchSource(previous552).next, nativeBoth552.next);
+const foreignPrevious552 = previous552.replace('content: args.Content', 'content: "foreign"');
+assert(patchSource(foreignPrevious552).missing.length); assert.equal(reverseSource(foreignPrevious552), foreignPrevious552);
 const foreignGemini552 = nativeBoth552.next.replace('function isGeminiEvent', 'function foreignGeminiEvent');
 assert(patchSource(foreignGemini552).missing.length, 'unproved sibling code cannot qualify native retirement');
 assert.equal(reverseSource(foreignGemini552), foreignGemini552);
@@ -223,7 +254,7 @@ for (const hookEventName of ['PreToolUse', 'PostToolUse']) {
 }
 const native552Module = await moduleOf(minimal552.next.replace("import { isDirectInvocation } from './entrypoint.mjs';",
   'const isDirectInvocation = () => false; // fixture: never execute parser CLI'));
-const nativeParityInputs = [event, writeFile, appendWrite, { ...writeFile, error: 'native failure' },
+const nativeParityInputs = [event, writeFile, appendWrite, createWrite, { ...writeFile, error: 'native failure' },
   { ...event, toolCall: { name: 'view_file', args: { AbsolutePath: '/fixture/project/read.md' } } },
   ...['write_to_file', 'replace_file_content', 'multi_replace_file_content'].map(name => ({ ...event, toolCall: { name,
     args: { TargetFile: '/fixture/project/note.md', CodeContent: 'exact text', TargetContent: 'old', ReplacementContent: 'new',
@@ -238,6 +269,14 @@ for (const input of nativeParityInputs) {
     JSON.parse(normalized.normalizePayloadText(JSON.stringify(input))));
   assert.equal(native552Module.toolName(after), normalized.toolName(before));
   assert.equal(native552Module.commandOf(after), normalized.commandOf(before));
+}
+for (const modes of modeMatrix) for (const hookEventName of ['PreToolUse', 'PostToolUse']) {
+  const input = { ...createWrite, hookEventName, toolCall: { name: 'write_file', args: modes } };
+  const call = () => nativeContext.antigravityHookContext(JSON.stringify(input),
+    hookEventName === 'PreToolUse' ? 'decision-gate' : 'session-snapshot',
+    hookEventName === 'PreToolUse' ? ['write', hookEventName] : [hookEventName]);
+  if (modes.Overwrite === true && modes.Append === true) assert.throws(call, /write_file argument\/step/);
+  else { assert.equal(call().cwd, input.cwd); assert.deepEqual(native552Module.normalizeHostEvent(input).toolCall.args, modes); }
 }
 for (const foreign of [native552.replace('content: args.Content', 'content: "foreign"'),
   minimal552.next.replace('return normalizeAntigravityEvent(ev);', 'return ev;')]) {
