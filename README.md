@@ -26,8 +26,12 @@ consent-gated, privacy-minimized observation body; failure or malformed error
 values are ineligible. No result, exit code, semantic success or file verification
 is inferred from the absence of an error.
 
-Source installation is pending. Focused fixtures cover malformed input before
-policy, exact arguments, native output, consent/failure, other hosts and actual
+Source activation is verified in all three framework prefixes and 18 laptop / 30 HZ
+hook members. Exactly six / ten parser and shim files changed; the other 12 / 20
+members stayed unchanged. Independent review matched 1,314 framework, source and
+backup hashes. Extracted installed input/output functions pass the same strict
+contract without invoking hooks or stores. Focused fixtures cover malformed input
+before policy, exact arguments, native output, consent/failure, other hosts and actual
 .216-plus-Gemini composer upgrade with exact pristine restoration. Original-owner
 registration and a new native operation must separately qualify real Pre/Post
 dispatch and observation readback. Actual Post has not yet been observed. Prior

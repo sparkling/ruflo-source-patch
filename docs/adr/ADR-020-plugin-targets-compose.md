@@ -8,8 +8,10 @@ normalization and strict Pre/Post input validation reuse the existing write gate
 and consent-gated observation owner, without fabricating results or changing
 permissions. Exact released .216 parser/shim profiles join the existing historical
 forward/inverse mechanism; real composer fixtures preserve pristine and Gemini
-contributions and refuse foreign edits. Source activation is pending. Actual
-native Post dispatch/learning remains unobserved; a new original-owner operation
+contributions and refuse foreign edits. Source activation is verified in three
+framework prefixes and 18 laptop / 30 HZ members; six / ten parser/shim files
+changed, with other members unchanged. Independent review matched 1,314 files.
+Actual native Post dispatch/learning remains unobserved; a new original-owner operation
 and exact receipts are required, while prior Stop recovery stays accepted.
 **Updated**: 2026-11-30. Release 4.46.216 corrects our overly narrow AGY
 transcript filename contract after a native Stop selected `transcript_full.jsonl`.
