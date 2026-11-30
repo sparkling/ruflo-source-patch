@@ -2,6 +2,17 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. The AGY Stop-order candidate scopes ordering to the latest
+qualified explicit user boundary while validating every bounded record's JSON,
+index type and total size. That boundary must exceed all earlier indexes; strict
+current-turn order and public closing-response checks remain. It preserves exact
+released .224 reader inverse/replay and the older .215 identity profile through
+the existing historical composition path. Actual managed/composer upgrade fixtures
+retain Gemini, pristine backups and foreign-edit refusal. Synthetic negatives and
+isolated projection of the frozen original tail pass without emitting private text.
+Transcript ownership, consent, Stop eligibility and native persistence owners do
+not change. This corrects our downstream overbroad order check; duplicate history
+origin remains unknown. Publication/installation remain held for live consumers.
 **Updated**: 2026-11-30. Published .224 is installed in the Fabric guest and makes unavailable
 authoritative loop-worker counters advisory at SessionStart only. It creates no
 replacement state, imports no courtesy counters and changes no source classification.

@@ -393,10 +393,12 @@ try {
       write(spec.relative,spec.edits.map(([,from])=>from).join('\\n'));
     const readerFile=path.join(root,'scripts/native-turn-transcript.mjs'),readerBackup=readerFile+'.rsp-backup';
     const readerPristine=fs.readFileSync(readerFile,'utf8'),readerSibling=gemini.patchSource(readerPristine).next;
-    const readerOld=historical(readerSibling).next;fs.writeFileSync(readerBackup,readerPristine);fs.writeFileSync(readerFile,readerOld);
+    fs.writeFileSync(readerBackup,readerPristine);
     const {applyComposed}=await import(${JSON.stringify(new URL('../lib/plugin-compose.mjs', import.meta.url).href)});
     const install=()=>applyComposed(state.readState().pluginTargets,{files:[readerFile]});
-    assert.equal(agy.reverseSource(readerOld),readerSibling);assert.equal(historical(readerSibling).next,readerOld);
+    for(const readerOld of [historical(readerSibling).next,agy.patchSource(readerSibling).next.replace(${JSON.stringify(lifecycle.antigravityTurnLines.toString())},()=>released.LEGACY_224_TURN_LINES)]){
+    fs.writeFileSync(readerFile,readerOld);
+    assert.equal(agy.reverseSource(readerOld),readerSibling);assert.equal(historical(readerSibling,readerOld).next,readerOld);
     const installed=install();assert.equal(installed.errors+installed.incomplete,0,JSON.stringify(installed));assert.equal(installed.patched,1);
     const readerNext=fs.readFileSync(readerFile,'utf8');assert.equal(readerNext,agy.patchSource(readerSibling).next);
     assert.equal(agy.reverseSource(readerNext),readerSibling);assert(gemini.isPatched(readerNext));
@@ -405,6 +407,7 @@ try {
     const refused=install();assert(refused.errors+refused.incomplete>0);assert.equal(fs.readFileSync(readerFile,'utf8'),readerBad);
     assert.equal(fs.readFileSync(readerBackup,'utf8'),readerPristine);
     fs.writeFileSync(readerFile,readerNext);
+    }
     // Actual .216 parser/shim upgrade through the same real managed/composer gates.
     const runtime=await import(${JSON.stringify(new URL('../lib/brain-antigravity-hook-contract/runtime.mjs', import.meta.url).href)});
     const old216=source=>agy.patchSource(source).next
