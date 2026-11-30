@@ -2,6 +2,19 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. A later original-history AGY operation qualifies one
+write-route allow path: all eight native policies returned code zero in 555 ms
+under the unchanged 2,000 ms budget, with exact shim `allow` output. Independent
+review matched 21 artifacts and recomputed 16 trace streams/terminals. Five tools
+paired with no pending call. This does not qualify every refusal or retrospectively
+resolve prior timed-out checks; synthetic stdin tracing overhead is evidenced,
+not proved to be their sole cause. Public turn/readback and root-transcribed exact
+Stop checkpoint remain at their stated evidence tiers. Both existing distillation
+children ended zero, project structural pattern one/promoted zero and user processed
+zero. Three complete retained structured text fields match all 16,879 characters
+of their safe coordinator scan inputs; no full-envelope or current-corpus claim.
+Semantic learning, broader guard parity, research and separate Opus custody limits
+remain unchanged. This is a retained-evidence update, not another runtime change.
 **Updated**: 2026-11-30. A new original-history AGY operation verifies the .219
 native Stop dispatch and terminal execution of both existing distillation owners.
 Independent review matched 21 retained artifacts and 11 native traces; the public
