@@ -2,6 +2,19 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. A new original-history AGY operation verifies the .219
+native Stop dispatch and terminal execution of both existing distillation owners.
+Independent review matched 21 retained artifacts and 11 native traces; the public
+outcome prefix equals the native store/read pair and exact turn retrieval.
+Checkpoint inventory corroborates the exact key/times; its event/session value is
+a retained root transcription of the native exact retrieval, not independently
+reproduced root history. Both children exited zero after model termination, with
+later empty-cgroup custody. Project output reports one processed entry, one episode
+and one structural proxy pattern, zero promotion; user observations processed zero
+and Post reused an existing observation. This is execution proof, not semantic
+learning acceptance. Three Pre policy checks lacked verdicts within their budgets;
+guard coverage, full structured-source admission and Google research remain open
+or held. The earlier live Opus mutation/effect boundary remains separate.
 **Updated**: 2026-11-30. Release 4.46.219 corrects our .218 pre-upgrade
 recognition regression: capture-diagnostics and the two named sibling recognizers
 must accept an exact released AGY inverse/current-or-historical replay with a
@@ -20,7 +33,8 @@ the later no-op apply, including three Claude 5.5.0 lifecycle files while an Opu
 consumer missed by our activation clearance remained open. The root received the
 timeline and exact hashes; current installed correctness does not prove loaded
 bytes or automatic effects. No rollback, author signal or replay followed.
-New native distillation qualification remains with the original owner.
+Subsequent bounded native execution is recorded above; broader qualification
+remains with the original owner.
 **Updated**: 2026-11-30. Release 4.46.218 extends the existing AGY contribution
 to dispatch the two existing native distillation owners after a newly verified
 eligible Stop turn. Project turns retain their canonical worker/receipt route;
@@ -33,8 +47,8 @@ profile joins historical forward/inverse provenance. Existing learn-capture is t
 seventh named target member; only exact AGY inverse/forward proof recognizes its
 unchanged capture-launch/diagnostic siblings, including the retained 5.0 shape.
 Focused inert and real composer fixtures preceded installation. Installed-byte
-verification is recorded above; new original-owner native qualification remains
-pending. No project hooks, stores,
+verification and the subsequent bounded original-owner native return are recorded
+above. No project hooks, stores,
 authors, vendor clients or configuration were invoked or changed by this review.
 Google research remains held, and semantic correctness remains unqualified.
 **Updated**: 2026-11-30. Release 4.46.217 extends the existing AGY contribution

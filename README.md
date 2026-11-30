@@ -52,9 +52,27 @@ including three Claude 5.5.0 lifecycle files used by an open Opus session that o
 activation clearance missed. The later explicit apply was a no-op, not proof that
 no earlier mutation occurred. The originating root received the exact timeline
 and hashes; loaded/executed bytes and automatic effects remain unproved. No
-rollback, author signal or replay was performed. New native distillation settlement
-and semantic correctness remain owner-qualified work. Google research remains held;
-source grounding and full guard/semantic-learning parity remain separate.
+rollback, author signal or replay was performed. The later AGY recovery below does
+not settle that separate Opus custody boundary.
+
+A subsequent new operation in the original AGY history completed with native
+SUCCESS/process zero and 15 paired tools. Independent retained-evidence review
+matched all 21 packet artifacts and 11 referenced native traces. Actual idle,
+no-error `Stop` selected the owned full transcript; the public 2,500-character
+outcome prefix matches the native store/read pair and exact turn retrieval.
+The checkpoint inventory matches its exact key and times; its event/session value
+is the originating root's retained transcription of the native exact retrieval,
+not an independent reproduction from root history.
+
+Both existing distillation children settled with exit zero after the model
+terminated. The project worker reported one processed entry, one episode and one
+`proxy:structural` pattern, with zero promotion. The user-observation worker
+processed zero entries and retained its cursor; Post reused an existing
+same-session/tool/action observation. This verifies bounded dispatch and terminal
+execution, not new observation learning or semantic correctness. Native Pre allowed
+the write while three policy checks reported no verdict within their budgets, so
+guard qualification remains open. Full structured-retrieval admission, complete
+guard/semantic-learning coverage and Google research remain held.
 
 **30 November Antigravity native write contract (4.46.217):**
 An actual AGY 1.5.19 `PreToolUse` named `write_file` with
@@ -4494,7 +4512,7 @@ installed disposition; those historical version numbers are not a fresh fleet au
 | **`brain-console-provider-keys`** | **Retired on executable proof in Brain 4.0.12.** A copied active runtime stages and validates `model-catalog.json`, detects synthetic OpenAI/Google keys, refuses activation with the catalog missing, and renders the explicit `keysVerified: false` “Not checked” state instead of a false credential negative | [stuinfla/ruvnet-brain#86 · closed](https://github.com/stuinfla/ruvnet-brain/issues/86) · [PR #110](https://github.com/stuinfla/ruvnet-brain/pull/110) |
 | **`brain-release-lockstep`** | Historical read-only version-drift repair; current native ADR-089/098 doctors retire the equality overlay after exact helper, check-assembly and verdict proof. Legacy sources retain the original repair. Historical restoration preserves sibling patches; unknown native code refuses qualification. No updater, downloads, versions, `active.json`, KB or host caches are changed | [stuinfla/ruvnet-brain#77 · closed](https://github.com/stuinfla/ruvnet-brain/issues/77) |
 | **`brain-plugin-lease-identity`** | Compare native Linux start ticks against `/proc/PID/stat` field 22; unknown identity retains, reused PID and empty/dead cleanup stay native. Exact installer/pristine composition only; no vendor lease writer, update or cache execution. Historical deletion cause remains unproved | [stuinfla/ruvnet-brain#153](https://github.com/stuinfla/ruvnet-brain/issues/153) |
-| **`brain-antigravity-hook-contract`** | Normalize native AGY input/output; bounded public-turn capture, checkpoint and fresh verified Stop dispatch to the two existing distillation owners. Consent/privacy and native scope retained; queued work is not completion. Source installation and owner-controlled native distillation qualification pending | [stuinfla/ruvnet-brain#563](https://github.com/stuinfla/ruvnet-brain/issues/563) |
+| **`brain-antigravity-hook-contract`** | Normalize native AGY input/output; bounded public-turn capture, checkpoint and fresh verified Stop dispatch to the two existing distillation owners. Source installed; original-owner native execution verified for both children. Project structural pattern had zero promotion; user observations processed zero. Consent/privacy retained; complete guard and semantic-learning coverage remain open | [stuinfla/ruvnet-brain#563](https://github.com/stuinfla/ruvnet-brain/issues/563) |
 | **`brain-memory-doctor-roots`** | **Retired on executable proof in Brain 4.0.12.** The active standalone doctor finds common and configured roots without `~/Code`, preserves explicit-root scope, fails an all-invalid configured set, falls back safely from malformed configuration, and shares `candidateRoots()` / `findStores()` with the Console | [stuinfla/ruvnet-brain#81 · closed](https://github.com/stuinfla/ruvnet-brain/issues/81) · [PR #93](https://github.com/stuinfla/ruvnet-brain/pull/93) |
 | **`brain-scratch-preservation`** | Protects pre-call, post-call and footprint cleanup through one empty-directory-only removal helper. Nonempty stores, sidecars, unknown files, links and races are retained without raw database access. Independent KB archive proof and native update authority are preserved. Retirement requires the same native preservation behavior at all three call sites. | [stuinfla/ruvnet-brain#335](https://github.com/stuinfla/ruvnet-brain/issues/335#issuecomment-6523577872) |
 | **`brain-managed-memory-boundary`** | Retains the owner-required default raw-SQL refusal for both `.swarm/memory.db` and `.swarm/agentdb-memory.db`, plus the configured user store. Native detector/settings are preserved; the current native Brain-off route does not enforce this owner policy. The legacy exact diagnostic remains limited to ordinary stores and cannot inspect native controller stores. Brain's update plane is untouched | [stuinfla/ruvnet-brain#102 · closed](https://github.com/stuinfla/ruvnet-brain/issues/102) · [#103 · closed](https://github.com/stuinfla/ruvnet-brain/issues/103) · owner policy [ADR-028](docs/adr/ADR-028-managed-agentdb-interface-boundary.md) |
