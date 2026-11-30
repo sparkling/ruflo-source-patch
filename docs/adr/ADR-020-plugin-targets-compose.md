@@ -12,10 +12,12 @@ pre/post identity checks and refusal before expired persistence remain mandatory
 Exact .224 capture/snapshot and prior order-only reader compositions remain
 reversible alongside native Gemini and privacy-safe persistence owners. Two frozen
 native histories produce exact public hashes in pure tests; consent, value limits,
-full-outcome dedupe, checkpoints and distillation remain unchanged. Fixed failure
-codes/counts exclude transcript content. The architecture remains Implemented;
+full-outcome dedupe, checkpoints and distillation remain unchanged. A Linux-only
+test launcher `E2BIG` is corrected by passing the identical child script via stdin;
+the lifecycle fixture passes on both hosts with runtime bytes unchanged. Fixed
+failure codes/counts exclude transcript content. The architecture remains Implemented;
 this correction is a source candidate, with installation/native qualification
-pending independent composition review and affected-consumer custody.
+pending the complete framework/monitor footprint and affected-consumer custody.
 **Updated**: 2026-11-30. Published .224 is installed in the Fabric guest and makes unavailable
 authoritative loop-worker counters advisory at SessionStart only. It creates no
 replacement state, imports no courtesy counters and changes no source classification.

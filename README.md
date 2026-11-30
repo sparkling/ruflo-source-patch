@@ -170,11 +170,15 @@ privacy-safe diagnostics. No private transcript text enters those diagnostics.
 
 Both frozen histories produce their exact public-content hashes in pure tests.
 Large-history/record, chunk-boundary, mutation, deadline, privacy and historical
-inverse tests pass. Consent, native stored-value limits, complete-outcome dedupe,
+inverse tests pass. The Linux lifecycle fixture exceeded the process argument
+limit (`E2BIG`); passing its identical child script over stdin fixes test transport.
+That fixture now passes on macOS and Linux without changing runtime code.
+Consent, native stored-value limits, complete-outcome dedupe,
 Stop eligibility, checkpoint/distillation and other-client readers remain unchanged.
 This corrects our integration under [Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).
 Source composition and independent review precede any activation; no native hook,
-model, memory call or failed outcome has been replayed. Installation and new native
+model, memory call or failed outcome has been replayed. The complete framework and
+monitor write footprint remains under review. Installation and new native
 qualification remain pending explicit consumer custody and the original owner.
 
 **30 November Brain 5.5.2 compatibility is installed in .222:**

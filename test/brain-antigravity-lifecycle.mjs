@@ -485,12 +485,12 @@ try {
     }
     console.log('actual managed-boundary gate and .215/.216/.217/.219/.220 install: exact released provenance and upgrade accepted, foreign edits refused, pristine unchanged');
   `;
-  const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8',
+  const run = spawnSync(process.execPath, ['--input-type=module', '-'], { encoding: 'utf8', input: script,
     env: { ...process.env, HOME: upgradeHome, RUFLO_SOURCE_PATCH_HOME: upgradeHome,
       RSP_RUVNET_BRAIN_HOME: path.join(upgradeHome, '.cache/ruvnet-brain'),
       RSP_RUVNET_BRAIN_RUNTIME: path.join(upgradeHome, 'absent-runtime'), RSP_CODEX_HOME: path.join(upgradeHome, '.codex'),
       RSP_RUVNET_BRAIN_MARKETPLACE: path.join(upgradeHome, 'absent-market'),
       RSP_NO_SELF_UPDATE: '1', RSP_NO_MONITOR_RECOVER: '1', RSP_NO_LAUNCHCTL: '1', RSP_NO_HOST_AUTO_UPDATE: '1' } });
-  assert.equal(run.status, 0, run.stderr + run.stdout); assert.match(run.stdout, /actual managed-boundary gate/);
+  assert.equal(run.status, 0, String(run.error || '') + run.stderr + run.stdout); assert.match(run.stdout, /actual managed-boundary gate/);
 } finally { fs.rmSync(upgradeHome, { recursive: true, force: true }); }
 console.log('brain-antigravity-lifecycle: exact .212/.215/.216/.219 upgrade, compact/full native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');
