@@ -2,6 +2,14 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. Release 4.46.216 corrects our overly narrow AGY
+transcript filename contract after a native Stop selected `transcript_full.jsonl`.
+Only that name and `transcript.jsonl` qualify inside the existing exact conversation
+layout; there is no file/content fallback. All ownership, descriptor and public-text
+checks remain unchanged. The existing historical mechanism retains the exact .215
+reader, alongside .212 profiles, with actual composer upgrade and inverse proof.
+Source activation is pending. A new original-root-owned native operation, rather
+than old-outcome replay, must qualify lifecycle persistence; distillation remains open.
 **Updated**: 2026-11-30. Release 4.46.215 registers the exact released .212 AGY
 forward profile in the existing historical-composition proof. This corrects the
 managed-boundary refusal observed during partial .214 activation without weakening

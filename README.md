@@ -8,6 +8,24 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**30 November Antigravity full-transcript correction (4.46.216):**
+Actual native AGY 1.5.19 Stop selected `transcript_full.jsonl`; our .215
+conversation validator accepted only `transcript.jsonl` and refused capture.
+This was our downstream contract error, not a native client fault. The existing
+[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563) target now accepts
+only those two exact default filenames under the bound conversation's logs directory.
+The payload selects one file; an absent or malformed full transcript cannot fall
+back to the compact file or payload text. Realpath, regular-file, UID, opened
+descriptor, consent and public-only projection checks remain unchanged.
+
+Sanitized native-shape fixtures exclude thinking and unknown nested fields and
+exercise both names, missing/malformed files, foreign names, symlinks and replacement.
+The actual composer installs exact .215 bytes with the Gemini sibling and preserves
+pristine/inverse and foreign-edit refusal. Source installation is pending; the next
+new native operation remains original-root-owned. No old outcome is replayed.
+Native lifecycle persistence and automatic distillation remain separate qualifications;
+this correction does not release Google work.
+
 **30 November Antigravity upgrade provenance correction (4.46.215):**
 Our .214 installer stopped at the managed-boundary preflight on the laptop after
 15 script updates, one unchanged native member and two refused older shims.

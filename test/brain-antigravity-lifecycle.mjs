@@ -5,8 +5,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
-import { patchSource, isPatched, reverseSource, nativeCheckpointQualified } from '../lib/brain-antigravity-hook-contract/patcher.mjs';
-import { LEGACY_SPECS } from '../lib/brain-antigravity-hook-contract/legacy.mjs';
+import { patchSource, isPatched, reverseSource, nativeCheckpointQualified, historicalPatchSource } from '../lib/brain-antigravity-hook-contract/patcher.mjs';
+import { LEGACY_SPECS, LEGACY_TRANSCRIPT_IDENTITY } from '../lib/brain-antigravity-hook-contract/legacy.mjs';
 import { antigravityHookContext, antigravityHookOutput, normalizeAntigravityEvent } from '../lib/brain-antigravity-hook-contract/runtime.mjs';
 import * as lifecycle from '../lib/brain-antigravity-hook-contract/lifecycle.mjs';
 import * as diagnostics from '../lib/brain-capture-diagnostics/patcher.mjs';
@@ -35,6 +35,15 @@ const readerSource = patchSource(readerBefore).next;
 assert(isPatched(readerSource) && gemini.isPatched(readerSource));
 assert.equal(reverseSource(readerSource), readerBefore);
 const reader = await import('data:text/javascript;base64,' + Buffer.from(readerSource).toString('base64'));
+const releasedReader = historicalPatchSource(readerBefore).next;
+assert(releasedReader.includes(LEGACY_TRANSCRIPT_IDENTITY));
+assert.equal(reverseSource(releasedReader), readerBefore);
+assert.equal(patchSource(releasedReader).next, readerSource, 'exact .215 plus Gemini upgrade');
+assert(!isPatched(releasedReader), 'the old reader must require the narrow upgrade');
+const foreignReader = releasedReader.replace('stat.uid !== process.getuid()', 'false');
+assert(patchSource(foreignReader).missing.length); assert.equal(reverseSource(foreignReader), foreignReader);
+const oldReader = await import('data:text/javascript;base64,' + Buffer.from(releasedReader).toString('base64'));
+
 const nativeCheckpoint = fixture('brain-antigravity-checkpoint.mjs');
 assert(nativeCheckpointQualified(nativeCheckpoint)); assert.equal(patchSource(nativeCheckpoint).next, nativeCheckpoint);
 assert.equal(reverseSource(nativeCheckpoint), nativeCheckpoint, 'already-native event handling is never rewritten');
@@ -135,6 +144,34 @@ try {
     }, ...overrides });
   const identity = lifecycle.antigravityTranscriptIdentity(payload, dir);
   assert.equal(ctx.readSettledTranscript(file, { maxMs: 0, identity }).filter(Boolean).length, 3);
+  const fullFile = path.join(path.dirname(file), 'transcript_full.jsonl');
+  const fullPayload = normalizeAntigravityEvent({ ...payload, transcriptPath: fullFile });
+  const fullText = fixture('brain-antigravity-full-transcript.jsonl');
+  fs.writeFileSync(fullFile, fullText);
+  assert.throws(() => oldReader.antigravityTranscriptIdentity(fullPayload, dir), /conversation/);
+  const fullIdentity = reader.antigravityTranscriptIdentity(fullPayload, dir);
+  const fullLines = ctx.readSettledTranscript(fullFile, { maxMs: 0, identity: fullIdentity });
+  const fullProjection = reader.nativeTurnLines(fullLines, 'antigravity');
+  const fullPublic = JSON.parse(fullText.trim().split('\n').at(-1)).content;
+  assert.equal(JSON.parse(fullProjection[0]).message.content, fullPublic);
+  assert(!JSON.stringify(fullProjection).includes('PRIVATE_'), 'thinking and unknown nested fields never enter the public projection');
+  for (const name of ['transcript_full.json', 'transcript_full.jsonl.bak', 'other.jsonl', '../logs/transcript_full.jsonl'])
+    assert.throws(() => reader.antigravityTranscriptIdentity({ ...payload, transcriptPath: path.dirname(file) + '/' + name }, dir), /conversation/);
+  for (const value of [null, undefined, 3, {}])
+    assert.throws(() => reader.antigravityTranscriptIdentity({ ...payload, transcriptPath: value }, dir), /conversation/);
+  fs.unlinkSync(fullFile);
+  assert.equal(capture({ payload: fullPayload }).refused, true, 'no compact-file fallback when the selected full file is absent');
+  fs.symlinkSync(file, fullFile);
+  assert.throws(() => reader.antigravityTranscriptIdentity(fullPayload, dir), /ownership/);
+  fs.unlinkSync(fullFile); fs.writeFileSync(fullFile, '{torn');
+  assert.equal(capture({ payload: { ...fullPayload, last_assistant_message: outcome } }).refused, true, 'no content or compact-file fallback');
+  fs.writeFileSync(fullFile, fullText);
+  const priorFull = reader.antigravityTranscriptIdentity(fullPayload, dir);
+  fs.renameSync(fullFile, fullFile + '.held'); fs.writeFileSync(fullFile, fullText);
+  assert.throws(() => ctx.readSettledTranscript(fullFile, { maxMs: 0, identity: priorFull }), /changed/);
+  fs.unlinkSync(fullFile); fs.renameSync(fullFile + '.held', fullFile);
+  assert.equal(state.writes.length, 0); state.failures.length = 0;
+
   for (const change of [{ conversationId: id.replace(/^1/, '2') }, { artifactDirectoryPath: project },
     { transcriptPath: path.join(project, 'transcript.jsonl') }])
     assert.throws(() => lifecycle.antigravityTranscriptIdentity({ ...payload, ...change }, dir), /conversation/);
@@ -187,6 +224,12 @@ try {
   result = capture(); assert.equal(result.recorded, false); assert.equal(state.writes.length, 2);
   writeTranscript(outcome + ' Historical exact readback.'); state.row = { status: 0, verified: true, alreadyRecorded: true, committedAt: '2026-11-29T10:00:00.000Z' };
   result = capture(); assert.equal(result.alreadyRecorded, true);
+
+  state.row = { status: 0, verified: true };
+  const beforeFull = state.writes.length;
+  result = capture({ payload: fullPayload }); assert.equal(result.recorded, true);
+  assert.equal(state.writes.length, beforeFull + 1); assert(result.value.includes(fullPublic));
+  assert(!result.value.includes('PRIVATE_'));
 
   // Execute existing lifecycle body; only its capture/store/learning boundaries are inert.
   const lifecycleState = { turn: { recorded: true, receipt: { verified: true } }, checkpoint: { stored: true, verified: true }, calls: [] };
@@ -328,7 +371,24 @@ try {
       assert.equal(fs.readFileSync(file,'utf8'),bad);assert.equal(fs.readFileSync(backup,'utf8'),pristine);
     }
     fs.writeFileSync(file,previous);assert(boundary.composerPreflight().ok);
-    console.log('actual managed-boundary gate: released .212 refused before, exact provenance accepted after, foreign edits refused, pristine unchanged');
+    // The .215 reader is shared with Gemini. Exercise the actual installer gate,
+    // keeping unrelated preflight members as inert exact-anchor fixtures.
+    for (const spec of gemini.SPECS) if (!fs.existsSync(path.join(root,spec.relative)))
+      write(spec.relative,spec.edits.map(([,from])=>from).join('\\n'));
+    const readerFile=path.join(root,'scripts/native-turn-transcript.mjs'),readerBackup=readerFile+'.rsp-backup';
+    const readerPristine=fs.readFileSync(readerFile,'utf8'),readerSibling=gemini.patchSource(readerPristine).next;
+    const readerOld=historical(readerSibling).next;fs.writeFileSync(readerBackup,readerPristine);fs.writeFileSync(readerFile,readerOld);
+    const {applyComposed}=await import(${JSON.stringify(new URL('../lib/plugin-compose.mjs', import.meta.url).href)});
+    const install=()=>applyComposed(state.readState().pluginTargets,{files:[readerFile]});
+    assert.equal(agy.reverseSource(readerOld),readerSibling);assert.equal(historical(readerSibling).next,readerOld);
+    const installed=install();assert.equal(installed.errors+installed.incomplete,0,JSON.stringify(installed));assert.equal(installed.patched,1);
+    const readerNext=fs.readFileSync(readerFile,'utf8');assert.equal(readerNext,agy.patchSource(readerSibling).next);
+    assert.equal(agy.reverseSource(readerNext),readerSibling);assert(gemini.isPatched(readerNext));
+    assert.equal(fs.readFileSync(readerBackup,'utf8'),readerPristine);assert.equal(install().unchanged,1);
+    const readerBad=readerOld.replace('stat.uid !== process.getuid()','false');fs.writeFileSync(readerFile,readerBad);
+    const refused=install();assert(refused.errors+refused.incomplete>0);assert.equal(fs.readFileSync(readerFile,'utf8'),readerBad);
+    assert.equal(fs.readFileSync(readerBackup,'utf8'),readerPristine);
+    console.log('actual managed-boundary gate and .215 reader install: exact released provenance and upgrade accepted, foreign edits refused, pristine unchanged');
   `;
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8',
     env: { ...process.env, HOME: upgradeHome, RUFLO_SOURCE_PATCH_HOME: upgradeHome,
@@ -338,4 +398,4 @@ try {
       RSP_NO_SELF_UPDATE: '1', RSP_NO_MONITOR_RECOVER: '1', RSP_NO_LAUNCHCTL: '1', RSP_NO_HOST_AUTO_UPDATE: '1' } });
   assert.equal(run.status, 0, run.stderr + run.stdout); assert.match(run.stdout, /actual managed-boundary gate/);
 } finally { fs.rmSync(upgradeHome, { recursive: true, force: true }); }
-console.log('brain-antigravity-lifecycle: exact .212 upgrade, native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');
+console.log('brain-antigravity-lifecycle: exact .212/.215 upgrade, compact/full native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');
