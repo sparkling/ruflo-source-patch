@@ -1,0 +1,186 @@
+{
+  "ruflo-agent": {
+    "version": "0.4.4",
+    "claudeManifestSha256": "0ae7273dc015a319090ed4be55737e79eb3d46244dd9cb901faa4ae3aeda991e",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The agent mod (the guard on text sent into an agent runtime, /agent-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-agent/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-agent\",\n  \"description\": \"Local WASM and managed cloud runtimes with bounded dynamic workflows, live capability discovery and session-local mod policy. On this host the agent mod (the guard on text sent into an agent runtime, /agent-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.4.4\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-agentdb": {
+    "version": "0.4.14",
+    "claudeManifestSha256": "94820cf92e3245528740b24cd57a8c550ff31520950224335ea39e2d3f17cad1",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The AgentDB mod (safe recall into the prompt, the memory write guard, /agentdb, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-agentdb/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-agentdb\",\n  \"description\": \"Substrate plugin for Ruflo memory: AgentDB controller bridge (15 agentdb_* MCP tools), RuVector ONNX embeddings (10 embeddings_* tools incl. RaBitQ 32x quantization), and WASM HNSW pattern router (3 ruvllm_hnsw_* tools). As a mod (ADR-445): opt-in safe recall into the prompt, a write guard that keeps secrets out of memory, /agentdb, and a status file the console shows. On this host the AgentDB mod (safe recall into the prompt, the memory write guard, /agentdb, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.4.14\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-aidefence": {
+    "version": "0.3.5",
+    "claudeManifestSha256": "e22894cf38076625c80c583ddda8c36f75954f0b62112013b585bdd16bf54cfa",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The AIDefence mod (the guard on what aidefence_learn teaches, /aidefence-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-aidefence/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-aidefence\",\n  \"description\": \"AI safety scanning, PII detection, prompt injection defense, and adaptive threat learning. On this host the AIDefence mod (the guard on what aidefence_learn teaches, /aidefence-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.5\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-autopilot": {
+    "version": "0.3.4",
+    "claudeManifestSha256": "f884e12731d3cc14d762631876af946318252f45ee7b82d70f71f02fdb5c91be",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The autopilot mod (the guard on the autopilot log and learned patterns, the loop limit, /autopilot-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-autopilot/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-autopilot\",\n  \"description\": \"Autonomous /loop-driven task completion with learning, prediction, and progress tracking \u2014 wraps 10 autopilot_* MCP tools (status/enable/disable/config/reset/log/progress/learn/history/predict). On this host the autopilot mod (the guard on the autopilot log and learned patterns, the loop limit, /autopilot-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.4\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-browser": {
+    "version": "0.3.9",
+    "claudeManifestSha256": "4e09ac611ea7c8434bd2f52937c3a2245e4057961978e8c0ff4d505f34f3bd22",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The browser mod (the guard on browser_*, /browser-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-browser/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-browser\",\n  \"description\": \"Session-as-skill browser automation: Playwright + RVF cognitive containers + ruvector trajectories + AgentDB selector memory + AIDefence PII/injection gates As a mod (ADR-445 pattern): a tighten-only tool guard, a local slash command, and a status file the console shows. On this host the browser mod (the guard on browser_*, /browser-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.9\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-daa": {
+    "version": "0.3.5",
+    "claudeManifestSha256": "97465e4962944e13356ad13797b2962d3ca10302e7ff43a64132a47aad944b04",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The DAA mod (the secret guard on daa_* calls, /daa-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-daa/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-daa\",\n  \"description\": \"Dynamic Agentic Architecture \u2014 8 daa_* MCP tools for adaptive agents (create/adapt), cognitive patterns, workflows (create/execute), knowledge sharing, and learning/performance metrics. Feeds the JUDGE phase of the 4-step intelligence pipeline. On this host the DAA mod (the secret guard on daa_* calls, /daa-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.5\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-docs": {
+    "version": "0.3.5",
+    "claudeManifestSha256": "cdec008c8d85c7a36ad2df322d8383cc11393e0113bc4093542dcf0cbfb095d3",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The docs mod (the secret guard on docs memory writes and the document worker, /docs-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-docs/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-docs\",\n  \"description\": \"Documentation generation, API docs (JSDoc/TSDoc/OpenAPI), and drift detection \u2014 drives the `document` background worker via hooks_worker-dispatch; uses Haiku model for cost-efficient docs work. On this host the docs mod (the secret guard on docs memory writes and the document worker, /docs-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.5\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-federation": {
+    "version": "0.4.1",
+    "claudeManifestSha256": "81e1d05a24f11d39713b7e571c9692654e6abaad1c4eb5e04a4a5917576daa9b",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The federation mod (the secret and PII guard on federation publishes and sends, /federation-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-federation/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-federation\",\n  \"description\": \"Cross-installation agent federation with zero-trust security, peer discovery, consensus-based task routing, and per-call budget circuit breaker (ADR-097). On this host the federation mod (the secret and PII guard on federation publishes and sends, /federation-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.4.1\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-goals": {
+    "version": "0.4.7",
+    "claudeManifestSha256": "006d062d397fae29cf167a34d74db3d9f14c8d2136d957d875c73512e7a0d5a4",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The goals mod (the guard on this plugin's tools, /goals-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-goals/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-goals\",\n  \"description\": \"Long-horizon goal planning, deep research orchestration, and adaptive replanning using GOAP algorithms. On this host the goals mod (the guard on this plugin's tools, /goals-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.4.7\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-graph-intelligence": {
+    "version": "0.3.3",
+    "claudeManifestSha256": "f9e8339067921e71b21c11bcacf5528ae44b75122363cdbde7ce55318fc9f3d0",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The graph intelligence mod (the guard on this plugin's tools, /graph-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's skills are unaffected. See plugins/ruflo-graph-intelligence/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-graph-intelligence\",\n  \"description\": \"RuFlo Graph Intelligence Engine \u2014 real-time relationship intelligence with complexity-aware execution. Single-entry personalized PageRank, streaming delta updates, witness-signed reasoning artifacts, federation-distributable PR vectors. Declares the zero-dependency @ruvnet/sublinear-core as its solver; ships a sublinear-core skill for PPR, local push and sparse solves. On this host the graph intelligence mod (the guard on this plugin's tools, /graph-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.3\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-intelligence": {
+    "version": "0.6.1",
+    "claudeManifestSha256": "146c43ed8659d134b89b51b96ba88a287c2a1171c4dea1eda9f370dcd81a288c",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The intelligence mod (the guard on this plugin's tools, /intelligence-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-intelligence/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-intelligence\",\n  \"description\": \"User-facing surface for Ruflo's self-learning system: 6 neural_* + 10 hooks_intelligence_* + 6 routing/meta hooks + 3 hooks_model-* + 4 SONA/MicroLoRA tools (29 total). Implements the 4-step pipeline (RETRIEVE \u2192 JUDGE \u2192 DISTILL \u2192 CONSOLIDATE) and IPFS-based cross-project pattern transfer. On this host the intelligence mod (the guard on this plugin's tools, /intelligence-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.6.1\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-jujutsu": {
+    "version": "0.3.7",
+    "claudeManifestSha256": "213e0f16b0ea21139a2acd66039aa4a83dae0c4de39807ac635304a413353275",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The jujutsu mod (the guard on the diff and PR tools, /jujutsu-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-jujutsu/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-jujutsu\",\n  \"description\": \"Advanced git workflows with diff analysis, risk scoring, change classification (feature/bugfix/refactor/...), and reviewer recommendations \u2014 wraps 6 analyze_* MCP tools (diff, diff-risk, diff-classify, diff-reviewers, file-risk, diff-stats). As a mod (ADR-445): a PR-text and merge/close guard, /jujutsu-mod, and a status file the console shows. On this host the jujutsu mod (the guard on the diff and PR tools, /jujutsu-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.7\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-knowledge-graph": {
+    "version": "0.3.7",
+    "claudeManifestSha256": "6fdffd387cd45fa11d2bb6b31535c98df0475395a02320d8e30ae3d5e48e5081",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The knowledge graph mod (the guard on graph writes, /kg-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-knowledge-graph/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-knowledge-graph\",\n  \"description\": \"Knowledge graph construction \u2014 entity extraction, relation mapping, and pathfinder graph traversal. As a mod (ADR-445): keeps secrets out of the graph, confirms graph deletes, /kg-mod, and a status file the console shows. On this host the knowledge graph mod (the guard on graph writes, /kg-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.7\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-loop-workers": {
+    "version": "0.3.7",
+    "claudeManifestSha256": "edf5154f15bf83b452a91dbd44978598d8041754dd751f054fca89dcc359b844",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The loop workers mod (the guard on worker dispatch, /loop-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-loop-workers/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-loop-workers\",\n  \"description\": \"Cache-aware /loop workers and CronCreate background automation \u2014 wraps 5 hooks_worker-* MCP tools (list/dispatch/status/detect/cancel) and exposes 12 background worker triggers (ultralearn, optimize, consolidate, predict, audit, map, preload, deepdive, document, refactor, benchmark, testgaps). As a mod (ADR-445): a per-session dispatch cap, no secrets in worker context, /loop-mod, and a status file the console shows. On this host the loop workers mod (the guard on worker dispatch, /loop-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.7\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-metaharness": {
+    "version": "0.5.5",
+    "claudeManifestSha256": "dbfb9d1c934b5996f96a1ff8d969bcff60f616de45b3cc0ad1c8bb9e0bc474c8",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The MetaHarness mod (the guard on the metaharness tools, /metaharness-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. The SessionStart hook that passes OPENROUTER_API_KEY works only through Claude Code's CLAUDE_ENV_FILE, so it is left out here. See plugins/ruflo-metaharness/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-metaharness\",\n  \"description\": \"MetaHarness integration for ruflo \u2014 surfaces score/genome/mint/mcp-scan/threat-model via skills; pairs with @metaharness/router (ADR-148/149) for cost-optimal model routing; honors ADR-150's architectural constraint that MetaHarness remains an optional augmentation, never a required runtime dependency. As a mod (ADR-445): confirms flywheel promotion, keeps secrets out of inputs, /metaharness-mod, and a status file the console shows. On this host the MetaHarness mod (the guard on the metaharness tools, /metaharness-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.5.5\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-observability": {
+    "version": "0.3.7",
+    "claudeManifestSha256": "40551a74cc9dbca01a6d1a303c686988e4415e6c25ba6416eb387809eab509de",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The observability mod (the guard on this plugin's tools, /observe-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-observability/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-observability\",\n  \"description\": \"Structured logging, distributed tracing, and metrics \u2014 correlate agent swarm activity with application telemetry. As a mod (ADR-445): a tighten-only guard on its tools, /observe-mod, and a status file the console shows. On this host the observability mod (the guard on this plugin's tools, /observe-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.7\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-rag-memory": {
+    "version": "0.3.9",
+    "claudeManifestSha256": "5a5d1f732331b678924c5c45f24c737f93270d706c5634856f3ae00898cc3bd2",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The RAG memory mod (the secret guard on its write tools, /rag-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-rag-memory/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-rag-memory\",\n  \"description\": \"RuVector memory with HNSW search, AgentDB, and semantic retrieval. As a mod (ADR-445): a write guard that keeps secrets out of memory, /rag-mod, and a status file the console shows. On this host the RAG memory mod (the secret guard on its write tools, /rag-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.9\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-ruvector": {
+    "version": "0.4.2",
+    "claudeManifestSha256": "24fbf7b8235fa91775a4d7a3280a92abb187755edc014bca9b03a92c199a4753",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The RuVector mod (the secret guard on its write tools, /ruvector-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-ruvector/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-ruvector\",\n  \"description\": \"Self-learning vector database via npx ruvector@0.3.13 \u2014 HNSW, adaptive LoRA embeddings, code-graph clustering, exact min-cut, RaBitQ/DiskANN extras, hooks routing, brain/SONA, 118 MCP tools. As a mod (ADR-445): a write guard that keeps secrets out of the vector store and shared brain, /ruvector-mod, and a status file the console shows. On this host the RuVector mod (the secret guard on its write tools, /ruvector-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.4.2\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruvector\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-ruvllm": {
+    "version": "0.4.1",
+    "claudeManifestSha256": "002e9fc73b6f8104e34cf7ff6728434d5c2c3cb7a399a18ce990c1bf462638f6",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The RuVLLM mod (the secret guard on its write tools, /ruvllm-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-ruvllm/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-ruvllm\",\n  \"description\": \"RuVLLM local inference with chat formatting (Claude/GPT/Gemini/Ollama/Cohere), model configuration, MicroLoRA fine-tuning, SONA real-time adaptation, and a guide to the @ruvector/ruvllm 4.1 runtime vs the GPU-loop harness. As a mod (ADR-445): a guard that keeps secrets out of adapters and the pattern router, /ruvllm-mod, and a status file the console shows. On this host the RuVLLM mod (the secret guard on its write tools, /ruvllm-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.4.1\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-rvf": {
+    "version": "0.3.8",
+    "claudeManifestSha256": "39493bcdf7b61d18f46a29404c90186b119735edb95ad4a079aec85c5dd1cc28",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The RVF mod (the secret guard on its write tools, /rvf-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-rvf/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-rvf\",\n  \"description\": \"RVF format for portable agent memory, session persistence, and cross-platform transfer. As a mod (ADR-445): a write guard that keeps secrets out of memory, sessions and transfers, /rvf-mod, and a status file the console shows. On this host the RVF mod (the secret guard on its write tools, /rvf-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.8\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-security-audit": {
+    "version": "0.3.6",
+    "claudeManifestSha256": "37e7b773b13651614b63ef03d80c983569dfaf407d1adf75c6e1a2aa3baa4c9c",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The security audit mod (the secret guard on security memory writes, /secaudit-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-security-audit/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-security-audit\",\n  \"description\": \"Security review, dependency scanning, policy gates, and CVE monitoring. On this host the security audit mod (the secret guard on security memory writes, /secaudit-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.3.6\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-testgen": {
+    "version": "0.3.5",
+    "claudeManifestSha256": "ed2d7d220573c89bdad636ea074c76a60a96e71338b073dfdadcaddc45b359be",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The testgen mod (/testgen-mod and the status file) depends on Claude Code's function-hook engine and is unsupported on this host; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-testgen/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-testgen\",\n  \"description\": \"Test gap detection, coverage analysis, and automated test generation \u2014 drives the testgaps background worker via hooks_worker-dispatch; SPARC Refinement-phase canonical owner. On this host the testgen mod (/testgen-mod and the status file) needs Claude Code's function-hook engine and does not load.\",\n  \"version\": \"0.3.5\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  },
+  "ruflo-workflows": {
+    "version": "0.7.3",
+    "claudeManifestSha256": "e758590e36cd1dd9c55cd4e2ee4b3b3ed53277bf3cc74e87af12a11850123090",
+    "artifacts": {
+      "hooks/codex-hooks.json": "{\n  \"description\": \"The workflows mod (the secret guard on workflow definitions and GAIA records, the delete check, /wf-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-workflows/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+      ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-workflows\",\n  \"description\": \"Persisted workflows, native orchestration and discovery of the optional managed cloud runtime. On this host the workflows mod (the secret guard on workflow definitions and GAIA records, the delete check, /wf-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.7.3\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+    }
+  }
+}

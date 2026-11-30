@@ -25,6 +25,17 @@ counter; missing/corrupt/busy authoritative state refuses rather than resetting
 the cap from a courtesy status file. Native `startup` may initialize a new counter;
 resume/compact cannot silently recreate lost state.
 
+Current upstream plugin profiles now include native Codex selectors and empty
+hook declarations, while their reviewed Claude module inputs remain unchanged.
+The compatibility update preserves those native declarations as exact pristine
+bytes and adds the same twenty-three functional bundles. It composes the export
+before failure logging, preserves the upstream version and existing commands,
+and refuses a missing or foreign runtime bundle before any declaration-only
+composition. Complete custom installation and three-artifact status remain the
+authority; two healthy manifests alone do not prove an executable guard. This
+update passes focused packaging/composition tests and independent source review;
+installation and native host qualification remain pending.
+
 Published .224 is installed in the Fabric guest and corrects our overly broad SessionStart refusal: a valid
 session entry with unavailable counters reports that condition without creating
 or resetting a counter, so unrelated read-only qualification can proceed. Every

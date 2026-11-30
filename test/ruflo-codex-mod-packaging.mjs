@@ -112,5 +112,139 @@ try {
   assert.equal(target.restore([symlinked]).incomplete, 0);
   fs.symlinkSync(path.dirname(manifest), path.join(symlinked.root, '.codex-plugin'));
   assert.equal(target.apply([symlinked]).incomplete, 1);
+  fs.unlinkSync(path.join(symlinked.root, '.codex-plugin'));
+  assert.equal(target.apply([symlinked]).errors, 0);
+
+  // Exact 623d7b6a profiles: only the Claude manifest version changed. Native Codex
+  // declarations now exist and select an empty hook map; their bytes are pristine.
+  const { nativeProfiles, desired } = await import('../lib/ruflo-codex-mod-exports/artifacts.mjs');
+  const { isKnownComposition } = await import('../lib/composition-proof.mjs');
+  const nativeInputs = new Map();
+  for (const [plugin, native] of Object.entries(nativeProfiles)) {
+    const old = source[plugin];
+    const roots = [path.join(temp, '.codex/plugins/cache/ruflo', plugin, native.version),
+      path.join(temp, '.codex/.tmp/marketplaces/ruflo/plugins', plugin)];
+    for (const root of roots) {
+      for (const [relative, bytes] of Object.entries(old.files)) {
+        const next = relative === '.claude-plugin/plugin.json'
+          ? bytes.replace(`"version": "${old.version}"`, `"version": "${native.version}"`) : bytes;
+        if (relative === '.claude-plugin/plugin.json') assert.equal(hash(next), native.claudeManifestSha256);
+        put(path.join(root, relative), next); nativeInputs.set(path.join(root, relative), hash(next));
+      }
+      for (const [relative, bytes] of Object.entries(native.artifacts)) put(path.join(root, relative), bytes);
+    }
+  }
+  const current = target.discover().filter(s => s.version !== profiles[s.plugin].version);
+  assert.equal(current.length, 46); assert.equal(target.discover().length, 69);
+  const initial = target.preflight(current); assert.equal(initial.ok, true, initial.errors.join('\n'));
+  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.upgrade).length, 92);
+  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.absent).length, 46);
+  for (const plan of initial.plans) for (const item of plan.artifacts.filter(a => a.pristine)) {
+    const forward = target.descriptor.patchSource(item.pristine, item.file);
+    assert.deepEqual(forward.missing, []); assert.equal(forward.next, item.body);
+    assert.equal(target.descriptor.reverse(forward.next, item.file), item.pristine);
+    const logged = logger.patchSource(forward.next).next;
+    assert.ok(isKnownComposition(item.pristine, logged, [target.descriptor, logger.descriptor], item.file));
+    assert.equal(target.descriptor.patchSource(item.pristine + '\n', item.file).missing.length, 1);
+    assert.equal(target.descriptor.isPatched(item.body + '\n', item.file), false);
+  }
+  // A sibling install can call the composer directly. It must not select a missing
+  // additive executable; only the custom exporter owns creating/upgrading bundles.
+  assert.equal(target.descriptor.preflight().ok, false);
+  const premature = applyComposed(['ruflo-codex-mod-exports', 'ruflo-swarm-codex-hooks', 'hook-failure-log']);
+  assert.ok(premature.incomplete > 0);
+  for (const plan of initial.plans) for (const item of plan.artifacts) {
+    if (item.pristine) {
+      assert.equal(fs.readFileSync(item.file, 'utf8'), item.pristine);
+      assert.ok(!fs.existsSync(item.file + '.rsp-backup'));
+    } else assert.ok(!fs.existsSync(item.file));
+  }
+  const nativeFirst = target.apply(current);
+  assert.equal(nativeFirst.errors, 0, nativeFirst.log.join('\n')); assert.equal(nativeFirst.incomplete, 0);
+  assert.equal(nativeFirst.patched, 138); assert.equal(nativeFirst.backups, 92);
+  assert.equal(target.descriptor.preflight().ok, true);
+  assert.equal(target.status(current).patched, 138);
+  const nativeRepeat = target.apply(current);
+  assert.equal(nativeRepeat.patched, 0); assert.equal(nativeRepeat.backups, 0); assert.equal(nativeRepeat.unchanged, 138);
+  for (const s of current) {
+    const entries = desired(s.root, s.plugin), native = nativeProfiles[s.plugin];
+    assert.equal(hash(fs.readFileSync(path.join(s.root, entries[0].relative))),
+      hash(fs.readFileSync(path.join(surfaces.find(p => p.plugin === s.plugin).root, 'hooks/codex-hook.cjs'))));
+    for (const item of entries.filter(a => a.pristine)) assert.equal(fs.readFileSync(path.join(s.root, item.relative + '.rsp-backup'), 'utf8'), item.pristine);
+    const selected = JSON.parse(fs.readFileSync(path.join(s.root, '.codex-plugin/plugin.json')));
+    assert.equal(selected.version, native.version); assert.equal(selected.hooks, './hooks/codex-hooks.json');
+    const declaration = JSON.parse(fs.readFileSync(path.join(s.root, selected.hooks)));
+    assert.equal(declaration.hooks.SessionStart.length, 1); // No retired Claude-only environment bridge.
+    assert.ok(!JSON.stringify(declaration).includes('CLAUDE_ENV_FILE'));
+  }
+  // Parent-owned registry integration puts this exact native transform before logger.
+  const selectedTargets = ['ruflo-codex-mod-exports', 'ruflo-swarm-codex-hooks', 'hook-failure-log'];
+  const nativeCompose = applyComposed(selectedTargets);
+  assert.equal(nativeCompose.errors, 0, nativeCompose.log.join('\n'));
+  assert.equal(nativeCompose.incomplete, 0, nativeCompose.log.join('\n'));
+  const { inspectPlugins } = await import('../lib/plugin-registry.mjs');
+  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].files, 207);
+  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].patched, 207);
+  for (const s of current) for (const item of desired(s.root, s.plugin).filter(a => a.pristine)) {
+    assert.equal(fs.readFileSync(path.join(s.root, item.relative), 'utf8'), logger.patchSource(item.body).next);
+    assert.equal(fs.readFileSync(path.join(s.root, item.relative + '.rsp-backup'), 'utf8'), item.pristine);
+  }
+  assert.equal(target.apply(current).patched, 0); assert.equal(target.status(current).patched, 138);
+
+  const fresh = current.find(s => s.plugin === 'ruflo-agent'), freshPlan = target.prepare(fresh);
+  const pristineFiles = new Map(freshPlan.artifacts.map(a => [a.file, fs.readFileSync(a.file)]));
+  const freshHook = freshPlan.artifacts.find(a => a.relative === 'hooks/codex-hooks.json');
+  const freshBackup = `${freshHook.file}.rsp-backup`, backupBytes = fs.readFileSync(freshBackup);
+  put(freshBackup, freshHook.body); // Adopting our own output as native pristine is forbidden.
+  assert.equal(target.apply([fresh]).incomplete, 1); assert.equal(target.restore([fresh]).incomplete, 1);
+  for (const [file, bytes] of pristineFiles) assert.deepEqual(fs.readFileSync(file), bytes);
+  put(freshBackup, backupBytes); fs.unlinkSync(freshBackup);
+  assert.equal(target.restore([fresh]).incomplete, 1); // No partially restored manifest before this refusal.
+  for (const [file, bytes] of pristineFiles) assert.deepEqual(fs.readFileSync(file), bytes);
+  const recoveredBackup = target.apply([fresh]); assert.equal(recoveredBackup.patched, 0); assert.equal(recoveredBackup.backups, 1);
+  assert.deepEqual(fs.readFileSync(freshBackup), backupBytes);
+  for (const member of ['hooks/codex-hooks.json', '.codex-plugin/plugin.json', 'hooks/codex-hook.cjs']) {
+    const file = path.join(fresh.root, member), bytes = fs.readFileSync(file);
+    put(file, bytes.toString() + '\n// foreign\n');
+    assert.equal(target.apply([fresh]).incomplete, 1); assert.equal(target.restore([fresh]).incomplete, 1);
+    assert.equal(target.descriptor.patchSource(fs.readFileSync(file, 'utf8'), file).missing.length, 1);
+    put(file, bytes);
+  }
+  assert.throws(() => target.prepare({ ...fresh, version: '99.0.0' }), /identity/);
+  for (const [file, digest] of nativeInputs) {
+    const bytes = fs.readFileSync(file, 'utf8');
+    assert.equal(hash(file.endsWith('/hooks/hooks.json') ? logger.reverseSource(legacy.reverseSource(bytes)) : bytes), digest, file);
+  }
+  const nativeRestore = target.restore(current);
+  assert.equal(nativeRestore.incomplete, 0, nativeRestore.log.join('\n')); assert.equal(nativeRestore.restored, 138);
+  const withoutNativeExports = applyComposed(['ruflo-swarm-codex-hooks', 'hook-failure-log']);
+  assert.equal(withoutNativeExports.errors, 0, withoutNativeExports.log.join('\n'));
+  assert.equal(withoutNativeExports.incomplete, 0, withoutNativeExports.log.join('\n'));
+  for (const s of current) {
+    assert.ok(!fs.existsSync(path.join(s.root, 'hooks/codex-hook.cjs')));
+    for (const [relative, bytes] of Object.entries(nativeProfiles[s.plugin].artifacts)) {
+      assert.equal(fs.readFileSync(path.join(s.root, relative), 'utf8'), bytes);
+      assert.ok(!fs.existsSync(path.join(s.root, relative + '.rsp-backup')));
+    }
+  }
+  assert.equal(target.restore(current).restored, 0);
+  // A missing upstream declaration is not permission to reconstruct native assets.
+  fs.unlinkSync(freshHook.file); assert.equal(target.apply([fresh]).incomplete, 1);
+  assert.ok(!fs.existsSync(path.join(fresh.root, 'hooks/codex-hook.cjs')));
+  put(freshHook.file, freshHook.pristine);
+  const nativeManifest = path.join(fresh.root, '.codex-plugin/plugin.json');
+  const nativeManifestBytes = fs.readFileSync(nativeManifest);
+  put(nativeManifest, nativeManifestBytes.toString().replace('./hooks/codex-hooks.json', './hooks/new-native.json'));
+  assert.equal(target.apply([fresh]).incomplete, 1); put(nativeManifest, nativeManifestBytes);
+  fs.symlinkSync(nativeManifest, freshBackup); assert.equal(target.apply([fresh]).incomplete, 1); fs.unlinkSync(freshBackup);
+  // A concurrent writer wins; no blind retry, manifest/backup writes or hidden rollback.
+  const link = fs.linkSync, bundlePath = path.join(fresh.root, 'hooks/codex-hook.cjs');
+  try {
+    fs.linkSync = (from, to) => { if (to === bundlePath) put(to, 'foreign concurrent bundle'); return link(from, to); };
+    assert.equal(target.apply([fresh]).errors, 1);
+  } finally { fs.linkSync = link; }
+  assert.equal(fs.readFileSync(bundlePath, 'utf8'), 'foreign concurrent bundle');
+  assert.equal(fs.readFileSync(nativeManifest, 'utf8'), nativeManifestBytes.toString());
+  assert.ok(!fs.existsSync(freshBackup)); assert.equal(target.apply([fresh]).incomplete, 1);
   console.log('ruflo-codex-mod-packaging: exact additive ownership, whole composer and refusal fixtures pass');
 } finally { fs.rmSync(temp, { recursive: true, force: true }); }

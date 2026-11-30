@@ -578,7 +578,7 @@ if (target === 'all') {
     if (installing && t === 'hook-failure-log') installHookLogger = true;
     if (installing && t === 'ruflo-wrapper-guard' && !prepareRufloWrapperInstall()) continue;
     if (installing && COMPOSE_TARGETS.includes(t)
-        && t !== 'brain-managed-memory-boundary') {
+        && t !== 'brain-managed-memory-boundary' && t !== 'ruflo-codex-mod-exports') {
       composing.push(t);
     } else if (!(await PLUGIN_PATCH_TARGETS[t](action))) bad++;
   }
