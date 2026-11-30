@@ -104,9 +104,13 @@ Release 4.46.213 is installed on eight qualified modules per host: eight modern
 modules on macOS, and seven modern plus one prevention-only legacy module on
 Linux. Exact package/pristine/inverse and installed-function fixture checks pass;
 the next scheduled monitor ticks retained all sixteen module hashes. The intended
-loaded owner must still advertise the new tool before the original root uses it.
-Loaded-owner activation and original-record recovery remain pending. Prefer that
-native MCP tool; the existing native `mcp exec` surface can invoke it only after
+loaded owner must advertise the new tool before an original root uses it.
+The originating owner has now refreshed its intended native owner, qualified
+`swarm_recover`, and serially restored the two original records using exact
+preview timestamps and digests. Independent review verified 24 evidence bindings
+and both complete expected-record digests; agents, tasks, configuration and unknown
+fields were preserved. This qualifies those two recoveries, not a fleet-wide claim.
+Prefer the native MCP tool; the existing native `mcp exec` surface can invoke it only after
 fresh CLI-help qualification and normal owner forwarding. Installation alone does
 not refresh a loaded owner or recover existing records. Retire this target when
 upstream preserves PID-less lifetime behavior and owners have settled the required
