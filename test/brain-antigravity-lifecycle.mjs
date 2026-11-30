@@ -1,0 +1,282 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import vm from 'node:vm';
+import { spawnSync } from 'node:child_process';
+import { patchSource, isPatched, reverseSource, nativeCheckpointQualified } from '../lib/brain-antigravity-hook-contract/patcher.mjs';
+import { LEGACY_SPECS } from '../lib/brain-antigravity-hook-contract/legacy.mjs';
+import { antigravityHookContext, antigravityHookOutput, normalizeAntigravityEvent } from '../lib/brain-antigravity-hook-contract/runtime.mjs';
+import * as lifecycle from '../lib/brain-antigravity-hook-contract/lifecycle.mjs';
+import * as diagnostics from '../lib/brain-capture-diagnostics/patcher.mjs';
+import * as gemini from '../lib/brain-gemini-transcript/patcher.mjs';
+
+const fixture = name => fs.readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+const originals = JSON.parse(fixture('brain-native-5.4.1.json')).sources;
+const hash = s => crypto.createHash('sha256').update(s).digest('hex');
+const extract = (source, name) => {
+  const match = new RegExp(`(?:export )?(?:async )?function ${name}\\([\\s\\S]*?\\n}(?=\\n|$)`).exec(source);
+  assert(match, name); return match[0].replace(/^export /, '');
+};
+const patched = {};
+for (const name of ['turn-outcome-capture.mjs', 'session-snapshot-hook.mjs', 'ruflo-memory-hooks.mjs']) {
+  const entry = originals['scripts/' + name]; assert.equal(hash(entry.source), entry.sha256);
+  let before = diagnostics.patchSource(entry.source).next;
+  if (gemini.SPECS.some(s => s.relative === 'scripts/' + name)) before = gemini.patchSource(before).next;
+  const result = patchSource(before); assert.deepEqual(result.missing, [], name);
+  assert(isPatched(result.next)); assert.equal(reverseSource(result.next), before);
+  assert.equal(patchSource(result.next).next, result.next);
+  assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: result.next }).status, 0);
+  patched[name] = result.next;
+}
+const readerBefore = gemini.patchSource(fixture('brain-antigravity-transcript.mjs')).next;
+const readerSource = patchSource(readerBefore).next;
+assert(isPatched(readerSource) && gemini.isPatched(readerSource));
+assert.equal(reverseSource(readerSource), readerBefore);
+const reader = await import('data:text/javascript;base64,' + Buffer.from(readerSource).toString('base64'));
+const nativeCheckpoint = fixture('brain-antigravity-checkpoint.mjs');
+assert(nativeCheckpointQualified(nativeCheckpoint)); assert.equal(patchSource(nativeCheckpoint).next, nativeCheckpoint);
+assert.equal(reverseSource(nativeCheckpoint), nativeCheckpoint, 'already-native event handling is never rewritten');
+assert(!nativeCheckpointQualified(nativeCheckpoint.replace('readBack === value', 'true')), 'foreign native behavior cannot pass the hash profile');
+const checkpointWrites = [];
+const nativeCheckpointCtx = vm.createContext({ crypto, process, Date, AUTO_PREFIX: 'fixture-',
+  projectStore: () => ({ adopted: true, db: '/inert', root: '/fixture', namespace: 'project' }),
+  gitFacts: () => ({ branch: 'fixture', head: 'fixture' }),
+  rufloMemory: async args => { checkpointWrites.push(args); return { ok: true }; },
+  retrieve: async () => checkpointWrites.at(-1)[checkpointWrites.at(-1).indexOf('--value') + 1],
+});
+vm.runInContext(nativeCheckpoint.replace('export ', ''), nativeCheckpointCtx);
+const nativeSaved = await nativeCheckpointCtx.checkpoint({ projectDir: '/fixture', event: 'Stop', payload: { session_id: 'fixture' } });
+assert.equal(nativeSaved.verified, true);
+assert.equal(JSON.parse(checkpointWrites[0][checkpointWrites[0].indexOf('--value') + 1]).event, 'Stop');
+for (const spec of LEGACY_SPECS) {
+  const source = fixture(spec.relative.endsWith('hook-input.mjs') ? 'brain-antigravity-input.mjs' : 'brain-antigravity-shim.mjs');
+  const sibling = gemini.patchSource(source).next;
+  const old = spec.edits.reduce((s, [, from, to]) => s.replace(from, () => to), sibling);
+  const next = patchSource(old);
+  assert.deepEqual(next.missing, []); assert(isPatched(next.next) && gemini.isPatched(next.next));
+  assert.equal(reverseSource(old), sibling); assert.equal(reverseSource(next.next), sibling);
+  assert.equal(next.next, patchSource(sibling).next, 'upgrade exactly released .212 plus Gemini');
+  const foreign = old.replace('antigravityContext = null', 'antigravityContext = false');
+  if (foreign !== old) { assert(patchSource(foreign).missing.length); assert.equal(reverseSource(foreign), foreign); }
+}
+
+const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-agy-lifecycle-')));
+try {
+  const project = path.join(dir, 'project'); fs.mkdirSync(project);
+  const id = '11111111-1111-4111-8111-111111111111';
+  const artifact = path.join(dir, '.gemini', 'antigravity-cli', 'brain', id);
+  const file = path.join(artifact, '.system_generated', 'logs', 'transcript.jsonl');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const payload = { conversationId: id, cwd: project, artifactDirectoryPath: artifact, transcriptPath: file,
+    fullyIdle: true, executionNum: 0, terminationReason: 'NO_TOOL_CALL', error: '' };
+  const context = value => antigravityHookContext(JSON.stringify(value), 'session-snapshot', ['Stop']);
+  assert(context(payload).eligible); assert(context({ ...payload, continuationActive: true }).eligible);
+  for (const change of [{ fullyIdle: false }, { fullyIdle: undefined }, { fullyIdle: 'true' }, { error: 'failure' },
+    { error: null }, { executionNum: -1 }, { executionNum: undefined }, { terminationReason: 'model_stop' },
+    ...['ERROR', 'USER_CANCELED', 'MAX_INVOCATIONS', 'TERMINAL_CUSTOM_HOOK'].map(terminationReason => ({ terminationReason }))])
+    assert.equal(context({ ...payload, ...change }).eligible, false);
+  for (const event of ['SessionEnd', 'PreCompact', 'UserPromptSubmit', 'PostInvocation'])
+    assert.throws(() => antigravityHookContext(JSON.stringify(payload), 'session-snapshot', [event]), /Unqualified/);
+  assert.throws(() => context({ ...payload, cwd: undefined, workspacePaths: [project] }), /cwd/);
+  assert.deepEqual(JSON.parse(antigravityHookOutput({ status: 0 }, 'session-snapshot', 'Stop').stdout), { decision: 'stop' });
+  assert.deepEqual(JSON.parse(antigravityHookOutput({ status: 0 }, 'session-snapshot', 'PostToolUse').stdout), {});
+  for (const status of [1, 2, 7]) assert.equal(antigravityHookOutput({ status }, 'session-snapshot', 'Stop').code, status);
+  assert.equal(antigravityHookOutput({ status: 0, signal: 'SIGTERM' }, 'session-snapshot', 'Stop').code, 1);
+
+  const outcome = 'The public result identifies a narrow implementation boundary and its observed validation. '.repeat(4);
+  const rows = text => [
+    { step_index: 0, source: 'USER_EXPLICIT', type: 'USER_INPUT', status: 'DONE', content: 'PRIVATE_USER_NONCE' },
+    { step_index: 1, source: 'SYSTEM_SDK', type: 'SYSTEM_MESSAGE', status: 'DONE', content: 'PRIVATE_SYSTEM_NONCE' },
+    { step_index: 2, source: 'MODEL', type: 'PLANNER_RESPONSE', status: 'DONE', content: text, thinking: 'PRIVATE_THINKING_NONCE' },
+  ];
+  const lines = rows(outcome).map(JSON.stringify);
+  const projection = reader.nativeTurnLines(lines, 'antigravity');
+  assert.equal(JSON.parse(projection[0]).message.content, outcome); assert(!JSON.stringify(projection).includes('PRIVATE_'));
+  for (const input of [lines.slice(1), [...lines, lines[2]], [lines[1], lines[0], lines[2]], [...lines, '{torn'],
+    [...lines.slice(0, 2), JSON.stringify({ ...rows(outcome)[2], status: 'RUNNING' })],
+    [...lines.slice(0, 2), JSON.stringify({ ...rows(outcome)[2], content: { text: 'private nested' } })],
+    [JSON.stringify({ ...rows(outcome)[0], content: 'x'.repeat(2 * 1024 * 1024) }), ...lines.slice(1)]])
+    assert.throws(() => reader.nativeTurnLines(input, 'antigravity'), /Antigravity/);
+  const writeTranscript = text => fs.writeFileSync(file, rows(text).map(JSON.stringify).join('\n') + '\n');
+  writeTranscript(outcome);
+  const state = { exclusions: [], consent: null, writes: [], failures: [], row: { status: 0, verified: true } };
+  const captureSource = patched['turn-outcome-capture.mjs'];
+  const privacy = fixture('brain-native-4510/scripts/turn-capture-privacy.mjs');
+  const scopedFs = Object.create(fs);
+  const ctx = vm.createContext({ fs: scopedFs, os, path, crypto, Buffer, process, Date,
+    ...lifecycle, nativeTurnLines: reader.nativeTurnLines,
+    redactText: s => s, normalizeHostEvent: normalizeAntigravityEvent,
+    MIN_OUTCOME_CHARS: 200, TRANSCRIPT_TAIL_BYTES: 2 * 1024 * 1024, STEP_TIMEOUT_MS: 60_000, TURN_NAMESPACE: 'turns',
+    RECEIPTS_READ_BYTES: 512 * 1024,
+    resolveTurnDb: () => ({ projectRoot: project, db: path.join(project, 'inert-store'), scope: 'project',
+      contentPathExcludes: state.exclusions, capturePath: project, ...(state.consent ? { skipped: state.consent } : {}) }),
+    resolveRuflo: () => '/inert/ruflo', storeEncryptedAtRest: () => false,
+    launchDetached: () => { throw Error('unexpected detached process'); },
+    launchFreshTurn: () => { throw Error('unexpected detached process'); },
+    runSteps: () => { throw Error('unexpected native writer'); },
+    projectName: () => 'fixture', digest: hash, recordHookFailure: row => state.failures.push(row),
+    failureScope: () => ({}), turnAttemptPending: () => false,
+  });
+  const privacyBody = privacy.slice(privacy.indexOf('const normalized ='), privacy.indexOf('// Only derived content'));
+  vm.runInContext(privacyBody.replaceAll('export ', ''), ctx);
+  const stateStart = captureSource.indexOf('const readTurnState =');
+  const stateEnd = captureSource.indexOf('/**\n * Capture this turn', stateStart);
+  assert(stateEnd > stateStart);
+  vm.runInContext(['textOf', 'patchFiles', 'claudeTurn', 'readTail', 'readSettledTranscript', 'buildTurnRecord']
+    .map(name => extract(captureSource, name)).join('\n') + '\n' + captureSource.slice(stateStart, stateEnd)
+      .replace(/^export /gm, '').replaceAll('import.meta.url', "'file:///inert/native-capture.mjs'")
+    + '\n' + extract(captureSource, 'captureTurnOutcome'), ctx);
+  const capture = (overrides = {}) => ctx.captureTurnOutcome({ projectDir: project, event: 'Stop',
+    payload: normalizeAntigravityEvent(payload), host: 'antigravity', home: dir, env: {},
+    deadlineAt: Date.now() + 30_000, write: job => {
+      state.writes.push(job); return [{ ...state.row }];
+    }, ...overrides });
+  const identity = lifecycle.antigravityTranscriptIdentity(payload, dir);
+  assert.equal(ctx.readSettledTranscript(file, { maxMs: 0, identity }).filter(Boolean).length, 3);
+  for (const change of [{ conversationId: id.replace(/^1/, '2') }, { artifactDirectoryPath: project },
+    { transcriptPath: path.join(project, 'transcript.jsonl') }])
+    assert.throws(() => lifecycle.antigravityTranscriptIdentity({ ...payload, ...change }, dir), /conversation/);
+  const foreign = path.join(dir, 'foreign.jsonl'); fs.writeFileSync(foreign, lines.join('\n'));
+  fs.renameSync(file, file + '.held'); fs.symlinkSync(foreign, file);
+  assert.throws(() => lifecycle.antigravityTranscriptIdentity(payload, dir), /ownership/);
+  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity }));
+  fs.unlinkSync(file); fs.renameSync(file + '.held', file);
+  const priorFile = lifecycle.antigravityTranscriptIdentity(payload, dir);
+  fs.renameSync(file, file + '.held'); writeTranscript(outcome);
+  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: priorFile }), /changed/);
+  fs.unlinkSync(file); fs.renameSync(file + '.held', file);
+  const priorDirectory = lifecycle.antigravityTranscriptIdentity(payload, dir);
+  fs.renameSync(artifact, artifact + '.held'); fs.mkdirSync(path.dirname(file), { recursive: true }); writeTranscript(outcome);
+  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: priorDirectory }), /changed/);
+  fs.rmSync(artifact, { recursive: true }); fs.symlinkSync(artifact + '.held', artifact);
+  assert.throws(() => lifecycle.antigravityTranscriptIdentity(payload, dir), /ownership/);
+  fs.unlinkSync(artifact); fs.renameSync(artifact + '.held', artifact);
+  const stale = lifecycle.antigravityTranscriptIdentity(payload, dir); writeTranscript(outcome + 'changed');
+  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: stale }), /changed/);
+  writeTranscript(outcome);
+  let mutate = true;
+  scopedFs.readSync = (...args) => { const n = fs.readSync(...args); if (mutate) { mutate = false; fs.appendFileSync(file, '\n'); } return n; };
+  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: lifecycle.antigravityTranscriptIdentity(payload, dir) }), /changed/);
+  scopedFs.readSync = fs.readSync;
+  scopedFs.readSync = (...args) => fs.readSync(...args) - 1;
+  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: lifecycle.antigravityTranscriptIdentity(payload, dir) }), /incomplete/);
+  scopedFs.readSync = fs.readSync;
+  const absent = { ...payload, transcriptPath: '/absent', last_assistant_message: outcome };
+  const noRead = { ...payload };
+  Object.defineProperty(noRead, 'transcriptPath', { get() { throw Error('transcript accessed after opt-out'); } });
+  assert.match(capture({ env: { RUVNET_TURN_CAPTURE: 'off' }, payload: noRead }).skipped, /off/);
+  let result = capture({ env: { RUVNET_TURN_CAPTURE: 'off' }, payload: absent });
+  assert.match(result.skipped, /off/); assert.equal(state.failures.length, 0); assert.equal(state.writes.length, 0);
+  state.consent = 'persisted opt-out'; result = capture({ payload: noRead });
+  assert.equal(result.skipped, state.consent); assert.equal(state.failures.length, 0); state.consent = null;
+  result = capture({ payload: absent }); assert.equal(result.refused, true); assert.equal(state.writes.length, 0);
+  for (const text of ['{torn', lines.slice(1).join('\n')]) {
+    fs.writeFileSync(file, text); result = capture(); assert.equal(result.refused, true); assert.equal(state.writes.length, 0);
+  }
+  fs.writeFileSync(file, JSON.stringify({ ...rows(outcome)[0], content: 'x'.repeat(2 * 1024 * 1024) }) + '\n' + lines.slice(1).join('\n'));
+  result = capture(); assert.equal(result.refused, true, 'tail without a user boundary remains unqualified'); assert.equal(state.writes.length, 0);
+  writeTranscript('tiny'); result = capture(); assert.equal(result.skipped, 'trivial turn'); assert.equal(state.writes.length, 0);
+  state.exclusions = [path.join(project, 'private')]; writeTranscript(outcome + ' See ' + path.join(project, 'private', 'secret.md'));
+  result = capture(); assert.match(result.skipped, /excluded resource/); assert.equal(state.writes.length, 0); state.exclusions = [];
+  writeTranscript(outcome); result = capture(); assert.equal(result.recorded, true); assert.equal(state.writes.length, 1);
+  assert(!result.value.includes('PRIVATE_')); assert(!result.value.includes('FILES CHANGED')); assert(!result.value.includes('ACTIONS:'));
+  result = capture(); assert.equal(result.recorded, false); assert.match(result.skipped, /already/); assert.equal(state.writes.length, 1);
+  writeTranscript(outcome + ' A different result.'); state.row = { status: 1, verified: false };
+  result = capture(); assert.equal(result.recorded, false); assert.equal(state.writes.length, 2);
+  writeTranscript(outcome + ' Historical exact readback.'); state.row = { status: 0, verified: true, alreadyRecorded: true, committedAt: '2026-11-29T10:00:00.000Z' };
+  result = capture(); assert.equal(result.alreadyRecorded, true);
+
+  // Execute existing lifecycle body; only its capture/store/learning boundaries are inert.
+  const lifecycleState = { turn: { recorded: true, receipt: { verified: true } }, checkpoint: { stored: true, verified: true }, calls: [] };
+  const env = { RUVNET_HOOK_HOST: 'antigravity', RUVNET_BRAIN_HOME: path.join(dir, 'brain') };
+  const moduleFile = path.join(dir, 'snapshot-test.mjs');
+  let body = extract(patched['session-snapshot-hook.mjs'], 'runLifecycleBoundary');
+  body = body.replace("const { captureLearning } = await import('./learn-capture.mjs');", 'const { captureLearning } = globalThis.__agyFixture;');
+  fs.writeFileSync(moduleFile, `const {path,os,antigravityHookContext,normalizeHostEvent,captureTurnOutcome,checkpointNow,recordHookFailure,failureScope,projectDirectory}=globalThis.__agyFixture;\nconst CHECKPOINT_NEED_MS=2600;const effectiveBudgetMs=()=>30000;\nexport ${body}`);
+  globalThis.__agyFixture = { path, os, antigravityHookContext, normalizeHostEvent: normalizeAntigravityEvent,
+    projectDirectory: () => { throw Error('unexpected plugin cwd fallback'); }, failureScope: () => ({}),
+    captureTurnOutcome: args => { lifecycleState.calls.push(['turn', args]); return lifecycleState.turn; },
+    checkpointNow: args => { lifecycleState.calls.push(['checkpoint', args]); if (lifecycleState.checkpoint instanceof Error) throw lifecycleState.checkpoint; return lifecycleState.checkpoint; },
+    captureLearning: (input, options) => { lifecycleState.calls.push(['learning', input, options]); return false; },
+    recordHookFailure: row => lifecycleState.calls.push(['failure', row]),
+  };
+  const boundary = (await import('file://' + moduleFile)).runLifecycleBoundary;
+  const checkpointModule = path.join(dir, 'checkpoint-test.mjs');
+  let checkpointBody = extract(patched['session-snapshot-hook.mjs'], 'checkpointNow');
+  checkpointBody = checkpointBody.replace("const { checkpoint } = await import('./ruflo-memory-hooks.mjs');", 'const { checkpoint } = globalThis.__agyCheckpointFixture;');
+  fs.writeFileSync(checkpointModule, 'const {resolveTurnDb,recordHookFailure,failureScope}=globalThis.__agyCheckpointFixture;\nconst correlationFields=()=>({});\nexport ' + checkpointBody);
+  const checkpoints = { consent: {}, saved: {}, failures: [], calls: 0 };
+  globalThis.__agyCheckpointFixture = { resolveTurnDb: () => checkpoints.consent, failureScope: () => ({}),
+    recordHookFailure: row => checkpoints.failures.push(row), checkpoint: () => { checkpoints.calls++; return checkpoints.saved; } };
+  const checkpointNow = (await import('file://' + checkpointModule)).checkpointNow;
+  for (const [saved, failures] of [[{ stored: true, verified: true, key: 'exact' }, 0],
+    [{ stored: false, skipped: 'project has not adopted a store' }, 0],
+    [{ stored: false, skipped: 'canonical project store refused' }, 1],
+    [{ stored: false, key: 'uncertain', skipped: 'store failed' }, 1],
+    [{ stored: true, key: 'unverified', verified: false }, 1]]) {
+    checkpoints.saved = saved; checkpoints.failures = [];
+    assert.equal(await checkpointNow({ projectDir: project, event: 'Stop', payload, env }), saved);
+    assert.equal(checkpoints.failures.length, failures); if (failures) assert.equal(checkpoints.failures[0].event, 'Stop');
+  }
+  checkpoints.consent = { skipped: 'persisted opt-out' }; const callsBefore = checkpoints.calls;
+  assert.equal((await checkpointNow({ projectDir: project, event: 'Stop', payload, env })).skipped, 'persisted opt-out');
+  assert.equal(checkpoints.calls, callsBefore); delete globalThis.__agyCheckpointFixture;
+  // Exercise the final CLI promise/refusal boundary with inert body reports.
+  const cli = path.join(dir, 'session-snapshot-hook.mjs');
+  const tail = patched['session-snapshot-hook.mjs'].slice(patched['session-snapshot-hook.mjs'].indexOf("if (process.argv[1] && path.resolve"));
+  fs.writeFileSync(cli, `import fs from 'node:fs';import path from 'node:path';\nconst failureScope=()=>({}),validFailureScope=()=>({}),redactText=s=>s,recordHookFailure=()=>{};\nconst runLifecycleBoundary=()=>Promise.resolve(JSON.parse(process.env.INERT_REPORT));\n` + tail);
+  for (const [report, code] of [[{ turn: { refused: true } }, 1], [{ turn: { skipped: 'persisted opt-out' } }, 0],
+    [{ turn: { pending: true } }, 0], [{ turn: { recorded: true }, checkpoint: { stored: false, key: 'uncertain' } }, 0],
+    [{ turn: { recorded: true }, checkpoint: { stored: true, verified: false } }, 0]]) {
+    const terminal = spawnSync(process.execPath, [cli, 'Stop'], { input: '{}', encoding: 'utf8',
+      env: { ...process.env, ...env, INERT_REPORT: JSON.stringify(report) } });
+    assert.equal(terminal.status, code, terminal.stderr);
+    assert.equal(terminal.stdout, '', 'advisory body never prints a persistence success claim');
+    if (code) assert.match(terminal.stderr, /refused/);
+  }
+  const runStop = () => boundary('Stop', payload, { env, deadlineAt: Date.now() + 30_000 });
+  result = await runStop(); assert.equal(result.checkpoint.verified, true); assert.equal(lifecycleState.calls[1][1].event, 'Stop');
+  for (const turn of [{ recorded: false }, { pending: true }, { recorded: true, receipt: { verified: false } },
+    { recorded: true, receipt: { verified: true }, alreadyRecorded: true }, { skipped: 'trivial turn' }, { refused: true }]) {
+    lifecycleState.turn = turn; lifecycleState.calls = []; await runStop(); assert(!lifecycleState.calls.some(c => c[0] === 'checkpoint'));
+  }
+  lifecycleState.turn = { recorded: true, receipt: { verified: true } }; lifecycleState.calls = [];
+  result = await boundary('Stop', { ...payload, fullyIdle: false }, { env }); assert(result.skipped); assert.equal(lifecycleState.calls.length, 0);
+  result = await boundary('Stop', payload, { env, deadlineAt: Date.now() + 100 }); assert.match(result.checkpoint.skipped, /not started/);
+  lifecycleState.checkpoint = { stored: true, verified: false }; result = await runStop(); assert.equal(result.checkpoint.verified, false);
+  lifecycleState.turn = { skipped: 'same turn outcome already queued or verified' }; lifecycleState.calls = []; await runStop();
+  assert(!lifecycleState.calls.some(c => c[0] === 'checkpoint'), 'failed/uncertain checkpoint is not replayed on repeated Stop');
+  lifecycleState.turn = { recorded: true, receipt: { verified: true } }; lifecycleState.checkpoint = Error('uncertain checkpoint');
+  await assert.rejects(runStop(), /uncertain checkpoint/);
+  const post = { ...payload, stepIdx: 3, toolCall: { name: 'run_command', args: { CommandLine: 'npm test', Cwd: '/foreign' } } };
+  lifecycleState.calls = []; await boundary('PostToolUse', post, { env });
+  assert.equal(lifecycleState.calls.length, 1); assert.equal(lifecycleState.calls[0][0], 'learning');
+  assert.equal(lifecycleState.calls[0][1].cwd, project); assert.equal(lifecycleState.calls[0][1].tool_response, undefined);
+  lifecycleState.calls = []; await boundary('PostToolUse', { ...post, error: 'tool failed' }, { env }); assert.equal(lifecycleState.calls.length, 0);
+  const learningSource = originals['scripts/learn-capture.mjs'].source;
+  const observed = [], learningState = { enabled: false };
+  const learningCtx = vm.createContext({ process, Date, String,
+    learningContext: () => ({ enabled: learningState.enabled }), failureScope: () => ({}), validFailureScope: () => ({}), shortHash: hash,
+    defaultBrainHome: () => dir, resolveRuflo: () => '/inert/ruflo', observationKey: () => 'inert-observation',
+    recentlyCaptured: () => false, captureInFlight: () => false, markCaptured: () => {},
+    captureTimingWrite: fn => fn(() => {}), captureTimingRefusal: () => {}, recordHookFailure: () => {},
+    recordLearningObservation: (_bin, _context, observation) => { observed.push(observation); return true; },
+  });
+  const vocabulary = learningSource.slice(learningSource.indexOf('const verbs ='), learningSource.indexOf('/**\n * One PostToolUse'));
+  assert(vocabulary.includes('safeAction'));
+  vm.runInContext(vocabulary.replace(/^export /gm, '') + '\n' + extract(learningSource, 'captureLearning'), learningCtx);
+  const observe = input => learningCtx.captureLearning(normalizeAntigravityEvent(input), { env: {}, binary: '/inert/ruflo', brainHome: dir });
+  assert.equal(observe(post), false); assert.equal(observed.length, 0);
+  learningState.enabled = true; assert.equal(observe(post), true); assert.equal(observed.length, 1);
+  assert.equal(observed[0].tool, 'Bash'); assert.equal(observed[0].action, 'npm test');
+  assert.deepEqual(Object.keys(observed[0]).sort(), ['action', 'session', 'tool'], 'no fabricated result or success claim');
+  assert.equal(observe({ ...post, error: 'failed' }), false); assert.equal(observed.length, 1);
+  for (const host of ['claude', 'codex', 'gemini']) {
+    lifecycleState.calls = []; await boundary('Stop', payload, { env: { ...env, RUVNET_HOOK_HOST: host } });
+    assert.deepEqual(lifecycleState.calls.map(c => c[0]), ['turn']);
+  }
+  delete globalThis.__agyFixture;
+} finally { fs.rmSync(dir, { recursive: true, force: true }); }
+console.log('brain-antigravity-lifecycle: exact .212 upgrade, native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');

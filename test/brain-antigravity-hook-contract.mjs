@@ -115,7 +115,7 @@ try {
     const files=discover(); console.log(JSON.stringify({files,qualification:preflight(files)}));`],
   { env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: dir, RSP_RUVNET_BRAIN_HOME: path.join(dir, 'absent-active') }, encoding: 'utf8' });
   assert.equal(inventory.status, 0, inventory.stderr);
-  assert.equal(JSON.parse(inventory.stdout).files.length, 2, 'unselected inventory retains incomplete declared members');
+  assert.equal(JSON.parse(inventory.stdout).files.length, 6, 'unselected inventory retains incomplete declared members');
   assert.equal(JSON.parse(inventory.stdout).qualification.ok, false, 'selected activation still refuses missing members');
   for (const name of ['shell', 'active', 'project', 'foreign']) fs.mkdirSync(path.join(dir, name, 'scripts'), { recursive: true });
   const paths = { shell: path.join(dir, 'shell'), active: path.join(dir, 'active'), project: path.join(dir, 'project') };

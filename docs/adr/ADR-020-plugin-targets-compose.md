@@ -2,6 +2,19 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. Release 4.46.214 extends the existing #563 Brain
+contribution after capture/diagnostic owners. It preserves exact .212 restoration
+and Gemini composition, qualifies the already-native checkpoint event profile,
+and confines AGY Stop to the documented 1.5.19 idle/no-error contract. Existing
+consent precedes bounded, descriptor-bound transcript reads; only public closing
+text is projected, with native privacy/tiny/deduplication/readback semantics.
+A newly verified meaningful turn may call the existing checkpoint with actual
+Stop. Native advisory exit/termination permission is not a persistence receipt;
+failed or uncertain checkpoints are not replayed. PostToolUse observations remain
+consent-gated and nonauthoritative. Installation, root registration and real native
+qualification remain distinct. Automatic distillation is unresolved, so complete
+learning/lifecycle parity and Google release remain unclaimed. No client source,
+new writer/queue, synthetic lifecycle event or manual Brain update is introduced.
 **Updated**: 2026-11-29. Release 4.46.213 composes one native swarm module
 for PID-less lifetime preservation and explicit original-ID TTL recovery (#5194).
 The native store, corruption preservation, atomic save, lock and owner/policy
