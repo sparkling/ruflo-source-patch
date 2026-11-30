@@ -8,13 +8,13 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
-**30 November Ruflo native Codex export candidate .223 (not installed):**
+**30 November Ruflo native Codex exports .223 are published and installed in the Fabric guest:**
 Twenty-three published plugins expose Claude SDK `modules` but no Codex manifest
 or command exports. Native Codex rejects that schema. The existing
 [Ruflo #3688](https://github.com/ruvnet/ruflo/issues/3688) issue and draft
 [PR #5099](https://github.com/ruvnet/ruflo/pull/5099) cover schema compatibility;
 empty native hook manifests do not activate the modules' functional guards.
-The named `ruflo-codex-mod-exports` candidate bundles the qualified pure
+The named `ruflo-codex-mod-exports` target bundles the qualified pure
 guards/options/status functions through Ruflo's existing native Codex runtime
 and build pipeline. It adds a separate native selector, hook manifest and bundle
 for all twenty-three profiles, preserving Claude modules, existing commands,
@@ -41,7 +41,7 @@ twenty-three guard/status exports and all sixty-nine additive artifacts, includi
 original-source preservation, actual composer/restoration and foreign refusal.
 
 AgentDB's default `memory_import` file-screen callback is now included in the
-source candidate. It reuses native `isImport`, `importPath`, `readImport` and
+installed target. It reuses native `isImport`, `importPath`, `readImport` and
 `importVerdict` with bounded regular-file reads under the canonical hook project
 or HOME. The read uses one descriptor, rejects symlinks and identity/size changes,
 and never executes an import or memory tool. The non-authoritative verdict is
@@ -62,17 +62,18 @@ and memory connectivity alone does not establish automatic recall. Claude comman
 UI handlers and full lifecycle parity remain outside these exports. Exact source/
 hash admission, collision refusal, restoration and real composer fixtures remain
 required; unknown replacements are preserved. Retire on equivalent upstream
-behavior, not a parsing manifest. Publication, installation and native trust/new-
-operation qualification remain pending for this Fabric candidate and its affected
-consumers. The separately installed .222 Brain repair does not activate these
-exports. Issue/README synchronization does not clear that custody boundary.
+behavior, not a parsing manifest. The immutable .223 package and all 138 exports
+across 46 guest plugin roots are installed and source-verified. Native changed-hook
+trust review and a new operation remain with the originating root; no native guard,
+import screening or automatic recall success is claimed by this installation.
+Application/research holds and historical unknowns remain unchanged.
 
 Guest rollout qualification found two downstream discovery assumptions before
 installation: a legacy CLI exports its required `dist` source but not `package.json`,
 and an unselected registered Brain shell may lack its shim. Those two corrections
 are published in .222: they resolve the same native CLI source through its exported
 path and separate plugin identity inventory from selected-member readiness. The
-.223 candidate also resolves a registered guest HOME alias to its canonical plugin
+.223 release also resolves a registered guest HOME alias to its canonical plugin
 directory before the same identity check;
 selected member symlinks and version mismatches still refuse. Package identity, exported-source
 resolution, symlink checks and selected preflight refusals remain enforced. These
@@ -87,8 +88,27 @@ without changing their native executables; normal owned pristine-backup bookkeep
 is recorded separately. The guest's existing all-mode update contract remains unchanged; this
 selected-set footprint does not authorize unreviewed future target adoption. Exact
 source, native export and boundary preflights are retained, including the explicit
-helper-preparation prerequisite. Installation and native consumer qualification
-remain pending; no source change is hidden behind the additive plugin install.
+helper-preparation prerequisite. Actual readback matches all 521 reviewed source/
+artifact paths, 334 allowed backup outcomes and 441 framework files. Independent guest-namespace verification matched 1,298 actual files, including the
+separately disclosed AgentDB source/backup pair. Stable runtime libraries match.
+The two existing framework hook commands/timeouts are unchanged;
+only their owned markers/notes were added, and exact inverse hashing proves the
+remaining settings unchanged. Codex configuration/trust was not changed.
+
+The retained administrative postcondition initially expected three retirements;
+the normal reconciler proved seven after source convergence and native exports
+became available. All four additional native predicates pass read-only. Our
+private footprint also omitted one existing withdrawn AgentDB storage-path overlay:
+the normal CLI reconciler restored its exact native source from its retained
+pristine backup. Its reconstructed prior composition is not an independent
+before-read. The other reviewed bytes remain exact; no database/index data was
+read or changed and no apply was replayed to clear the failed assertion. These
+are downstream verification omissions, not new upstream defects.
+
+The existing guest monitor schedule is retained, but its heartbeat/log still date
+from 20 October. Scheduled persistence is therefore unverified despite current
+source selection and stable bytes; installation is not recurrence prevention.
+The originating root owns native operation qualification and existing project holds.
 
 **30 November Brain 5.5.2 compatibility is installed in .222:**
 The old selected-bundle diagnostics/status profiles refused the new native capture

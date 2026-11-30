@@ -29,7 +29,8 @@ are point observations, not enduring or loaded-byte clearance. The installed
 handback is delivered. New native lifecycle/semantic acceptance remains origin-owned;
 earlier .221 qualification remains limited to its recorded generation. No native
 hook/model/store/author operation was replayed for installation.
-**Updated**: 2026-11-30. The uninstalled .223 `ruflo-codex-mod-exports` candidate adds
+**Updated**: 2026-11-30. Published .223 `ruflo-codex-mod-exports` is installed in the
+Fabric guest. It adds
 separate native Codex selectors/declarations/bundles for all twenty-three exact
 Ruflo plugin profiles using the existing upstream native runtime and pure guards.
 Claude modules remain immutable inputs. Exact generated artifacts compose with
@@ -50,13 +51,13 @@ additive artifacts pass inert guard/ownership/composer checks. Optional AgentDB
 prompt recall stays default-off/Claude-specific. Brain's separate native Codex
 prompt-recall route is source-supported, not actual Fabric registration/result
 proof or SDK parity. No client lifecycle, option store, MCP transport or permission
-override is introduced. Native trust/execution and affected-consumer custody remain
-pending; the separate .222 installation does not activate this Fabric candidate.
+override is introduced. Native trust/execution remain origin-owned and unqualified
+by source installation; original application/research holds remain.
 The guest rollout qualifies its existing selected-set footprint. Two downstream
 discovery corrections published in .222 resolve an older CLI's exported source
 before its adjacent identity manifest, and inventory a registered Brain shell
 without treating an unselected missing shim as a global provenance failure. The
-.223 candidate also canonicalizes registered guest HOME aliases before that same
+.223 release also canonicalizes registered guest HOME aliases before that same
 identity check; selected-member and version checks remain strict. No new runtime
 adapter or bypass is introduced. The normal three-helper managed-memory transaction
 must precede shared composition. Read-only proof binds 521 physical files: 165
@@ -64,8 +65,20 @@ existing selected-source changes, three helpers, two classic-manifest restoratio
 184 additive export/logger files and 167 unchanged files. Three native targets
 qualify for retirement without executable changes; normal owned pristine-backup
 bookkeeping is recorded separately. Existing all-mode future adoption remains native;
-this exact selected-set proof does not authorize unknown future writes. Source
-installation and original-owner native approval/execution remain pending.
+this exact selected-set proof does not authorize unknown future writes. Installed
+readback matches all 521 reviewed source/artifact paths, 334 permitted backup
+outcomes and 441 framework files, with no stable-library drift. Exact inverse
+hashing proves only the two owned framework-hook markers/notes changed; commands,
+timeouts and Codex configuration/trust are preserved.
+The administrative summary predicted three retirements, but normal convergence
+qualified seven; all four additional native predicates pass read-only. Our private
+footprint omitted one existing withdrawn AgentDB storage-path overlay restored by
+the native CLI reconciler. Its current bytes equal retained native pristine; the
+prior hash is an exact reconstruction, not an independent before-read. The failed
+postcondition and omitted effect remain disclosed; no replay, data operation or
+new runtime patch was used to reconcile them. The old guest monitor heartbeat/log
+remain dated 20 October, so scheduled persistence is not claimed. Native guard,
+import, recall and new-operation qualification remain with the original owner.
 **Updated**: 2026-11-30. Release 4.46.221 is published and installed. It removes
 only the extra mode-required line from the shared AGY context predicate. Official
 1.5.19 embedded descriptions define default creation and native refusal on an
