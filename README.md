@@ -6108,7 +6108,13 @@ the AGY contribution also assumes correlation fields that generation does not de
 the refusal and use the native lifecycle update instead of backporting the later runtime wholesale.
 Public metadata checked 30 November at 20:50 UTC now supplies the canonical signed-bundle assets
 for 5.5.2, but npm still advertises 5.0.0. This corrects the earlier missing-bundle diagnosis without
-claiming successful installation or release lockstep; see the updated
+claiming successful installation; differing versions alone do not prove an unsupported state.
+Exact native source and retained logs show two earlier host-convergence boundaries: Claude's
+installation predicate compares a canonical path with an uncanonicalized cache root, while Codex
+deliberately refuses the guests' indirect wrapper namespace. No configuration-only correction for
+that ownership restriction is qualified. The native 5.0.0 installer can stage its own 5.0.0 Codex
+payload, so newer npm publication is not established as a prerequisite. Exact new-payload selection
+and the already-newer-active exception remain unchanged; see the updated
 [#77 report](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
 No Brain updater, cache, selector, client session or installed source was changed by this check.
 
