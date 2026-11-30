@@ -6081,10 +6081,19 @@ The monitor now reports that gap and uses the same published tag's existing `all
 it. Selected and retired targets are counted separately; a complete selection does not prove installed
 source bytes. Automatic children recheck intent and release ordering under the mutation lock. Completed
 stable copies retain their release identity after npx eviction, and failures no longer claim rollback
-or erase unrelated warnings. The latest full run passed 176 code suites; its remaining catalogue
-test passed after correcting the new path target's CLI registration. The command retains eight
-pre-existing Markdown findings in archived reports, while changed documentation passes. Fleet installation is
-pending. The owner receives one maintained baseline, not project-specific target lists.
+or erase unrelated warnings. The full integration run passed 180 code suites. The command retains eight
+pre-existing Markdown findings in archived reports, while changed documentation passes. Fleet installation
+is pending. The owner receives one maintained baseline, not project-specific target lists.
+
+Final rollout inspection also reproduced a composition-order defect on three copied Brain installers.
+Updating their sole matching peer first made the later copy's missing pristine backup unprovable.
+The composer now retains the existing exact peer proof in memory after bundle preflight and before
+source writes. Reuse requires unchanged target bytes and package identity; the same reconstruction
+verifier still runs. Full named-composition fixtures now update both copies in one pass, while concurrent
+source or identity changes refuse without creating a backup. Foreign, ambiguous and failed-preflight
+cases remain refused. This is a framework correction, not a Brain updater or vendor-client change.
+Focused regression and exact retained-source projections pass; the final full rerun and installed
+verification remain separate release checks.
 
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
 published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer

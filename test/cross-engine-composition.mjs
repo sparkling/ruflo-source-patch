@@ -346,6 +346,32 @@ try {
     }
   }
   const applyCopy = () => compose.applyComposed(consoleTargets, { files: [copied] });
+  // A full named install changes the sole healthy peer before its copied Console.
+  const pathPatch = await import('../lib/brain-plugin-path/patcher.mjs');
+  const pathNative = '\n' + fs.readFileSync(new URL('./fixtures/brain-plugin-path/native-status.mjs', import.meta.url), 'utf8')
+    + '\n' + fs.readFileSync(new URL('./fixtures/brain-wrapper-ownership/native-4.7.14.mjs', import.meta.url), 'utf8')
+    + "\n// The bridge's previous bytes";
+  for (const race of [null, 'source', 'identity']) {
+    consoleFixture([peerRoots[0]]);
+    for (const root of [copiedRoot, peerRoots[0]]) write(peerFile(root), consoleBytes + pathNative);
+    write(backup(peerFile(peerRoots[0])), consolePristine + pathNative);
+    const originalRename = fs.renameSync;
+    fs.renameSync = (from, to) => {
+      originalRename(from, to);
+      if (race && to === peerFile(peerRoots[0])) write(race === 'source' ? copied : path.join(copiedRoot, 'package.json'),
+        race === 'source' ? consoleBytes + pathNative + '// concurrent edit\n' : JSON.stringify({ name: 'ruvnet-brain', version: '4.5.8' }));
+    };
+    let fullNamed;
+    try { fullNamed = compose.applyComposed([...consoleTargets, pathPatch.NAME]); } finally { fs.renameSync = originalRename; }
+    if (race) {
+      assert(fullNamed.incomplete && !fs.existsSync(backup(copied)), `${race}: stale peer proof cannot seed a backup`);
+      assert.equal(fs.readFileSync(copied, 'utf8'), consoleBytes + pathNative + (race === 'source' ? '// concurrent edit\n' : ''));
+    } else {
+      healthy(fullNamed); assert.equal(fullNamed.patched, 2, 'the named contribution reaches peer and Console in one pass');
+      assert.equal(fs.readFileSync(copied, 'utf8'), fs.readFileSync(peerFile(peerRoots[0]), 'utf8'));
+      assert.equal(fs.readFileSync(backup(copied), 'utf8'), consolePristine + pathNative);
+    }
+  }
   // Exact current compositions need one forward chain, not every historical subset.
   // The same public proof must retain subset/history and reject unknown bytes.
   consoleFixture();
