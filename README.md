@@ -25,11 +25,18 @@ pristine/inverse and foreign-edit refusal. Source activation is verified in thre
 framework prefixes and 18 laptop / 30 HZ hook members: exactly three / five readers
 changed, with other members unchanged. Independent review matched 1,314 source,
 backup and framework files; both subsequent scheduled ticks retained exact bytes.
-Extracted installed identity functions pass both names and refusal cases. The root's
-separate pure check against retained native payload/files matches the public outcome;
-it performs no hook or persistence operation. The next new native operation remains
-original-root-owned. No old outcome is replayed. Native lifecycle persistence and
-automatic distillation remain separate; this correction does not release Google work.
+Extracted installed identity functions pass both names and refusal cases. A subsequent
+owner-controlled new operation in the original AGY history succeeded with two settled
+tools. Actual idle/no-error Stop selected `transcript_full.jsonl`; exact native reads
+found the original-session turn and an automatic checkpoint with event `Stop`.
+Independent retained-evidence verification matched all 17 bindings, both raw Stop
+payloads, unchanged history prefixes and the native whitespace-compacted 2,500-character
+public outcome prefix. No old outcome or uncertain write was replayed.
+
+This verifies Stop turn/checkpoint recovery only. PreToolUse/PostToolUse were absent
+in that trial; the reported native tool/matcher mismatch remains root-owned registration
+diagnosis. Guards, observations, source qualification and automatic distillation remain
+unqualified. Google research remains held; no shared tool-mapping defect is inferred.
 
 **30 November Antigravity upgrade provenance correction (4.46.215):**
 Our .214 installer stopped at the managed-boundary preflight on the laptop after
@@ -50,8 +57,8 @@ framework files without mismatch. The corrected laptop apply changed the two
 previously refused shims; HZ's guarded apply found all 18 members already current,
 so it does not establish which writer installed them. No original hook, model,
 memory operation or project registration was invoked. Both hosts passed a subsequent
-scheduled monitor tick and fresh exact-byte verification. Root-owned native lifecycle
-qualification remains pending.
+scheduled monitor tick and fresh exact-byte verification. The subsequent .216 native
+Stop recovery is recorded above; broader lifecycle qualification remains held.
 
 **30 November bounded Antigravity lifecycle extension (4.46.214):**
 The existing `brain-antigravity-hook-contract` target extends Brain's own capture

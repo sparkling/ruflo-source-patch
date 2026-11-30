@@ -10,9 +10,14 @@ checks remain unchanged. The existing historical mechanism retains the exact .21
 reader, alongside .212 profiles, with actual composer upgrade and inverse proof.
 Source activation is verified on 18 laptop / 30 HZ members and three framework
 prefixes, with exact inverses, independent 1,314-file hashes and post-tick stability.
-The root's pure retained-native contract check is distinct from a new lifecycle run.
-A new original-root-owned operation, rather than old-outcome replay, must qualify
-persistence; automatic distillation remains open.
+A subsequent new operation in the original native AGY history verified the actual
+full-transcript Stop, the original-session public turn and an automatic Stop checkpoint
+through exact native readbacks. Independent retained-evidence review verified all 17
+bindings and raw payload/value/history correlation; no old outcome was replayed.
+PreToolUse/PostToolUse were absent. Registration diagnosis remains with the project
+root; guards, observations, source qualification and distillation remain unqualified,
+and Google research stays held. No broader tool mapping or lifecycle machinery changes
+are inferred from this return.
 **Updated**: 2026-11-30. Release 4.46.215 registers the exact released .212 AGY
 forward profile in the existing historical-composition proof. This corrects the
 managed-boundary refusal observed during partial .214 activation without weakening
@@ -22,7 +27,8 @@ all six safe members. Actual gate fixtures prove old-profile acceptance and fore
 edit refusal. The immutable .214 artifact and partial-activation evidence are retained.
 Corrective source activation is verified on 18 script members per host and three
 framework prefixes, with independent byte review and subsequent scheduled-tick
-stability. Original-root registration and real lifecycle receipts remain unqualified.
+stability. Those source-only checks did not establish real lifecycle receipts; the
+subsequent .216 Stop return above records the narrower native recovery.
 **Updated**: 2026-11-30. Release 4.46.214 extends the existing #563 Brain
 contribution after capture/diagnostic owners. It preserves exact .212 restoration
 and Gemini composition, qualifies the already-native checkpoint event profile,
