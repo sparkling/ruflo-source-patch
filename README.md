@@ -33,11 +33,26 @@ inverses, pristine backups, the extracted mode matrix and stable libraries pass.
 Consumer settlement and immediate process/hash observations preceded publication
 and mutation; these are point observations, not enduring quiescence or loaded-byte
 proof. A scheduled Mac monitor settled normally before the explicit six-file apply.
-The installed handback was delivered; post-activation scheduled persistence is a
-separate retained check. Native default-create/append execution remains original-
-owner qualification through a new bounded operation. No failed call, hook or
-uncertain write is replayed; cancellation effects, guard/learning limits and
-research holds remain. This supersedes the .220 default-mode limitation below.
+The installed handback and both scheduled persistence checks passed. A later new
+original-history AGY 1.5.19 invocation now qualifies default creation with both
+mode flags absent, append with `Append:true` and absent `Overwrite`, and a complete
+native read of the exact combined 692-byte file. Two actual PreToolUse decisions
+were `allow`; all eight policies returned zero under the unchanged 2,000 ms budget.
+Both PostToolUse outputs were `{}` with unchanged arguments and empty error; they
+contained no result body, so file verification comes from tool/read/disk evidence.
+
+Actual idle `NO_TOOL_CALL` Stop recorded the complete 2,360-character public
+outcome and original session marker. Exact turn and Stop-checkpoint readbacks
+match; the latter is explicitly cache-hit evidence, not a fresh durability claim.
+The existing project worker processed one structural episode/pattern with zero
+promotions; the user observation worker processed zero. An existing deduplicated,
+nonauthoritative observation was read, not newly learned. Independent retained-
+packet review matched 1,273 bindings, five research outputs and both frozen history
+prefixes. A separate verifier wrong-store refusal was correct and was reconciled
+from an existing intended-owner read; no store rebinding or retry was required.
+No failed call, hook or uncertain write was replayed. Semantic learning, untested
+guard paths, other consumers, historical cancellation effects and research holds
+remain. This supersedes the .220 default-mode limitation below.
 See [Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).
 
 **30 November Antigravity append contract installed (4.46.220):**
