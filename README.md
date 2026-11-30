@@ -25,18 +25,21 @@ counter; missing/corrupt/busy authoritative state refuses rather than resetting
 the cap from a courtesy status file. Native `startup` may initialize a new counter;
 resume/compact cannot silently recreate lost state.
 
-The .224 source candidate corrects our overly broad SessionStart refusal: a valid
+Published .224 is installed in the Fabric guest and corrects our overly broad SessionStart refusal: a valid
 session entry with unavailable counters reports that condition without creating
 or resetting a counter, so unrelated read-only qualification can proceed. Every
 `hooks_worker-*` admission still fails closed under the unchanged lock/validation;
 valid retained counts, the dispatch cap and secret guards remain. Inert tests cover
 absent, malformed, foreign, invalid, busy and symlinked state, no state fabrication,
 and exact .223 bundle upgrades with unknown-edit refusal. This is a downstream
-integration correction, not an observed native-client failure. Publication,
-installation and the original owner's new native operation are pending. The
-shared runtime regenerates all twenty-three bundles; installation preserves native
-trust configuration and leaves any changed-hook review with the originating root.
-
+integration correction, not an observed native-client failure. Exactly 46 generated
+bundles changed; the other 504 selected/export paths and 345 retained backups match
+their qualified hashes. All 441 framework files and stable libraries verify, with
+selection and the owner's newly trusted configuration unchanged. The shared runtime
+regenerates all twenty-three bundles. Any changed-hook review and a new original-session
+native operation remain with the originating root; this does not recover missing
+counter authority or qualify a guarded worker call. Scheduled monitor persistence
+remains unproved by the old guest heartbeat; no monitor or service was restarted.
 
 The earlier nineteen-profile candidate unnecessarily left four policy profiles
 unresolved. Federation/intelligence already provide `piiGuard:false`, and goals
