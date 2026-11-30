@@ -34,23 +34,38 @@ scanner still produces all named findings, but the explicit optional PII decisio
 flag excludes only `us ssn` and `payment card number` from blockers. Legacy default,
 mixed PII/secret, unknown findings and incomplete-screen refusals remain intact.
 No guard is disabled, detector rewritten, option store added or withdrawn target
-revived. All nineteen prior bundles remain byte-identical. Inert tests qualify all
+revived. The four-profile completion preserved the earlier nineteen bundles; the
+subsequent awaited import-screen binding regenerates the shared native bundles.
+Inert tests qualify all
 twenty-three guard/status exports and all sixty-nine additive artifacts, including
 original-source preservation, actual composer/restoration and foreign refusal.
 
-This is still guard/status coverage, not whole Claude SDK parity. Codex does not
-consume Claude `userConfig`; no configuration migration is claimed. AgentDB's
-extra best-effort import-file screen
-and opt-in prompt recall, Claude command/UI handlers and full lifecycle parity
-remain unported (native recall defaults off). Exact source/hash admission,
-additive collision refusal,
-restoration and real composer fixtures are required; unknown native replacements
-are preserved pending qualification. Retire the contribution only after equivalent
-upstream exports are proved, not merely because a manifest parses. Publication,
-source installation and original-owner native trust/execution remain pending.
-The expanded source-only candidate is also held behind the live AGY/Claude
-consumer boundary; pushing this checkout would expose its held AGY ancestor.
-Issue/README synchronization does not publish a source release or clear custody.
+AgentDB's default `memory_import` file-screen callback is now included in the
+source candidate. It reuses native `isImport`, `importPath`, `readImport` and
+`importVerdict` with bounded regular-file reads under the canonical hook project
+or HOME. The read uses one descriptor, rejects symlinks and identity/size changes,
+and never executes an import or memory tool. The non-authoritative verdict is
+awaited; loop-worker admission stays synchronous under its existing lock. Native
+best-effort unreadable, unsafe-path and oversized-file skips remain skips, not
+clean-screen evidence. Original Claude code and the native secret detector remain
+unchanged. Inert cases cover the previously missed refusal, clean/PII allowance,
+MCP names, root identity, symlinks, size, read failure, growth and replacement.
+
+This remains scoped native integration, not whole Claude SDK parity. Codex does
+not consume Claude `userConfig`; no configuration migration is claimed. AgentDB's
+optional per-prompt recall defaults off and depends on Claude's connected-tool
+and prompt-context APIs; it is not silently enabled or replaced by a new transport.
+Brain already provides a separate native Codex prompt-recall route through
+`ground-ruvnet` and `agentdb-recall`; original owners must qualify their actual
+registration, consent/store binding and results. That route is not SDK parity,
+and memory connectivity alone does not establish automatic recall. Claude command/
+UI handlers and full lifecycle parity remain outside these exports. Exact source/
+hash admission, collision refusal, restoration and real composer fixtures remain
+required; unknown replacements are preserved. Retire on equivalent upstream
+behavior, not a parsing manifest. Publication, installation and native trust/new-
+operation qualification remain pending for this Fabric candidate and its affected
+consumers. The separately installed .221 Brain repair does not activate these
+exports. Issue/README synchronization does not clear that custody boundary.
 
 **30 November Antigravity default-create contract installed (4.46.221):**
 A native `write_file` call supplied only `Path` and `Content`; the previous

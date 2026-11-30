@@ -137,6 +137,68 @@ try {
     if (plugin !== 'ruflo-observability' || relative !== 'hooks/guard.ts') assert.equal(buildSource(plugin, relative, source), source);
   }
 
+  // Default AgentDB memory_import screen reuses the native pure file guard, never a tool/recall call.
+  const imports = path.join(cwd, 'import-fixtures'), homeImports = path.join(temp, 'home-imports');
+  const outsideImports = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'outside-native-import-')));
+  fs.mkdirSync(imports); fs.mkdirSync(homeImports);
+  try {
+    fs.writeFileSync(path.join(imports, 'secret.json'), JSON.stringify({ value: secret }));
+    fs.writeFileSync(path.join(imports, 'raw.txt'), secret);
+    fs.writeFileSync(path.join(imports, 'clean.json'), JSON.stringify({ value: 'reference only' }));
+    fs.writeFileSync(path.join(imports, 'pii.json'), JSON.stringify({ value: 'alice@example.test 123-45-6789' }));
+    fs.writeFileSync(path.join(homeImports, 'secret.json'), JSON.stringify({ value: secret }));
+    fs.writeFileSync(path.join(outsideImports, 'secret.json'), JSON.stringify({ value: secret }));
+    fs.writeFileSync(path.join(imports, 'oversize.json'), secret + 'x'.repeat(1_000_001));
+    for (const tool of ['memory_import', 'mcp__ruflo__memory_import', 'mcp__another__memory_import']) {
+      denied(run('agentdb', tool, { inputPath: 'import-fixtures/secret.json' }));
+      denied(run('agentdb', tool, { inputPath: path.join(imports, 'raw.txt') }));
+      denied(run('agentdb', tool, { inputPath: path.join(homeImports, 'secret.json') }));
+      allowed(run('agentdb', tool, { inputPath: path.join(imports, 'clean.json') }));
+      allowed(run('agentdb', tool, { inputPath: path.join(imports, 'pii.json') }));
+      refused(run('agentdb', tool, null));
+    }
+    // Keep native best-effort skips explicit: none is proof the source was screened clean.
+    for (const inputPath of [path.join(imports, 'oversize.json'), imports, path.join(imports, 'missing'),
+      '../home-imports/secret.json', 'import-fixtures\\secret.json', 'import-fixtures/secret.json\0',
+      '/outside-project-home/secret.json', '', null, 42]) allowed(run('agentdb', 'memory_import', { inputPath }));
+    fs.symlinkSync(path.join(imports, 'secret.json'), path.join(imports, 'link.json'));
+    fs.symlinkSync(homeImports, path.join(imports, 'link-dir'));
+    allowed(run('agentdb', 'memory_import', { inputPath: path.join(imports, 'link.json') }));
+    allowed(run('agentdb', 'memory_import', { inputPath: path.join(imports, 'link-dir', 'secret.json') }));
+    allowed(run('agentdb', 'unrelated_import', { inputPath: path.join(imports, 'secret.json') }));
+    allowed(run('agentdb', 'memory_import', { inputPath: path.join(outsideImports, 'secret.json') }));
+    // Tool arguments cannot select a different project owner; cwd is the verified hook envelope.
+    denied(run('agentdb', 'memory_import', { inputPath: 'import-fixtures/secret.json', cwd: '/foreign' }));
+    denied(spawnSync(process.execPath, [path.join(bundles, 'ruflo-agentdb.cjs'), 'PreToolUse'], {
+      cwd, env: { ...env('agentdb'), HOME: path.join(temp, 'missing-home') },
+      input: JSON.stringify({ ...defaults, tool_name: 'memory_import', tool_input: { inputPath: 'import-fixtures/secret.json' } }),
+      encoding: 'utf8', timeout: 5000,
+    }));
+    // Disposable I/O faults exercise native best-effort skips and the descriptor/read bound.
+    const faultFile = path.join(imports, 'fault.txt'), preload = path.join(imports, 'fault.cjs');
+    for (const mode of ['read-error', 'grow', 'replace', 'oversize-no-read']) {
+      fs.writeFileSync(faultFile, mode === 'oversize-no-read' ? secret + 'x'.repeat(1_000_001) : secret);
+      fs.writeFileSync(preload, `const fs=require('node:fs'), read=fs.readSync;let once=false;
+        fs.readSync=function(fd,b,...args){
+          if(b.length===1000001&&!once){once=true;
+            if(${JSON.stringify(mode)}==='oversize-no-read')process.exit(81);
+            if(${JSON.stringify(mode)}==='read-error')throw Error('inert read failure');
+            if(${JSON.stringify(mode)}==='grow')fs.appendFileSync(${JSON.stringify(faultFile)},'x'.repeat(1000001));
+            if(${JSON.stringify(mode)}==='replace'){fs.renameSync(${JSON.stringify(faultFile)},${JSON.stringify(faultFile + '.old')});fs.writeFileSync(${JSON.stringify(faultFile)},'reference');}
+          }return read.call(this,fd,b,...args);
+        };`);
+      allowed(spawnSync(process.execPath, ['--require', preload, path.join(bundles, 'ruflo-agentdb.cjs'), 'PreToolUse'], {
+        cwd, env: env('agentdb'), input: JSON.stringify({ ...defaults, tool_name: 'memory_import', tool_input: { inputPath: faultFile } }),
+        encoding: 'utf8', timeout: 5000,
+      }));
+    }
+    assert.ok(build.bundles['ruflo-agentdb'].inputs.includes('hooks/import.ts'));
+    assert.ok(!build.bundles['ruflo-agentdb'].inputs.some(p => /recall|reader|register/.test(p)));
+    assert.match(entrySource('ruflo-agentdb', fixtures['ruflo-agentdb'].files), /readOptions\(undefined\)/);
+  } finally {
+    for (const dir of [imports, homeImports, outsideImports]) fs.rmSync(dir, { recursive: true, force: true });
+  }
+
   // The native lock is authoritative for a quota; a courtesy reset cannot admit more work.
   const name = 'loop-workers', key = hash(`${cwd}\0${defaults.session_id}`);
   const state = path.join(env(name).PLUGIN_DATA, 'sessions', `${key}.json`);

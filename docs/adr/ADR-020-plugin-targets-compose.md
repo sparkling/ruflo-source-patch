@@ -12,13 +12,19 @@ with authoritative-state validation, not courtesy reset. The four earlier exclud
 profiles now use explicit PII-only informational policy: three reuse native
 options, and observability adds an exact optional decision seam after the unchanged
 named scanner. Only the two known PII categories become nonblocking; secret,
-mixed/unknown and budget findings remain blocking. Its legacy default is unchanged,
-all nineteen prior bundles are byte-identical, and all sixty-nine additive artifacts
-pass inert ownership/composer checks. AgentDB's best-effort import-file screen,
-opt-in recall and whole Claude SDK parity remain explicit limits. No client
-lifecycle, option store or permission override is introduced. Native hook trust
-and execution remain unqualified; publication/installation are held for current
-live consumers, including the held AGY ancestor. This candidate is not installed.
+mixed/unknown and budget findings remain blocking. Its legacy default is unchanged;
+the four-profile step preserved nineteen prior bundles. The current AgentDB
+extension adds its missing default import-file callback using native import pure
+functions and bounded regular-file descriptor reads under hook project/HOME.
+Read identity/size drift and symlinks skip the best-effort file layer; no skip is
+called a clean scan. Only the non-authoritative verdict is awaited; locked quota
+admission remains synchronous. The regenerated twenty-three bundles and sixty-nine
+additive artifacts pass inert guard/ownership/composer checks. Optional AgentDB
+prompt recall stays default-off/Claude-specific. Brain's separate native Codex
+prompt-recall route is source-supported, not actual Fabric registration/result
+proof or SDK parity. No client lifecycle, option store, MCP transport or permission
+override is introduced. Native trust/execution and affected-consumer custody remain
+pending; the separate .221 installation does not activate this Fabric candidate.
 **Updated**: 2026-11-30. Release 4.46.221 is published and installed. It removes
 only the extra mode-required line from the shared AGY context predicate. Official
 1.5.19 embedded descriptions define default creation and native refusal on an
