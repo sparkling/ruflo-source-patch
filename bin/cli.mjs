@@ -196,6 +196,7 @@ const PLUGIN_PATCH_TARGETS = {
   'ruflo-swarm-lifetime': action => runPluginCommand('ruflo-swarm-lifetime', action),
   'brain-gemini-generations': action => runPluginCommand('brain-gemini-generations', action),
   'brain-plugin-lease-identity': action => runPluginCommand('brain-plugin-lease-identity', action),
+  'brain-plugin-path': action => runPluginCommand('brain-plugin-path', action),
   'ruflo-gemini-outcomes': action => runPluginCommand('ruflo-gemini-outcomes', action),
   'gemini-precompress': action => runPluginCommand('gemini-precompress', action),
   'gemini-mcp-diagnostics': action => runPluginCommand('gemini-mcp-diagnostics', action),
@@ -321,6 +322,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('brain-antigravity-hook-contract')}native AGY input/gate and bounded public Stop capture/checkpoint (#563)
   ${pad('brain-gemini-generations')}WITHDRAWN: exact restoration only; no vendor client patch
   ${pad('brain-plugin-lease-identity')}match native Linux lease start ticks; preserve normal cleanup (#153)
+  ${pad('brain-plugin-path')}compare Claude registry and cache in the canonical namespace (#570)
   ${pad('ruflo-gemini-outcomes')}preserve native Gemini tool failure outcomes in Ruflo (#4127)
   ${pad('gemini-precompress')}WITHDRAWN: exact restoration only; no vendor client patch
   ${pad('gemini-mcp-diagnostics')}WITHDRAWN: exact restoration only; no vendor client patch

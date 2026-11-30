@@ -6118,6 +6118,26 @@ and the already-newer-active exception remain unchanged; see the updated
 [#77 report](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
 No Brain updater, cache, selector, client session or installed source was changed by this check.
 
+**Claude installation detection candidate.** `brain-plugin-path` corrects the
+canonical-path comparison in Brain's own installer under
+[#570](https://github.com/stuinfla/ruvnet-brain/issues/570). The registered payload
+and expected cache now resolve into the same namespace when `.claude` is a
+symlink. Genuine escapes, sibling-prefix paths, dangling roots and nonregular
+manifest/command files still refuse. The exact native function is shared by
+reviewed 4.7.14, 5.0.0, 5.4.1 and 5.5.2 sources. The 23-layout disposable suite
+and exact source/inverse checks pass; this is source qualification, not an
+installed fix or completed update. Codex ownership refusal and exact Spine
+selection remain separate. Retire after unmodified upstream code passes the
+same path and payload checks. No vendor client source or cache contents change.
+
+The separate Codex namespace refusal also reproduces against the symlink layout
+documented by Brain's own `--move-brain` command. Direct-directory controls pass
+on both 5.0.0 and 5.5.2; the relocated-root and linked-parent-cache fixtures refuse.
+The [upstream contract report](https://github.com/stuinfla/ruvnet-brain/issues/420#issuecomment-7292720542)
+keeps these layouts distinct. The documented move operation does not establish
+support for a linked parent `.cache`. No ownership guard, installed path or
+updater was changed; a supported guest convergence path remains unqualified.
+
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
 that upstream's restructuring has turned from redundant into actively **wrong** would keep re-applying
