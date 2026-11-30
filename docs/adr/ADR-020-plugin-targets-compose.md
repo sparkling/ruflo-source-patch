@@ -2,7 +2,7 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-11-30. The uninstalled Brain 5.5.2 candidate narrows native
+**Updated**: 2026-11-30. Installed .222 Brain 5.5.2 compatibility narrows native
 capture diagnostics and whole-status replacement. Native key priority, repeat
 `since`, seven-day expiry and unknown states remain; recent retained alias-only
 history justifies a validated `expectedKey` fallback only when native key is absent.
@@ -13,17 +13,22 @@ Readback is route-specific: preserve raw owner values and the selected unframed
 piped CLI contract, rather than inferring framing from Brain normalization alone.
 Exact launch/idempotency 5.5.2 profiles retain ownership/token and no-second-store
 semantics, native private reconstruction and nonenumerable committed values.
-Full selected composition must include the bundle-skipped AGY turn, Stop
+Full selected composition restores the bundle-skipped AGY turn, Stop
 checkpoint and both existing distillation contributions. The actual disposable
-prepare/preflight/apply fixture and twelve affected suites pass. Read-only full
-selected composition passes for 37 Mac members (six changes) and 45 HZ members
-(27 changes). The retained failed HZ proof distinguished a private verifier's
-missing native-pristine admission from an actual inactive-generation discovery
-omission: the existing capture-pair marker now keeps its exact owner discoverable.
-No pair is silently removed. The affected Opus operation has settled; future
-root/queen hook execution still needs the exact reviewed write boundary. Source
-candidate only, no publication/installation or blanket consumer clearance. Earlier
-.221 qualification remains limited to its recorded generation.
+prepare/preflight/apply fixture and twelve affected suites pass. Full selected
+composition qualifies 37 Mac members (six applied changes) and 45 HZ members
+(27 applied changes), with no errors. Independent installed-byte verification
+matched 1,312 source/framework files; backups and selections remain unchanged.
+Stable libraries and later scheduled monitor heartbeats are verified. The retained
+failed HZ proof distinguished a private verifier's missing native-pristine admission
+from an inactive-generation discovery omission: the existing capture-pair marker
+now keeps its exact owner discoverable, without removing the pair or admitting
+unknown edits. The immutable .222 package excludes the unpublished Fabric work.
+Original Opus effects settled before the reviewed writes; fresh hook-process cuts
+are point observations, not enduring or loaded-byte clearance. The installed
+handback is delivered. New native lifecycle/semantic acceptance remains origin-owned;
+earlier .221 qualification remains limited to its recorded generation. No native
+hook/model/store/author operation was replayed for installation.
 **Updated**: 2026-11-30. The uninstalled `ruflo-codex-mod-exports` candidate adds
 separate native Codex selectors/declarations/bundles for all twenty-three exact
 Ruflo plugin profiles using the existing upstream native runtime and pure guards.
