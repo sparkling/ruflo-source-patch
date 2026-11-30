@@ -1,0 +1,22 @@
+{
+  "name": "ruflo-mcp2-local-fixture",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Disposable synthetic MCP compatibility fixture; no production data or client patches.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node ../../test/mcp2-test-server.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/core": "2.4.0",
+    "@modelcontextprotocol/ext-tasks": "0.2.3",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.2.0"
+  }
+}
