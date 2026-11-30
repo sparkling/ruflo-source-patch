@@ -6081,8 +6081,9 @@ The monitor now reports that gap and uses the same published tag's existing `all
 it. Selected and retired targets are counted separately; a complete selection does not prove installed
 source bytes. Automatic children recheck intent and release ordering under the mutation lock. Completed
 stable copies retain their release identity after npx eviction, and failures no longer claim rollback
-or erase unrelated warnings. Isolated adoption, monitor and composition regressions pass; fleet
-installation is pending. The owner receives one maintained baseline, not project-specific target lists.
+or erase unrelated warnings. All 176 code suites pass; the full command retains eight pre-existing
+Markdown findings in archived reports, while changed documentation passes. Fleet installation is
+pending. The owner receives one maintained baseline, not project-specific target lists.
 
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
 published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer
@@ -6100,6 +6101,16 @@ These are bounded source qualifications, not an installed common-baseline claim.
 responsibilities are absent from 4.7.14; its older turn duplicate problem and remaining diagnostics,
 status and AGY contracts require separate disposition. No manual Brain upgrade or broad API backport
 is implied. The existing #522 restore-output candidate remains a separate verified slice.
+
+**Native update prerequisite.** Full baseline activation is not qualified on the older 4.7.14
+runtime. Its absent batch/slot interfaces cannot be supplied by marking newer patches satisfied;
+the AGY contribution also assumes correlation fields that generation does not define. Preserve
+the refusal and use the native lifecycle update instead of backporting the later runtime wholesale.
+Public metadata checked 30 November at 20:50 UTC now supplies the canonical signed-bundle assets
+for 5.5.2, but npm still advertises 5.0.0. This corrects the earlier missing-bundle diagnosis without
+claiming successful installation or release lockstep; see the updated
+[#77 report](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
+No Brain updater, cache, selector, client session or installed source was changed by this check.
 
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
