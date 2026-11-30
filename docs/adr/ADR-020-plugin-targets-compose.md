@@ -38,11 +38,20 @@ no-mode call was refused before append was reached. Exact reviewed installation
 changed six of 38 macOS and eight of 40 HZ members, with 32 unchanged on each;
 independent verification matched 1,299 framework/script hashes. The three framework
 prefixes match the immutable reviewed archive, excluding unpublished Fabric work.
-Source/inert predicate and installed-byte proof do not establish native create or
-append success. The original owner received the installed handback for a new bounded
-qualification; no old call, cancellation effect or write success is inferred.
-Immediate process observations are point-in-time custody evidence; later scheduled
-persistence remains a separate check. Existing research and semantic limits remain.
+Both scheduled persistence checks passed. A later new original-history invocation
+qualifies native default creation with omitted flags, append with only Append:true,
+and complete readback of the exact combined 692 bytes. Both actual PreToolUse
+allows have all eight policy codes zero under the unchanged budget; PostToolUse
+returns empty objects with same arguments/empty error and no result-body claim.
+Actual idle NO_TOOL_CALL Stop records the complete 2,360-character public outcome
+and session marker; exact turn/checkpoint reads match, with checkpoint cacheHit:true
+explicit. Existing distillation workers settle: one project structural pattern,
+zero promotions and zero user observations processed. A deduplicated nonauthoritative
+observation is not new semantic learning. Independent review matches 1,273 retained
+bindings, five research outputs and two frozen history prefixes. A separate local
+wrong-store read was correctly refused; its intended value was already returned by
+the proper native owner, without rebinding/replay. Original cancellations, untested
+guards, other live consumers and research/semantic limits remain unchanged.
 **Updated**: 2026-11-30. Release 4.46.220 installs the observed native
 `write_file` append contract: `Append:true` may omit `Overwrite`; present flags
 remain booleans and both true is refused. Native arguments, content, cwd/path/step
