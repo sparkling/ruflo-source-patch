@@ -918,6 +918,19 @@ Unknown, duplicate, truncated, move or partial-edit input retains the original s
 ungrounded code in either file. Retirement replays pristine source with this case; missing or
 changed dependencies refuse qualification. No stamps, policy permissions or updater state change.
 
+The 30 November 2026 compatibility candidate adds the exact public Brain 5.5.2
+#526 bounded-input guard identity to that existing qualification. The prior
+whole-file identity filter excluded two present active/matching-host helpers,
+which surfaced as a misleading no-files monitor result. The native input bound
+is preserved byte-for-byte; helper/entrypoint identity, exact inverse, unknown
+edits and conservative patch cases retain their existing checks. Both old and new
+guard profiles pass the expanded 45-case fixture and actual composer/restoration
+tests. Pristine multi-file behavior still requires the existing contribution;
+this is neither target retirement nor renewed single-file ownership. Current
+source-only HZ projection changes two helpers and preserves four guard/entrypoint
+members. Publication/installation remains held for live shared-hook consumers;
+neither current behavior nor interrupted historical effects is claimed recovered.
+
 Brain #316's `brain-grounding-evidence` composes two atomic exact edits in
 the native active generation's `grounding-stamp.sh` and matching host copies. Successful search
 evidence is independent of the narrower product-write allowlist; existing failure rejection remains

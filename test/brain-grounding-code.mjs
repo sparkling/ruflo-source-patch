@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { patchSource, reverseSource, isPatched, ANCHOR, preflight, applicability } from '../lib/brain-grounding-code/patcher.mjs';
 import { nativeSatisfied, readNativeGroundingBundle } from '../lib/brain-grounding-code/native.mjs';
@@ -240,8 +241,42 @@ gate(mixedPatch.replace('+import requests', '+open(".swarm/memory.db")'), codeFi
 assert.equal(multiPatched.next.includes(MULTI_REPLACEMENT), true);
 console.log('PASS brain-grounding-code: mixed Python/JSON recurrence, 45 repaired native cases, true sibling-code refusal, malformed/duplicate/move/partial refusal and pristine retirement');
 
+// Public v5.5.2/plugin/scripts/ground-before-write.sh carries native #526.
+// The input bound is upstream's; the still-required helper remains our sole write target.
+const native526 = fs.readFileSync(new URL('./fixtures/brain-grounding-code/native-5.5.2.sh', import.meta.url), 'utf8');
+assert.equal(createHash('sha256').update(native526).digest('hex'),
+  '53e787148a4c1e129a8e205108b4e0f92f35845601f7cd68f523cb3f1d8db6b0');
+assert(nativeSatisfied(native526));
+assert.equal(patchSource(native526).next, native526);
+assert.equal(reverseSource(native526), native526);
+for (const drift of [native526 + '\n# unknown edit', native526 + native526,
+  native526.replace('* 4))', '* 3))')]) assert(!nativeSatisfied(drift));
+fs.writeFileSync(nativeFile, native526);
+fs.writeFileSync(helperFile, entrypointHelper);
+assert.equal(preflightMultifile([helperFile]).ok, true);
+assert.equal(probeMultifileReplacement({ files: [helperFile] }).state, 'live',
+  'upstream input bounding does not fix the multi-file projection');
+fs.writeFileSync(helperFile, multiPatched.next);
+assert.equal(probeMultifileReplacement({ files: [helperFile] }).state, 'live',
+  'our installed helper cannot qualify its own retirement');
+assert.equal(readNativeGroundingBundle(nativeFile).guard, native526);
+for (const [file, source] of [[helperFile, entrypointHelper], [entrypointFile, entrypoint]]) {
+  fs.writeFileSync(file, source + '\n// unknown edit');
+  assert.equal(preflightMultifile([helperFile]).ok, false);
+  fs.unlinkSync(file);
+  assert.equal(preflightMultifile([helperFile]).ok, false);
+  fs.writeFileSync(file, source);
+}
+const native526Root = path.join(root, 'native-526'); fs.mkdirSync(native526Root);
+assert.equal(exerciseNativeGrounding({ guard: native526, helper: multiPatched.next, entrypoint },
+  native526Root, { multiFile: true }).assertions, 45);
+console.log('PASS brain-grounding-multifile: exact native #526 provenance, dependency refusal and 45 repaired cases');
+
 // Discovery and the real composition engine own only the active generation and matching host copy.
-const composeRoot = path.join(root, 'composition'); fs.mkdirSync(composeRoot);
+for (const [version, initialGuard, selectedGuard] of [
+  ['4.7.28', nativeGuard, boundedGuard.next], ['5.5.2', native526, native526],
+]) {
+const composeRoot = path.join(root, `composition-${version}`); fs.mkdirSync(composeRoot);
 const composition = spawnSync(process.execPath, ['--input-type=module', '-e', `
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -252,27 +287,34 @@ const { applyComposed, statusComposed, reconcile } = await import(${JSON.stringi
 const { VENDOR_SPECS } = await import(${JSON.stringify(new URL('../lib/brain-managed-memory-boundary/transforms.mjs', import.meta.url).href)});
 const home = process.env.RUFLO_SOURCE_PATCH_HOME;
 const brain = process.env.RSP_RUVNET_BRAIN_HOME;
-const active = path.join(brain, 'versions/4.7.28');
-const host = path.join(home, '.codex/plugins/cache/ruvnet-brain/ruvnet-brain/4.7.28');
+const version = ${JSON.stringify(version)};
+const active = path.join(brain, 'versions', version);
+const host = path.join(home, '.codex/plugins/cache/ruvnet-brain/ruvnet-brain', version);
 const old = path.join(brain, 'versions/4.7.27');
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); };
 assert.deepEqual(discover(), []);
 for (const dir of [active, host, old]) {
-  write(path.join(dir, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: dir === old ? '4.7.27' : '4.7.28' }));
+  write(path.join(dir, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: dir === old ? '4.7.27' : version }));
   for (const spec of VENDOR_SPECS) write(path.join(dir, spec.relative), '// discovery fixture');
   write(path.join(dir, 'scripts/hook-input.mjs'), '// discovery fixture');
-  write(path.join(dir, 'scripts/ground-before-write.sh'), ${JSON.stringify(nativeGuard)});
+  write(path.join(dir, 'scripts/ground-before-write.sh'), ${JSON.stringify(initialGuard)});
   write(path.join(dir, 'scripts/grounding-code-projection.mjs'), ${JSON.stringify(entrypointHelper)});
   write(path.join(dir, 'scripts/entrypoint.mjs'), ${JSON.stringify(entrypoint)});
 }
-write(path.join(brain, 'active.json'), JSON.stringify({ version: '4.7.28', codeRoot: active }));
+write(path.join(brain, 'active.json'), JSON.stringify({ version, codeRoot: active }));
 assert.equal(discover().length, 2);
-for (const dir of [active, host]) write(path.join(dir, 'scripts/ground-before-write.sh'), ${JSON.stringify(boundedGuard.next)});
+write(path.join(active, 'scripts/ground-before-write.sh'), ${JSON.stringify(initialGuard + '\n# unknown edit')});
+assert.equal(discover().length, 1, 'unreviewed guard cannot select its helper');
+for (const dir of [active, host]) write(path.join(dir, 'scripts/ground-before-write.sh'), ${JSON.stringify(selectedGuard)});
 assert.equal(discover().length, 2, 'bounded input sibling must preserve monitor discovery');
 const applied = applyComposed(['brain-grounding-multifile']);
 assert.equal(applied.errors, 0, JSON.stringify(applied));
 assert.equal(applied.incomplete, 0, JSON.stringify(applied));
 assert.equal(applied.patched, 2);
+for (const dir of [active, host]) {
+  assert.equal(fs.readFileSync(path.join(dir, 'scripts/ground-before-write.sh'), 'utf8'), ${JSON.stringify(selectedGuard)});
+  assert.equal(fs.readFileSync(path.join(dir, 'scripts/grounding-code-projection.mjs.rsp-backup'), 'utf8'), ${JSON.stringify(entrypointHelper)});
+}
 assert.equal(statusComposed(['brain-grounding-multifile'])['brain-grounding-multifile'].patched, 2);
 assert.equal(applyComposed(['brain-grounding-multifile']).patched, 0);
 write(path.join(active, 'scripts/grounding-code-projection.mjs'), ${JSON.stringify(entrypointHelper)});
@@ -282,7 +324,7 @@ assert.equal(fs.readFileSync(path.join(old, 'scripts/grounding-code-projection.m
 const reverted = reconcile([], ['brain-grounding-multifile']);
 assert.equal(reverted.errors, 0, JSON.stringify(reverted));
 for (const dir of [active, host]) {
-  assert.equal(fs.readFileSync(path.join(dir, 'scripts/ground-before-write.sh'), 'utf8'), ${JSON.stringify(boundedGuard.next)});
+  assert.equal(fs.readFileSync(path.join(dir, 'scripts/ground-before-write.sh'), 'utf8'), ${JSON.stringify(selectedGuard)});
   assert.equal(fs.readFileSync(path.join(dir, 'scripts/grounding-code-projection.mjs'), 'utf8'), ${JSON.stringify(entrypointHelper)});
 }
 // Exercise terminal retirement through the public dispatcher, not an internal compose shortcut.
@@ -323,4 +365,5 @@ for (const dir of [active, host]) assert.equal(fs.readFileSync(path.join(dir, 's
   HOME: composeRoot, RUFLO_GLOBAL_ROOT: path.join(composeRoot, 'global'), RUFLO_NPX_ROOT: path.join(composeRoot, 'npx'),
   RSP_CODEX_HOME: path.join(composeRoot, '.codex') }, encoding: 'utf8', timeout: 45000 });
 assert.equal(composition.status, 0, composition.stderr || composition.stdout);
+}
 console.log('PASS brain-grounding-multifile: active/host composition, public named/all install with terminal legacy retirement intact, exact restoration and older-generation preservation');

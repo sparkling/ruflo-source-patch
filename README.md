@@ -4950,6 +4950,20 @@ repair shares the native guard. Qualification reconstructs the reviewed native
 bytes in memory; retirement still tests pristine behavior. Isolated tests prove
 helper drift is detected and repaired while the sibling guard remains unchanged.
 
+The 30 November local compatibility candidate admits Brain 5.5.2's exact native
+#526 bounded-input guard digest as an additional reviewed identity. Our previous
+whole-file allowlist excluded both present active-generation helpers and reported
+`no installed plugin files discovered`. Only native stdin acquisition and its
+comment differ from the earlier guard; no input policy or grounding logic is
+rewritten. Existing helper/entrypoint hashes and foreign-edit refusals remain.
+The focused suite passes the old and new guard profiles, all 45 multi-file cases,
+active/matching-host discovery, real composition and exact restoration. Pristine
+multi-file behavior still fails its retirement case, so the original target's
+retirement stays terminal and the separate multi-file repair remains required.
+Current HZ source projection proposes only two helper changes, with four native
+guard/entrypoint files unchanged. This candidate is not published or installed;
+live shared-hook consumers keep framework publication and activation held.
+
 `brain-transition-notice install` fixes [Brain #380](https://github.com/stuinfla/ruvnet-brain/issues/380)
 by sharing the native bounded session notice ledger across both transition entrypoints. The first
 pending warning remains truthful; repeats for that session are deduplicated. Capture, durable replay,
