@@ -117,6 +117,18 @@ try {
   assert.equal(inventory.status, 0, inventory.stderr);
   assert.equal(JSON.parse(inventory.stdout).files.length, 6, 'unselected inventory retains incomplete declared members');
   assert.equal(JSON.parse(inventory.stdout).qualification.ok, false, 'selected activation still refuses missing members');
+  const activeHome = path.join(dir, '.cache/ruvnet-brain');
+  const partialRoot = path.join(activeHome, 'versions/3.3.0');
+  fs.mkdirSync(path.join(partialRoot, '.claude-plugin'), { recursive: true });
+  fs.copyFileSync(path.join(registered, '.claude-plugin/plugin.json'), path.join(partialRoot, '.claude-plugin/plugin.json'));
+  fs.writeFileSync(path.join(activeHome, 'active.json'), JSON.stringify({ version: '3.3.0', codeRoot: 'versions/3.3.0' }));
+  const activeInventory = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import {discover,preflight} from ${JSON.stringify(new URL('../lib/brain-antigravity-hook-contract/patcher.mjs', import.meta.url).href)};
+    const files=discover(); console.log(JSON.stringify({files,qualification:preflight(files)}));`],
+  { env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: dir, RSP_RUVNET_BRAIN_HOME: activeHome }, encoding: 'utf8' });
+  assert.equal(activeInventory.status, 0, activeInventory.stderr);
+  assert.equal(JSON.parse(activeInventory.stdout).files.length, 12, 'partial active shell cannot break unrelated inventory');
+  assert.equal(JSON.parse(activeInventory.stdout).qualification.ok, false, 'selected partial active shell still fails atomically');
   for (const name of ['shell', 'active', 'project', 'foreign']) fs.mkdirSync(path.join(dir, name, 'scripts'), { recursive: true });
   const paths = { shell: path.join(dir, 'shell'), active: path.join(dir, 'active'), project: path.join(dir, 'project') };
   const log = path.join(dir, 'calls.jsonl'), failure = path.join(dir, 'failures.jsonl');

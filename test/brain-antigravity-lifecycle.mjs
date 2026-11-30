@@ -279,4 +279,63 @@ try {
   }
   delete globalThis.__agyFixture;
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+
+// Exercise the actual managed-boundary preflight on a disposable released .212
+// composition, not just virtual target status. No installed module is imported.
+const upgradeHome = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-agy-upgrade-')));
+try {
+  const script = `
+    import assert from 'node:assert/strict';
+    import fs from 'node:fs';
+    import path from 'node:path';
+    const home=process.env.RUFLO_SOURCE_PATCH_HOME,root=path.join(home,'.cache/ruvnet-brain/versions/9.9.9');
+    const write=(relative,body)=>{const f=path.join(root,relative);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,body);};
+    const {fixtureSources}=await import(${JSON.stringify(new URL('../lib/brain-managed-memory-boundary/transforms.mjs', import.meta.url).href)});
+    const native=fixtureSources();
+    write('.claude-plugin/plugin.json',JSON.stringify({name:'ruvnet-brain',version:'9.9.9'}));
+    write('mcp/server.mjs',native.mcp);write('scripts/hijack-ruvnet.sh',native.nativeHijack);
+    write('scripts/hook-shim.mjs',${JSON.stringify(fixture('brain-antigravity-shim.mjs'))}+native.nativeShim);
+    write('scripts/hook-input.mjs',${JSON.stringify(fixture('brain-antigravity-input.mjs'))});
+    write('scripts/native-turn-transcript.mjs',${JSON.stringify(fixture('brain-antigravity-transcript.mjs'))});
+    write('scripts/turn-outcome-capture.mjs',${JSON.stringify(originals['scripts/turn-outcome-capture.mjs'].source)});
+    write('scripts/session-snapshot-hook.mjs',${JSON.stringify(originals['scripts/session-snapshot-hook.mjs'].source)});
+    write('scripts/ruflo-memory-hooks.mjs',${JSON.stringify(originals['scripts/ruflo-memory-hooks.mjs'].source)});
+    fs.writeFileSync(path.join(home,'.cache/ruvnet-brain/active.json'),JSON.stringify({version:'9.9.9',codeRoot:'versions/9.9.9'}));
+    const boundary=await import(${JSON.stringify(new URL('../lib/brain-managed-memory-boundary/patcher.mjs', import.meta.url).href)});
+    const state=await import(${JSON.stringify(new URL('../lib/cwd/state.mjs', import.meta.url).href)});
+    state.addPluginTargets(['brain-managed-memory-boundary']);
+    const initial=boundary.apply();assert.equal(initial.errors,0);assert.equal(initial.incomplete,0,JSON.stringify(initial));
+    const agy=await import(${JSON.stringify(new URL('../lib/brain-antigravity-hook-contract/patcher.mjs', import.meta.url).href)});
+    const gemini=await import(${JSON.stringify(new URL('../lib/brain-gemini-transcript/patcher.mjs', import.meta.url).href)});
+    const released=await import(${JSON.stringify(new URL('../lib/brain-antigravity-hook-contract/legacy.mjs', import.meta.url).href)});
+    const file=path.join(root,'scripts/hook-shim.mjs'),backup=file+'.rsp-backup';
+    const pristine=fs.readFileSync(backup,'utf8'),sibling=gemini.patchSource(fs.readFileSync(file,'utf8')).next;
+    const spec=released.LEGACY_SPECS.find(s=>s.relative==='scripts/hook-shim.mjs');
+    const previous=spec.edits.reduce((text,[,from,to])=>text.replace(from,()=>to),sibling);
+    fs.writeFileSync(file,previous);state.addPluginTargets(['brain-gemini-transcript',agy.NAME]);
+    const historical=agy.descriptor.historicalPatchSource;
+    delete agy.descriptor.historicalPatchSource;
+    const failed=boundary.composerPreflight();assert.equal(failed.ok,false);assert.match(failed.errors.join(' '),/patched-looking live bytes/);
+    assert.equal(fs.readFileSync(file,'utf8'),previous);assert.equal(fs.readFileSync(backup,'utf8'),pristine);
+    agy.descriptor.historicalPatchSource=historical;
+    const accepted=boundary.composerPreflight();assert(accepted.ok,JSON.stringify(accepted));
+    assert.equal(historical(sibling).next,previous);assert.equal(agy.reverseSource(previous),sibling);
+    const next=agy.patchSource(previous);assert.deepEqual(next.missing,[]);assert(agy.isPatched(next.next));
+    assert.equal(agy.reverseSource(next.next),sibling);
+    fs.writeFileSync(file,next.next);assert(boundary.composerPreflight().ok);
+    for(const bad of [previous+'\\n// unowned edit\\n',previous.replace('antigravityContext = null','antigravityContext = false')]){
+      fs.writeFileSync(file,bad);assert.equal(boundary.composerPreflight().ok,false);
+      assert.equal(fs.readFileSync(file,'utf8'),bad);assert.equal(fs.readFileSync(backup,'utf8'),pristine);
+    }
+    fs.writeFileSync(file,previous);assert(boundary.composerPreflight().ok);
+    console.log('actual managed-boundary gate: released .212 refused before, exact provenance accepted after, foreign edits refused, pristine unchanged');
+  `;
+  const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8',
+    env: { ...process.env, HOME: upgradeHome, RUFLO_SOURCE_PATCH_HOME: upgradeHome,
+      RSP_RUVNET_BRAIN_HOME: path.join(upgradeHome, '.cache/ruvnet-brain'),
+      RSP_RUVNET_BRAIN_RUNTIME: path.join(upgradeHome, 'absent-runtime'), RSP_CODEX_HOME: path.join(upgradeHome, '.codex'),
+      RSP_RUVNET_BRAIN_MARKETPLACE: path.join(upgradeHome, 'absent-market'),
+      RSP_NO_SELF_UPDATE: '1', RSP_NO_MONITOR_RECOVER: '1', RSP_NO_LAUNCHCTL: '1', RSP_NO_HOST_AUTO_UPDATE: '1' } });
+  assert.equal(run.status, 0, run.stderr + run.stdout); assert.match(run.stdout, /actual managed-boundary gate/);
+} finally { fs.rmSync(upgradeHome, { recursive: true, force: true }); }
 console.log('brain-antigravity-lifecycle: exact .212 upgrade, native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');

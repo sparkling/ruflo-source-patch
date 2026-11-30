@@ -8,6 +8,18 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**30 November Antigravity upgrade provenance correction (4.46.215):**
+The first .214 laptop activation stopped at the managed-boundary preflight after
+15 script updates, one unchanged native member and two refused older shims.
+The exact .212 inverse was present but its historical forward contribution was
+not registered with the shared provenance checker. The correction registers that
+existing released profile; unknown edits still fail against the saved pristine.
+Identity-qualified partial active shells also remain discoverable for unrelated
+targets, while selected AGY preflight still requires all six safe script members.
+The actual managed-boundary gate and active-shell regressions cover both cases.
+Runtime behavior and the .214 immutable release remain unchanged. Corrective
+source installation is pending at publication; no native lifecycle success is claimed.
+
 **30 November bounded Antigravity lifecycle extension (4.46.214):**
 The existing `brain-antigravity-hook-contract` target extends Brain's own capture
 and checkpoint bodies under [Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).

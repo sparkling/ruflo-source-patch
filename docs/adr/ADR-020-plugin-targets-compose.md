@@ -2,6 +2,13 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. Release 4.46.215 registers the exact released .212 AGY
+forward profile in the existing historical-composition proof. This corrects the
+managed-boundary refusal observed during partial .214 activation without weakening
+pristine validation or changing runtime predicates. Discovery admits identity-valid
+partial active shells for unrelated inventory; selected AGY preflight still requires
+all six safe members. Actual gate fixtures prove old-profile acceptance and foreign
+edit refusal. The immutable .214 artifact and partial-activation evidence are retained.
 **Updated**: 2026-11-30. Release 4.46.214 extends the existing #563 Brain
 contribution after capture/diagnostic owners. It preserves exact .212 restoration
 and Gemini composition, qualifies the already-native checkpoint event profile,
