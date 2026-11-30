@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import crypto, { createHash } from 'node:crypto';
+import { isKnownComposition } from '../lib/composition-proof.mjs';
 
-const root = fs.mkdtempSync(path.join(process.argv[2] || os.tmpdir(), 'rsp-plugin-path-'));
+const root = fs.realpathSync(fs.mkdtempSync(path.join(process.argv[2] || os.tmpdir(), 'rsp-plugin-path-')));
 const testHome = path.join(root, 'discovery-home');
 process.env.RUFLO_SOURCE_PATCH_HOME = testHome;
 process.env.RUFLO_NPX_ROOT = path.join(testHome, '.npm/_npx');
@@ -12,7 +13,11 @@ process.env.RUFLO_GLOBAL_ROOT = path.join(root, 'global');
 process.env.RSP_RUVNET_BRAIN_HOME = path.join(testHome, '.cache/ruvnet-brain');
 process.env.RSP_RUVNET_BRAIN_MARKETPLACE = path.join(testHome, '.claude/plugins/marketplaces/ruvnet-brain');
 const patcher = await import('../lib/brain-plugin-path/patcher.mjs');
-const source = fs.readFileSync(new URL('./fixtures/brain-plugin-path/native-status.mjs', import.meta.url), 'utf8');
+const statusSource = fs.readFileSync(new URL('./fixtures/brain-plugin-path/native-status.mjs', import.meta.url), 'utf8');
+// Reuse the already-reviewed public ownership/history fixture; no second byte authority.
+const ownershipSource = fs.readFileSync(new URL('./fixtures/brain-wrapper-ownership/native-4.7.14.mjs', import.meta.url), 'utf8');
+const wrapperStart = 'function legacyBrainWrapperOwnership(', wrapperEnd = "\n// The bridge's previous bytes";
+const source = statusSource + '\n' + ownershipSource + wrapperEnd + '\n';
 const write = (file, body) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, body); };
 const digest = value => createHash('sha256').update(value).digest('hex');
 const start = 'export function claudePluginStatus(', end = '// #420 item 4:';
@@ -25,14 +30,14 @@ let cases = 0;
 try {
   const patched = patcher.patchSource(source);
   assert.deepEqual(patched.missing, []);
-  assert.deepEqual(patched.applied, ['canonical-claude-cache-root']);
+  assert.deepEqual(patched.applied, ['canonical-claude-cache-root', 'canonical-codex-namespace']);
   assert(patcher.isPatched(patched.next));
   assert.equal(patcher.reverseSource(patched.next), source);
   assert.equal(patcher.reverseSource(source), source);
   assert.deepEqual(patcher.patchSource(patched.next), { next: patched.next, applied: [], missing: [] });
   const fixed = status(patched.next);
   const legacyEnd = '// A plugin version can change without changing anything a running host freezes at boot. Compare';
-  const legacy = source.replace(source.slice(source.indexOf(end)).trimEnd(), legacyEnd);
+  const legacy = source.replace(source.slice(source.indexOf(end), source.indexOf('\n', source.indexOf(end))), legacyEnd);
   assert.equal(digest(legacy.slice(legacy.indexOf(start), legacy.indexOf(legacyEnd))),
     '9ca814bd730fe376318ba681e51c7ac3ff159bdd04063b53e38d94c320592254');
   const legacyPatched = patcher.patchSource(legacy);
@@ -44,6 +49,18 @@ try {
   assert.equal(patcher.isPatched(legacyDrift), false);
   assert.equal(patcher.reverseSource(legacyDrift), legacyDrift);
   assert.equal(patcher.patchSource(legacyDrift).missing.length, 1);
+  const priorRevision = source.replace(patcher.ANCHOR, patcher.REPLACEMENT);
+  assert.equal(patcher.isPatched(priorRevision), false, 'ff09188 is a verified predecessor, not the expanded target');
+  assert.equal(patcher.verifiedPredecessor(priorRevision), source);
+  assert.equal(patcher.patchSource(priorRevision).next, patched.next);
+  assert.equal(patcher.reverseSource(priorRevision), source);
+  assert.equal(patcher.historicalPatchSource(source, priorRevision).next, priorRevision);
+  for (const current of [priorRevision, patched.next]) {
+    const recovery = patcher.recover(current);
+    assert.equal(recovery.candidate, source);
+    assert.equal(recovery.verify(recovery.candidate), current);
+    assert(isKnownComposition(source, current, [patcher.descriptor], 'bin/install.mjs'));
+  }
 
   const payload = dir => {
     write(path.join(dir, '.claude-plugin/plugin.json'), '{"name":"ruvnet-brain","version":"5.0.0"}');
@@ -155,16 +172,114 @@ try {
     assert.deepEqual(after, before, name + ': preserve native failure classification');
   }
 
+  // Only the extracted read-only ownership function and native provenance helpers execute.
+  const ownership = (text, value, adapter = fs, proc = process) => new Function('fs', 'path', 'crypto', 'process', 'REPO_ROOT',
+    text.slice(text.indexOf(wrapperStart), text.indexOf(wrapperEnd)) + '\nreturn legacyBrainWrapperOwnership;')(
+    adapter, path, crypto, proc, value.repo)(value.wrapper, value.home);
+  let wrapperCases = 0;
+  function wrapperLayout({ cacheLink = false, brainLink = false, relative = false, homeLink = false } = {}) {
+    const dir = path.join(root, 'wrapper-' + wrapperCases++), actualHome = path.join(dir, 'home');
+    fs.mkdirSync(actualHome, { recursive: true });
+    const home = homeLink ? path.join(dir, 'home-alias') : actualHome;
+    if (homeLink) fs.symlinkSync(actualHome, home, 'dir');
+    const cache = path.join(home, '.cache'), physicalCache = cacheLink ? path.join(dir, 'persistent-cache') : cache;
+    fs.mkdirSync(physicalCache);
+    if (cacheLink) fs.symlinkSync(relative ? path.relative(actualHome, physicalCache) : physicalCache, cache, 'dir');
+    const brain = path.join(cache, 'ruvnet-brain'), physicalBrain = brainLink ? path.join(dir, 'persistent-brain') : brain;
+    fs.mkdirSync(physicalBrain);
+    if (brainLink) fs.symlinkSync(relative ? path.relative(fs.realpathSync(cache), physicalBrain) : physicalBrain, brain, 'dir');
+    const repo = path.join(dir, 'package'), wrapper = path.join(brain, 'codex-hook.mjs');
+    write(path.join(repo, 'plugin/scripts/codex-hook-wrapper.mjs'), 'current native wrapper fixture');
+    write(wrapper, 'current native wrapper fixture');
+    return { dir, home, cache, brain, physicalCache: fs.realpathSync(cache), physicalBrain: fs.realpathSync(brain), repo, wrapper };
+  }
+  function inspectWrapper(text, value, adapter, proc) {
+    const before = snapshot(value.dir), result = ownership(text, value, adapter, proc);
+    assert.deepEqual(snapshot(value.dir), before, 'ownership proof must not alter files or links');
+    return result;
+  }
+  for (const cacheLink of [false, true]) for (const brainLink of [false, true]) for (const relative of [false, true]) {
+    const value = wrapperLayout({ cacheLink, brainLink, relative, homeLink: relative });
+    assert.equal(inspectWrapper(source, value).state, cacheLink || brainLink ? 'conflict' : 'verified');
+    assert.equal(inspectWrapper(patched.next, value).state, 'verified', 'same-owner direct/absolute/relative namespace');
+    fs.unlinkSync(value.wrapper);
+    assert.equal(inspectWrapper(patched.next, value).state, 'absent', 'missing wrapper inside verified namespace');
+    write(value.wrapper, 'native retained wrapper');
+    const retained = path.join(value.brain, 'versions/5.0.0/scripts/codex-hook-wrapper.mjs');
+    write(retained, 'native retained wrapper');
+    assert.equal(inspectWrapper(patched.next, value).state, 'prior-generation');
+    fs.unlinkSync(retained);
+    const history = { schemaVersion: 1, kind: 'ruvnet-brain-codex-hook-wrapper-history', wrappers: [{
+      sha256: digest('native retained wrapper'), bytes: Buffer.byteLength('native retained wrapper'), tags: ['v5.0.0'],
+    }] };
+    write(path.join(value.repo, 'data/codex-hook-wrapper-history.json'), JSON.stringify(history));
+    assert.equal(inspectWrapper(patched.next, value).state, 'prior-release');
+    history.wrappers[0].bytes++;
+    write(path.join(value.repo, 'data/codex-hook-wrapper-history.json'), JSON.stringify(history));
+    assert.equal(inspectWrapper(patched.next, value).state, 'conflict', 'native history proof is unchanged');
+  }
+  for (const [name, alter] of Object.entries({
+    'outside lexical namespace': value => { value.wrapper = path.join(value.dir, 'outside.mjs'); write(value.wrapper, 'current native wrapper fixture'); },
+    'sibling-prefix namespace': value => { value.wrapper = value.brain + '-other/codex-hook.mjs'; write(value.wrapper, 'current native wrapper fixture'); },
+    'edited wrapper': value => fs.appendFileSync(value.wrapper, ' changed'),
+    'wrapper hard link': value => fs.linkSync(value.wrapper, path.join(value.dir, 'second-link')),
+    'wrapper symlink': value => { fs.unlinkSync(value.wrapper); fs.symlinkSync(path.join(value.repo, 'plugin/scripts/codex-hook-wrapper.mjs'), value.wrapper); },
+    'wrapper directory': value => { fs.unlinkSync(value.wrapper); fs.mkdirSync(value.wrapper); },
+    'dangling cache': value => { fs.unlinkSync(value.cache); fs.symlinkSync(path.join(value.dir, 'absent'), value.cache); },
+    'dangling Brain root': value => { fs.unlinkSync(value.brain); fs.symlinkSync(path.join(value.dir, 'absent'), value.brain); },
+    'unproved alias chain': value => { const link = path.join(value.dir, 'indirect'); fs.symlinkSync(value.physicalCache, link); fs.unlinkSync(value.cache); fs.symlinkSync(link, value.cache); },
+    'linked retained version': value => {
+      write(value.wrapper, 'retained'); const target = path.join(value.dir, 'retained-generation');
+      write(path.join(target, 'scripts/codex-hook-wrapper.mjs'), 'retained');
+      fs.mkdirSync(path.join(value.brain, 'versions')); fs.symlinkSync(target, path.join(value.brain, 'versions/5.0.0'));
+    },
+  })) {
+    const value = wrapperLayout({ cacheLink: true, brainLink: true }); alter(value);
+    assert.equal(inspectWrapper(patched.next, value).state, 'conflict', name);
+  }
+  const uid = process.geteuid?.() ?? process.getuid?.();
+  for (const member of ['cache', 'brain', 'physicalCache', 'physicalBrain', 'wrapper']) {
+    const value = wrapperLayout({ cacheLink: true, brainLink: true });
+    const adapter = Object.assign(Object.create(fs), { lstatSync(file, ...args) {
+      const stat = fs.lstatSync(file, ...args);
+      return file === value[member] ? Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid: uid + 1 }) : stat;
+    } });
+    assert.equal(inspectWrapper(patched.next, value, adapter).state, 'conflict', 'foreign ' + member);
+  }
+  for (const method of ['lstatSync', 'realpathSync', 'readlinkSync', 'readFileSync']) {
+    const value = wrapperLayout({ cacheLink: true, brainLink: true });
+    const adapter = Object.assign(Object.create(fs), { [method]() { throw Object.assign(Error('fixture unreadable'), { code: 'EACCES' }); } });
+    assert.equal(inspectWrapper(patched.next, value, adapter).state, 'conflict', 'unreadable ' + method);
+  }
+  {
+    const value = wrapperLayout({ cacheLink: true });
+    assert.equal(inspectWrapper(patched.next, value, fs, { env: {} }).state, 'conflict', 'alias owner cannot be proved without an effective UID');
+    assert.equal(inspectWrapper(patched.next, value, fs, { env: {}, getuid: () => uid + 1, geteuid: () => uid }).state,
+      'conflict', 'never substitute host/real UID for different effective authority');
+    const adapter = Object.assign(Object.create(fs), { realpathSync(file, ...args) {
+      return file === value.wrapper ? path.join(value.dir, 'outside.mjs') : fs.realpathSync(file, ...args);
+    } });
+    assert.equal(inspectWrapper(patched.next, value, adapter).state, 'conflict', 'changed canonical wrapper containment');
+  }
+
   for (const bad of [source + source, source.replace(end, '// changed boundary'),
     source.replace('!realInstall.startsWith', 'realInstall.startsWith'),
     source.replace('fs.lstatSync(manifestPath).isSymbolicLink()', 'false'),
     source.replace("import fs from 'node:fs';", ''),
     patched.next.replace('fs.realpathSync(path.join(realHome', 'path.resolve(path.join(realHome'),
+    patched.next.replace('canonical !== expected', 'false'),
+    patched.next.replace('stat.nlink !== 1', 'false'),
+    patched.next.replace('row.bytes === bytes.length', 'true'),
+    patched.next.replace('    if (!canonicalWrapper || fs.realpathSync(wrapperPath) !== canonicalWrapper) {', '    if (false) {'),
+    patched.next.replace(patcher.REPLACEMENT, patcher.ANCHOR),
+    priorRevision.replace('stat.nlink !== 1', 'false'),
     patched.next + '\n// ' + patcher.PATCH_MARKER]) {
     const result = patcher.patchSource(bad);
     assert.equal(result.next, bad); assert.equal(result.missing.length, 1);
     assert.equal(patcher.isPatched(bad), false);
     assert.equal(patcher.reverseSource(bad), bad, 'unproven source must not be reversed');
+    assert.equal(patcher.verifiedPredecessor(bad), null);
+    assert.equal(patcher.recover(bad), null);
   }
   const neighboringOwner = '\n// independent installed owner: preserve these bytes\n'
     + '// #420 item 4: another upstream section uses the same issue prefix\n';
@@ -188,7 +303,7 @@ try {
   const empty = path.join(root, 'empty.mjs'); write(empty, '');
   const link = path.join(root, 'installer-link.mjs'); fs.symlinkSync(installers[1], link);
   for (const file of [empty, link, path.join(root, 'absent.mjs')]) assert.equal(patcher.preflight([file]).ok, false);
-  console.log('brain-plugin-path: PASS (' + cases + ' disposable layouts; native repro, containment, payload safety, reversal and discovery)');
+  console.log('brain-plugin-path: PASS (' + cases + ' Claude and ' + wrapperCases + ' Codex disposable layouts; alias/owner/provenance guards, historical inverse and discovery)');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

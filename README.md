@@ -6081,8 +6081,9 @@ The monitor now reports that gap and uses the same published tag's existing `all
 it. Selected and retired targets are counted separately; a complete selection does not prove installed
 source bytes. Automatic children recheck intent and release ordering under the mutation lock. Completed
 stable copies retain their release identity after npx eviction, and failures no longer claim rollback
-or erase unrelated warnings. All 176 code suites pass; the full command retains eight pre-existing
-Markdown findings in archived reports, while changed documentation passes. Fleet installation is
+or erase unrelated warnings. The latest full run passed 176 code suites; its remaining catalogue
+test passed after correcting the new path target's CLI registration. The command retains eight
+pre-existing Markdown findings in archived reports, while changed documentation passes. Fleet installation is
 pending. The owner receives one maintained baseline, not project-specific target lists.
 
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
@@ -6118,25 +6119,38 @@ and the already-newer-active exception remain unchanged; see the updated
 [#77 report](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
 No Brain updater, cache, selector, client session or installed source was changed by this check.
 
-**Claude installation detection candidate.** `brain-plugin-path` corrects the
+**Brain host-path candidate.** `brain-plugin-path` corrects the
 canonical-path comparison in Brain's own installer under
 [#570](https://github.com/stuinfla/ruvnet-brain/issues/570). The registered payload
 and expected cache now resolve into the same namespace when `.claude` is a
 symlink. Genuine escapes, sibling-prefix paths, dangling roots and nonregular
 manifest/command files still refuse. The exact native function is shared by
-reviewed 4.7.14, 5.0.0, 5.4.1 and 5.5.2 sources. The 23-layout disposable suite
-and exact source/inverse checks pass; this is source qualification, not an
-installed fix or completed update. Codex ownership refusal and exact Spine
-selection remain separate. Retire after unmodified upstream code passes the
-same path and payload checks. No vendor client source or cache contents change.
+reviewed 4.7.14, 5.0.0, 5.4.1 and 5.5.2 sources.
 
 The separate Codex namespace refusal also reproduces against the symlink layout
 documented by Brain's own `--move-brain` command. Direct-directory controls pass
 on both 5.0.0 and 5.5.2; the relocated-root and linked-parent-cache fixtures refuse.
 The [upstream contract report](https://github.com/stuinfla/ruvnet-brain/issues/420#issuecomment-7292720542)
 keeps these layouts distinct. The documented move operation does not establish
-support for a linked parent `.cache`. No ownership guard, installed path or
-updater was changed; a supported guest convergence path remains unqualified.
+upstream support for a linked parent `.cache`. The same named patch now qualifies
+both aliases by checking each link and resolved directory against the caller's
+effective user, then binding the wrapper to the canonical Brain namespace.
+The wrapper must still be a regular single-link file with exact native current,
+retained-generation or published-history evidence. Foreign ownership, dangling
+links, unproved link chains, escapes and edited wrappers refuse. No guest path,
+mount, credential, wrapper content or vendor client is changed.
+
+The 23 Claude and 28 Codex disposable layouts pass, including the original
+Claude-only contribution's exact inverse and upgrade. Twenty further disposable
+cases pass in all five surveyed Linux guest namespaces under their actual user.
+Pure checks of eight installed installer copies accept seven previously refused
+namespaces and preserve the accepted direct-directory case, with all installed
+installer and wrapper hashes unchanged. The old `brain-wrapper-ownership`
+overlay remains retired when its native proof can be recovered through this exact
+named contribution; an unknown marker or altered guard cannot establish retirement.
+This is source qualification, not an installed fix or completed native update.
+Exact Spine selection remains unchanged. Retire when unmodified upstream code
+passes the same ownership, provenance, path and payload checks.
 
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch

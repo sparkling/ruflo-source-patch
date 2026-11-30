@@ -7,6 +7,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { patchSource, reverseSource, HASHES } from '../lib/brain-wrapper-ownership/patcher.mjs';
+import * as pluginPath from '../lib/brain-plugin-path/patcher.mjs';
 
 const fixture = name => fs.readFileSync(new URL('./fixtures/brain-wrapper-ownership/' + name, import.meta.url));
 const native = fixture('native-4.7.6.mjs').toString() + "\n// The bridge's previous bytes";
@@ -16,6 +17,23 @@ assert.equal(nativeOwnershipSatisfied(native.replace('stat.nlink !== 1', 'false'
 const modern = fixture('native-4.7.14.mjs').toString() + "\n// The bridge's previous bytes";
 assert.equal(nativeOwnershipSatisfied(modern), true);
 assert.deepEqual(patchSource(modern), { next: modern, applied: [], missing: [] });
+const status = fs.readFileSync(new URL('./fixtures/brain-plugin-path/native-status.mjs', import.meta.url), 'utf8');
+const fullNative = status + '\n' + modern + '\n';
+const pathCorrection = pluginPath.patchSource(fullNative);
+assert.deepEqual(pathCorrection.missing, []);
+const firstPathRevision = fullNative.replace(pluginPath.ANCHOR, pluginPath.REPLACEMENT);
+for (const known of [pathCorrection.next, firstPathRevision]) {
+  assert.equal(nativeOwnershipSatisfied(known), true, 'verified namespace sibling retains native wrapper-byte retirement');
+  assert.deepEqual(patchSource(known), { next: known, applied: [], missing: [] });
+}
+for (const unknown of [pathCorrection.next.replace('canonical !== expected', 'false'),
+  pathCorrection.next.replace('stat.nlink !== 1', 'false'),
+  pathCorrection.next.replace('row.bytes === bytes.length', 'true'),
+  firstPathRevision.replace('fs.realpathSync(path.join(realHome', 'path.resolve(path.join(realHome'),
+  fullNative + '\n// ' + pluginPath.PATCH_MARKER]) {
+  assert.equal(nativeOwnershipSatisfied(unknown), false, 'unknown namespace sibling cannot establish native retirement');
+  assert(patchSource(unknown).missing.length);
+}
 for (const [before, after] of [['stat.nlink !== 1', 'false'], ['row.bytes === bytes.length', 'true'],
   ["return { state: 'prior-release', release: past.tags[past.tags.length - 1] }", "return { state: 'conflict' }"]]) {
   assert(modern.includes(before));
@@ -35,6 +53,13 @@ try {
   fs.writeFileSync(nativeFile, modern);
   assert.equal(checkWrapperOwnershipRetirement([]).state, 'unknown');
   assert.equal(checkWrapperOwnershipRetirement([nativeFile]).state, 'superseded');
+  for (const known of [pathCorrection.next, firstPathRevision]) {
+    fs.writeFileSync(nativeFile, known);
+    assert.equal(checkWrapperOwnershipRetirement([nativeFile]).state, 'superseded');
+    assert.equal(fs.readFileSync(nativeFile, 'utf8'), known, 'retirement observation preserves the path correction');
+  }
+  fs.writeFileSync(nativeFile, pathCorrection.next.replace('canonical !== expected', 'false'));
+  assert.equal(checkWrapperOwnershipRetirement([nativeFile]).state, 'live');
   fs.writeFileSync(nativeFile, patched.next);
   assert.equal(checkWrapperOwnershipRetirement([nativeFile]).state, 'live');
   fs.writeFileSync(nativeFile, modern.replace('stat.nlink !== 1', 'false'));
