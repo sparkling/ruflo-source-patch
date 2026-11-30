@@ -195,7 +195,15 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   verify its actual clients before moving to the next owner. Never batch-replace
   live packages and leave their owner forwarding absent while later qualification
   runs. If qualification reveals a gap, resolve it before replacing more packages.
-- Patch only installed npm/npx package or plugin source bytes through a named, issue-backed patch target.
+- Owner clarification, 30 November 2026: this repository owns repairs to Ruflo
+  and Brain, including necessary supported project configuration corrections.
+  Carry accepted repairs through verification, deployment and notification;
+  an upstream report alone does not complete the repair. Coordinate shared-file
+  ownership and native-call custody with the originating project, which retains
+  its author launches and application release decisions.
+- Apply source patches to installed npm/npx package or plugin bytes through a
+  named, issue-backed target. Use supported configuration interfaces for necessary
+  project configuration corrections; preserve unrelated settings and permissions.
 - Brain executable source, including hooks and MCP handlers in the active installed generation, may be patched by that framework with exact anchors, pristine restoration, monitor re-application, behavioural proof, and an upstream retirement condition.
 - Shared defects in Brain's native KB and release-update implementation may be repaired through the named, issue-backed patch framework. Preserve validation, update ownership, corpus data and honest release identity; do not bypass checks or present patched bytes as a different upstream release.
 - NEVER add Brain environment guards or local runtime substitutes. This includes `RUVNET_BRAIN_IMPORT_ONLY`, dev overrides, manual mirrors/caches, replacement update jobs, or frozen version-specific entrypoints. Never delete or move Brain update/cache assets unless the user explicitly requests that exact upstream-supported operation.
