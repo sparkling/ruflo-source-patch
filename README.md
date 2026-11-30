@@ -6073,6 +6073,23 @@ stable copies retain their release identity after npx eviction, and failures no 
 or erase unrelated warnings. Isolated adoption, monitor and composition regressions pass; fleet
 installation is pending. The owner receives one maintained baseline, not project-specific target lists.
 
+**Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
+published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer
+coalescing machinery. Inert capture, failed-readback, consent and failed-tool fixtures pass. Native
+5.0 acknowledgement remains qualified. See the [#377 update](https://github.com/stuinfla/ruvnet-brain/issues/377#issuecomment-6547043993).
+The withdrawn recall adapter also recognizes the exact native 4.7.14 reader/process/caller and their
+verified scratch composition without changing recall or granting newer batch-reader capabilities.
+Unknown edits still refuse. See the [#514 update](https://github.com/stuinfla/ruvnet-brain/issues/514#issuecomment-6579935159).
+
+The same candidate reuses the existing empty-directory-only scratch helper for three older literal
+forms. Its disposable composed bundle changes six members, preserves two exact native members without
+the affected cleanup, repeats unchanged and restores every original byte. Native caller environment
+and privacy remain intact. See the [#335 update](https://github.com/stuinfla/ruvnet-brain/issues/335#issuecomment-6523577872).
+These are bounded source qualifications, not an installed common-baseline claim. Modern batch/slot
+responsibilities are absent from 4.7.14; its older turn duplicate problem and remaining diagnostics,
+status and AGY contracts require separate disposition. No manual Brain upgrade or broad API backport
+is implied. The existing #522 restore-output candidate remains a separate verified slice.
+
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
 that upstream's restructuring has turned from redundant into actively **wrong** would keep re-applying

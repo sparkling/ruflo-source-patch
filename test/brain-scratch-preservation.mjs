@@ -389,6 +389,43 @@ try {
   assert(mod.surfaces().some(s => s.root === owned)); assert.equal(mod.preflight().ok, true);
   write(ownedFile, binSource); assert(!mod.surfaces().some(s => s.root === owned));
   assert.equal(fs.readFileSync(active, 'utf8'), selected, 'native generation identity unchanged');
+  // Exact published 4.7.14 has three older cleanup anchors and two callers
+  // without the later run-directory/batch cleanup. Do not invent those APIs.
+  const preBatch = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-scratch-native-4.7.14.json', import.meta.url), 'utf8'));
+  for (const [relative, source] of Object.entries(preBatch)) {
+    const result = mod.patchSource(source);
+    assert.deepEqual(result.missing, []); assert(mod.isPatched(result.next));
+    assert.equal(mod.reverseSource(result.next), source); assert.equal(mod.patchSource(result.next).next, result.next);
+    if (['scripts/degradation-watch.mjs', 'scripts/agentdb-recall.mjs'].includes(relative)) {
+      assert.equal(result.next, source); assert(!mod.hasPatch(source));
+      assert(mod.patchSource(source + '\n// unreviewed edit\n').missing.length);
+    } else {
+      assert.notEqual(result.next, source); assert(mod.hasPatch(result.next));
+      assert(mod.patchSource(source + source).missing.length);
+    }
+  }
+  const legacyHooks = compile(mod.patchSource(preBatch['scripts/ruflo-memory-hooks.mjs']).next.match(/export function rufloSpawnOptions\([\s\S]*?\n\}/)[0], bin);
+  const legacyCall = legacyHooks.rufloSpawnOptions(db, { RUVNET_RUFLO_CWD_ROOT: root }); populate(legacyCall.cwd);
+  assert.equal(legacyCall.env.CLAUDE_FLOW_AUTO_UPDATE, undefined, 'preserve the native caller environment');
+  assert.equal(legacyCall.cleanup().removed, false); preserved(legacyCall.cwd);
+  await checkNativeRecall(preBatch['scripts/agentdb-recall-process.mjs'], 7, bin, path.join(temporary, 'legacy-native-recall'), false);
+  await checkNativeRecall(mod.patchSource(preBatch['scripts/agentdb-recall-process.mjs']).next, 7, bin, path.join(temporary, 'legacy-patched-recall'), true);
+  const legacyRoot = surface(path.join(process.env.RSP_RUVNET_BRAIN_HOME, 'versions/4.7.14'), '4.7.14');
+  for (const [relative, source] of Object.entries(preBatch)) write(path.join(legacyRoot, relative), source);
+  const recallNative = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-recall-native-4.7.14.json', import.meta.url), 'utf8'));
+  write(path.join(legacyRoot, 'scripts/agentdb-recall-reader.mjs'), recallNative['agentdb-recall-reader.mjs']);
+  write(active, '{"version":"4.7.14","codeRoot":"versions/4.7.14"}');
+  assert.equal(mod.preflight().ok, true);
+  const legacyFiles = [...Object.keys(preBatch), 'scripts/agentdb-recall-reader.mjs'].map(relative => path.join(legacyRoot, relative));
+  for (const expected of [6, 0]) {
+    const result = compose.applyComposed([mod.NAME, 'brain-recall-runtime'], { files: legacyFiles });
+    assert.equal(result.errors, 0, result.log.join('\n')); assert.equal(result.incomplete, 0, result.log.join('\n'));
+    assert.equal(result.patched, expected); assert.equal(mod.preflight().ok, true);
+  }
+  const legacyRestored = compose.reconcile(['brain-recall-runtime'], [mod.NAME]);
+  assert.equal(legacyRestored.errors, 0, legacyRestored.log.join('\n')); assert.equal(legacyRestored.incomplete, 0);
+  for (const [relative, source] of Object.entries(preBatch)) assert.equal(fs.readFileSync(path.join(legacyRoot, relative), 'utf8'), source);
+  write(active, selected);
   // Optional full-source acceptance: read installed executable bytes, execute only in a disposable home.
   const nativeFlag = process.argv.indexOf('--native-source');
   if (nativeFlag !== -1) {

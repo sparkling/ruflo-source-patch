@@ -46,3 +46,40 @@ assert(!nativeLearningReceipts(native.replace('    recordLearningObservation(bin
 assert(!nativeLearningReceipts(native.replace('    if (!context.enabled) return;', '    if (false) return;')), 'withdrawn consent respected');
 assert(!nativeLearningReceipts(native.replace('if (observation) clearInFlight', 'if (false) clearInFlight')), 'pending marker released after failure');
 assert(!nativeLearningReceipts(native.replace('    markCaptured(brainHome, observationKey(observation)); // acknowledged', '    void 0; // acknowledged')), 'successful capture must acknowledge');
+
+// 4.7.14 has no acknowledgement/coalescing state to repair. Qualify its exact
+// published source without adding the later marker or detached-slot machinery.
+const preMarker = readFileSync(new URL('./fixtures/brain-learning-receipts/native-4.7.14.mjs', import.meta.url), 'utf8');
+assert(nativeLearningReceipts(preMarker));
+assert(!nativeLearningReceipts(preMarker + '\n// unreviewed edit\n'));
+assert(!nativeLearningReceipts(preMarker.replace('    if (!context.enabled) return;', '    if (false) return;')));
+assert(!nativeLearningReceipts(preMarker.replace('    recordLearningObservation(binary, context, { tool:', '    markCaptured();\n    recordLearningObservation(binary, context, { tool:')));
+assert(!/markCaptured|recentlyCaptured|markInFlight/.test(preMarker));
+const parentBody = preMarker.match(/export function captureLearning\([\s\S]*?\n\}/)[0].replace('export ', '');
+const childBody = preMarker.match(/function runDetached\([\s\S]*?\n\}/)[0];
+for (const enabled of [true, false]) for (const failure of [true, false]) {
+  const events = [];
+  const sandbox = vm.createContext({ process: { env: { RUVNET_LEARN_OBSERVATION: JSON.stringify({ tool: 'Bash', action: 'git status' }) } },
+    learningContext: () => ({ enabled }), resolveRuflo: () => 'inert', safeAction: () => 'git status',
+    detachLearning: () => { events.push('detach'); return true; },
+    recordHookFailure: () => events.push('failure'),
+    recordLearningObservation: (_binary, _context, _observation, options) => {
+      assert(options.deadline > Date.now());
+      if (options.allowed) assert.equal(options.allowed(), enabled);
+      events.push('readback'); if (failure) throw Error('readback unavailable');
+    }, distillObservations: () => { throw Error('unexpected distillation'); },
+  });
+  vm.runInContext(parentBody + '\n' + childBody, sandbox, { timeout: 1000 });
+  const run = code => vm.runInContext(code, sandbox, { timeout: 1000 });
+  assert.equal(run("captureLearning({tool_name:'Bash'}, {detach:true})"), enabled);
+  assert.deepEqual(events, enabled ? ['detach'] : [], 'submission never acknowledges persistence');
+  events.length = 0;
+  run("runDetached('--observe')");
+  assert.deepEqual(events, enabled ? (failure ? ['readback', 'failure'] : ['readback']) : []);
+  events.length = 0;
+  assert.equal(run("captureLearning({tool_name:'Bash'}, {detach:false})"), enabled && !failure);
+  assert.deepEqual(events, enabled ? (failure ? ['readback', 'failure'] : ['readback']) : []);
+  events.length = 0;
+  assert.equal(run("captureLearning({tool_name:'Bash', tool_response:{is_error:true}}, {detach:true})"), false);
+  assert.deepEqual(events, [], 'failed tool outcome is never dispatched');
+}

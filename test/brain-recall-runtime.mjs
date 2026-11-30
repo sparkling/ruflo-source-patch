@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { getEventListeners } from 'node:events';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { checkNativeFiles } from '../lib/native-retirements.mjs';
 import { SPECS, patchSource, reverseSource, isPatched, descriptor } from '../lib/brain-recall-runtime/patcher.mjs';
 for (const spec of SPECS) {
   const source = spec.edits.map(([, from]) => from).join('\n');
@@ -14,6 +18,33 @@ for (const spec of SPECS) {
   assert.equal(descriptor.patchSource(source).next, source);
   assert.equal(descriptor.patchSource(patched.next).next, source);
 }
+const preBatch = JSON.parse(readFileSync(new URL('./fixtures/brain-recall-native-4.7.14.json', import.meta.url), 'utf8'));
+for (const [file, source] of Object.entries(preBatch)) {
+  assert(descriptor.isPatched(source), `${file}: exact native pre-batch source is already restored`);
+  assert(!descriptor.hasPatch(source));
+  assert.deepEqual(descriptor.patchSource(source), { next: source, applied: [], missing: [] });
+  assert.equal(descriptor.reverse(source), source);
+  for (const changed of [source + '\n// unreviewed edit\n', source.replace('Ruflo', 'unknown-owner'),
+    source + '\n// ruflo-source-patch brain#514\n']) {
+    assert.notEqual(changed, source);
+    assert(!descriptor.isPatched(changed));
+    assert(descriptor.patchSource(changed).missing.length, `${file}: unknown source remains refused`);
+    assert.equal(descriptor.patchSource(changed).next, changed);
+  }
+  assert(patchSource(source).missing.length, `${file}: the withdrawn modern adapter cannot be installed`);
+}
+const nativeRoot = mkdtempSync(path.join(os.tmpdir(), 'rsp-recall-pre-batch-'));
+try {
+  const files = Object.entries(preBatch).map(([name, source]) => {
+    const file = path.join(nativeRoot, name); writeFileSync(file, source); return file;
+  });
+  const qualify = () => checkNativeFiles({ name: descriptor.name, files,
+    native: descriptor.isPatched, hasPatch: descriptor.hasPatch });
+  assert.equal(qualify().state, 'superseded');
+  for (const file of files) assert.equal(readFileSync(file, 'utf8'), preBatch[path.basename(file)]);
+  writeFileSync(files[1], preBatch[path.basename(files[1])] + '\n// unknown revision\n');
+  assert.equal(qualify().state, 'live', 'one unproved native claimant prevents whole-target retirement');
+} finally { rmSync(nativeRoot, { recursive: true, force: true }); }
 const body = SPECS[0].edits[1][2].split("    if (op === 'list') {")[0];
 // A sibling's old-looking mode must not misidentify this target's revision.
 const bridgeSource = SPECS.at(-1).edits.map(([, from]) => from).join('\n');
