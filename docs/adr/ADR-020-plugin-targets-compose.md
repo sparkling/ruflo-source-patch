@@ -56,7 +56,8 @@ The guest rollout now also qualifies the existing selected-set footprint. Two
 downstream discovery corrections remain local: resolve an older CLI's exported
 source before reading its adjacent identity manifest, and inventory a registered
 Brain shell without treating an unselected missing shim as a global provenance
-failure. Selected-member checks remain strict. No new runtime adapter, selection
+failure. Registered guest HOME aliases are canonicalized before the same plugin
+identity check; selected-member and version checks remain strict. No new runtime adapter, selection
 change or bypass is introduced. The normal managed-memory additive transaction
 must precede shared composition; the 165 existing selected-source differences
 remain unapplied pending exact rollout qualification and current consumer custody.

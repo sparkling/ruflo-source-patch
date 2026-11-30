@@ -30,6 +30,14 @@ try {
      console.log(JSON.stringify({ files: discover(), selected: preflight(),
        unrelated: isKnownFileComposition('original', 'changed', ${JSON.stringify(unrelated)}) }));`],
   { env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: layout, RSP_RUVNET_BRAIN_HOME: path.join(layout, 'absent-active') }, encoding: 'utf8' });
+  fs.symlinkSync(layout, path.join(layout, 'registered-home'), 'dir');
+  fs.writeFileSync(path.join(layout, '.claude/plugins/installed_plugins.json'), JSON.stringify({ plugins: {
+    'ruvnet-brain@ruvnet-brain': [{ scope: 'user', installPath: path.join(layout, 'registered-home/installed-shell') }],
+  } }));
+  const aliased = inspect();
+  assert.equal(aliased.status, 0, aliased.stderr);
+  assert.deepEqual(JSON.parse(aliased.stdout).files, [path.join(shell, 'scripts/hook-shim.mjs')],
+    'native registration through an ancestor alias resolves to the same canonical owner');
   fs.rmSync(path.join(shell, 'scripts/hook-shim.mjs'));
   const missing = inspect();
   assert.equal(missing.status, 0, missing.stderr);

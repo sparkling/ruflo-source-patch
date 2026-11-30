@@ -71,7 +71,9 @@ Guest rollout qualification found two downstream discovery assumptions before
 installation: a legacy CLI exports its required `dist` source but not `package.json`,
 and an unselected registered Brain shell may lack its shim. The local corrections
 resolve the same native CLI source through its exported path and separate plugin
-identity inventory from selected-member readiness. Package identity, exported-source
+identity inventory from selected-member readiness. A registered guest HOME alias
+also resolves to its canonical plugin directory before the same identity check;
+selected member symlinks and version mismatches still refuse. Package identity, exported-source
 resolution, symlink checks and selected preflight refusals remain enforced. These
 are framework compatibility corrections, not upstream runtime or guard changes;
 [Ruflo PR #4190](https://github.com/ruvnet/ruflo/pull/4190) already covers the older

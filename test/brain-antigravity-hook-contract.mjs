@@ -311,16 +311,23 @@ try {
   fs.mkdirSync(path.join(registered, '.claude-plugin'), { recursive: true });
   fs.mkdirSync(path.join(dir, '.claude/plugins'), { recursive: true });
   fs.writeFileSync(path.join(registered, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '3.3.0' }));
+  fs.symlinkSync(dir, path.join(dir, 'registered-home'), 'dir');
   fs.writeFileSync(path.join(dir, '.claude/plugins/installed_plugins.json'), JSON.stringify({ plugins: {
-    'ruvnet-brain@ruvnet-brain': [{ installPath: registered }],
+    'ruvnet-brain@ruvnet-brain': [{ installPath: path.join(dir, 'registered-home/registered'), version: '3.3.0' }],
   } }));
-  const inventory = spawnSync(process.execPath, ['--input-type=module', '-e',
+  const inspectRegistered = () => spawnSync(process.execPath, ['--input-type=module', '-e',
     `import {discover,preflight} from ${JSON.stringify(new URL('../lib/brain-antigravity-hook-contract/patcher.mjs', import.meta.url).href)};
     const files=discover(); console.log(JSON.stringify({files,qualification:preflight(files)}));`],
   { env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: dir, RSP_RUVNET_BRAIN_HOME: path.join(dir, 'absent-active') }, encoding: 'utf8' });
+  const inventory = inspectRegistered();
   assert.equal(inventory.status, 0, inventory.stderr);
   assert.equal(JSON.parse(inventory.stdout).files.length, 7, 'unselected inventory retains incomplete declared members');
+  assert(JSON.parse(inventory.stdout).files.every(file => file.startsWith(registered + path.sep)),
+    'registered ancestor alias resolves to the canonical plugin, retaining identity and selected member checks');
   assert.equal(JSON.parse(inventory.stdout).qualification.ok, false, 'selected activation still refuses missing members');
+  fs.writeFileSync(path.join(registered, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '3.3.1' }));
+  assert.notEqual(inspectRegistered().status, 0, 'canonical alias cannot bypass the registered version identity');
+  fs.writeFileSync(path.join(registered, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '3.3.0' }));
   const activeHome = path.join(dir, '.cache/ruvnet-brain');
   const partialRoot = path.join(activeHome, 'versions/3.3.0');
   fs.mkdirSync(path.join(partialRoot, '.claude-plugin'), { recursive: true });
