@@ -168,6 +168,15 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   or file a new one. Record the reproduction, scope, downstream fix, validation,
   release and retirement condition. Update README in the same verified slice,
   including issue links, behavior, limits and actual activation status.
+- Owner correction, 30 November 2026: keep upstream issues and README synchronized
+  with every material patch correction, regression, retirement and activation
+  change, including reviewed candidates waiting for deployment. Correct the
+  existing issue/comment in place for the same defect; create a new issue only
+  for a distinct evidenced upstream defect. Identify mistakes in our own patches
+  as downstream mistakes, not new upstream bugs. State candidate, published,
+  installed and native-verified status separately. Verify upstream edits by
+  readback; an activation hold does not defer an issue correction or local README
+  update, and documentation work must not bypass that hold.
 - Upstream reports must be self-contained. Never refer maintainers to code,
   commits, issues or evidence in our private repositories. Include the relevant
   sanitized code or diff, affected upstream version/file, minimal reproduction,
