@@ -8,8 +8,11 @@ Only that name and `transcript.jsonl` qualify inside the existing exact conversa
 layout; there is no file/content fallback. All ownership, descriptor and public-text
 checks remain unchanged. The existing historical mechanism retains the exact .215
 reader, alongside .212 profiles, with actual composer upgrade and inverse proof.
-Source activation is pending. A new original-root-owned native operation, rather
-than old-outcome replay, must qualify lifecycle persistence; distillation remains open.
+Source activation is verified on 18 laptop / 30 HZ members and three framework
+prefixes, with exact inverses, independent 1,314-file hashes and post-tick stability.
+The root's pure retained-native contract check is distinct from a new lifecycle run.
+A new original-root-owned operation, rather than old-outcome replay, must qualify
+persistence; automatic distillation remains open.
 **Updated**: 2026-11-30. Release 4.46.215 registers the exact released .212 AGY
 forward profile in the existing historical-composition proof. This corrects the
 managed-boundary refusal observed during partial .214 activation without weakening

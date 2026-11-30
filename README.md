@@ -21,10 +21,15 @@ descriptor, consent and public-only projection checks remain unchanged.
 Sanitized native-shape fixtures exclude thinking and unknown nested fields and
 exercise both names, missing/malformed files, foreign names, symlinks and replacement.
 The actual composer installs exact .215 bytes with the Gemini sibling and preserves
-pristine/inverse and foreign-edit refusal. Source installation is pending; the next
-new native operation remains original-root-owned. No old outcome is replayed.
-Native lifecycle persistence and automatic distillation remain separate qualifications;
-this correction does not release Google work.
+pristine/inverse and foreign-edit refusal. Source activation is verified in three
+framework prefixes and 18 laptop / 30 HZ hook members: exactly three / five readers
+changed, with other members unchanged. Independent review matched 1,314 source,
+backup and framework files; both subsequent scheduled ticks retained exact bytes.
+Extracted installed identity functions pass both names and refusal cases. The root's
+separate pure check against retained native payload/files matches the public outcome;
+it performs no hook or persistence operation. The next new native operation remains
+original-root-owned. No old outcome is replayed. Native lifecycle persistence and
+automatic distillation remain separate; this correction does not release Google work.
 
 **30 November Antigravity upgrade provenance correction (4.46.215):**
 Our .214 installer stopped at the managed-boundary preflight on the laptop after
