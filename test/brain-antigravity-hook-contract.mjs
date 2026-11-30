@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { SPECS, patchSource, isPatched, reverseSource, historicalPatchSource } from '../lib/brain-antigravity-hook-contract/patcher.mjs';
 import { antigravityHookContext, antigravityHookOutput, normalizeAntigravityEvent } from '../lib/brain-antigravity-hook-contract/runtime.mjs';
-import { LEGACY_216_NORMALIZE, LEGACY_216_CONTEXT } from '../lib/brain-antigravity-hook-contract/legacy.mjs';
+import { LEGACY_216_NORMALIZE, LEGACY_216_CONTEXT, LEGACY_219_CONTEXT } from '../lib/brain-antigravity-hook-contract/legacy.mjs';
 import * as gemini from '../lib/brain-gemini-transcript/patcher.mjs';
 
 const originalHost = process.env.RUVNET_HOOK_HOST;
@@ -25,6 +26,35 @@ const event = { ...common, hookEventName: 'PreToolUse', toolCall: { id: 'call-1'
 const writeFile = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-antigravity-write-file.json', import.meta.url), 'utf8'));
 const writeFrozen = JSON.stringify(writeFile);
 const writeWith = args => ({ ...writeFile, toolCall: { ...writeFile.toolCall, args } });
+// Native request shape is retained; the surrounding hook envelope is synthetic (stdin was not captured).
+const appendArgs = { Append: true, Content: '\nExact append "quoted" $literal\n', Path: writeFile.toolCall.args.Path };
+const appendWrite = { ...writeWith(appendArgs), stepIdx: 535 };
+const appendFrozen = JSON.stringify(appendWrite);
+const malformedModes = [
+  ...[null, 0, 'true', {}, []].flatMap(value => [
+    { ...appendArgs, Append: value }, { ...appendArgs, Overwrite: value }]),
+  { ...appendArgs, Append: false }, { ...appendArgs, Append: undefined },
+  { ...appendArgs, Overwrite: true },
+].map(writeWith);
+for (const hookEventName of ['PreToolUse', 'PostToolUse']) {
+  const id = hookEventName === 'PreToolUse' ? 'decision-gate' : 'session-snapshot';
+  const args = hookEventName === 'PreToolUse' ? ['write', hookEventName] : [hookEventName];
+  for (const modes of [appendArgs, { ...appendArgs, Overwrite: false },
+    { ...writeFile.toolCall.args, Append: false }]) {
+    const input = { ...appendWrite, hookEventName, toolCall: { name: 'write_file', args: modes } };
+    assert.equal(antigravityHookContext(JSON.stringify(input), id, args).cwd, input.cwd);
+    assert.equal(normalized.antigravityHookContext(JSON.stringify(input), id, args).cwd, input.cwd);
+    const mapped = normalized.normalizeHostEvent(input);
+    assert.deepEqual(mapped.toolCall.args, modes); assert.equal(mapped.tool_input.content, modes.Content);
+    assert.equal(mapped.tool_input.file_path, modes.Path); assert.equal(mapped.tool_input.Append, modes.Append);
+    assert.equal(Object.hasOwn(mapped.tool_input, 'Overwrite'), Object.hasOwn(modes, 'Overwrite'));
+    assert.equal(mapped.tool_input.Overwrite, modes.Overwrite); assert.equal(mapped.tool_response, undefined);
+  }
+  for (const bad of malformedModes)
+    assert.throws(() => antigravityHookContext(JSON.stringify({ ...bad, hookEventName }), id, args), /write_file argument\/step/);
+}
+assert.equal(JSON.stringify(appendWrite), appendFrozen, 'append intent/absence and content are never rewritten');
+
 const malformedWrites = [null, [], {}, { ...writeFile.toolCall.args, Path: 'relative.md' },
   { ...writeFile.toolCall.args, Path: '/fixture/\0bad' }, { ...writeFile.toolCall.args, Path: 2 },
   { ...writeFile.toolCall.args, Content: null }, { ...writeFile.toolCall.args, Overwrite: undefined },
@@ -137,6 +167,85 @@ for (const [source, expected] of [[nativeInput, '16fcf11e8c0d67a384c49916d32625a
   const foreign = previous.replace('antigravity', 'foreign');
   assert(patchSource(foreign).missing.length); assert.equal(reverseSource(foreign), foreign);
 }
+const released219 = source => patchSource(source).next
+  .replace(antigravityHookContext.toString(), () => LEGACY_219_CONTEXT)
+  .replace(antigravityHookContext.toString().replaceAll('path.isAbsolute', 'antigravityIsAbsolute'),
+    () => LEGACY_219_CONTEXT.replaceAll('path.isAbsolute', 'antigravityIsAbsolute'));
+for (const source of [nativeInput, nativeShim, nativeLegacyShim]) {
+  const sibling = gemini.patchSource(source).next, previous = released219(sibling);
+  assert.equal(reverseSource(previous), sibling); assert.equal(historicalPatchSource(sibling, previous).next, previous);
+  assert.equal(patchSource(previous).next, patchSource(sibling).next);
+  const foreign = previous.replace("typeof write.Overwrite !== 'boolean'", 'false');
+  assert(patchSource(foreign).missing.length); assert.equal(reverseSource(foreign), foreign);
+}
+// Native 5.5.2 already owns normalization: remove the exact old duplicate overlay,
+// preserve native bytes and add only the context export required by existing lifecycle bodies.
+const native552Fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-antigravity-input-5.5.2.json', import.meta.url), 'utf8'));
+const native552 = native552Fixture.source;
+assert.equal(createHash('sha256').update(native552).digest('hex'), native552Fixture.sha256);
+const legacyParserSpec = SPECS.find(s => s.relative === 'scripts/hook-input.mjs');
+const bad219 = legacyParserSpec.edits.reduce((text, [, from, next]) => text.replace(from, () => next), native552)
+  .replace(antigravityHookContext.toString().replaceAll('path.isAbsolute', 'antigravityIsAbsolute'),
+    () => LEGACY_219_CONTEXT.replaceAll('path.isAbsolute', 'antigravityIsAbsolute'));
+assert.equal(createHash('sha256').update(bad219).digest('hex'), 'fe71cb6707c93b3992b4e385b483c6d7e78f14925e58f5c2e4ccd7c5265d7087');
+assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: bad219 }).status, 1);
+assert.equal(reverseSource(bad219), native552); assert.equal(historicalPatchSource(native552, bad219).next, bad219);
+const minimal552 = patchSource(bad219); assert.deepEqual(minimal552.missing, []);
+assert.equal(minimal552.next, patchSource(native552).next); assert(isPatched(minimal552.next));
+assert.equal(reverseSource(minimal552.next), native552); assert.equal(patchSource(minimal552.next).next, minimal552.next);
+assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: minimal552.next }).status, 0);
+assert.equal(minimal552.applied.length, 1, 'only the missing shared context is added');
+const block = text => text.slice(text.indexOf('export const ANTIGRAVITY_TOOL_ALIASES'), text.indexOf('// ── GROK CLI PAYLOADS'));
+assert.equal(block(minimal552.next), block(native552), 'native functions are not renamed or overwritten');
+const nativeGemini552 = gemini.patchSource(native552); assert.deepEqual(nativeGemini552.missing, []);
+const nativeBoth552 = patchSource(nativeGemini552.next); assert.deepEqual(nativeBoth552.missing, []);
+assert.equal(nativeBoth552.next, gemini.patchSource(minimal552.next).next, 'both exact sibling composition orders agree');
+assert(isPatched(nativeBoth552.next)); assert(gemini.isPatched(nativeBoth552.next));
+assert.equal(reverseSource(nativeBoth552.next), nativeGemini552.next);
+assert.equal(gemini.reverseSource(nativeBoth552.next), minimal552.next);
+const foreignGemini552 = nativeBoth552.next.replace('function isGeminiEvent', 'function foreignGeminiEvent');
+assert(patchSource(foreignGemini552).missing.length, 'unproved sibling code cannot qualify native retirement');
+assert.equal(reverseSource(foreignGemini552), foreignGemini552);
+const nativeContext = vm.createContext({ path, antigravityIsAbsolute: path.isAbsolute });
+vm.runInContext(block(native552).replace(/^export /gm, '') + '\n' +
+  minimal552.next.match(/export function antigravityHookContext\([\s\S]*?\n}/)[0].replace(/^export /, ''), nativeContext);
+for (const hookEventName of ['PreToolUse', 'PostToolUse']) {
+  const input = { ...appendWrite, hookEventName, error: 'native failure' };
+  const mapped = nativeContext.normalizeAntigravityEvent(input);
+  assert.equal(mapped.host, 'antigravity'); assert.equal(mapped.session_id, input.conversationId);
+  assert.equal(mapped.tool_name, 'Write'); assert.equal(mapped.tool_input.Append, true);
+  assert(!Object.hasOwn(mapped.tool_input, 'Overwrite')); assert.equal(mapped.tool_input.content, appendArgs.Content);
+  assert.equal(mapped.tool_input.file_path, appendArgs.Path); assert.equal(mapped.cwd, input.cwd);
+  assert.equal(mapped.tool_response.is_error, true); assert.equal(JSON.stringify(mapped.toolCall), JSON.stringify(input.toolCall));
+  const context = nativeContext.antigravityHookContext(JSON.stringify(input), hookEventName === 'PreToolUse' ? 'decision-gate' : 'session-snapshot',
+    hookEventName === 'PreToolUse' ? ['write', hookEventName] : [hookEventName]);
+  assert.equal(context.cwd, input.cwd); if (hookEventName === 'PostToolUse') assert.equal(context.eligible, false);
+}
+const native552Module = await moduleOf(minimal552.next.replace("import { isDirectInvocation } from './entrypoint.mjs';",
+  'const isDirectInvocation = () => false; // fixture: never execute parser CLI'));
+const nativeParityInputs = [event, writeFile, appendWrite, { ...writeFile, error: 'native failure' },
+  { ...event, toolCall: { name: 'view_file', args: { AbsolutePath: '/fixture/project/read.md' } } },
+  ...['write_to_file', 'replace_file_content', 'multi_replace_file_content'].map(name => ({ ...event, toolCall: { name,
+    args: { TargetFile: '/fixture/project/note.md', CodeContent: 'exact text', TargetContent: 'old', ReplacementContent: 'new',
+      ReplacementChunks: [{ TargetContent: 'old', ReplacementContent: 'new' }] } } })),
+  { hook_event_name: 'PreToolUse', session_id: 'claude', tool_name: 'Bash', tool_input: { command } },
+  { hook_event_name: 'Stop', session_id: 'codex' },
+  { hookEventName: 'pre_tool_use', sessionId: 'grok', toolName: 'write', toolInput: { file_path: '/g' } }];
+for (const input of nativeParityInputs) {
+  const before = normalized.normalizeHostEvent(input), after = native552Module.normalizeHostEvent(input);
+  assert.deepEqual(after, before, 'previously qualified native field/tool/cwd/error behavior is retained');
+  assert.deepEqual(JSON.parse(native552Module.normalizePayloadText(JSON.stringify(input))),
+    JSON.parse(normalized.normalizePayloadText(JSON.stringify(input))));
+  assert.equal(native552Module.toolName(after), normalized.toolName(before));
+  assert.equal(native552Module.commandOf(after), normalized.commandOf(before));
+}
+for (const foreign of [native552.replace('content: args.Content', 'content: "foreign"'),
+  minimal552.next.replace('return normalizeAntigravityEvent(ev);', 'return ev;')]) {
+  assert(patchSource(foreign).missing.length, 'unknown native behavior refuses exact retirement');
+  assert.equal(reverseSource(foreign), foreign);
+}
+const priorAppendParser = await moduleOf(released219(nativeInput));
+assert.throws(() => priorAppendParser.antigravityHookContext(JSON.stringify(appendWrite), 'decision-gate', ['write', 'PreToolUse']), /write_file argument\/step/);
 const oldParser = await moduleOf(released216(nativeInput));
 assert.throws(() => oldParser.antigravityHookContext(JSON.stringify(writeFile), 'decision-gate', ['write', 'PreToolUse']), /Unqualified Antigravity write-gate tool/);
 const bothParser = await moduleOf(patchSource(gemini.patchSource(nativeInput).next).next);
@@ -230,7 +339,22 @@ try {
     assert.equal(r.calls[0].payload.tool_input.content, writeFile.toolCall.args.Content);
     assert.equal(r.calls[0].payload.tool_input.Cwd, path.join(dir, 'foreign'));
   }
-  for (const bad of [...malformedWrites.map(value => ({ ...value, cwd: paths.project })),
+  const nativeAppend = { ...appendWrite, cwd: paths.project };
+  for (const [status, decision] of [[0, 'allow'], [2, 'deny'], [7, undefined]]) {
+    r = run(patched, 'antigravity', 'decision-gate', ['write', 'PreToolUse'], nativeAppend, status,
+      { FIXTURE_STDOUT: '', FIXTURE_STDERR: status === 2 ? 'existing append policy denied\n' : '' });
+    assert.equal(r.code, status === 7 ? 7 : 0); assert.equal(r.calls.length, 1);
+    assert.deepEqual(r.calls[0].payload.toolCall.args, appendArgs);
+    assert.equal(r.calls[0].payload.tool_input.Append, true);
+    assert.equal(Object.hasOwn(r.calls[0].payload.tool_input, 'Overwrite'), false);
+    assert.equal(r.calls[0].cwd, paths.project);
+    if (decision) assert.equal(JSON.parse(r.stdout).decision, decision);
+    else assert(!r.stdout.includes('"decision"'));
+  }
+  r = run(patched, 'antigravity', 'session-snapshot', ['PostToolUse'], { ...nativeAppend, hookEventName: 'PostToolUse', error: 'native append failed' });
+  assert.equal(r.calls[0].payload.tool_response.is_error, true);
+  assert.equal(antigravityHookContext(JSON.stringify({ ...nativeAppend, hookEventName: 'PostToolUse', error: 'native append failed' }), 'session-snapshot', ['PostToolUse']).eligible, false);
+  for (const bad of [...malformedWrites.concat(malformedModes).map(value => ({ ...value, cwd: paths.project })),
     ...[undefined, 'relative', path.join(dir, 'absent')].map(cwd => ({ ...nativeWrite, cwd }))]) {
     r = run(patched, 'antigravity', 'decision-gate', ['write', 'PreToolUse'], bad);
     assert.equal(r.code, 1, r.stderr); assert.deepEqual(r.calls, [], 'malformed input refuses before native policy');

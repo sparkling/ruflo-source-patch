@@ -412,10 +412,15 @@ try {
       .replace(runtime.antigravityHookContext.toString(),()=>released.LEGACY_216_CONTEXT)
       .replace(runtime.antigravityHookContext.toString().replaceAll('path.isAbsolute','antigravityIsAbsolute'),
         ()=>released.LEGACY_216_CONTEXT.replaceAll('path.isAbsolute','antigravityIsAbsolute'));
-    for(const [target,base] of [[file,sibling],[path.join(root,'scripts/hook-input.mjs'),
-      gemini.patchSource(fs.readFileSync(path.join(root,'scripts/hook-input.mjs'),'utf8')).next]]) {
+    const old219=source=>agy.patchSource(source).next
+      .replace(runtime.antigravityHookContext.toString(),()=>released.LEGACY_219_CONTEXT)
+      .replace(runtime.antigravityHookContext.toString().replaceAll('path.isAbsolute','antigravityIsAbsolute'),
+        ()=>released.LEGACY_219_CONTEXT.replaceAll('path.isAbsolute','antigravityIsAbsolute'));
+    const inputSibling=gemini.patchSource(fs.readFileSync(path.join(root,'scripts/hook-input.mjs'),'utf8')).next;
+    for(const releasedSource of [old216,old219]) for(const [target,base] of [[file,sibling],[path.join(root,'scripts/hook-input.mjs'),
+      inputSibling]]) {
       const saved=target+'.rsp-backup';if(!fs.existsSync(saved))fs.writeFileSync(saved,gemini.reverseSource(base));
-      const before=fs.readFileSync(saved,'utf8'),old=old216(base);fs.writeFileSync(target,old);
+      const before=fs.readFileSync(saved,'utf8'),old=releasedSource(base);fs.writeFileSync(target,old);
       assert.equal(agy.reverseSource(old),base);assert.equal(historical(base,old).next,old);
       assert(boundary.composerPreflight().ok);
       const apply=()=>applyComposed(state.readState().pluginTargets,{files:[target]});
@@ -427,6 +432,25 @@ try {
       const denied=apply();assert(denied.errors+denied.incomplete>0);assert.equal(fs.readFileSync(target,'utf8'),bad);
       assert.equal(fs.readFileSync(saved,'utf8'),before);fs.writeFileSync(target,next);
     }
+    // Actual erroneous .219 overlay on published 5.5.2, through the real managed gate.
+    const published552=JSON.parse(fs.readFileSync(${JSON.stringify(new URL('./fixtures/brain-antigravity-input-5.5.2.json', import.meta.url).pathname)},'utf8')).source;
+    const target552=path.join(root,'scripts/hook-input.mjs'),saved552=target552+'.rsp-backup';
+    const old552=agy.SPECS.find(s=>s.relative==='scripts/hook-input.mjs').edits
+      .reduce((text,[,from,to])=>text.replace(from,()=>to),published552)
+      .replace(runtime.antigravityHookContext.toString().replaceAll('path.isAbsolute','antigravityIsAbsolute'),
+        ()=>released.LEGACY_219_CONTEXT.replaceAll('path.isAbsolute','antigravityIsAbsolute'));
+    fs.writeFileSync(saved552,published552);fs.writeFileSync(target552,old552);
+    assert.equal(agy.reverseSource(old552),published552);assert(boundary.composerPreflight().ok);
+    const apply552=()=>applyComposed(state.readState().pluginTargets,{files:[target552]});
+    const result552=apply552();assert.equal(result552.errors+result552.incomplete,0,JSON.stringify(result552));
+    const sibling552=gemini.patchSource(published552).next,next552=fs.readFileSync(target552,'utf8');
+    assert.equal(next552,agy.patchSource(sibling552).next);assert(gemini.isPatched(next552));
+    assert.equal(agy.reverseSource(next552),sibling552);assert.equal(fs.readFileSync(saved552,'utf8'),published552);
+    assert.equal(apply552().unchanged,1,'the actual full selected set is idempotent');
+    const foreign552=next552.replace('content: args.Content','content: "foreign"');fs.writeFileSync(target552,foreign552);
+    const refused552=apply552();assert(refused552.errors+refused552.incomplete>0);
+    assert.equal(fs.readFileSync(target552,'utf8'),foreign552);assert.equal(fs.readFileSync(saved552,'utf8'),published552);
+    fs.writeFileSync(target552,next552);
     for(const spec of released.LEGACY_217_LIFECYCLE_SPECS) {
       const target=path.join(root,spec.relative),saved=target+'.rsp-backup',raw=fs.readFileSync(target,'utf8');
       const base=gemini.patchSource(raw).next;
@@ -444,7 +468,7 @@ try {
       const refused=apply();assert(refused.errors+refused.incomplete>0);assert.equal(fs.readFileSync(saved,'utf8'),raw);
       fs.writeFileSync(target,next);
     }
-    console.log('actual managed-boundary gate and .215/.216/.217 install: exact released provenance and upgrade accepted, foreign edits refused, pristine unchanged');
+    console.log('actual managed-boundary gate and .215/.216/.217/.219 install: exact released provenance and upgrade accepted, foreign edits refused, pristine unchanged');
   `;
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8',
     env: { ...process.env, HOME: upgradeHome, RUFLO_SOURCE_PATCH_HOME: upgradeHome,
@@ -454,4 +478,4 @@ try {
       RSP_NO_SELF_UPDATE: '1', RSP_NO_MONITOR_RECOVER: '1', RSP_NO_LAUNCHCTL: '1', RSP_NO_HOST_AUTO_UPDATE: '1' } });
   assert.equal(run.status, 0, run.stderr + run.stdout); assert.match(run.stdout, /actual managed-boundary gate/);
 } finally { fs.rmSync(upgradeHome, { recursive: true, force: true }); }
-console.log('brain-antigravity-lifecycle: exact .212/.215/.216 upgrade, compact/full native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');
+console.log('brain-antigravity-lifecycle: exact .212/.215/.216/.219 upgrade, compact/full native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');

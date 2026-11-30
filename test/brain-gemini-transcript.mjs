@@ -115,6 +115,36 @@ assert.equal(normalizeGeminiEvent({ ...native, tool_name: 'mcp_a_b_c' }).tool_na
 assert.equal(normalizeGeminiEvent({ ...native, mcp_context: { server_name: 'brain', tool_name: 'search_ruvnet' } }).tool_name, 'mcp__brain__search_ruvnet');
 assert.equal(normalizeGeminiEvent({ hook_event_name: 'AfterAgent', prompt_response: 'final', stop_hook_active: true }).last_assistant_message, 'final');
 assert.equal(normalizeGeminiEvent({ hook_event_name: 'PreCompress' }).hook_event_name, 'PreCompact');
+// Exact published 5.5.2 parser: extend only the native raw dispatch anchor.
+const input552 = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-antigravity-input-5.5.2.json', import.meta.url), 'utf8')).source;
+const patched552 = patchSource(input552); assert.deepEqual(patched552.missing, []); assert(isPatched(patched552.next));
+assert.equal(reverseSource(patched552.next), input552); assert.equal(patchSource(patched552.next).next, patched552.next);
+assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: patched552.next }).status, 0);
+const parserOf = source => import('data:text/javascript;base64,' + Buffer.from(source.replace(
+  "import { isDirectInvocation } from './entrypoint.mjs';", 'const isDirectInvocation = () => false;')).toString('base64'));
+const native552 = await parserOf(input552), gemini552 = await parserOf(patched552.next);
+for (const payload of [native, { ...native, tool_response: { error: 'cancelled', interrupted: true, exitCode: 1 } },
+  { ...native, tool_name: 'write_file', tool_input: { file_path: 'note.md', content: 'exact text' } },
+  { ...native, mcp_context: { server_name: 'brain', tool_name: 'search_ruvnet' } },
+  { hook_event_name: 'AfterAgent', prompt_response: 'final', stop_hook_active: true },
+  { hook_event_name: 'PreCompress' }]) {
+  assert.deepEqual(gemini552.normalizeHostEvent(payload), normalizeGeminiEvent(payload));
+  assert.deepEqual(JSON.parse(gemini552.normalizePayloadText(JSON.stringify(payload))), normalizeGeminiEvent(payload));
+}
+for (const payload of [
+  { conversationId: 'native-agy', cwd: '/fixture/project', hookEventName: 'PreToolUse',
+    toolCall: { name: 'write_file', args: { Append: true, Content: 'exact append', Path: '/fixture/project/note.md' } } },
+  { conversationId: 'native-agy', hookEventName: 'PostToolUse', error: 'native failure',
+    toolCall: { name: 'run_command', args: { CommandLine: 'printf "exact quoted"', Cwd: '/other' } } },
+  { hookEventName: 'pre_tool_use', sessionId: 'grok', toolName: 'write', toolInput: { file_path: '/g' } },
+  { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'printf "Claude"' } },
+  { hook_event_name: 'Stop', session_id: 'codex' },
+]) {
+  assert.deepEqual(gemini552.normalizeHostEvent(payload), native552.normalizeHostEvent(payload));
+  assert.equal(gemini552.normalizePayloadText(JSON.stringify(payload)), native552.normalizePayloadText(JSON.stringify(payload)));
+}
+const bad552 = patched552.next.replace('isAntigravityEvent(ev) || isGrokEvent(ev) || isGeminiEvent(ev)', 'isGeminiEvent(ev)');
+assert(patchSource(bad552).missing.length); assert.equal(reverseSource(bad552), bad552);
 const grounding = SPECS.find(s => s.relative === 'scripts/grounding-turn-gate.mjs');
 const old = grounding.edits.map(([id, from, next]) => id === 'gemini-stop-refusal' ? from : next).join('\n');
 assert.deepEqual(patchSource(old).applied, ['gemini-stop-refusal'], 'upgrade exact v201 bytes');

@@ -2,6 +2,25 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. The uninstalled append-contract candidate corrects
+our required-`Overwrite` predicate for the observed native `write_file` append
+form. `Append:true` may omit `Overwrite`; present mode fields remain booleans and
+both true is refused. Native argument absence/content, cwd/path/step identity,
+consent and existing policy outputs are preserved. Unproved default forms remain
+refused. Exact .219 context provenance joins the existing inverse/historical
+composition path, with real managed-boundary upgrade and foreign-edit refusal.
+Exact published 5.5.2 native parser proof retires only duplicated AGY normalization,
+retaining the missing context export. The selected Gemini raw-parser contribution
+uses a literal 5.5.2 anchor variant with unchanged native AGY/Grok dispatch and
+existing Gemini semantics. Exact sibling inverse/replay precedes native block-hash
+admission; both composition orders and the real full-selected upgrade are tested.
+Full selected application also proposes six existing Gemini lifecycle/grounding
+contributions absent from the current 5.5.2 files, so custody covers those writes
+as well as the append/parser repair. No target selection is changed or native
+Gemini replacement inferred. This is source/fixture qualification only; publication
+and installation remain held for the affected consumers' final effect boundary.
+No failed native append is replayed and no Stop or
+persistence success is inferred from its interrupted operation.
 **Updated**: 2026-11-30. A later original-history AGY operation qualifies one
 write-route allow path: all eight native policies returned code zero in 555 ms
 under the unchanged 2,000 ms budget, with exact shim `allow` output. Independent

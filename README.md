@@ -8,6 +8,34 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**30 November Antigravity append-contract candidate (not installed):**
+A later native `write_file` request used `Append:true` without `Overwrite`.
+Our existing Brain qualification required a boolean `Overwrite` and refused it
+before the write gate. This is an overly narrow downstream input contract, not a
+native AGY failure. The candidate admits that observed append form, preserves the
+exact content, native flags and absent `Overwrite`, and rejects nonboolean flags
+or both modes set true. Existing boolean `Overwrite` forms remain supported;
+both-absent modes and `Append:false` without `Overwrite` remain unqualified.
+No full-file substitution, synthesized defaults or permission override is added.
+Exact released .219 parser/shim provenance and real composer upgrade/restoration
+fixtures preserve sibling contributions and pristine backups. On exact published
+Brain 5.5.2 source, native AGY normalization replaces the duplicated downstream
+parser functions; only the missing shared context export remains. The existing
+[Gemini #554](https://github.com/stuinfla/ruvnet-brain/issues/554) contribution gains
+an exact 5.5.2 raw-parser anchor, retaining native AGY/Grok branches and its existing
+Gemini semantics. Native Gemini replacement is not proved, so it is not retired.
+Both composition orders and the real full-selected upgrade are tested. The
+selected monitor would also add existing Gemini contributions to six currently
+incomplete 5.5.2 lifecycle/grounding members; those proposed writes require custody
+alongside the parser and shim changes. This is not an append-only activation.
+No target selection is changed. The failed append was not replayed. Native hook
+stdin was not captured; retained native request and
+error evidence are distinct from synthetic hook-envelope tests. Publication and
+installation are held for the affected consumers' final effect boundary; original-owner native
+qualification remains pending. Existing Stop recovery and separate live Opus
+mutation/effect limits are unchanged. See the existing
+[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563) report.
+
 **30 November Antigravity native distillation integration (4.46.218 / 4.46.219):**
 The qualified AGY Stop path previously returned after turn recording/checkpointing.
 It did not reach either existing native distillation owner; this was uncovered
