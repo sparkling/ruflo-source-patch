@@ -230,7 +230,13 @@ check('MCH43 regular npx metadata files are excluded from package-cache discover
 const state = await import('../lib/cwd/state.mjs');
 const registry = await import('../lib/plugin-registry.mjs');
 const monitor = await import('../lib/cwd/monitor.mjs');
-state.writeState({ patchTargets: [], pluginTargets: ['metaharness-codex-hooks'], retired: {}, all: true });
+const { PATCH_TARGETS } = await import('../lib/cwd/patch-library.mjs');
+// Model an otherwise resolved all-mode installation. An incomplete catalogue is
+// now correctly reported separately from this optional-package boundary.
+const retiredFixture = Object.fromEntries([...PATCH_TARGETS, ...registry.PLUGIN_TARGETS]
+  .filter(target => target !== 'metaharness-codex-hooks')
+  .map(target => [target, { reason: 'resolved outside this isolated target fixture' }]));
+state.writeState({ patchTargets: [], pluginTargets: ['metaharness-codex-hooks'], retired: retiredFixture, all: true });
 const absent = runCli('metaharness-codex-hooks', 'install');
 const absentStatus = registry.inspectPlugins(['metaharness-codex-hooks'])['metaharness-codex-hooks'];
 check('MCH30 absent optional packages are explicitly not applicable and remain tracked in all mode',

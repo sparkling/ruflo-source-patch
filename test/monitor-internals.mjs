@@ -530,10 +530,17 @@ if (!brokenInstall.error) fail('UP6 a failed install was swallowed — the user 
 // re-running `all install`, NOT `monitor install`, so a target introduced in the newer tag records itself
 // into state.json and applies — the framework's whole "just let it run" premise (ADR-019).
 stateMod.setAllMode(true);
+const { PATCH_TARGETS: updatePatchTargets } = await import('../lib/cwd/patch-library.mjs');
+const { PLUGIN_TARGETS: updatePluginTargets } = await import('../lib/plugin-registry.mjs');
 let ranSpec = null; let ranSub = null;
 const adopt = await up.selfUpdate({
   fetchJson: async () => ([{ name: 'v999.0.0' }]),
-  run: (spec, sub) => { ranSpec = spec; ranSub = sub; },
+  run: (spec, sub) => {
+    ranSpec = spec; ranSub = sub;
+    const all = stateMod.readState();
+    stateMod.writeState({ ...all, patchTargets: updatePatchTargets,
+      pluginTargets: updatePluginTargets });
+  },
 });
 if (!adopt.updated) fail('UP8 all-mode: a newer tag did not update');
 if (!/#v999\.0\.0$/.test(ranSpec || '')) fail(`UP8 all-mode did not pin the tag — ran: ${ranSpec}`);

@@ -292,7 +292,7 @@ console.log('✔ monitor liveness (H1 silent when absent, H2 stale+not-loaded re
   const healthProbe = spawnSync(process.execPath, ['--input-type=module', '-e', `
     const health = await import(${JSON.stringify(path.join(REPO, 'lib', 'cwd', 'health.mjs'))});
     const stale = Date.now() + 60 * 60 * 1000;
-    const loaded = health.monitorHealthProblems(stale, () => true);
+    const loaded = health.monitorHealthProblems(stale, () => true, 'darwin');
     const dropped = health.monitorHealthProblems(stale, () => false);
     let probed = false;
     const fresh = health.monitorHealthProblems(Date.now(), () => { probed = true; return false; });

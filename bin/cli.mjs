@@ -466,7 +466,7 @@ const MUTATES_SHARED_PATCH_STATE = !READ_ONLY.has(action)
   && (target === 'all'
     || PATCH_TARGETS.includes(target)
     || Boolean(PLUGIN_PATCH_TARGETS[target])
-    || (target === 'monitor' && action === 'run'));
+    || (target === 'monitor' && ['run', 'install', 'init'].includes(action)));
 if (MUTATES_SHARED_PATCH_STATE) {
   try {
     const state = await import('../lib/cwd/state.mjs');
@@ -474,6 +474,25 @@ if (MUTATES_SHARED_PATCH_STATE) {
     process.once('exit', () => releasePatchMutationLock?.());
   } catch (err) {
     console.error(`[ruflo-source-patch] ${err?.message || err}`);
+    process.exit(1);
+  }
+}
+// An uninstall may have completed while the automatic updater fetched this tag.
+// Recheck intent UNDER the child's mutation lock, before any source/state refresh.
+// This marks only our automatic all-mode child; explicit user installs are unchanged.
+if (['all', 'monitor'].includes(target) && (action === 'install' || action === 'init')
+    && process.env.RSP_SELF_UPDATE === '1') {
+  const { isAllMode } = await import('../lib/cwd/state.mjs');
+  if (target === 'all' && !isAllMode()) {
+    console.error('[ruflo-source-patch] automatic all-mode adoption cancelled: installation is now curated');
+    process.exit(1);
+  }
+  const { readFileSync } = await import('node:fs');
+  const { currentVersion, isNewer } = await import('../lib/cwd/update-check.mjs');
+  const candidate = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+  const installed = currentVersion();
+  if (!installed || !/^\d+\.\d+\.\d+$/.test(candidate) || isNewer(installed, candidate)) {
+    console.error('[ruflo-source-patch] automatic update cancelled: release identity unavailable or a newer release is already synced');
     process.exit(1);
   }
 }

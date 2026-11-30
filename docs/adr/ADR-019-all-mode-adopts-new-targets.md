@@ -2,6 +2,8 @@
 
 **Status**: accepted
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. Close same-release adoption gaps after named repairs; complete-set intent
+is reconciled independently of package version ([framework #14](https://github.com/sparkling/ruflo-source-patch/issues/14)).
 **Deciders**: Henrik Pettersen
 
 **Tags**: lifecycle, self-update, core
@@ -31,6 +33,13 @@ Record a single boolean, `state.all`, the "keep me on the COMPLETE, current set"
   new target into `state.json`, and applies it. The SessionStart hook and the monitor then re-apply it like
   any other. No change to their apply logic: the recorded set stays complete because `all install` reruns on
   every upgrade.
+- A named repair may update the package without adopting the complete catalogue. The monitor therefore
+  also compares declared targets with selected and retired targets. An incomplete all-mode installation
+  is reported as drift and repaired by the existing `all install` at the same published immutable tag.
+  Its exit and remaining selection gaps are checked; selection completeness is not installed-byte proof.
+- Automatic children recheck all-mode intent and forward-only release identity under the existing
+  mutation lock. A concurrent explicit uninstall or newer installation cannot be overwritten by a
+  previously prepared automatic install. No separate project target configuration is introduced.
 
 This is the mirror of ADR-014 retirement. There, a target leaves the live set on a local proof; here, a new
 target joins it for an `all` install. Both say the same thing: an `all` install tracks the maintained set as
@@ -47,7 +56,8 @@ so a new target that is superseded on this machine is not adopted.
   The premise holds for additions, not just for changes to existing targets.
 - Cherry-picked installs are untouched: `monitor install`, the exact recorded set, nothing added.
 - Tiny surface: one boolean and one branch in the self-update. The hook and monitor are unchanged, and the
-  heavy lifting reuses the already-tested `all install` path rather than a second installer.
+  heavy lifting reuses the existing `all install` path rather than a second installer. Missing adoption
+  is now reported independently from source drift, including empty-state and observation paths.
 
 ### Negative
 

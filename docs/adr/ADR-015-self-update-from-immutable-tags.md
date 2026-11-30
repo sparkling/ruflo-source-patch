@@ -2,9 +2,8 @@
 
 **Status**: accepted
 **Date**: 2026-07-14
-**Updated**: 2026-08-09. Fixed a fail-silent version-resolution defect: stable-copy provenance names the
-source `lib/` root, while `package.json` belongs to its parent package. The monitor now resolves that
-exact owner and mutation-tests the live layout before comparing immutable tags.
+**Updated**: 2026-11-30. Preserve completed-sync release identity after npx eviction, reconcile equal-tag
+adoption gaps, and report partial update failures without asserting rollback (framework #14).
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
 
@@ -38,10 +37,14 @@ Every rule is load-bearing and tested:
   proof
 - installs the PINNED tag, never `#main`
 - derives the running version from the package that owns the provenance-recorded `lib/` directory;
-  an unresolved version must not silently impersonate an up-to-date install
+  completed copies retain that release identity in the provenance manifest. This identifies the last
+  completed sync, not code already loaded by live consumers. Legacy unresolved provenance is reported
+- an equal published tag can repair incomplete all-mode adoption without a package-version increase;
+  explicit subset installs remain unchanged
 - offline, or GitHub down: keep the working version, silently. A tool that breaks itself upgrading is worse
   than a stale one
-- a FAILED install stays on the old version and SAYS SO
+- a failed install is reported to the existing problem feed. Some files may already have changed;
+  neither rollback nor retained old bytes are asserted, and unrelated warnings remain visible
 - runs at the END of the tick: the child rewrites the stable copy while this process holds its modules in
   memory, so new code lands on the NEXT tick, never mid-run
 - `RSP_NO_SELF_UPDATE=1` kills it

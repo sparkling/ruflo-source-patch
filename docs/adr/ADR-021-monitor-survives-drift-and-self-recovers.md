@@ -2,7 +2,7 @@
 
 **Status**: accepted
 **Date**: 2026-07-15
-**Updated**: 2026-07-15: heartbeat is now a GATE with an authoritative launchctl/crontab probe (no 30-min floor, no sleep false-alarm); the plist is ProcessType Standard, not Background. AND the actual cause of the recurring drops was FOUND (point 5): the test suite booted out the real launchd agent, because the label is a constant not sandboxed by HOME. That is the fix that matters; ProcessType/power-management was a wrong lead, kept only as a minor hardening.
+**Updated**: 2026-11-30: Linux prefers a dedicated timer in an existing systemd user manager. Cron registration is no longer proof of execution. Service masks, unrelated jobs and the July test-isolation correction remain preserved.
 **Deciders**: Henrik Pettersen
 
 **Tags**: monitor, runtime, safety
@@ -10,7 +10,7 @@
 ## Context
 
 The whole tool depends on the monitor to keep the patches live between sessions, and the monitor is a
-launchd (macOS) or cron (Linux) job. That job can silently DROP, and once dropped it cannot bring itself
+launchd (macOS) or scheduled Linux job. That job can silently DROP, and once dropped it cannot bring itself
 back, because a dead tick never runs. Two ways this happens routinely, and both were observed:
 
 1. **The interpreter vanishes.** The plist/cron entry recorded `process.execPath`, which under a version
@@ -29,7 +29,8 @@ work for a user base.
 
 ## Decision
 
-Three changes, together making a drop from ANY cause survivable, recoverable, and visible.
+Keep registration, source ownership and observed execution distinct, and recover only through the
+installation's supported scheduler.
 
 1. **Register against a VERSION-STABLE node.** `resolveStableNode()` maps a manager-pinned interpreter to
    the manager's stable launcher, whose path never changes (mise/asdf `<root>/shims/node`, volta
@@ -43,12 +44,16 @@ Three changes, together making a drop from ANY cause survivable, recoverable, an
    guessed with a 30-minute threshold and still false-alarmed after a lunch break. Now: a fresh heartbeat
    is definitely alive (do nothing); a heartbeat older than `2 × interval` (two consecutive missed ticks,
    one interval of margin over normal jitter, since the hook only runs while you are ACTIVE and ticks are
-   firing) triggers the ONE authoritative question (`launchctl list` / `crontab -l`, run only here, never
-   on a healthy prompt), which distinguishes death from sleep. Only a job that is genuinely NOT loaded is
-   "down": the hook then UNCONDITIONALLY re-bootstraps it (`recoverMonitor()`) and announces it, from the
-   live Claude Code process (never the launchd job, so not a self-bootout). A loaded-but-stale job (slept)
-   is silent, and is never auto-kicked. On any probe uncertainty it assumes alive, so it never
-   false-recovers.
+   firing) triggers a scheduler probe, run only here, never on a healthy prompt. Explicit status/check
+   also probes the scheduler, so a fresh manually invoked tick cannot hide a disabled timer or daemon.
+   On macOS this uses `launchctl list`; Linux verifies its selected user timer or both the saved crontab
+   and the cron daemon's active state and PID.
+   A recoverable registration or interpreter failure is repaired (`recoverMonitor()`) and announced from the
+   live Claude Code process (never the launchd job, so not a self-bootout). On macOS a loaded-but-stale
+   job (slept) is silent and is never auto-kicked. Linux reports stale execution even with a running
+   daemon, without rewriting a valid registration on every prompt. Linux also reports
+   unavailable daemon evidence as unknown. Re-registering a crontab cannot recover a masked or stopped
+   daemon: installation reports that boundary and never unmasks or starts system services.
 
 3. **Instrument the failure.** The plist redirects the job's stderr+stdout to `monitor-stderr.log`, so a
    crash before `monitor-run.mjs`'s try/catch is CAPTURED. Recovery and session-start heal outcomes
@@ -76,15 +81,32 @@ Three changes, together making a drop from ANY cause survivable, recoverable, an
    so coverage is unchanged. This is a re-assertion of ADR-016's sandbox rule for the one piece of state
    that is not addressed by `HOME`: the launchd label is machine-global. MI6 guards it.
 
+6. **Saved cron entries are not execution evidence.** The November survey found guest boot units
+   explicitly masking `cron.service`, while monitor entries and old heartbeats remained on disk.
+   `crontab -l` alone had incorrectly certified them as loaded. The read-only health check now reports
+   masked/stopped or unknown daemon state, and `monitor check` fails on that condition. Restoring an
+   installation's scheduler must respect its owner and other jobs; it is not permission to restart
+   unrelated services or a native Brain updater. See
+   [framework #14](https://github.com/sparkling/ruflo-source-patch/issues/14).
+
+7. **Use an existing Linux user manager for the monitor alone.** The surveyed guests already run
+   systemd user managers while deliberately masking system cron. Installation creates an owned
+   oneshot service and periodic user timer, verifies their loaded source and active timer, records the
+   selected scheduler atomically, then removes only the old source-patch cron line. It never enables
+   linger, creates a user manager, unmasks cron or launches unrelated jobs. Foreign units, masks and
+   drop-ins refuse mutation. Timer removal prevents later ticks without signalling a running service.
+   Cron remains the fallback when no user manager exists. An inactive owned user timer is currently
+   report-only during prompt health checks; SessionStart or explicit installation can repair it.
+
 ## Consequences
 
 ### Positive
 
 - A version-manager node upgrade no longer kills the monitor: the shim path survives it.
-- A drop from any cause self-recovers within `2 × interval` plus one prompt, with no user action, and says
-  so instead of dying silently.
-- The sleep/idle false alarm is GONE: a slept-but-loaded monitor (the lunch case) is silent, because the
-  authoritative probe, not a timer, decides. The magic 30-minute floor is deleted.
+- A recoverable registration drop is detected within `2 × interval` plus one prompt and can recover.
+  A masked/stopped Linux daemon or an unavailable scheduler remains an explicit operational boundary.
+- On macOS a slept-but-loaded monitor remains silent. Linux reports missing execution without assuming
+  a saved registration or a running daemon proves that the specific job executes.
 - A crash-on-launch is recorded rather than vanishing, so a real user report is diagnosable.
 
 ### Negative
@@ -107,3 +129,5 @@ Three changes, together making a drop from ANY cause survivable, recoverable, an
 
 - [ADR-002](ADR-002-monitor-and-hooks-not-a-daemon.md), [ADR-003](ADR-003-the-stable-copy-is-the-executable.md)
 - `lib/cwd/monitor.mjs` (`resolveStableNode`, `recoverMonitor`, `readMonitorStderr`), `lib/cwd/notify.mjs`, `lib/cwd/commands.mjs`, `lib/cwd/health.mjs`
+- `lib/cwd/user-monitor.mjs`, `lib/cwd/cron-health.mjs`
+- [systemd timer semantics](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html)

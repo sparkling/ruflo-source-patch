@@ -5923,7 +5923,8 @@ source. `monitor status` discloses a checkout as manual, while immutable drift r
 
 **It is not a daemon.** This project exists partly *because* ruflo daemons multiply; shipping
 another resident watcher would be poor taste. The OS scheduler runs a short-lived check instead
-(**launchd** on macOS, **cron** on Linux) which re-applies the installed target set and exits.
+(**launchd** on macOS, an existing **systemd user manager** on Linux, or **cron** when no user manager
+is available) which re-applies the installed target set and exits.
 
 There's no drift heuristic and no timestamp comparison: it recomputes what each file *should* be
 and compares bytes. Files are written **only when the bytes differ**, so a steady-state tick is a
@@ -5933,7 +5934,16 @@ few `stat`s and no I/O. It logs only when it *repairs* something:
 2026-07-13T10:38:04.222Z REPAIRED 1 file(s) [cwd,daemon,memory] — patched daemon.js <- daemon/command-root
 ```
 
-`monitor check` exits **1** on drift, so it doubles as a CI or pre-flight gate. It also surfaces
+`monitor check` exits **1** on drift or unverified scheduler health, so it doubles as a CI or pre-flight gate.
+On Linux, installation prefers a dedicated timer in the account's existing systemd user manager. It
+verifies the owned service and timer before removing only this monitor's old cron entry. It never starts
+a user manager, enables linger, unmasks system cron, or starts other scheduled jobs. Existing foreign
+units, masks and drop-ins refuse replacement. Removing the timer does not interrupt a running monitor.
+If no user manager is available, cron remains supported; a saved crontab alone is registration, not
+execution evidence. Stopped, masked, stale and unknown execution are reported honestly. An inactive
+owned user timer is reported by the prompt hook and can be repaired through SessionStart or an explicit
+monitor installation. These corrections are tested but not yet installed fleet-wide
+([framework #14](https://github.com/sparkling/ruflo-source-patch/issues/14)). It also surfaces
 **uncovered builds**: patch discovery is package-name-driven, so a ruflo CLI published under a
 name we don't list gets *zero* protection, silently. Which is how 38 daemons piled up on one cwd
 from a differently-named build while `daemon status --all` reported "6 daemons, all within TTL".
@@ -6034,9 +6044,10 @@ version exists, it runs the package's own installer at that exact tag:
 npx -y github:sparkling/ruflo-source-patch#v4.15.0 monitor install
 ```
 
-The running version comes from the package that owns the provenance-recorded `lib/` directory. A former
-off-by-one path lookup searched for `package.json` *inside* `lib/`, resolved no version, and silently
-disabled this entire comparison; the real stable-copy layout is now a regression fixture.
+The release identity is recorded after a completed stable-library copy. It survives removal of the
+originating npx cache and is not changed merely because that source package was replaced. Older manifests
+retain their package lookup fallback; an unavailable identity is reported. This identifies the completed
+copy, not modules already loaded by a live client.
 
 That re-syncs the stable copy, re-registers the hook and the schedule. The new code takes effect on the
 **next tick**: the child rewrites `~/.ruflo-source-patch/lib` while the current process already holds its
@@ -6052,6 +6063,15 @@ fixes that did not exist when you installed. A **cherry-picked** install is left
 for everything. (Retirement still applies: `all install` skips a target already superseded on your machine,
 ADR-014.) One transition wrinkle: an `all` install that predates this flag adopts automatically only after
 you run `all install` once more to set it, then never again.
+
+**Same-version adoption recovery ([framework #14](https://github.com/sparkling/ruflo-source-patch/issues/14)).**
+A named repair can update the patcher package while leaving its generated target selection incomplete.
+The monitor now reports that gap and uses the same published tag's existing `all install` to reconcile
+it. Selected and retired targets are counted separately; a complete selection does not prove installed
+source bytes. Automatic children recheck intent and release ordering under the mutation lock. Completed
+stable copies retain their release identity after npx eviction, and failures no longer claim rollback
+or erase unrelated warnings. Isolated adoption, monitor and composition regressions pass; fleet
+installation is pending. The owner receives one maintained baseline, not project-specific target lists.
 
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
@@ -6074,7 +6094,7 @@ is tagged, and the version that ran is a version you can go back and read.
 | **Forward** only | A downgrade reinstates patches upstream fixed, and un-retires what was retired on proof |
 | Installs the **pinned** tag | `#v4.15.0`, never `#main` |
 | Offline, or GitHub down | Keep the working version, silently. A tool that breaks itself upgrading is worse than a stale one |
-| A failed install | Stay on the old version and **say so**. Half-upgraded and quiet is the failure this package hunts |
+| A failed install | Report failure and preserve other warnings. Partial effects require verification; no rollback is claimed |
 | End of the tick, never mid-apply | The child must not rewrite modules this tick is still using |
 | `RSP_NO_SELF_UPDATE=1` | The kill switch. Pin your install, and keep the test suite off the network |
 
