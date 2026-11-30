@@ -13,7 +13,8 @@ import * as diagnostics from '../lib/brain-capture-diagnostics/patcher.mjs';
 import * as launchOwner from '../lib/brain-capture-launch/patcher.mjs';
 import * as captureOwner from '../lib/brain-capture-idempotency/patcher.mjs';
 import * as gemini from '../lib/brain-gemini-transcript/patcher.mjs';
-import '../lib/plugin-compose.mjs';
+import * as timeouts from '../lib/brain-hook-timeouts/patcher.mjs';
+import { applyComposed, composeSource } from '../lib/plugin-compose.mjs';
 
 const originals = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url))).sources;
 const hash = value => crypto.createHash('sha256').update(String(value)).digest('hex');
@@ -58,6 +59,69 @@ for (const name of ['turn-outcome-capture.mjs', 'session-snapshot-hook.mjs', 'le
     assert(!owner.isPatched(foreign), 'AGY marker cannot hide a modified native launch policy');
   }
   composed[name] = result.next;
+}
+
+// Reproduce the real pre-upgrade bundle gate, including the retained 5.0 snapshot.
+// Only discovery is scoped to disposable files; diagnostics prepare/preflight run normally.
+const bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-agy-historical-bundle-'));
+const owners = [diagnostics.descriptor, agy.descriptor, gemini.descriptor, timeouts.descriptor];
+const savedOwners = owners.map(owner => ({ ...owner }));
+try {
+  const sources = new Map(diagnostics.SPECS.map(spec => [spec.relative, originals[spec.relative].source]));
+  sources.set('scripts/session-snapshot-hook.mjs', fs.readFileSync(new URL('./fixtures/brain-capture-diagnostics/session-snapshot-hook.mjs', import.meta.url), 'utf8'));
+  for (const [name, fixture] of [['hook-input', 'input'], ['hook-shim', 'shim'], ['native-turn-transcript', 'transcript']])
+    sources.set(`scripts/${name}.mjs`, fs.readFileSync(new URL(`./fixtures/brain-antigravity-${fixture}.mjs`, import.meta.url), 'utf8'));
+  const file = relative => path.join(bundleDir, relative);
+  for (const [relative, source] of sources) {
+    fs.mkdirSync(path.dirname(file(relative)), { recursive: true });
+    fs.writeFileSync(file(relative), source); fs.writeFileSync(file(relative) + '.rsp-backup', source);
+  }
+  const diagFiles = diagnostics.SPECS.map(spec => file(spec.relative));
+  const agyFiles = agy.SPECS.map(spec => file(spec.relative));
+  const snapshotFile = file('scripts/session-snapshot-hook.mjs');
+  Object.assign(owners[0], { discover: () => diagFiles,
+    prepare: () => savedOwners[0].prepare(diagFiles), preflight: () => diagnostics.preflight(diagFiles) });
+  Object.assign(owners[1], { discover: () => agyFiles, preflight: () => agy.preflight(agyFiles) });
+  Object.assign(owners[2], { discover: () => [snapshotFile], preflight: () => {
+    const missing = gemini.patchSource(fs.readFileSync(snapshotFile, 'utf8')).missing;
+    return { ok: !missing.length, errors: missing };
+  } });
+  Object.assign(owners[3], { discover: () => [snapshotFile], preflight: () => timeouts.preflight([snapshotFile]) });
+  const selected = owners.map(owner => owner.name), previous = new Map(), expected = new Map();
+  for (const [relative, source] of sources) {
+    const member = file(relative), selectedHere = owners.filter(owner => owner.discover().includes(member)).map(owner => owner.name);
+    const preceding = composeSource(source, selectedHere.filter(name => name !== agy.NAME));
+    const old = LEGACY_217_LIFECYCLE_SPECS.find(spec => spec.relative === relative);
+    const current = old ? old.edits.reduce((text, [, from, to]) => text.replace(from, () => to), preceding)
+      : relative === 'scripts/learn-capture.mjs' ? preceding : composeSource(source, selectedHere);
+    previous.set(member, current); expected.set(member, composeSource(source, selectedHere));
+    fs.writeFileSync(member, current);
+  }
+  assert.equal(hash(sources.get('scripts/session-snapshot-hook.mjs')), '03cd6223c18f09cdc6a0ff41f07483578c556023dc24b712fa72de5c902d5a99');
+  assert.equal(hash(previous.get(snapshotFile)), '8d9efa60ee71c1b0c43ab4107377c81c277fa228327d272484364a682e0851ef', 'exact refused HZ .217 bytes');
+  const apply = () => applyComposed(selected, { files: [...previous.keys()], cliTargets: [] });
+  const installed = apply();
+  assert.equal(installed.errors + installed.incomplete, 0, JSON.stringify(installed));
+  assert.equal(installed.patched, 3, 'only capture, snapshot and learning gain .218 distillation');
+  for (const [relative, source] of sources) {
+    assert.equal(fs.readFileSync(file(relative), 'utf8'), expected.get(file(relative)));
+    assert.equal(fs.readFileSync(file(relative) + '.rsp-backup', 'utf8'), source);
+  }
+  assert.equal(apply().patched, 0, 'repeat source application is unchanged');
+  for (const bad of [previous.get(snapshotFile).replace('turn.recorded !== true', 'turn.recorded === true'),
+    previous.get(snapshotFile).replace('captureLearning(payload, { env, detach: true })', 'captureLearning(payload, { env, detach: false })')]) {
+    fs.writeFileSync(snapshotFile, bad);
+    assert.equal(diagnostics.preflight(diagFiles).ok, false, 'unknown AGY/owner edits cannot fall through to native health');
+    assert.equal(owners[0].isPatched(bad), false);
+    const refused = apply(); assert(refused.incomplete > 0); assert.equal(refused.patched, 0);
+    assert.equal(fs.readFileSync(snapshotFile, 'utf8'), bad);
+    for (const [relative, source] of sources)
+      assert.equal(fs.readFileSync(file(relative) + '.rsp-backup', 'utf8'), source);
+    fs.writeFileSync(snapshotFile, expected.get(snapshotFile));
+  }
+} finally {
+  owners.forEach((owner, index) => Object.assign(owner, savedOwners[index]));
+  fs.rmSync(bundleDir, { recursive: true, force: true });
 }
 
 const project = '/inert/project', db = '/inert/project/store', brainHome = '/inert/brain';

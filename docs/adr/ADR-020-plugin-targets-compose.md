@@ -2,6 +2,16 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. Release 4.46.219 corrects our .218 pre-upgrade
+recognition regression: capture-diagnostics and the two named sibling recognizers
+must accept an exact released AGY inverse/current-or-historical replay with a
+healthy predecessor, and refuse unproved marked bytes. The retained 5.0/.217
+snapshot previously blocked HZ's whole bundle before any target mutation.
+The real disposable whole-bundle apply regression preserves every pristine backup,
+upgrades only the three intended members and rejects foreign AGY/native-route edits.
+No runtime distillation code, diagnostic policy or native lifecycle changes here;
+the .218 tag/archive remain immutable. Corrective installed-byte verification is
+pending, and new native distillation qualification remains with the original owner.
 **Updated**: 2026-11-30. Release 4.46.218 extends the existing AGY contribution
 to dispatch the two existing native distillation owners after a newly verified
 eligible Stop turn. Project turns retain their canonical worker/receipt route;

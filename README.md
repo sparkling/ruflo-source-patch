@@ -8,7 +8,7 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
-**30 November Antigravity native distillation integration (4.46.218):**
+**30 November Antigravity native distillation integration (4.46.218 / 4.46.219):**
 The qualified AGY Stop path previously returned after turn recording/checkpointing.
 It did not reach either existing native distillation owner; this was uncovered
 integration, not an observed failed distillation operation. The existing
@@ -31,8 +31,16 @@ Exact .217 capture/snapshot profiles retain upgrade/restoration provenance. The
 seventh target member is existing `learn-capture.mjs`; exact inverse/forward proof
 preserves its capture-launch and diagnostics owners, including the retained 5.0
 source shape. Focused inert tests cover both native dispatches, child consent/owner
-rechecks, failures, real composer gates and unchanged siblings. Source installation
-and a new owner-controlled native qualification are pending. Google research remains
+rechecks, failures, real composer gates and unchanged siblings. The .218 release
+installed on the laptop, but HZ refused its unchanged .217 snapshot at the capture
+diagnostics all-file preflight: our sibling recognizer accepted only the new AGY
+profile. No HZ target bytes changed. The .219 framework correction accepts an exact
+released inverse/current-or-historical replay with a healthy predecessor and refuses
+unproved AGY-marked bytes. The actual old-bundle apply regression preserves pristine
+backups and rejects foreign edits. This is our downstream installer regression,
+not a Brain or Google fault; the .218 runtime code and immutable release are unchanged.
+Corrective installation and a new owner-controlled native qualification are pending.
+Google research remains
 held; source grounding and full guard/semantic-learning parity remain separate.
 
 **30 November Antigravity native write contract (4.46.217):**
