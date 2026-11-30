@@ -382,6 +382,32 @@ try {
     const stale = withdrawn.patchSource(fixture.sources[path.basename(file)].source).next;
     assert(!withdrawn.descriptor.isPatched(stale), 'new-owner compatibility never accepts stale #514');
   }
+  // #569 retains this exact installed owner's signature beneath its own named
+  // contribution. Preflight proves that inverse before unchanged owner matching.
+  const decision = await import('../lib/brain-decision-mcp/patcher.mjs');
+  const decisionFixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-5.5.2.json', import.meta.url)));
+  const predecessor = decisionFixture.files['agentdb-recall.mjs'];
+  const decisionOutput = decision.patchSource(predecessor);
+  assert.deepEqual(decisionOutput.missing, []);
+  assert.equal(decision.exactDecisionPredecessor(decisionOutput.next), predecessor);
+  assert.equal(decision.exactDecisionPredecessor(predecessor), predecessor);
+  const callers = files.filter(file => path.basename(file) === 'agentdb-recall.mjs');
+  const savedCallers = callers.map(file => [file, fs.readFileSync(file)]);
+  for (const file of callers) put(file, decisionOutput.next);
+  assert.equal(patcher.preflight().ok, true, 'exact named contribution preserves bundle preflight');
+  for (const file of callers) assert.equal(fs.readFileSync(file, 'utf8'), decisionOutput.next);
+  for (const invalid of [
+    decisionOutput.next.replace(decision.PATCH_MARKER, decision.PATCH_MARKER + '-foreign'),
+    decisionOutput.next.replace('diagnosticSessionId, mcpEvidence }', 'diagnosticSessionId }'),
+    predecessor + '\n// ' + decision.PATCH_MARKER,
+    decisionOutput.next.replace('let session = null, resultForRetirement = null', 'let session = null, resultForRetirement = false'),
+  ]) {
+    put(callers[0], invalid);
+    assert.equal(patcher.preflight().ok, false, 'partial/foreign decision or owner contribution refuses');
+    assert.equal(fs.readFileSync(callers[0], 'utf8'), invalid, 'preflight never repairs bytes');
+  }
+  for (const [file, source] of savedCallers) put(file, source);
+  assert.equal(patcher.preflight().ok, true);
   const alteredReader = fs.readFileSync(files[0], 'utf8').replace('search: typeof mod.searchEntries', 'search: false && typeof mod.searchEntries');
   assert(!isPatched(alteredReader));
   assert(!withdrawn.descriptor.isPatched(alteredReader));

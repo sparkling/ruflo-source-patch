@@ -217,6 +217,7 @@ const PLUGIN_PATCH_TARGETS = {
   'brain-capture-launch': action => runPluginCommand('brain-capture-launch', action),
   'brain-capture-idempotency': action => runPluginCommand('brain-capture-idempotency', action),
   'brain-recall-owner-reuse': action => runPluginCommand('brain-recall-owner-reuse', action),
+  'brain-decision-mcp': action => runPluginCommand('brain-decision-mcp', action),
   'brain-learning-native-owner': action => runPluginCommand('brain-learning-native-owner', action),
   'brain-learning-receipts': action => runPluginCommand('brain-learning-receipts', action),
   'brain-scratch-preservation': action => runPluginCommand('brain-scratch-preservation', action),
@@ -335,6 +336,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('ruflo-policy-anchor-copy')}reuse authenticated history with exact byte-digest publication proof (#3164)
   ${pad('brain-recall-runtime')}withdraw recall adapter and restore native execution (#514)
   ${pad('brain-recall-owner-reuse')}reuse native recall reader for search with confirmed retirement (#429)
+  ${pad('brain-decision-mcp')}verify native MCP ADR consultation and recording evidence (#569)
   ${pad('brain-adr-envelope')}bounded complete JSON for ADR scope inspection (#515)
   ${pad('brain-policy-input')}bound shell input work while retaining native policy decisions (#526)
   ${pad('brain-capture-budget')}align Stop/PreCompact with existing native capture budget (#513)
@@ -561,7 +563,14 @@ if (target === 'all') {
   const installing = action === 'install' || action === 'init';
   const composing = [];
   let installHookLogger = false;
-  for (const t of Object.keys(PLUGIN_PATCH_TARGETS)) {
+  const pluginTargets = Object.keys(PLUGIN_PATCH_TARGETS);
+  // Remove the dependent first: its memory-boundary and recall prerequisites
+  // must remain selected until the decision contribution is safely withdrawn.
+  if (action === 'uninstall' || action === 'remove') {
+    const index = pluginTargets.indexOf('brain-decision-mcp');
+    if (index > 0) pluginTargets.unshift(...pluginTargets.splice(index, 1));
+  }
+  for (const t of pluginTargets) {
     if ((action === 'install' || action === 'init') && isRetired(t, st)) {
       console.log(`[${t}] retired — skipped (upstream now does this; \`${t} status\` for why)`);
       continue;

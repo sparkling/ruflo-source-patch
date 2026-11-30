@@ -159,6 +159,13 @@ try {
   const nativeApply = compose.applyComposed([patcher.NAME]);
   assert.equal(nativeApply.incomplete, 0, JSON.stringify(nativeApply)); assert.equal(nativeApply.patched, 0);
   const dispatcher = path.join(path.dirname(patcher.discover()[0]), 'managed-cli-generation.mjs');
+  const decision = await import('../lib/brain-decision-mcp/patcher.mjs');
+  const decisionDispatcher = decision.patchSource(native457.dispatcher);
+  assert.deepEqual(decisionDispatcher.missing, []);
+  write(dispatcher, decisionDispatcher.next);
+  assert.equal(patcher.preflight().ok, true, 'native proof recognizes exact decision sibling without running it');
+  write(dispatcher, decisionDispatcher.next.replace(decision.PATCH_MARKER, decision.PATCH_MARKER + '-foreign'));
+  assert.equal(patcher.preflight().ok, false, 'unknown decision contribution cannot authorize native proof');
   write(dispatcher, native457.dispatcher.replace("manifest.name !== 'ruvnet-brain'", 'false'));
   assert.equal(patcher.preflight().ok, false, 'a native-looking shell does not prove its helper is safe');
   write(dispatcher, native457.dispatcher);

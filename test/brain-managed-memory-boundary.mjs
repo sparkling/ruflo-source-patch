@@ -136,6 +136,18 @@ check('BMB6 patching does not touch active.json, KB bytes, or updater bytes',
     && hash(path.join(BRAIN, 'kb', 'SOURCE.json')) === kbHash
     && hash(path.join(BRAIN, 'native-updater.mjs')) === updaterHash);
 
+const dependencyState = await import('../lib/cwd/state.mjs');
+const snapshot = () => JSON.stringify(fs.readdirSync(SB, { recursive: true })
+  .filter(name => fs.statSync(path.join(SB, name)).isFile())
+  .sort().map(name => [name, hash(path.join(SB, name))]));
+dependencyState.addPluginTargets(['brain-decision-mcp']);
+const beforeDependentRestore = snapshot(), dependentRestore = patcher.restore();
+check('BMB6a custom restore refuses removal of a selected decision prerequisite before writes',
+  dependentRestore.incomplete === 1 && dependentRestore.restored === 0
+    && dependentRestore.log.some(line => line.includes('Remove brain-decision-mcp before'))
+    && snapshot() === beforeDependentRestore, JSON.stringify(dependentRestore));
+dependencyState.removePluginTargets(['brain-decision-mcp']);
+
 console.log('\nDetector and host refusal');
 const project = path.join(HOME, 'source', 'project');
 const db = path.join(project, '.swarm', 'memory.db');

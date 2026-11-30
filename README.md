@@ -6152,6 +6152,28 @@ This is source qualification, not an installed fix or completed native update.
 Exact Spine selection remains unchanged. Retire when unmodified upstream code
 passes the same ownership, provenance, path and payload checks.
 
+**ADR consultation and recording through MCP ([Brain #569](https://github.com/stuinfla/ruvnet-brain/issues/569)).**
+The `brain-decision-mcp` source candidate lets Brain's existing ADR guard recognize
+paired native Claude MCP operations against the verified project owner. It reuses
+the native curated recall, record schema and privacy checks. Generic search,
+incomplete inventory, failed or pending calls, another store and caller-written
+receipts cannot satisfy the guard. Recording requires every created ADR to have
+the appropriate immutable native record and a later exact content readback.
+
+A read-only Brain `decision_record_plan` prepares the native arguments; it grants
+no authority and performs no memory operation. The persistent MCP shell selects
+the real decision implementation through Brain's existing generation identity,
+manifest checks and request lease. Native CLI behavior remains available where
+authorized. The source catalogue composes this contribution after the existing
+owners and recognizes only exact verified sibling inverses. Current-source and
+fresh-generation preflight pass for 28 selected members across the laptop and HZ.
+Removing either required predecessor refuses before changing source, backups or
+selection; complete uninstall removes the decision contribution first. Focused
+composition, generation and dependency regressions pass. Nothing is installed,
+and actual native MCP serialization and originating-session recovery
+remain unverified. No client patch, manual receipt, memory CLI fallback or replay
+is introduced. Retire when upstream provides the same guarded native MCP path.
+
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
 that upstream's restructuring has turned from redundant into actively **wrong** would keep re-applying
