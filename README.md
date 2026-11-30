@@ -6082,8 +6082,9 @@ it. Selected and retired targets are counted separately; a complete selection do
 source bytes. Automatic children recheck intent and release ordering under the mutation lock. Completed
 stable copies retain their release identity after npx eviction, and failures no longer claim rollback
 or erase unrelated warnings. The full integration run passed 180 code suites. The command retains eight
-pre-existing Markdown findings in archived reports, while changed documentation passes. Fleet installation
-is pending. The owner receives one maintained baseline, not project-specific target lists.
+pre-existing Markdown findings in archived reports, while changed documentation passes. The HZ host
+package is installed with all 448 packaged files verified; remaining installations are in progress.
+The owner receives one maintained baseline, not project-specific target lists.
 
 Final rollout inspection also reproduced a composition-order defect on three copied Brain installers.
 Updating their sole matching peer first made the later copy's missing pristine backup unprovable.
@@ -6092,8 +6093,12 @@ source writes. Reuse requires unchanged target bytes and package identity; the s
 verifier still runs. Full named-composition fixtures now update both copies in one pass, while concurrent
 source or identity changes refuse without creating a backup. Foreign, ambiguous and failed-preflight
 cases remain refused. This is a framework correction, not a Brain updater or vendor-client change.
-Focused regression and exact retained-source projections pass; the final full rerun and installed
-verification remain separate release checks.
+Focused regression, exact retained-source projections and the final 180-suite run pass.
+The first host rollout also exposed unnecessary backup creation for already-native, restoration-only
+vendor files. The composer now observes those qualified files without creating a backup or requiring
+write access. A regression failed before the fix and passes afterward with a read-only native fixture;
+historical overlays, unknown source and mixed active ownership retain the existing provenance path.
+This correction is pending installation; it does not introduce a vendor-client patch.
 
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
 published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer
@@ -6157,12 +6162,13 @@ namespaces and preserve the accepted direct-directory case, with all installed
 installer and wrapper hashes unchanged. The old `brain-wrapper-ownership`
 overlay remains retired when its native proof can be recovered through this exact
 named contribution; an unknown marker or altered guard cannot establish retirement.
-This is source qualification, not an installed fix or completed native update.
+The four selected HZ installer members now match the reviewed installed source; other installations
+and a completed native Brain update remain separate verification boundaries.
 Exact Spine selection remains unchanged. Retire when unmodified upstream code
 passes the same ownership, provenance, path and payload checks.
 
 **ADR consultation and recording through MCP ([Brain #569](https://github.com/stuinfla/ruvnet-brain/issues/569)).**
-The `brain-decision-mcp` source candidate lets Brain's existing ADR guard recognize
+The `brain-decision-mcp` patch lets Brain's existing ADR guard recognize
 paired native Claude MCP operations against the verified project owner. It reuses
 the native curated recall, record schema and privacy checks. Generic search,
 incomplete inventory, failed or pending calls, another store and caller-written
@@ -6178,9 +6184,9 @@ owners and recognizes only exact verified sibling inverses. Current-source and
 fresh-generation preflight pass for 28 selected members across the laptop and HZ.
 Removing either required predecessor refuses before changing source, backups or
 selection; complete uninstall removes the decision contribution first. Focused
-composition, generation and dependency regressions pass. Nothing is installed,
-and actual native MCP serialization and originating-session recovery
-remain unverified. No client patch, manual receipt, memory CLI fallback or replay
+composition, generation and dependency regressions pass. All 14 selected HZ members now match the
+reviewed installed source. The originating owner received the installed-source handback; actual native
+MCP serialization and originating-session recovery remain unverified. No client patch, manual receipt, memory CLI fallback or replay
 is introduced. Retire when upstream provides the same guarded native MCP path.
 
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
