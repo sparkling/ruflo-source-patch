@@ -34,6 +34,14 @@ prompt-recall route is source-supported, not actual Fabric registration/result
 proof or SDK parity. No client lifecycle, option store, MCP transport or permission
 override is introduced. Native trust/execution and affected-consumer custody remain
 pending; the separate .221 installation does not activate this Fabric candidate.
+The guest rollout now also qualifies the existing selected-set footprint. Two
+downstream discovery corrections remain local: resolve an older CLI's exported
+source before reading its adjacent identity manifest, and inventory a registered
+Brain shell without treating an unselected missing shim as a global provenance
+failure. Selected-member checks remain strict. No new runtime adapter, selection
+change or bypass is introduced. The normal managed-memory additive transaction
+must precede shared composition; the 165 existing selected-source differences
+remain unapplied pending exact rollout qualification and current consumer custody.
 **Updated**: 2026-11-30. Release 4.46.221 is published and installed. It removes
 only the extra mode-required line from the shared AGY context predicate. Official
 1.5.19 embedded descriptions define default creation and native refusal on an

@@ -325,8 +325,9 @@ const fullSurface = (root, { helper = null, omit = [] } = {}) => {
   put(nodePath.join(root, TURN_CAPTURE), '// fixture turn capture\n');
   if (helper !== null) put(nodePath.join(root, HELPER), helper);
 };
-const nativeCli = (c, packageName) => {
-  put(nodePath.join(c.cliRoot, 'package.json'), `${JSON.stringify({ name: packageName, version: '0.0.0-fixture' })}\n`);
+const nativeCli = (c, packageName, packageExports) => {
+  put(nodePath.join(c.cliRoot, 'package.json'), `${JSON.stringify({ name: packageName, version: '0.0.0-fixture',
+    ...(packageExports && { exports: packageExports }) })}\n`);
   put(c.cliEntry, `#!/usr/bin/env node\nrequire('node:fs').writeFileSync(${JSON.stringify(c.executed)}, 'ran');\n`, 0o755);
   for (const relative of ['dist/src/memory/memory-bridge.js', 'dist/src/mcp-tools/memory-tools.js']) {
     put(nodePath.join(c.cliRoot, relative), '// fixture\n');
@@ -334,7 +335,7 @@ const nativeCli = (c, packageName) => {
   fs.mkdirSync(nodePath.dirname(c.link), { recursive: true });
   fs.symlinkSync(nodePath.relative(nodePath.dirname(c.link), c.cliEntry), c.link);
 };
-const buildCase = (label, { active = 'valid', helper = null, packageName = '@claude-flow/cli', omit = [], runtime = false } = {}) => {
+const buildCase = (label, { active = 'valid', helper = null, packageName = '@claude-flow/cli', packageExports, omit = [], runtime = false } = {}) => {
   const c = layout(label);
   fs.mkdirSync(c.home, { recursive: true });
   const body = { syntax: '{not json\n', schema: `${JSON.stringify({ generation: 1, version: VERSION })}\n` }[active]
@@ -349,7 +350,7 @@ const buildCase = (label, { active = 'valid', helper = null, packageName = '@cla
       put(nodePath.join(c.runtime, TURN_CAPTURE), '// must not be returned\n');
     }
   }
-  if (helper) nativeCli(c, packageName);
+  if (helper) nativeCli(c, packageName, packageExports);
   return c;
 };
 const resolverOk = (extra = '') => (c) => `import fs from 'node:fs';
@@ -407,6 +408,20 @@ try {
     helper: () => "export function resolveRuflo() { throw new Error('FIXTURE_CALL_FAILURE'); }\n",
   }).res, /FIXTURE_CALL_FAILURE/);
   expectThrow('wrong-identity', exercise('wrong-identity', { helper: resolverOk(), packageName: 'not-claude-flow-cli' }).res, /identity|mismatch/i, /Cannot find module|ENOENT/);
+
+  // Published CLI exports its dist sources, but not its package.json. Locate the
+  // same native owner's required source without executing it or ignoring exports.
+  const packageExports = { './dist/*': './dist/*' };
+  const exported = exercise('exported-dist', { helper: resolverOk(), packageExports });
+  assert.equal(exported.res.discover.ok, true, exported.res.discover.message);
+  assert(exported.res.discover.value.includes(fs.realpathSync(nodePath.join(exported.c.cliRoot,
+    'dist/src/memory/memory-bridge.js'))));
+  expectThrow('exported-wrong-identity', exercise('exported-wrong-identity', {
+    helper: resolverOk(), packageExports, packageName: 'not-claude-flow-cli',
+  }).res, /identity|mismatch/i, /Cannot find module|ENOENT/);
+  expectThrow('source-not-exported', exercise('source-not-exported', {
+    helper: resolverOk(), packageExports: { './package.json': './package.json' },
+  }).res, /not defined by "exports"|not exported/);
 
   // Valid result followed by nonzero bridge exit must fail, not be accepted.
   const exit7 = exercise('exit-after-result', { helper: resolverOk("process.on('exit', () => process.exit(7));") });

@@ -67,6 +67,19 @@ operation qualification remain pending for this Fabric candidate and its affecte
 consumers. The separately installed .221 Brain repair does not activate these
 exports. Issue/README synchronization does not clear that custody boundary.
 
+Guest rollout qualification found two downstream discovery assumptions before
+installation: a legacy CLI exports its required `dist` source but not `package.json`,
+and an unselected registered Brain shell may lack its shim. The local corrections
+resolve the same native CLI source through its exported path and separate plugin
+identity inventory from selected-member readiness. Package identity, exported-source
+resolution, symlink checks and selected preflight refusals remain enforced. These
+are framework compatibility corrections, not upstream runtime or guard changes;
+[Ruflo PR #4190](https://github.com/ruvnet/ruflo/pull/4190) already covers the older
+package export omission. The guest's normal selected-set/monitor rollout also
+exposes 165 existing source differences and requires the existing managed-memory
+transaction before composition. That footprint is being qualified explicitly; it
+has not been applied or concealed behind the additive plugin install.
+
 **30 November later Brain 5.5.2 generation compatibility remains unresolved:**
 After the native updater selected the newer active generation, the monitor restored
 the AGY contribution but refused the capture-diagnostics and turn-status boundaries
