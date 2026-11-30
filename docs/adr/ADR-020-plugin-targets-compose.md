@@ -33,6 +33,18 @@ remain unchanged. Shared-host selected AGY/Gemini outputs are identical across t
 release. Original-session native qualification remains owner-held, and the old
 guest monitor heartbeat does not establish scheduled persistence. No counters,
 native tools, models or original hooks were executed by the repair.
+**Updated**: 2026-11-30. The Brain #522 legacy compatibility candidate reuses
+its existing core output transform on public 4.7.14. That generation predates the
+shared memory-session observation seam: only its exact published helper digest
+is admitted unchanged, without claiming newer operation or list-cause diagnostics.
+The real disposable discovery/preflight/composer writes one core member, retains
+native helper bytes and pristine backups, repeats unchanged, and refuses the whole
+pair on an unknown helper edit. Current native 5.4.1+ reporting remains unchanged.
+The exact #335 scratch inverse/replay is also accepted on this companion, so a
+verified sibling contribution does not invalidate native qualification. Unknown
+additional edits still refuse; the sibling contribution remains unchanged.
+Guest publication/installation and native SessionStart recovery are pending;
+no verbosity setting, store, deadline or advisory exit policy changes.
 **Updated**: 2026-11-30. Installed .222 Brain 5.5.2 compatibility narrows native
 capture diagnostics and whole-status replacement. Native key priority, repeat
 `since`, seven-day expiry and unknown states remain; recent retained alias-only
