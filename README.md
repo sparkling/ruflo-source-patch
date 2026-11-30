@@ -8,20 +8,102 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**30 November Ruflo native Codex export candidate (not installed):**
+Twenty-three published plugins expose Claude SDK `modules` but no Codex manifest
+or command exports. Native Codex rejects that schema. The existing
+[Ruflo #3688](https://github.com/ruvnet/ruflo/issues/3688) issue and draft
+[PR #5099](https://github.com/ruvnet/ruflo/pull/5099) cover schema compatibility;
+empty native hook manifests do not activate the modules' functional guards.
+The named `ruflo-codex-mod-exports` candidate bundles the qualified pure
+guards/options/status functions through Ruflo's existing native Codex runtime
+and build pipeline. It adds a separate native selector, hook manifest and bundle
+for all twenty-three profiles, preserving Claude modules, existing commands,
+MCP registration, skills, permissions and hook trust. Guard denials use native
+PreToolUse output; permitted calls emit no permission override. Testgen remains
+observe-only. The existing loop-worker session lock protects admission and its
+counter; missing/corrupt/busy authoritative state refuses rather than resetting
+the cap from a courtesy status file. Native `startup` may initialize a new counter;
+resume/compact cannot silently recreate lost state.
+
+The earlier nineteen-profile candidate unnecessarily left four policy profiles
+unresolved. Federation/intelligence already provide `piiGuard:false`, and goals
+provides `personal:false`; the entries now pass those explicit owner-policy values
+through existing `readOptions`, preserving secret/budget checks and reset consent.
+Observability alone needs a two-anchor build-time guard extension: its unchanged
+scanner still produces all named findings, but the explicit optional PII decision
+flag excludes only `us ssn` and `payment card number` from blockers. Legacy default,
+mixed PII/secret, unknown findings and incomplete-screen refusals remain intact.
+No guard is disabled, detector rewritten, option store added or withdrawn target
+revived. The four-profile completion preserved the earlier nineteen bundles; the
+subsequent awaited import-screen binding regenerates the shared native bundles.
+Inert tests qualify all
+twenty-three guard/status exports and all sixty-nine additive artifacts, including
+original-source preservation, actual composer/restoration and foreign refusal.
+
+AgentDB's default `memory_import` file-screen callback is now included in the
+source candidate. It reuses native `isImport`, `importPath`, `readImport` and
+`importVerdict` with bounded regular-file reads under the canonical hook project
+or HOME. The read uses one descriptor, rejects symlinks and identity/size changes,
+and never executes an import or memory tool. The non-authoritative verdict is
+awaited; loop-worker admission stays synchronous under its existing lock. Native
+best-effort unreadable, unsafe-path and oversized-file skips remain skips, not
+clean-screen evidence. Original Claude code and the native secret detector remain
+unchanged. Inert cases cover the previously missed refusal, clean/PII allowance,
+MCP names, root identity, symlinks, size, read failure, growth and replacement.
+
+This remains scoped native integration, not whole Claude SDK parity. Codex does
+not consume Claude `userConfig`; no configuration migration is claimed. AgentDB's
+optional per-prompt recall defaults off and depends on Claude's connected-tool
+and prompt-context APIs; it is not silently enabled or replaced by a new transport.
+Brain already provides a separate native Codex prompt-recall route through
+`ground-ruvnet` and `agentdb-recall`; original owners must qualify their actual
+registration, consent/store binding and results. That route is not SDK parity,
+and memory connectivity alone does not establish automatic recall. Claude command/
+UI handlers and full lifecycle parity remain outside these exports. Exact source/
+hash admission, collision refusal, restoration and real composer fixtures remain
+required; unknown replacements are preserved. Retire on equivalent upstream
+behavior, not a parsing manifest. Publication, installation and native trust/new-
+operation qualification remain pending for this Fabric candidate and its affected
+consumers. The separately installed .221 Brain repair does not activate these
+exports. Issue/README synchronization does not clear that custody boundary.
+
+Guest rollout qualification found two downstream discovery assumptions before
+installation: a legacy CLI exports its required `dist` source but not `package.json`,
+and an unselected registered Brain shell may lack its shim. The local corrections
+resolve the same native CLI source through its exported path and separate plugin
+identity inventory from selected-member readiness. Package identity, exported-source
+resolution, symlink checks and selected preflight refusals remain enforced. These
+are framework compatibility corrections, not upstream runtime or guard changes;
+[Ruflo PR #4190](https://github.com/ruvnet/ruflo/pull/4190) already covers the older
+package export omission. The guest's normal selected-set/monitor rollout also
+exposes 165 existing source differences and requires the existing managed-memory
+transaction before composition. That footprint is being qualified explicitly; it
+has not been applied or concealed behind the additive plugin install.
+
 **30 November later Brain 5.5.2 generation compatibility remains unresolved:**
 After the native updater selected the newer active generation, the monitor restored
-the AGY contribution but refused the capture-diagnostics and turn-status boundaries
-on `turn-outcome-capture.mjs`. The retained file exactly matches published 5.5.2;
-this is an unqualified downstream composition, not evidence of corrupted upstream
-bytes or a new native AGY failure. Native 5.5.2 already preserves terminal readback
-errors/signals and settles raw-key failures using same-key exact evidence. Our
-older literal profiles do not recognize those changes. Pure retained-source
-fixtures also show that downstream `expectedKey`-only history and warning visibility
-still need qualification, so neither complete overlay retirement nor blind old-profile
-reapplication is justified. No repair has been installed for this later boundary;
-affected live consumers retain custody. The earlier .221 native operation below
-remains qualified for its recorded source generation. See
-[Brain #518](https://github.com/stuinfla/ruvnet-brain/issues/518),
+the AGY contribution but refused capture-diagnostics and turn-status profiles on
+`turn-outcome-capture.mjs`. The retained file equals published 5.5.2; this is
+unqualified downstream composition, not corrupted upstream bytes or a new AGY
+mode failure. Independent source review passes 33 inert cases and supports
+narrowing both targets, not wholesale retirement or old-body reapplication.
+Native error/signal/nonzero readback, one-terminator newline handling, duplicate
+classification, correlation and sanitized stderr should be reused. Native status
+retains raw/hashed key priority, repeat `since` settlement and the seven-day history
+horizon; the older whole-function replacement regresses repeat and expiry cases.
+SessionStart already displays incomplete-evidence unknown states, superseding the
+earlier warn-only premise and broad unknown-to-warn promotion.
+
+A conditional `expectedKey` historical alias requires evidence of actual retained
+need before compatibility is kept. Early detached-learning resolver failure still
+loses an already-known observation's session/key; only native correlation ordering
+is a proposed residual. Pending visibility and checkpoint stage observations need
+consumer qualification; unknown or live-pending is not a failed-write verdict.
+The source disposition reached the originating owner through its verified reverse
+pull. Minimum source preparation is accepted, but no narrowing, retirement or new
+activation is installed. Live consumers retain publication/monitor/source custody.
+Earlier .221 native qualification applies to its recorded generation, not this
+later active generation. See [Brain #518](https://github.com/stuinfla/ruvnet-brain/issues/518),
 [#524](https://github.com/stuinfla/ruvnet-brain/issues/524) and
 [#563](https://github.com/stuinfla/ruvnet-brain/issues/563).
 

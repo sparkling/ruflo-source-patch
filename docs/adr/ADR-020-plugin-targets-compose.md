@@ -2,15 +2,51 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-11-30. A later native active-generation change to Brain 5.5.2
-exposes an unresolved downstream capture-diagnostics/turn-status composition.
-The retained capture file equals published 5.5.2. Native terminal readback checks
-and raw-key status settlement supersede some old anchors; pure source fixtures
-still expose compatibility limits for retained expectedKey-only history and
-warning visibility. Missing anchors do not authorize complete retirement or an
-old-profile overwrite. This intake is read-only, with live-consumer custody and
-installation held. The preceding .221 native operation remains valid for its
-recorded generation; it is not qualification of this later active generation.
+**Updated**: 2026-11-30. Independent Brain 5.5.2 source review passes 33 inert
+cases and supports narrowing capture-diagnostics/turn-status, not whole-target
+retirement. Reuse native terminal/newline/duplicate readback, correlation and
+sanitized stderr. Preserve native key priority, repeated-row since and seven-day
+history; the old whole-status replacement regresses repeat settlement and expiry.
+Native SessionStart already exposes incomplete-evidence unknown states, so broad
+unknown-to-warn promotion is redundant there. Historical expectedKey compatibility
+requires actual retained need; early detached-learning resolver failure supports
+only a narrow native correlation-ordering residual. Pending/checkpoint observer
+consumers remain unqualified, without a failed-write inference. The originating
+owner verified the source report through reverse pull and accepted minimum source
+preparation. No new source activation or retirement is installed; live consumer
+publication/monitor custody holds. Earlier .221 execution remains qualified only
+for its recorded generation.
+**Updated**: 2026-11-30. The uninstalled `ruflo-codex-mod-exports` candidate adds
+separate native Codex selectors/declarations/bundles for all twenty-three exact
+Ruflo plugin profiles using the existing upstream native runtime and pure guards.
+Claude modules remain immutable inputs. Exact generated artifacts compose with
+the existing module-projection and hook-logger owners; unknown native exports
+are preserved and refused. Loop-worker admission uses the existing native lock
+with authoritative-state validation, not courtesy reset. The four earlier excluded
+profiles now use explicit PII-only informational policy: three reuse native
+options, and observability adds an exact optional decision seam after the unchanged
+named scanner. Only the two known PII categories become nonblocking; secret,
+mixed/unknown and budget findings remain blocking. Its legacy default is unchanged;
+the four-profile step preserved nineteen prior bundles. The current AgentDB
+extension adds its missing default import-file callback using native import pure
+functions and bounded regular-file descriptor reads under hook project/HOME.
+Read identity/size drift and symlinks skip the best-effort file layer; no skip is
+called a clean scan. Only the non-authoritative verdict is awaited; locked quota
+admission remains synchronous. The regenerated twenty-three bundles and sixty-nine
+additive artifacts pass inert guard/ownership/composer checks. Optional AgentDB
+prompt recall stays default-off/Claude-specific. Brain's separate native Codex
+prompt-recall route is source-supported, not actual Fabric registration/result
+proof or SDK parity. No client lifecycle, option store, MCP transport or permission
+override is introduced. Native trust/execution and affected-consumer custody remain
+pending; the separate .221 installation does not activate this Fabric candidate.
+The guest rollout now also qualifies the existing selected-set footprint. Two
+downstream discovery corrections remain local: resolve an older CLI's exported
+source before reading its adjacent identity manifest, and inventory a registered
+Brain shell without treating an unselected missing shim as a global provenance
+failure. Selected-member checks remain strict. No new runtime adapter, selection
+change or bypass is introduced. The normal managed-memory additive transaction
+must precede shared composition; the 165 existing selected-source differences
+remain unapplied pending exact rollout qualification and current consumer custody.
 **Updated**: 2026-11-30. Release 4.46.221 is published and installed. It removes
 only the extra mode-required line from the shared AGY context predicate. Official
 1.5.19 embedded descriptions define default creation and native refusal on an
