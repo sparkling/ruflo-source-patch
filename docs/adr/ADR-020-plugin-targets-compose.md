@@ -2,6 +2,23 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. The uninstalled `ruflo-codex-mod-exports` candidate adds
+separate native Codex selectors/declarations/bundles for all twenty-three exact
+Ruflo plugin profiles using the existing upstream native runtime and pure guards.
+Claude modules remain immutable inputs. Exact generated artifacts compose with
+the existing module-projection and hook-logger owners; unknown native exports
+are preserved and refused. Loop-worker admission uses the existing native lock
+with authoritative-state validation, not courtesy reset. The four earlier excluded
+profiles now use explicit PII-only informational policy: three reuse native
+options, and observability adds an exact optional decision seam after the unchanged
+named scanner. Only the two known PII categories become nonblocking; secret,
+mixed/unknown and budget findings remain blocking. Its legacy default is unchanged,
+all nineteen prior bundles are byte-identical, and all sixty-nine additive artifacts
+pass inert ownership/composer checks. AgentDB's best-effort import-file screen,
+opt-in recall and whole Claude SDK parity remain explicit limits. No client
+lifecycle, option store or permission override is introduced. Native hook trust
+and execution remain unqualified; publication/installation are held for current
+live consumers, including the held AGY ancestor. This candidate is not installed.
 **Updated**: 2026-11-30. The uninstalled default-create candidate removes
 only the extra mode-required line from the shared AGY context predicate. Official
 1.5.19 embedded descriptions define default creation and native refusal on an

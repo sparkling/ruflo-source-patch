@@ -57,6 +57,7 @@ import { mcpPrefixCommand } from '../lib/mcp-prefix/commands.mjs';
 import { designWallCommand } from '../lib/design-wall/commands.mjs';
 import { flywheelDailyCommand } from '../lib/flywheel-daily/commands.mjs';
 import { codexHooksCommand } from '../lib/codex-hooks/commands.mjs';
+import { codexModExportsCommand } from '../lib/ruflo-codex-mod-exports/commands.mjs';
 import { rufloHooksSchemaCommand } from '../lib/ruflo-hooks-schema/commands.mjs';
 import { rufloSwarmCodexHooksCommand } from '../lib/ruflo-swarm-codex-hooks/commands.mjs';
 import {
@@ -141,6 +142,7 @@ const PLUGIN_PATCH_TARGETS = {
   // Codex rejects Ruflo's manifest metadata and its Cursor-only PreToolUse response (#2816).
   'ruflo-hooks-schema': rufloHooksSchemaCommand,
   'ruflo-swarm-codex-hooks': rufloSwarmCodexHooksCommand,
+  'ruflo-codex-mod-exports': codexModExportsCommand,
   // Codex discovers plugin workflows as namespaced skills, not Claude's command files.
   'ruflo-codex-skills': rufloCodexSkillsCommand,
   // Spans ALL ruflo plugins: rewrites bundled mcp__claude-flow__* refs to the plugin-namespaced
@@ -268,6 +270,7 @@ Plugin patches (ruflo-adr)     (actions: install | uninstall | status)
 Plugin patches (ruflo-core)    (actions: install | uninstall | status)
   ${pad('ruflo-hooks-schema')}make Ruflo's manifest + PreToolUse output valid in Codex (PR #2800 / #2816)
   ${pad('ruflo-swarm-codex-hooks')}project Claude-only Swarm module metadata into a valid Codex manifest (#3688)
+  ${pad('ruflo-codex-mod-exports')}add reviewed native Codex guard/status exports; PII-only informational policy (#3688)
   ${pad('ruflo-codex-skills')}expose the missing namespaced Ruflo status skill in Codex (#2821)
   ${pad('ruflo-instruction-contract')}make generated roots + packaged skills MCP-first and schema-valid (#3153)
   ${pad('ruflo-context-guidance')}distinguish research evidence from validated episode outcomes (#4691)

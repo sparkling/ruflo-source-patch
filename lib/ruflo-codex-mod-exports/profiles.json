@@ -1,0 +1,316 @@
+{
+  "ruflo-agent": {
+    "version": "0.4.3",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "84153d87ad40b2d03d912ec021c89f9e17e6e31dc8d0a35a83891e5074c7e9de",
+      "hooks/command.ts": "c5aff7b91a0dcd6eab00f30e6e18db15e41acc6ee236a122ff0889d5c2058156",
+      "hooks/guard.ts": "98291548fcb8e1a52e1d478a31630734e1fd10d18d40ac5be3e24fb0610ff5ee",
+      "hooks/hooks.json": "2f58127a35966436135a245e8136522d2a85d7168ba2d30988bf69ebc40867b9",
+      "hooks/managed.ts": "96b3fbda7fc0f3130c1a2eb971fec2b9e8891cf4ef5881aa8611370108ff229a",
+      "hooks/options.ts": "7c8681e93ccfee83db44fc2e2bee00643800b503f48771576305a0d188acb670",
+      "hooks/register.ts": "5f63df25d8e5fa80f47ec301a1e988fbab260b956f45ebacadbf6f5d2a23d4a6",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
+      "hooks/status.ts": "7f10befc7b707d32b9212b46cc6433e608d4463f7d41fb8ec0700a1503c09f29"
+    }
+  },
+  "ruflo-agentdb": {
+    "version": "0.4.13",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "a796a27a86d661bf4751e0fc75ff2c171c96a536a58ba347c6c955126276631d",
+      "hooks/command.ts": "a77de2a6509565c76023c23e5d103519fb712091a36381fc1bcb409f88c30a9d",
+      "hooks/expand.ts": "b3c7fa3f2ee17c919a74e39c783998a526d69c71acddce44132cbe467fea9dc6",
+      "hooks/fold.ts": "1392a11d5d50653f21876f8e0bf7e258b7b770ecd7c2c3c9dbaa8a7a070f3268",
+      "hooks/guard.ts": "329b8146ccfa5165c895fb3ab6bd32f79755acef3bbf9c87e203af0d6eceff21",
+      "hooks/hooks.json": "30216d08be227db2ce9dd1774f8ec51fc65b3a7677c6e84beaaa1d40305491f7",
+      "hooks/import.ts": "bea0ce1f47f7a8547403db27a21bc1e753a8838ec50217bf0a775479d1de0cb7",
+      "hooks/options.ts": "1232e41723503a1cedb2d882904cff2d3b6413f69e09ccd03d84fda98a0032f7",
+      "hooks/recall.ts": "e7bf1591077e75a2f1f7daacfd07ad51a122706e2eafe87631ff1bda1b5351a7",
+      "hooks/register.ts": "dde93b40710a7995bdaa310fd7e6ecafdcf1c3c2222cd5a0a93435985c48707d",
+      "hooks/screen.ts": "ffeb47bea884345821ef55b73fe443e6ca186d9642cb791ccb95c3ca03a36360",
+      "hooks/status.ts": "f68a489b133f329f5dffa2873cb4abfd117344e5a7b131b39fa4beafa1426c6e",
+      "hooks/tools.ts": "2074931554392f16544d58bc81af2753ca25c5380f4c79c8c5fd7fc16113b025"
+    }
+  },
+  "ruflo-aidefence": {
+    "version": "0.3.4",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "5b2b2c54ee3e369102e17ebbe601420c77a4ba70ee2d6f83c3d07771a139357f",
+      "hooks/command.ts": "ce0ef80c1602988e837298d5ef59c3b39f045b0d1c685963901a31e3e70dc0f8",
+      "hooks/guard.ts": "54c13322efde2a92b8a490664456daa2cd17e0dbe04246efdb145654af12a000",
+      "hooks/hooks.json": "e83f15b4a56bb2df5ba97b24e2226621ec4111cce7c98cdb0b4ef0ea36f71662",
+      "hooks/options.ts": "b017ab083cb21cb23f8f7de2c2dd8c77690aba68ac1f2b2ffe1d86d1de145c48",
+      "hooks/register.ts": "36dca810a6c0f7d8145a1e1c3dc8ad172958498d506ebc7fa2325ab32627f5e6",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
+      "hooks/status.ts": "67caca318173cb4421e4e9477b17e53ef9b321e91e7856fd125ed36c38d9f385"
+    }
+  },
+  "ruflo-autopilot": {
+    "version": "0.3.3",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "8b7b02dd162772c5f3bde89c9dff5b9dac6c23dd0b4e3a2384f6ad1af7951cda",
+      "hooks/command.ts": "37c2140fd60076afd499b863699fd05627f3df479007853514e40f5fa0b92a36",
+      "hooks/guard.ts": "1191015c9250a143ca21912076b148af5c47eb2134036d0c118a047a427587da",
+      "hooks/hooks.json": "58426e54e50d57fe141535984209b901dd0d56e94dd7efb5a12a628e6b5cc1c8",
+      "hooks/options.ts": "0e9d7e875045e2f506a59b1d200aee00a2bad286b2cf1efd9a0963f5451906f4",
+      "hooks/register.ts": "507035120102895c03bdc54de533948436763baab4b44c0ce0f28f8e3bf84d80",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
+      "hooks/status.ts": "4be952f6f11f779c1e434eb2802df456b63b8835030a61780de65154fad4f79c"
+    }
+  },
+  "ruflo-browser": {
+    "version": "0.3.8",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "cb54daeaa94d29b737f558e525e0a46f1414693948a754b0b324c1c1d1f5d0d6",
+      "hooks/command.ts": "63a9f6690432112248ec2f869bd1be691090f299da9a1f3c16c156e23188007b",
+      "hooks/guard.ts": "08700b5fa2ea8c4169ea8ce815884a308985023f2a9bf8f37642023664150e34",
+      "hooks/hooks.json": "51ec7f0c88e1dc440ad0f652a9661cdeb2ea40be60bb65b766914451e42bafc5",
+      "hooks/options.ts": "dc6fdaf55484b972b75e21896f3de59a92b3b7e1ab5bead3b8c494dee9c22322",
+      "hooks/register.ts": "9a64a48bc924dd38e520caf5a1bd9b20ab9e0a11652c39d505f75d49c08e2dcb",
+      "hooks/screen.ts": "067684d96011bdb093ed590787fe6bc5ce846d1a284d11e9d8abd7fa77dd396a",
+      "hooks/status.ts": "60e20591605c1fd39109ada8b54c4a15fe97a4fbd2857b0df4753a91aecdbd8b"
+    }
+  },
+  "ruflo-daa": {
+    "version": "0.3.4",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "3caaab54dd2587e0bf62865dc0a726edb1d554f071d24d9ff1181dd460b2f081",
+      "hooks/command.ts": "a339290327d17f0069cf69d670a12f72aad90bcfde65e2f7ac5a2c365605e9e7",
+      "hooks/guard.ts": "10c75758eabd62e95c31157bb48dc04677c27e7d3e4b67905c9529b1964deb21",
+      "hooks/hooks.json": "55fb79a58584846938192aa9149338159a3439456fea325dc93e052672c86486",
+      "hooks/options.ts": "b73fed6b6d11da6114a04e1363d5120e939a7f0f21c59393fadaf287b6585a9b",
+      "hooks/register.ts": "e1c254366908ed077210b3db828df82c9ac0d1d35065447106c831e685b50dc5",
+      "hooks/screen.ts": "e23b82ce10141bdb6140cf90d95646868089b88d1290dfc210d3398ae181bd2c",
+      "hooks/status.ts": "8a6cea12dd92e8e7cb95111c2ae2b4b58d9f8c63aa3c0e654c60986dd8bed267"
+    }
+  },
+  "ruflo-docs": {
+    "version": "0.3.4",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "29a9f1158821534e5f6c9a69ee3da88501077d4a2e62400fafce77fa14366ae4",
+      "hooks/command.ts": "bbe9c443fe4c0e05786fea3be65962331d4a62a90b7a8a30033f566475b62d6f",
+      "hooks/guard.ts": "67f875b0c8111a567109b58d6896f72999ed0031a9e12e8a6490fdfc1f486d25",
+      "hooks/hooks.json": "15b5da65b0e266bbd8b6e1d2c7f494c18542b2c30e06f486f8903685d47d7fcd",
+      "hooks/options.ts": "b73fed6b6d11da6114a04e1363d5120e939a7f0f21c59393fadaf287b6585a9b",
+      "hooks/register.ts": "c68d06d36f358bc2ab44a4da5b4a9cd90d5146f647a7d46841b1a61316ad3c94",
+      "hooks/screen.ts": "e23b82ce10141bdb6140cf90d95646868089b88d1290dfc210d3398ae181bd2c",
+      "hooks/status.ts": "abedeb9e1a3dea009030bf6ec3993fad675edf8a48a157d371d344e92080729d"
+    }
+  },
+  "ruflo-federation": {
+    "version": "0.4.0",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "ef314eb5126d84561b003b258215ca920939b078b44e2c938b64df9232071fda",
+      "hooks/command.ts": "1ba6a65dae2f39c974c3bb8dd05714e9ba064af789d29f0463c98ba8204858f3",
+      "hooks/guard.ts": "d0921ef52893ad1657d5fef3b81b16136d316c2c85c9f55ec4da650c1dc6e584",
+      "hooks/hooks.json": "6fffa0b4c09566dfdb8696ced281e0cc812e6560936de4b25a19d2ed333e137f",
+      "hooks/options.ts": "ae8ee8a179c4774827dffe8bcf618cded89c658fc78c31e62f40591a0bb1c73a",
+      "hooks/register.ts": "b5bb2698ca9a016b7dad8a46d66dfe62b839d365f33cdf612a18730ef8dc753c",
+      "hooks/screen.ts": "e23b82ce10141bdb6140cf90d95646868089b88d1290dfc210d3398ae181bd2c",
+      "hooks/status.ts": "941fcf784d0850db3a4c8f98de1a696d54a7103bcc9e4a710b1fbc90acdf5c24"
+    }
+  },
+  "ruflo-goals": {
+    "version": "0.4.6",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "3c50f3dbbc276d04367a3ca4b2e3ac13ba51346edc49583205ce9ba0e41044b6",
+      "hooks/command.ts": "e78568eddceaf781e882b168deddaf02a59d1a81b1670b43976bce6191b09a57",
+      "hooks/guard.ts": "97d06c661d5ebe895dd0d4ba26cb013e09658a5c0610241f9f75a6ca2d80b068",
+      "hooks/hooks.json": "a5a415890b7e6f6d4ba6e8284bded76b44e2c1a2591f156db4e5d263b3187a22",
+      "hooks/options.ts": "7dddeb899842fa91832b9d928afc479791cce6255a21aa731c868f9368fb9ba0",
+      "hooks/register.ts": "b538688396d104181d7ead0cfce2d73c3d1ce44dcb003308df3da026e147be45",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
+      "hooks/status.ts": "804e5127126c73f6646c778cf369b72839980e25e9972d6dea78099d20048671",
+      "hooks/tools.ts": "1f291d238adacd87dd15af01659ff1a600cc9431c9f1a0007d3bf65f9b3a9039"
+    }
+  },
+  "ruflo-graph-intelligence": {
+    "version": "0.3.2",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "5c9a78e1b27731ca69a3e9e09e18a1012517570f67c5b7ca1e8402eb4a0013ee",
+      "hooks/command.ts": "9f556bf548cc44479511e05df1305b482a5d4bfffdc289059a12a0824cb7fb4b",
+      "hooks/guard.ts": "dcd8b9934a497bc8c7b7131b002f20f5609802ce63c52da017995d2690b27988",
+      "hooks/hooks.json": "cf6da6a10a7de321b7ca95a6b56983d93970eceb7d58e9afddb3ceda86b2e5b7",
+      "hooks/options.ts": "cec52f17c869465fc7cda4d822e849cc18242b93fa2446f04c4187dd4f4bd8d7",
+      "hooks/register.ts": "8077bf50f475088bd32a3f54378793ceb8c97e9d8ba8125075175343caa9c38c",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
+      "hooks/status.ts": "e21819b440439e9258f67e5d2752c4e0828cf8e16d8f22f6c681c2d13fa140e9",
+      "hooks/tools.ts": "1f291d238adacd87dd15af01659ff1a600cc9431c9f1a0007d3bf65f9b3a9039"
+    }
+  },
+  "ruflo-intelligence": {
+    "version": "0.6.0",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "e12019e29645fe784fcca5bd1a78491ec895a339e3e9f031bacbb0cc9b0ed922",
+      "hooks/command.ts": "2290e890eaac2f7a12808aaa7b4955bb65afde612d75a42c0cd00ef4aa8bf39b",
+      "hooks/guard.ts": "8c167aa2a8f16b2d1c499d2377454d8b93350fc503f85a5538ada61928df553c",
+      "hooks/hooks.json": "e6ab9391f48e11150a86cc5dd0158cc1951df4a1a4991439a0a558a25ba2c8da",
+      "hooks/options.ts": "4aa6e95f01d3e95cd4eac98e3c10b667be11dcddb342d7005465a11e330bf7a8",
+      "hooks/register.ts": "e520f0b2f0d125fa4b652ad784a400ce11c0b2fede51ab65d628340fbb57dfa1",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
+      "hooks/status.ts": "48735f8f1790759b6559663304e693f362b16b397cd9108ba6a98c2b8d21667d",
+      "hooks/tools.ts": "1f291d238adacd87dd15af01659ff1a600cc9431c9f1a0007d3bf65f9b3a9039"
+    }
+  },
+  "ruflo-jujutsu": {
+    "version": "0.3.6",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "a666d7b739f264f5a25b0aaefbd73c99957ffa18dbb0dcf2efb4d88f23225151",
+      "hooks/guard.ts": "64821fbec45490411a3bfc4497a9b7a6b93b77b51612c17a02039312860641e6",
+      "hooks/hooks.json": "75b6befb60b6f2991a190ee992c90197c110eebe6b73788e9eba5e79f49b4f7a",
+      "hooks/options.ts": "0675e3ee1486d96407be25301cee7b8201a89373c34cd47d2f0595a03189e125",
+      "hooks/register.ts": "67177532b7c8578406dc48299889e34d27ab3f19b6bd7db9cf20b427dda8de67",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23"
+    }
+  },
+  "ruflo-knowledge-graph": {
+    "version": "0.3.6",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "3dbce67ce1f19b449ac5b57a57f29b9cbffc80139a05df290ad8937e24f6229a",
+      "hooks/guard.ts": "be017a2a8a4219cfeafe72a4d8b923d4bc3f96545b29401973586a9769f606ae",
+      "hooks/hooks.json": "ce924c14052bf50f3e2474d2a431987b05164cc0e91b63c8af7ebeac3a6fba27",
+      "hooks/options.ts": "c7b3b1dd8d7f92b279f230fe182557109c82508f1a1475b5e28d6479df1b80c5",
+      "hooks/register.ts": "cf96601f0b6efe89ad59f3388d0249978e91cc8feda9abe29b2ca38712799f1e",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23"
+    }
+  },
+  "ruflo-loop-workers": {
+    "version": "0.3.6",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "98941eff568f1f8c5905f9a1320b1a241164b13b95944a9a1cc3d832e85b2fd9",
+      "hooks/guard.ts": "3e7eba9a951bab1af50062566e179d411fa24423cca0f45281b26a0144768f71",
+      "hooks/hooks.json": "df3ac2012f358ef9447301bbc1acb2437b77184bd50f07bce58bdae1e7cc2dc8",
+      "hooks/options.ts": "01d85370cb6d157eaa39c39c6091b062992eaf1b4e69a35cd68fa2855ff8b0b2",
+      "hooks/register.ts": "94213f81af6e64fe630b2c41de9d289c740d10b4c3ef6d41ceaba8872e3f0e63",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23"
+    }
+  },
+  "ruflo-metaharness": {
+    "version": "0.5.4",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "15aee4efb60943dc831d129366bc08d57f6543f389a919e3cab0bf9001484670",
+      "hooks/guard.ts": "152ff749106c839c552e7307c6c8bf7fe76e0301e3651868789aea8dfc6eabbf",
+      "hooks/hooks.json": "329bf855c1187182dda7195c1c6ee0580d28055fcf9b241ef830f958ea19319d",
+      "hooks/options.ts": "749286de9ea45fdf3223572515a33bc9af649f081e42de28e8ec660d2667685e",
+      "hooks/register.ts": "85c6dcadbf803b42ec2bd863d5bf550dea42a4800f6ef015387294300f1b3f0d",
+      "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
+      "scripts/_secret-env.cjs": "17e1fe5edeae338c7053bbac129143a29757c59fa23cdd6f5a0673ad6c580831"
+    },
+    "classicSessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT,'scripts','_secret-env.cjs')).bridge({openrouterApiKey:'OPENROUTER_API_KEY'})\""
+          }
+        ]
+      }
+    ]
+  },
+  "ruflo-observability": {
+    "version": "0.3.6",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "db10ccdc52f81a460cc352080007ead106ab78a002d59eaa839317dac70ad8b1",
+      "hooks/command.ts": "5e2ea7485f3ddbed81a570c78bd7ca97aa5a3d43c3fa1f453b8bd761b80ce4c7",
+      "hooks/guard.ts": "59e61740b622659b73a1aaba022e7b76b13ad5552c4cfb90d8f0114cd8bcad18",
+      "hooks/hooks.json": "23edc96b85dc2dfa27a3643bb265e417c0cb275c009c8e3eda2855071aaa4ba6",
+      "hooks/options.ts": "4a8dafa81158fdade2e8354a8c8117ee5eea89d1f61d946ca7224fc8564ace1c",
+      "hooks/register.ts": "501cdcb3b5aef2dc72eaa721a5c5a22158ec9c4016f0882a0efec4d357075f17",
+      "hooks/screen.ts": "3b6d4e4c96406bebac6fa56aeb4612efc2081d75063ce7ab50b43ff2074f0fe9",
+      "hooks/status.ts": "8ccae5ed1eee0b6d053a7a3f666d49ad6543076cd68f685e69816cb0efb9e535"
+    }
+  },
+  "ruflo-rag-memory": {
+    "version": "0.3.8",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "3b483d4feab8e756c974b0b49b8f67bd5bdf924504d26c13a665dad5ccd36af1",
+      "hooks/command.ts": "d5d18acd5b96144d02fdf43f09dca6ed42caa2f56ade301f1b54ff7970355d51",
+      "hooks/guard.ts": "d901d6b41afbe3105e680fbb7b1d2c46aa66f1a21657dc6fedf0cd755343d105",
+      "hooks/hooks.json": "c2160251e9be05c7172a0a08bbb449d409a7e75c05d7bcb811198b091048d566",
+      "hooks/options.ts": "b73fed6b6d11da6114a04e1363d5120e939a7f0f21c59393fadaf287b6585a9b",
+      "hooks/register.ts": "49431ac86fb988b439e514d371a749aa66041120849fb0866df868f91a5ad09c",
+      "hooks/screen.ts": "26aeae77b6d84be80bbdc2b1bcd894d82aefef04dace26154ab2c77436e645b2",
+      "hooks/status.ts": "57eec3ac7ccfe31c507cc93026b73b0b5a6cd7ed51209e0c05b381d02568e309",
+      "hooks/tools.ts": "962a70a4afbfba0a0465775b708c6d2a45152b5293f80ecdc72184aee88229c0"
+    }
+  },
+  "ruflo-ruvector": {
+    "version": "0.4.1",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "c81652e5d59d9ba82f7762fda9a6f9255c83783d312d9a4485ca9c79c8384fbd",
+      "hooks/command.ts": "942ab2d6f59d0e89e1ba3a877c8037ebf0e2f930b7d16f0eb05bd38e7d75bc77",
+      "hooks/guard.ts": "f3f9a4c698b9e4f1671d7b2a28ccc307eac7497878b982254838ff3e14f45546",
+      "hooks/hooks.json": "d26da4319e7c59d5642c725c067e1e00e590e4fb3d1e2e46b8c376b15d67f320",
+      "hooks/options.ts": "b73fed6b6d11da6114a04e1363d5120e939a7f0f21c59393fadaf287b6585a9b",
+      "hooks/register.ts": "be4e70bf88e5f6ff2a95bb149ba7413a9a4433b47a9040d6f613f8c6a4f41bb8",
+      "hooks/screen.ts": "7cb5cf0d48de06910e184e1490c0797baf97e88ef71185229972f80d65bea553",
+      "hooks/status.ts": "49e68b01b974318f5f3c2ea3b62fbfff23b5712424fd1237f4dabda2b9c8b75a",
+      "hooks/tools.ts": "6c407073f4cb52c75242e5a30bf8976050c47f34cf4c5e6a34224dbc7ab943cf"
+    }
+  },
+  "ruflo-ruvllm": {
+    "version": "0.4.0",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "7902a66a46b1f6f98ef6b97e70c54b55cd5a48faef9e9157ae7ea816469c0420",
+      "hooks/command.ts": "3685d41ba39af7535b80c506d7ce4c48950bf60be3aea0f501859f3465576486",
+      "hooks/guard.ts": "c7b6fbb4f046fb466bbd6ac02554cea78c6b4570e5c6aaed739ed452376a5402",
+      "hooks/hooks.json": "6bb13007f4da0c781da7ae33424b3e5058328a221b282b25ddb43bb72a2c329d",
+      "hooks/options.ts": "b73fed6b6d11da6114a04e1363d5120e939a7f0f21c59393fadaf287b6585a9b",
+      "hooks/register.ts": "932398b79dfb7380165474f9eb517caf5a0fe1b303546c920b4588d5d815f7b4",
+      "hooks/screen.ts": "f1c19d54847519c394a2569650653147bb7f035e42bd016022183eacb362bf97",
+      "hooks/status.ts": "352ee82a4bec8c1eef90bea83abcc69a6aea69ad811853627eea17266ff9b917",
+      "hooks/tools.ts": "e3f835bb3350b39fe931994fcd012a4fa3a76bdd8db5f93af7fb649dedf140a8"
+    }
+  },
+  "ruflo-rvf": {
+    "version": "0.3.7",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "f6103872a26d0b57c383cb78d18b750714b4d4970e3646e8256b22cf71d612d4",
+      "hooks/command.ts": "23fe792c522b95b79764668c8b7925b1fb08629319c07434be86dc429ec8bc5f",
+      "hooks/guard.ts": "cf2917c9da0bc8fdbc10b02a80d99f1116486285e7cddb07f5897f319252dd4c",
+      "hooks/hooks.json": "61f9e1f3dbc3f88e7c592e2f08622deed1776d59696b624c75c0efa90a040669",
+      "hooks/options.ts": "b73fed6b6d11da6114a04e1363d5120e939a7f0f21c59393fadaf287b6585a9b",
+      "hooks/register.ts": "38db8bd8503e395e7c5fe6eab7caeda03e98d9b7757a91a77458ac5bd6b261bd",
+      "hooks/screen.ts": "e58bc074c29b34bd65430bba6368663043c44f5523c20d0b000f754247d598e7",
+      "hooks/status.ts": "298d97e764adf1b9a35acbcf482714feae60b4113f37ce88fdbb6e238b23d862",
+      "hooks/tools.ts": "bb2848a6a7a130eeee0649497a215ef9164291ebbc0f7e666b4656904cf73aa0"
+    }
+  },
+  "ruflo-security-audit": {
+    "version": "0.3.5",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "3b15bf034586ed437099102cfe8b792db9d8782ee32243a128eb16e5b33336b0",
+      "hooks/command.ts": "734b8f9f051cc7c802560e4d653b9e9cdca6a7fe5bcdcdefbd08c0d0b06cab98",
+      "hooks/guard.ts": "f7b41e38fae80dfa996cbb4ca74abc372f8f10afc7fb7f893b196f4e90d91ca9",
+      "hooks/hooks.json": "269f0503ff7e86a4941a354f93f0004c2601ba8826192a5092dd2bf53a9a75ad",
+      "hooks/options.ts": "75111ca0b1dab157a45951b41411bd8fff98147e0880fa667c5b1ac8660355fb",
+      "hooks/register.ts": "0fbcd7fbb831e95537f9ba1404717590719757aab9006dc031cf7a2bca94d81d",
+      "hooks/screen.ts": "4dddb19ce81d14aa120be1608166f649247f2d5d4bb2511a00e4735240ac9fd5",
+      "hooks/status.ts": "04de775dd4220b3d79e9fa1c9f4462bc549a5ad4b16c1c6a964dd37a23cbfcdf"
+    }
+  },
+  "ruflo-testgen": {
+    "version": "0.3.4",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "814b9c7ea94e0df8c4819178d964531557a3366105b69e4c934e4b6f600138ba",
+      "hooks/command.ts": "52466a0a94374f8d926a45c89294888b7acaf4ed6d8f1bff95c6d597f169a8d5",
+      "hooks/guard.ts": "6a7d6477c0d40bc80ed4627cadb8fa4ced897f2a08a6fb50d3dcc72f847aa40c",
+      "hooks/hooks.json": "b1211ad6749d1d6f1805c80069a7ed376b4898658db2dce5000b32046ff6e184",
+      "hooks/options.ts": "75111ca0b1dab157a45951b41411bd8fff98147e0880fa667c5b1ac8660355fb",
+      "hooks/register.ts": "7df5d103c020956bdc28f92bd717ac2b4036f4b224ce7a33cb97de87ad98558e",
+      "hooks/status.ts": "830063668af3d3972312f6419bbeec029e4bb15fb5d07066f6a74351bcea917c"
+    }
+  },
+  "ruflo-workflows": {
+    "version": "0.7.2",
+    "sourceHashes": {
+      ".claude-plugin/plugin.json": "8e77da20020f829feb224f6ba291052a4f917fd6683bb42b0ace88126ab75186",
+      "hooks/command.ts": "2dae1eab0829bce69700e98a962ed657b329c18cecd1dd8f41aac94cfec1c1a5",
+      "hooks/guard.ts": "4e37b13ed4835a4084f6df8677fff51630082db9bae3dff9b74a3765d5360762",
+      "hooks/hooks.json": "3f1415f55adbbc8059485e532394f7c5d5705c8d2869574b9e078c4d8a639e5b",
+      "hooks/options.ts": "75111ca0b1dab157a45951b41411bd8fff98147e0880fa667c5b1ac8660355fb",
+      "hooks/register.ts": "2f0fc0a285c35431c3649c1248af4155b01750971f5674573da9025ee000f564",
+      "hooks/screen.ts": "2828c3c54c00ceb2a3b40651879b6374514f35864ec60b3a4530bc7c99d1260f",
+      "hooks/status.ts": "24fdef33d4bfdb174f930d968a83e4676ce94c06a28f99158a37182791e04d68"
+    }
+  }
+}
