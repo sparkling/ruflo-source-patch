@@ -12,11 +12,13 @@ import { antigravityHookContext, normalizeAntigravityEvent } from '../lib/brain-
 import * as diagnostics from '../lib/brain-capture-diagnostics/patcher.mjs';
 import * as launchOwner from '../lib/brain-capture-launch/patcher.mjs';
 import * as captureOwner from '../lib/brain-capture-idempotency/patcher.mjs';
+import * as turnStatus from '../lib/brain-turn-status/patcher.mjs';
 import * as gemini from '../lib/brain-gemini-transcript/patcher.mjs';
 import * as timeouts from '../lib/brain-hook-timeouts/patcher.mjs';
 import { applyComposed, composeSource } from '../lib/plugin-compose.mjs';
 
-const originals = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url))).sources;
+const newest = process.argv.includes('--native-552');
+const originals = JSON.parse(fs.readFileSync(new URL(`./fixtures/brain-native-${newest ? '5.5.2' : '5.4.1'}.json`, import.meta.url))).sources;
 const hash = value => crypto.createHash('sha256').update(String(value)).digest('hex');
 const extract = (source, name) => {
   const match = new RegExp(`(?:export )?(?:async )?function ${name}\\([\\s\\S]*?\\n}(?=\\n|$)`).exec(source);
@@ -63,6 +65,7 @@ for (const name of ['turn-outcome-capture.mjs', 'session-snapshot-hook.mjs', 'le
 
 // Reproduce the real pre-upgrade bundle gate, including the retained 5.0 snapshot.
 // Only discovery is scoped to disposable files; diagnostics prepare/preflight run normally.
+if (!newest) {
 const bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-agy-historical-bundle-'));
 const owners = [diagnostics.descriptor, agy.descriptor, gemini.descriptor, timeouts.descriptor];
 const savedOwners = owners.map(owner => ({ ...owner }));
@@ -122,6 +125,54 @@ try {
 } finally {
   owners.forEach((owner, index) => Object.assign(owner, savedOwners[index]));
   fs.rmSync(bundleDir, { recursive: true, force: true });
+}
+}
+
+if (newest) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-agy-native-552-bundle-'));
+  const owners = [diagnostics.descriptor, launchOwner.descriptor, captureOwner.descriptor,
+    turnStatus.descriptor, gemini.descriptor, timeouts.descriptor, agy.descriptor];
+  const saved = owners.map(owner => ({ ...owner }));
+  try {
+    const sources = new Map(diagnostics.SPECS.map(spec => [spec.relative, originals[spec.relative].source]));
+    for (const [name, fixture] of [['hook-input', 'input'], ['hook-shim', 'shim'], ['native-turn-transcript', 'transcript']])
+      sources.set(`scripts/${name}.mjs`, originals[`scripts/${name}.mjs`].source);
+    const file = relative => path.join(root, relative), paths = [...sources.keys()].map(file);
+    for (const [relative, source] of sources) {
+      fs.mkdirSync(path.dirname(file(relative)), { recursive: true });
+      fs.writeFileSync(file(relative), source); fs.writeFileSync(file(relative) + '.rsp-backup', source);
+    }
+    fs.writeFileSync(file('scripts/agentdb-recall-process.mjs'), 'export function resolveBatchTarget() {}');
+    const relatives = [diagnostics.SPECS.map(s => s.relative), ['scripts/learn-capture.mjs', 'scripts/learning-store.mjs'],
+      ['scripts/turn-outcome-capture.mjs'], ['scripts/turn-outcome-capture.mjs'],
+      gemini.SPECS.map(s => s.relative).filter(r => sources.has(r)), ['scripts/session-snapshot-hook.mjs'], agy.SPECS.map(s => s.relative)];
+    owners.forEach((owner, i) => {
+      const files = relatives[i].map(file);
+      Object.assign(owner, { discover: () => files,
+        preflight: () => i === 0 ? diagnostics.preflight(files) : i === 2 ? captureOwner.preflight(files)
+          : i === 3 ? turnStatus.preflight(files) : i === 5 ? timeouts.preflight(files)
+          : i === 6 ? agy.preflight(files) : { ok: true, errors: [] } });
+      if (i === 0) owner.prepare = () => saved[i].prepare(files);
+    });
+    const selected = owners.map(o => o.name), expected = new Map();
+    for (const [relative, source] of sources) {
+      const member = file(relative), here = owners.filter(o => o.discover().includes(member)).map(o => o.name);
+      expected.set(member, composeSource(source, here));
+    }
+    const apply = () => applyComposed(selected, { files: paths, cliTargets: [] });
+    const result = apply(); assert.equal(result.errors + result.incomplete, 0, JSON.stringify(result));
+    for (const [relative, source] of sources) {
+      assert.equal(fs.readFileSync(file(relative), 'utf8'), expected.get(file(relative)));
+      assert.equal(fs.readFileSync(file(relative) + '.rsp-backup', 'utf8'), source);
+    }
+    assert.equal(apply().patched, 0);
+    for (const [name, body] of [['turn-outcome-capture', 'turn-distill'], ['session-snapshot-hook', 'learningDistill']])
+      assert(fs.readFileSync(file(`scripts/${name}.mjs`), 'utf8').includes(body), 'required AGY lifecycle member must be composed');
+    const member = file('scripts/turn-outcome-capture.mjs'), current = fs.readFileSync(member, 'utf8');
+    fs.writeFileSync(member, current.replace('committedValue = verdict.committedValue;', 'committedValue = "foreign";'));
+    const refused = apply(); assert(refused.incomplete > 0); assert.equal(refused.patched, 0);
+    assert(fs.readFileSync(member, 'utf8').includes('committedValue = "foreign";'));
+  } finally { owners.forEach((owner, i) => Object.assign(owner, saved[i])); fs.rmSync(root, { recursive: true, force: true }); }
 }
 
 const project = '/inert/project', db = '/inert/project/store', brainHome = '/inert/brain';
@@ -278,3 +329,7 @@ assert.equal(l.detachLearning('--distill', { event: 'Stop', cwd: project, env: {
 assert.equal(learning.spawned.at(-1).args[2], 'Stop'); assert.equal(learning.spawned.at(-1).options.cwd, project);
 learning.error = { status: 1 }; l.runDetached('--distill'); assert.equal(learning.failures.at(-1).event, 'Stop');
 console.log('brain-antigravity-distillation: two native owners, fresh verified Stop only, exact scope/consent, queued-not-completed, actual-event failures and .217 inverse passed');
+if (!newest) {
+  const result = spawnSync(process.execPath, [new URL(import.meta.url).pathname, '--native-552'], { encoding: 'utf8', timeout: 60000 });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+}

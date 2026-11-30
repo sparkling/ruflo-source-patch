@@ -111,6 +111,43 @@ const readBoundedReceipts=file=>{
   assert.equal(modernInvoke([row('other',now)],{unreadable:true}).state,'warn');
   assert.equal(modernInvoke([row('other',now)],{oversized:true}).state,'warn');
   assert.equal(modernInvoke([row('other',now)],{'hook-failures.jsonl':['null']}).state,'warn');
+  // Native 5.5.2 supersedes the former whole-function replacement. Retained
+  // downstream expectedKey-only rows need only this validated fallback.
+  const native552Fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.5.2.json', import.meta.url)));
+  const native552Source = native552Fixture.sources['scripts/turn-outcome-capture.mjs'].source;
+  assert.equal(digest(native552Source), native552Fixture.sources['scripts/turn-outcome-capture.mjs'].sha256);
+  const latest = patch.patchSource(native552Source);
+  assert.deepEqual(latest.missing, []); assert(patch.isPatched(latest.next));
+  assert.equal(patch.reverse(latest.next), native552Source);
+  assert.equal(patch.patchSource(latest.next).next, latest.next);
+  for (const foreign of [native552Source.replace('const verifiedAtByKey = new Map()', 'const verifiedAtByKey = foreign()'),
+    latest.next.replace('/^[0-9a-f]{16}$/', '/.*/')]) {
+    assert(patch.patchSource(foreign).missing.length); assert.equal(patch.patchSource(foreign).next, foreign);
+  }
+  const statusBody = source => source.slice(source.indexOf('export function turnRecordingStatus('), source.indexOf('\nasync function runDetachedTurn('));
+  const verified = '\nconst verifiedReceipt = r => r?.status === 0 && r.verified === true;\n';
+  fs.writeFileSync(path.join(sandbox,'latest-runtime.mjs'),fixture.replace(result.next,boundedReader+verified+statusBody(latest.next)));
+  const latestRuntime=await import(pathToFileURL(path.join(sandbox,'latest-runtime.mjs')));
+  const latestInvoke=(rows,extra={})=>modernInvoke(rows,extra,latestRuntime);
+  assert.equal(latestInvoke([row('other',now)],ledger).state,'warn');
+  assert.equal(latestInvoke([row('r6',now)],ledger).state,'ok');
+  const failureInput = value => ({'hook-failures.jsonl':[JSON.stringify(value)]});
+  assert.equal(latestInvoke([row('r6',now)],failureInput({...failure,key:'different-key'})).state,'warn','native key retains priority');
+  assert.equal(latestInvoke([row('r6',now)],failureInput({...failure,key:digest('r6').slice(0,16)})).state,'ok');
+  assert.equal(latestInvoke([row('r6',now-5000)],failureInput({...failure,at:new Date(now-1000).toISOString(),since:new Date(now-10000).toISOString(),count:2})).state,'ok','native repeat since settles');
+  assert.equal(latestInvoke([row('other',now)],failureInput({...failure,at:new Date(now-8*86400000).toISOString()})).state,'ok','native seven-day horizon retained');
+  for (const expectedKey of [null,17,{},'a'.repeat(15),'A'.repeat(16),'a'.repeat(17)])
+    assert.equal(latestInvoke([row('other',now)],failureInput({...failure,expectedKey})).state,'ok','invalid alias never becomes a key');
+  const consumerSource=native552Fixture.sources['scripts/session-start-core.mjs'].source;
+  assert.equal(digest(consumerSource),native552Fixture.sources['scripts/session-start-core.mjs'].sha256);
+  const consumerStart=consumerSource.indexOf("  if (turnStatus.line && (turnStatus.state === 'warn'");
+  const consumer=consumerSource.slice(consumerStart,consumerSource.indexOf('  // Opt-in, matching',consumerStart));
+  const visible=value=>{const lines=[];new Function('turnStatus','emit',consumer)(value,line=>lines.push(line));return lines.length>0;};
+  for (const extra of [{unreadable:true},{oversized:true},{'hook-failures.jsonl':['{broken']}]) {
+    const actual=latestInvoke([row('other',now)],extra);assert.equal(actual.state,'unknown');assert(visible(actual));
+  }
+  assert.equal(latestInvoke([pending]).state,'unknown','live pending is not a failed-write verdict');
+  assert(!visible(latestInvoke([pending])),'pending visibility remains an explicit native consumer limit');
   status=invoke([row('other',now)],ledger);
   assert.match(status.line,/Project historical recording failure/);
   assert.match(status.line,/r6-session-hash/);

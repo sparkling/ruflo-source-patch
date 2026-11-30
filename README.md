@@ -80,30 +80,45 @@ exposes 165 existing source differences and requires the existing managed-memory
 transaction before composition. That footprint is being qualified explicitly; it
 has not been applied or concealed behind the additive plugin install.
 
-**30 November later Brain 5.5.2 generation compatibility remains unresolved:**
-After the native updater selected the newer active generation, the monitor restored
-the AGY contribution but refused capture-diagnostics and turn-status profiles on
-`turn-outcome-capture.mjs`. The retained file equals published 5.5.2; this is
-unqualified downstream composition, not corrupted upstream bytes or a new AGY
-mode failure. Independent source review passes 33 inert cases and supports
-narrowing both targets, not wholesale retirement or old-body reapplication.
-Native error/signal/nonzero readback, one-terminator newline handling, duplicate
-classification, correlation and sanitized stderr should be reused. Native status
-retains raw/hashed key priority, repeat `since` settlement and the seven-day history
-horizon; the older whole-function replacement regresses repeat and expiry cases.
-SessionStart already displays incomplete-evidence unknown states, superseding the
-earlier warn-only premise and broad unknown-to-warn promotion.
+**30 November Brain 5.5.2 compatibility candidate remains uninstalled:**
+The current generation's capture and snapshot members are native upstream bytes
+because selected-bundle preflight refused their old diagnostics/status profiles.
+Restored input/shim/transcript markers do not establish the previously qualified
+AGY Stop checkpoint or distillation. This is downstream composition incompatibility,
+not corrupted upstream bytes or a new AGY mode failure.
 
-A conditional `expectedKey` historical alias requires evidence of actual retained
-need before compatibility is kept. Early detached-learning resolver failure still
-loses an already-known observation's session/key; only native correlation ordering
-is a proposed residual. Pending visibility and checkpoint stage observations need
-consumer qualification; unknown or live-pending is not a failed-write verdict.
-The source disposition reached the originating owner through its verified reverse
-pull. Minimum source preparation is accepted, but no narrowing, retirement or new
-activation is installed. Live consumers retain publication/monitor/source custody.
-Earlier .221 native qualification applies to its recorded generation, not this
-later active generation. See [Brain #518](https://github.com/stuinfla/ruvnet-brain/issues/518),
+The source candidate reuses native terminal-error, duplicate, correlation and
+sanitized-stderr behavior. Readback retirement is route-specific: raw structured
+owner values and the selected piped Ruflo CLI's unframed content retain exact-byte
+checks. Brain's one-terminator normalization alone does not justify removing them.
+The existing ownership/token protocol, no-second-store reconciliation and private
+nonenumerable committed value remain. Exact 5.5.2 profiles preserve native privacy
+reconstruction instead of pasting the older handoff replacement.
+
+The whole status override narrows to a validated historical `expectedKey` alias,
+used only when the native key is absent. Bounded retained local ledger metadata
+establishes recent alias-only rows within the native seven-day horizon. Native key
+priority, repeated-row `since`, expiry and incomplete-evidence states are unchanged.
+No production checkpoint-stage observer consumer was established, so that observer
+is removed on the reviewed native profile; shared scope helpers required by the
+AGY bodies remain. Early detached-learning resolver failure retains already-known
+session/key before lookup, without changing consent, dispatch or cleanup.
+
+Focused fixtures cover exact 5.4.1/5.5.2 reversals, privacy, failures and normal full
+bundle prepare/preflight/apply, including the existing AGY Stop/checkpoint and both
+distillation contributions. Twelve affected suites pass. Read-only full selected
+composition passes on all 37 Mac and 45 HZ members, with six and 27 proposed changes.
+The first HZ proof is retained: its private verifier omitted native-pristine
+admission, and inactive-generation discovery omitted the existing capture-pair
+ownership marker. The corrected discovery preserves that exact older composition;
+it does not remove the pair or infer ownership from a new marker. Nothing in this
+candidate is published or installed. The affected Opus invocation has since
+settled, but prospective root/queen hooks and other consumers still require the
+exact reviewed write boundary. Earlier .221 execution remains qualified only for
+its recorded generation.
+See [Brain #518](https://github.com/stuinfla/ruvnet-brain/issues/518),
+[#519](https://github.com/stuinfla/ruvnet-brain/issues/519),
+[#520](https://github.com/stuinfla/ruvnet-brain/issues/520),
 [#524](https://github.com/stuinfla/ruvnet-brain/issues/524) and
 [#563](https://github.com/stuinfla/ruvnet-brain/issues/563).
 

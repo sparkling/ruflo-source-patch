@@ -22,6 +22,26 @@ try {
   { env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: layout, RSP_RUVNET_BRAIN_HOME: path.join(layout, 'absent-active') }, encoding: 'utf8' });
   assert.equal(probe.status, 0, probe.stderr);
   assert.deepEqual(JSON.parse(probe.stdout), [path.join(shell, 'scripts/hook-shim.mjs')]);
+  const unrelated = path.join(layout, 'unrelated.mjs');
+  fs.writeFileSync(unrelated, '// unrelated source\n');
+  const inspect = () => spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import { isKnownFileComposition } from ${JSON.stringify(new URL('../lib/plugin-compose.mjs', import.meta.url).href)};
+     import { discover, preflight } from ${JSON.stringify(new URL('../lib/brain-gemini-transcript/patcher.mjs', import.meta.url).href)};
+     console.log(JSON.stringify({ files: discover(), selected: preflight(),
+       unrelated: isKnownFileComposition('original', 'changed', ${JSON.stringify(unrelated)}) }));`],
+  { env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: layout, RSP_RUVNET_BRAIN_HOME: path.join(layout, 'absent-active') }, encoding: 'utf8' });
+  fs.rmSync(path.join(shell, 'scripts/hook-shim.mjs'));
+  const missing = inspect();
+  assert.equal(missing.status, 0, missing.stderr);
+  assert.deepEqual(JSON.parse(missing.stdout).files, [path.join(shell, 'scripts/hook-shim.mjs')]);
+  assert.equal(JSON.parse(missing.stdout).selected.ok, false, 'selected owner still refuses missing shim');
+  assert.equal(JSON.parse(missing.stdout).unrelated, false, 'unselected inventory cannot block another owner');
+  fs.symlinkSync(unrelated, path.join(shell, 'scripts/hook-shim.mjs'));
+  const linked = inspect();
+  assert.equal(linked.status, 0, linked.stderr);
+  assert.equal(JSON.parse(linked.stdout).selected.ok, false, 'selected owner refuses symlink shim');
+  fs.writeFileSync(path.join(shell, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'foreign', version: '5.2.1' }));
+  assert.notEqual(inspect().status, 0, 'registered plugin identity must still qualify');
 } finally { fs.rmSync(layout, { recursive: true, force: true }); }
 assert.deepEqual(JSON.parse(geminiContextOutput(Buffer.from('exact restored checkpoint'), 'session-start')),
   { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: 'exact restored checkpoint' } });
