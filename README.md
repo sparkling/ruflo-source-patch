@@ -82,8 +82,9 @@ package export omission. The guest's normal selected-set/monitor rollout also
 exposes 165 existing source differences and requires three existing managed-memory
 helper updates before composition. Read-only qualification binds 521 physical files:
 those 168 changes, two classic-manifest restorations, 138 native exports, 46 logger
-backups and 167 unchanged files. Three already-native targets qualify for state-only
-retirement. The guest's existing all-mode update contract remains unchanged; this
+backups and 167 unchanged files. Three already-native targets qualify for retirement
+without changing their native executables; normal owned pristine-backup bookkeeping
+is recorded separately. The guest's existing all-mode update contract remains unchanged; this
 selected-set footprint does not authorize unreviewed future target adoption. Exact
 source, native export and boundary preflights are retained, including the explicit
 helper-preparation prerequisite. Installation and native consumer qualification

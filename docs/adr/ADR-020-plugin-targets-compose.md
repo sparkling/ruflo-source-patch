@@ -62,7 +62,8 @@ adapter or bypass is introduced. The normal three-helper managed-memory transact
 must precede shared composition. Read-only proof binds 521 physical files: 165
 existing selected-source changes, three helpers, two classic-manifest restorations,
 184 additive export/logger files and 167 unchanged files. Three native targets
-qualify for state-only retirement. Existing all-mode future adoption remains native;
+qualify for retirement without executable changes; normal owned pristine-backup
+bookkeeping is recorded separately. Existing all-mode future adoption remains native;
 this exact selected-set proof does not authorize unknown future writes. Source
 installation and original-owner native approval/execution remain pending.
 **Updated**: 2026-11-30. Release 4.46.221 is published and installed. It removes
