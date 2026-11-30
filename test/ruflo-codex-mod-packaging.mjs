@@ -41,6 +41,35 @@ try {
   }
   const repeat = target.apply(); assert.equal(repeat.patched, 0); assert.equal(repeat.unchanged, 69);
 
+  // Reconstruct exact released .223 bundles, verified by their immutable per-plugin digests.
+  // This is executable upgrade proof, not a marker-based historical approximation.
+  const profiles = JSON.parse(fs.readFileSync(path.join(repo, 'lib/ruflo-codex-mod-exports/profiles.json')));
+  const currentCatch = 'catch{process.stderr.write(`${plugin.name}: ${plugin.authoritative?"authoritative counters unavailable; guarded worker tools remain blocked":"courtesy status unavailable"}\n`)}return}';
+  const releasedCatch = 'catch(error){if(plugin.authoritative)throw error;process.stderr.write(`${plugin.name}: courtesy status unavailable\n`)}return}';
+  const exactArtifacts = new Map();
+  for (const surface of surfaces) {
+    const file = path.join(surface.root, 'hooks/codex-hook.cjs'), current = fs.readFileSync(file, 'utf8');
+    const old = current.replace(currentCatch, releasedCatch);
+    assert.notEqual(old, current); assert.equal(hash(old), profiles[surface.plugin].bundle223Sha256);
+    fs.writeFileSync(file, old);
+    const plan = target.prepare(surface);
+    assert.equal(plan.artifacts.filter(a => a.upgrade).length, 1);
+    for (const item of plan.artifacts.filter(a => !a.upgrade)) exactArtifacts.set(item.file, hash(item.current));
+  }
+  assert.equal(target.status().patched, 46); assert.equal(target.preflight().ok, true);
+  assert.equal(applyComposed(['ruflo-swarm-codex-hooks']).incomplete, 0);
+  const historical = surfaces[0], historicalFile = path.join(historical.root, 'hooks/codex-hook.cjs');
+  const oldExact = fs.readFileSync(historicalFile, 'utf8');
+  fs.appendFileSync(historicalFile, '\n// foreign\n');
+  const foreign = fs.readFileSync(historicalFile, 'utf8');
+  assert.equal(target.apply([historical]).incomplete, 1); assert.equal(target.restore([historical]).incomplete, 1);
+  assert.equal(fs.readFileSync(historicalFile, 'utf8'), foreign); fs.writeFileSync(historicalFile, oldExact);
+  const upgrade = target.apply(); assert.equal(upgrade.patched, 23); assert.equal(upgrade.unchanged, 46);
+  assert.equal(upgrade.errors, 0); assert.equal(upgrade.incomplete, 0); assert.equal(target.status().patched, 69);
+  for (const [file, digest] of exactArtifacts) assert.equal(hash(fs.readFileSync(file)), digest);
+  const stable = target.apply(); assert.equal(stable.patched, 0); assert.equal(stable.unchanged, 69);
+  for (const [file, digest] of before) assert.equal(hash(fs.readFileSync(file)), digest, file);
+
   // Genuine whole-composer proof: legacy projection/logger and new native selector coexist.
   const composed = applyComposed(['ruflo-swarm-codex-hooks', 'hook-failure-log']);
   assert.equal(composed.errors, 0, JSON.stringify(composed)); assert.equal(composed.incomplete, 0, JSON.stringify(composed));

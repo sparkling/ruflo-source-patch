@@ -11,7 +11,8 @@
       "hooks/register.ts": "5f63df25d8e5fa80f47ec301a1e988fbab260b956f45ebacadbf6f5d2a23d4a6",
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
       "hooks/status.ts": "7f10befc7b707d32b9212b46cc6433e608d4463f7d41fb8ec0700a1503c09f29"
-    }
+    },
+    "bundle223Sha256": "d7b8c36c60c49e363ada20a07a9ccda572aa7f78a4f00a0fd3d5e1d6187c424f"
   },
   "ruflo-agentdb": {
     "version": "0.4.13",
@@ -29,7 +30,8 @@
       "hooks/screen.ts": "ffeb47bea884345821ef55b73fe443e6ca186d9642cb791ccb95c3ca03a36360",
       "hooks/status.ts": "f68a489b133f329f5dffa2873cb4abfd117344e5a7b131b39fa4beafa1426c6e",
       "hooks/tools.ts": "2074931554392f16544d58bc81af2753ca25c5380f4c79c8c5fd7fc16113b025"
-    }
+    },
+    "bundle223Sha256": "9fbf96140666f160876658310d78926ca4161c33a0fab6bd5adc602033c7fefb"
   },
   "ruflo-aidefence": {
     "version": "0.3.4",
@@ -42,7 +44,8 @@
       "hooks/register.ts": "36dca810a6c0f7d8145a1e1c3dc8ad172958498d506ebc7fa2325ab32627f5e6",
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
       "hooks/status.ts": "67caca318173cb4421e4e9477b17e53ef9b321e91e7856fd125ed36c38d9f385"
-    }
+    },
+    "bundle223Sha256": "d4ead4f3bb5ccdfd6db8133e6b2f151bf0a337e3c508127d566909e2843dcb40"
   },
   "ruflo-autopilot": {
     "version": "0.3.3",
@@ -55,7 +58,8 @@
       "hooks/register.ts": "507035120102895c03bdc54de533948436763baab4b44c0ce0f28f8e3bf84d80",
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
       "hooks/status.ts": "4be952f6f11f779c1e434eb2802df456b63b8835030a61780de65154fad4f79c"
-    }
+    },
+    "bundle223Sha256": "efb8f41084859afb7e94360b08916d95ce2ae53b909bbfc713ca98b713d8bcda"
   },
   "ruflo-browser": {
     "version": "0.3.8",
@@ -68,7 +72,8 @@
       "hooks/register.ts": "9a64a48bc924dd38e520caf5a1bd9b20ab9e0a11652c39d505f75d49c08e2dcb",
       "hooks/screen.ts": "067684d96011bdb093ed590787fe6bc5ce846d1a284d11e9d8abd7fa77dd396a",
       "hooks/status.ts": "60e20591605c1fd39109ada8b54c4a15fe97a4fbd2857b0df4753a91aecdbd8b"
-    }
+    },
+    "bundle223Sha256": "561cdc50cb101f9068c4fe82dbda3b6ff4cc09b2a60f05d29f266326ccf8a687"
   },
   "ruflo-daa": {
     "version": "0.3.4",
@@ -81,7 +86,8 @@
       "hooks/register.ts": "e1c254366908ed077210b3db828df82c9ac0d1d35065447106c831e685b50dc5",
       "hooks/screen.ts": "e23b82ce10141bdb6140cf90d95646868089b88d1290dfc210d3398ae181bd2c",
       "hooks/status.ts": "8a6cea12dd92e8e7cb95111c2ae2b4b58d9f8c63aa3c0e654c60986dd8bed267"
-    }
+    },
+    "bundle223Sha256": "6cb3b3ca8152e8b6bc3253a4f01b6e7ee94f702e3d2a77f5ee7b26b4374d28a5"
   },
   "ruflo-docs": {
     "version": "0.3.4",
@@ -94,7 +100,8 @@
       "hooks/register.ts": "c68d06d36f358bc2ab44a4da5b4a9cd90d5146f647a7d46841b1a61316ad3c94",
       "hooks/screen.ts": "e23b82ce10141bdb6140cf90d95646868089b88d1290dfc210d3398ae181bd2c",
       "hooks/status.ts": "abedeb9e1a3dea009030bf6ec3993fad675edf8a48a157d371d344e92080729d"
-    }
+    },
+    "bundle223Sha256": "1cdb80de01726009d6634e228f17586b073022ca51ce9713dfa4008998fcee13"
   },
   "ruflo-federation": {
     "version": "0.4.0",
@@ -107,7 +114,8 @@
       "hooks/register.ts": "b5bb2698ca9a016b7dad8a46d66dfe62b839d365f33cdf612a18730ef8dc753c",
       "hooks/screen.ts": "e23b82ce10141bdb6140cf90d95646868089b88d1290dfc210d3398ae181bd2c",
       "hooks/status.ts": "941fcf784d0850db3a4c8f98de1a696d54a7103bcc9e4a710b1fbc90acdf5c24"
-    }
+    },
+    "bundle223Sha256": "c5c04538b2fe7d596d4b17acc12fffa8786ccf93c3e6784729060029a3b0edf1"
   },
   "ruflo-goals": {
     "version": "0.4.6",
@@ -121,7 +129,8 @@
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
       "hooks/status.ts": "804e5127126c73f6646c778cf369b72839980e25e9972d6dea78099d20048671",
       "hooks/tools.ts": "1f291d238adacd87dd15af01659ff1a600cc9431c9f1a0007d3bf65f9b3a9039"
-    }
+    },
+    "bundle223Sha256": "a190ad9a5d9410a1673b4fe218af8991c918fb036d696524bc2de6d8db913189"
   },
   "ruflo-graph-intelligence": {
     "version": "0.3.2",
@@ -135,7 +144,8 @@
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
       "hooks/status.ts": "e21819b440439e9258f67e5d2752c4e0828cf8e16d8f22f6c681c2d13fa140e9",
       "hooks/tools.ts": "1f291d238adacd87dd15af01659ff1a600cc9431c9f1a0007d3bf65f9b3a9039"
-    }
+    },
+    "bundle223Sha256": "0396819450844117ad1c3c5627695c3ca8ed1f4af6cc660ffddde4ff80aaf853"
   },
   "ruflo-intelligence": {
     "version": "0.6.0",
@@ -149,7 +159,8 @@
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23",
       "hooks/status.ts": "48735f8f1790759b6559663304e693f362b16b397cd9108ba6a98c2b8d21667d",
       "hooks/tools.ts": "1f291d238adacd87dd15af01659ff1a600cc9431c9f1a0007d3bf65f9b3a9039"
-    }
+    },
+    "bundle223Sha256": "d99f6108cead5bbf645a5ecb536f3bda67ad2d6b510e9b5f9d0446ce08505e8c"
   },
   "ruflo-jujutsu": {
     "version": "0.3.6",
@@ -160,7 +171,8 @@
       "hooks/options.ts": "0675e3ee1486d96407be25301cee7b8201a89373c34cd47d2f0595a03189e125",
       "hooks/register.ts": "67177532b7c8578406dc48299889e34d27ab3f19b6bd7db9cf20b427dda8de67",
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23"
-    }
+    },
+    "bundle223Sha256": "5755585c1619ff8b979977e66b9917006761083ce9790d8841cc31cc00dda616"
   },
   "ruflo-knowledge-graph": {
     "version": "0.3.6",
@@ -171,7 +183,8 @@
       "hooks/options.ts": "c7b3b1dd8d7f92b279f230fe182557109c82508f1a1475b5e28d6479df1b80c5",
       "hooks/register.ts": "cf96601f0b6efe89ad59f3388d0249978e91cc8feda9abe29b2ca38712799f1e",
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23"
-    }
+    },
+    "bundle223Sha256": "4f2ffc5d94ebb4539cf58bced5dbef69fa537c326dbb359f4a53b1934813e574"
   },
   "ruflo-loop-workers": {
     "version": "0.3.6",
@@ -182,7 +195,8 @@
       "hooks/options.ts": "01d85370cb6d157eaa39c39c6091b062992eaf1b4e69a35cd68fa2855ff8b0b2",
       "hooks/register.ts": "94213f81af6e64fe630b2c41de9d289c740d10b4c3ef6d41ceaba8872e3f0e63",
       "hooks/screen.ts": "a0572d0b417583b5ab0f84981c36ab931fee0e9d698f55c3fc4fe818f97eda23"
-    }
+    },
+    "bundle223Sha256": "6fd6d0c201e89fe66a617c8182e57536e2e29f7aa6490725e55ab2ba9629dfcf"
   },
   "ruflo-metaharness": {
     "version": "0.5.4",
@@ -204,7 +218,8 @@
           }
         ]
       }
-    ]
+    ],
+    "bundle223Sha256": "87776a636138b835fc3640288db469242cb02aaef92cfc67529037667b856a35"
   },
   "ruflo-observability": {
     "version": "0.3.6",
@@ -217,7 +232,8 @@
       "hooks/register.ts": "501cdcb3b5aef2dc72eaa721a5c5a22158ec9c4016f0882a0efec4d357075f17",
       "hooks/screen.ts": "3b6d4e4c96406bebac6fa56aeb4612efc2081d75063ce7ab50b43ff2074f0fe9",
       "hooks/status.ts": "8ccae5ed1eee0b6d053a7a3f666d49ad6543076cd68f685e69816cb0efb9e535"
-    }
+    },
+    "bundle223Sha256": "b8bacab218e05580e3b0af93b700fffde1022fb6099f761685ab053e8507dee4"
   },
   "ruflo-rag-memory": {
     "version": "0.3.8",
@@ -231,7 +247,8 @@
       "hooks/screen.ts": "26aeae77b6d84be80bbdc2b1bcd894d82aefef04dace26154ab2c77436e645b2",
       "hooks/status.ts": "57eec3ac7ccfe31c507cc93026b73b0b5a6cd7ed51209e0c05b381d02568e309",
       "hooks/tools.ts": "962a70a4afbfba0a0465775b708c6d2a45152b5293f80ecdc72184aee88229c0"
-    }
+    },
+    "bundle223Sha256": "5ef3964afdcce8c01a057c2251be5a2c492b8a12a0a9a2b53183649c91991155"
   },
   "ruflo-ruvector": {
     "version": "0.4.1",
@@ -245,7 +262,8 @@
       "hooks/screen.ts": "7cb5cf0d48de06910e184e1490c0797baf97e88ef71185229972f80d65bea553",
       "hooks/status.ts": "49e68b01b974318f5f3c2ea3b62fbfff23b5712424fd1237f4dabda2b9c8b75a",
       "hooks/tools.ts": "6c407073f4cb52c75242e5a30bf8976050c47f34cf4c5e6a34224dbc7ab943cf"
-    }
+    },
+    "bundle223Sha256": "fecedca8b7f20f8f7cda3ada1a34f539183f7b3918f1b5e9d74b8187414beac2"
   },
   "ruflo-ruvllm": {
     "version": "0.4.0",
@@ -259,7 +277,8 @@
       "hooks/screen.ts": "f1c19d54847519c394a2569650653147bb7f035e42bd016022183eacb362bf97",
       "hooks/status.ts": "352ee82a4bec8c1eef90bea83abcc69a6aea69ad811853627eea17266ff9b917",
       "hooks/tools.ts": "e3f835bb3350b39fe931994fcd012a4fa3a76bdd8db5f93af7fb649dedf140a8"
-    }
+    },
+    "bundle223Sha256": "e8c2f6097259274f00e76870df229266dce83636b5d4e645eefcdfae7ae3dea9"
   },
   "ruflo-rvf": {
     "version": "0.3.7",
@@ -273,7 +292,8 @@
       "hooks/screen.ts": "e58bc074c29b34bd65430bba6368663043c44f5523c20d0b000f754247d598e7",
       "hooks/status.ts": "298d97e764adf1b9a35acbcf482714feae60b4113f37ce88fdbb6e238b23d862",
       "hooks/tools.ts": "bb2848a6a7a130eeee0649497a215ef9164291ebbc0f7e666b4656904cf73aa0"
-    }
+    },
+    "bundle223Sha256": "14bcbde8d9036bca021c86fbc982c340907dc80eb4975e62801ebd3e8562b11a"
   },
   "ruflo-security-audit": {
     "version": "0.3.5",
@@ -286,7 +306,8 @@
       "hooks/register.ts": "0fbcd7fbb831e95537f9ba1404717590719757aab9006dc031cf7a2bca94d81d",
       "hooks/screen.ts": "4dddb19ce81d14aa120be1608166f649247f2d5d4bb2511a00e4735240ac9fd5",
       "hooks/status.ts": "04de775dd4220b3d79e9fa1c9f4462bc549a5ad4b16c1c6a964dd37a23cbfcdf"
-    }
+    },
+    "bundle223Sha256": "be70d702ccbec36792d163cb0e9ec24a576df72e0e08ec3de04bc0cf4da6bcc2"
   },
   "ruflo-testgen": {
     "version": "0.3.4",
@@ -298,7 +319,8 @@
       "hooks/options.ts": "75111ca0b1dab157a45951b41411bd8fff98147e0880fa667c5b1ac8660355fb",
       "hooks/register.ts": "7df5d103c020956bdc28f92bd717ac2b4036f4b224ce7a33cb97de87ad98558e",
       "hooks/status.ts": "830063668af3d3972312f6419bbeec029e4bb15fb5d07066f6a74351bcea917c"
-    }
+    },
+    "bundle223Sha256": "8034e6f1113a6dc4df78e85cc30862e4e92df27da8551fcef658e3ec815d2f29"
   },
   "ruflo-workflows": {
     "version": "0.7.2",
@@ -311,6 +333,7 @@
       "hooks/register.ts": "2f0fc0a285c35431c3649c1248af4155b01750971f5674573da9025ee000f564",
       "hooks/screen.ts": "2828c3c54c00ceb2a3b40651879b6374514f35864ec60b3a4530bc7c99d1260f",
       "hooks/status.ts": "24fdef33d4bfdb174f930d968a83e4676ce94c06a28f99158a37182791e04d68"
-    }
+    },
+    "bundle223Sha256": "5063352524c916cf8b663dde16bbcf17ff0c63d59d93fda8db62576f458814f8"
   }
 }

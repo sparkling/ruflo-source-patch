@@ -2,6 +2,16 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. The .224 native Codex export candidate makes unavailable
+authoritative loop-worker counters advisory at SessionStart only. It creates no
+replacement state, imports no courtesy counters and changes no source classification.
+Every guarded worker admission retains the same locked validation and fails closed
+on unavailable state; valid counts and caps remain. Exact .223 generated bundle
+digests qualify in-place upgrade, while native selectors/declarations, upstream
+module inputs and unknown edits remain protected. All twenty-three bundled exports
+are rebuilt with the existing pinned compiler. Inert state, actual historical
+upgrade, composer and refusal fixtures pass; publication/installation and original
+native operation qualification remain pending. Trust configuration is owner-held.
 **Updated**: 2026-11-30. Installed .222 Brain 5.5.2 compatibility narrows native
 capture diagnostics and whole-status replacement. Native key priority, repeat
 `since`, seven-day expiry and unknown states remain; recent retained alias-only

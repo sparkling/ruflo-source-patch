@@ -3,9 +3,9 @@
   "esbuild": "0.25.0",
   "bundles": {
     "ruflo-agent": {
-      "bundleSha256": "d7b8c36c60c49e363ada20a07a9ccda572aa7f78a4f00a0fd3d5e1d6187c424f",
+      "bundleSha256": "2f4ed586b585aa7a76bb5ef57a8ddbda5d747ee4e8fd4afcdb67dfa9175eadb2",
       "entrySha256": "3e48751dc0f3f7c5fca850a1e0c3135ace45d1584eb1f9d31869f901139eb2d0",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -17,9 +17,9 @@
       ]
     },
     "ruflo-agentdb": {
-      "bundleSha256": "9fbf96140666f160876658310d78926ca4161c33a0fab6bd5adc602033c7fefb",
+      "bundleSha256": "c531c7e108342feb4e34943cfe0083f707cc349bd147d4f0b6bc9d9c805ed21f",
       "entrySha256": "b27daa8becdc7d03a29533b0f381d94c9afab494d0ef260643768c35d25e2a0f",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/tools.ts",
@@ -32,9 +32,9 @@
       ]
     },
     "ruflo-aidefence": {
-      "bundleSha256": "d4ead4f3bb5ccdfd6db8133e6b2f151bf0a337e3c508127d566909e2843dcb40",
+      "bundleSha256": "cf7d615b9fb29b0091562d5425ee8a9d7084ee790a5073d61b77d0e23a525056",
       "entrySha256": "7090567263509f7f247cce20c7cb87b23c3ce49860e9bd0045c76c74f5d76e1c",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -45,9 +45,9 @@
       ]
     },
     "ruflo-autopilot": {
-      "bundleSha256": "efb8f41084859afb7e94360b08916d95ce2ae53b909bbfc713ca98b713d8bcda",
+      "bundleSha256": "9b776cdcc1fb510a68a385e30ed9e05baa301cb9d8df6da53335c4b473b71646",
       "entrySha256": "d872b64bef20125d755be891f6f7b2920fe843aa2bd354893d1eff8041f0abb1",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -58,9 +58,9 @@
       ]
     },
     "ruflo-browser": {
-      "bundleSha256": "561cdc50cb101f9068c4fe82dbda3b6ff4cc09b2a60f05d29f266326ccf8a687",
+      "bundleSha256": "52124496b9febc289068fcae4516b38e2a083372523169f39bc38a99c3f2e381",
       "entrySha256": "ccf45f42e292fb79fff66cebad34b23374966a284a138d5d4ceb68e02417ff29",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -71,9 +71,9 @@
       ]
     },
     "ruflo-daa": {
-      "bundleSha256": "6cb3b3ca8152e8b6bc3253a4f01b6e7ee94f702e3d2a77f5ee7b26b4374d28a5",
+      "bundleSha256": "cd10160ab6b0d8292bf04396b4a789a60613020caf6241dc9251d386df6ff997",
       "entrySha256": "afa18bb5d0284dc28a0f6de2b0d1de0ad7a14672c1bf6865a5825229491230af",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -84,9 +84,9 @@
       ]
     },
     "ruflo-docs": {
-      "bundleSha256": "1cdb80de01726009d6634e228f17586b073022ca51ce9713dfa4008998fcee13",
+      "bundleSha256": "1306e6b9bb232c7f0c17d8464a557d57ae70b7e481271bc09a4d5bc178a43329",
       "entrySha256": "1814a2d30d7e34511c538b69597bd6717207d17ce591f02b732a1416a8718e2f",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -97,9 +97,9 @@
       ]
     },
     "ruflo-federation": {
-      "bundleSha256": "c5c04538b2fe7d596d4b17acc12fffa8786ccf93c3e6784729060029a3b0edf1",
+      "bundleSha256": "7a65163b81bd7f6549b97936b22b4eadbd105ddb467296e1ddce34f4c7b49abb",
       "entrySha256": "9517389c890482426aacc70498ff1ecd630092076f86964eca6a864b5cdae51b",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -110,9 +110,9 @@
       ]
     },
     "ruflo-goals": {
-      "bundleSha256": "a190ad9a5d9410a1673b4fe218af8991c918fb036d696524bc2de6d8db913189",
+      "bundleSha256": "f1db2e91eeea9ea2bac0fd54388bb939fac8556f831a03c5a11af77d99fe8484",
       "entrySha256": "17e2947ee01dec8a23080c193ba2215d7023b6fc968de2564257961b4e6a97f6",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/tools.ts",
@@ -124,9 +124,9 @@
       ]
     },
     "ruflo-graph-intelligence": {
-      "bundleSha256": "0396819450844117ad1c3c5627695c3ca8ed1f4af6cc660ffddde4ff80aaf853",
+      "bundleSha256": "28769df60f26c4fc2931787ae59ff10b1756033bb8d506f33b3fbbfdba1dd251",
       "entrySha256": "b41d80aa77f12f25a201ceaefcdad438a8e334dd58db2c607394cb3509c070f5",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/tools.ts",
@@ -138,9 +138,9 @@
       ]
     },
     "ruflo-intelligence": {
-      "bundleSha256": "d99f6108cead5bbf645a5ecb536f3bda67ad2d6b510e9b5f9d0446ce08505e8c",
+      "bundleSha256": "a115379d919c30c858f1b5adcffaf153c346b8c92ca76db60d7d2902563f34d9",
       "entrySha256": "4a37376ec4f3fcba5aff50731d2279d85a9f78c0d50199894cce4069eb03d37c",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/tools.ts",
@@ -152,9 +152,9 @@
       ]
     },
     "ruflo-jujutsu": {
-      "bundleSha256": "5755585c1619ff8b979977e66b9917006761083ce9790d8841cc31cc00dda616",
+      "bundleSha256": "e54fa6851539c9114e016f6917c51161832c9151a282247f6c3709f5f4287a04",
       "entrySha256": "1270ac2e8dd56be477b5a84d570053ec7e6af44838302b47e86468c6a051f475",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -164,9 +164,9 @@
       ]
     },
     "ruflo-knowledge-graph": {
-      "bundleSha256": "4f2ffc5d94ebb4539cf58bced5dbef69fa537c326dbb359f4a53b1934813e574",
+      "bundleSha256": "85947d3add7d8913b549740ec61b144455864a095e141eded3c70adbc8213ba3",
       "entrySha256": "156a8b1a44735287a8ba5514a3ef0e61cb6d3def8fc5345d19b003bfd95e5d4d",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -176,9 +176,9 @@
       ]
     },
     "ruflo-loop-workers": {
-      "bundleSha256": "6fd6d0c201e89fe66a617c8182e57536e2e29f7aa6490725e55ab2ba9629dfcf",
+      "bundleSha256": "2fd612350680848aaf218a035ff0b476e9ea036881688a9823da1a8b1607bbff",
       "entrySha256": "49316a528829b91fbe076233d55f2522a266b1c00f68e6c77a263d420fe7ac94",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -188,9 +188,9 @@
       ]
     },
     "ruflo-metaharness": {
-      "bundleSha256": "87776a636138b835fc3640288db469242cb02aaef92cfc67529037667b856a35",
+      "bundleSha256": "d093373888597c82f94f3f0a183d7dc2d903d1e64de87d8077a6626ba59f8741",
       "entrySha256": "2f9967e9dc845afc07f89a8df83895c560e41a933d987c3c60e5809ee0b8d5aa",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -200,9 +200,9 @@
       ]
     },
     "ruflo-observability": {
-      "bundleSha256": "b8bacab218e05580e3b0af93b700fffde1022fb6099f761685ab053e8507dee4",
+      "bundleSha256": "00a8c96abe4ffacb73aae9acdf5850862a739dc38a6ed5edcccf9215dc48bdbf",
       "entrySha256": "15b0e10bbb5a946944462a537c54bb9f441dde00af5072d29e1fae12128d615d",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -220,9 +220,9 @@
       ]
     },
     "ruflo-rag-memory": {
-      "bundleSha256": "5ef3964afdcce8c01a057c2251be5a2c492b8a12a0a9a2b53183649c91991155",
+      "bundleSha256": "f000a0dc364b3a890571ddf532da6d5cd06c84cf10209b5ba345ece5e5e9ff46",
       "entrySha256": "7d0dc2c3a134fdc36c4507b54970ba74f243247925088b177d06ba899cd09396",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/tools.ts",
@@ -234,9 +234,9 @@
       ]
     },
     "ruflo-ruvector": {
-      "bundleSha256": "fecedca8b7f20f8f7cda3ada1a34f539183f7b3918f1b5e9d74b8187414beac2",
+      "bundleSha256": "bcd132c27913ff0a2b9640eb1b51de6c7927e3cc8551b46c0778d84124e1fc49",
       "entrySha256": "dc5f6e6b2070b2096b122b210475c362d48940475528f97a4e633700c8d61130",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/tools.ts",
@@ -248,9 +248,9 @@
       ]
     },
     "ruflo-ruvllm": {
-      "bundleSha256": "e8c2f6097259274f00e76870df229266dce83636b5d4e645eefcdfae7ae3dea9",
+      "bundleSha256": "53a1f5e8b6fcd9f03e42cd45b51e2dcf147b504d13fb12ffab8af17b9e618113",
       "entrySha256": "2484b9bdf181661adb73e255bda7fa54a158e59a3d25b28ace15d5b897a3bd9f",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/tools.ts",
@@ -262,9 +262,9 @@
       ]
     },
     "ruflo-rvf": {
-      "bundleSha256": "14bcbde8d9036bca021c86fbc982c340907dc80eb4975e62801ebd3e8562b11a",
+      "bundleSha256": "b73f428de2acc8b2481fd822ae3fde04420154370051c1b0c4b3ea80a51c6460",
       "entrySha256": "5a91a5dae67b8c7b3317ff78b21aade6168b8b0b4ad955d8fbc64a4c563aac73",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/tools.ts",
@@ -276,9 +276,9 @@
       ]
     },
     "ruflo-security-audit": {
-      "bundleSha256": "be70d702ccbec36792d163cb0e9ec24a576df72e0e08ec3de04bc0cf4da6bcc2",
+      "bundleSha256": "446c2eaf5cbd9a7e6b436c4245389a3d553c5725d8ae1bc926df0caec818b539",
       "entrySha256": "9c02b1218bd4c981f29dd6ff3cc5522218c35d9b2504a0f19a9864a87409c0d7",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",
@@ -289,9 +289,9 @@
       ]
     },
     "ruflo-testgen": {
-      "bundleSha256": "8034e6f1113a6dc4df78e85cc30862e4e92df27da8551fcef658e3ec815d2f29",
+      "bundleSha256": "8961d46acf2921d5c2e3b1ba14d55a996604df5e1c826049cc5ba11ffb02dee4",
       "entrySha256": "3abef6d0d489868d6ea81cd41657979746d358b08b1b045e5d0106b72671ee26",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/guard.ts",
         "hooks/options.ts",
@@ -301,9 +301,9 @@
       ]
     },
     "ruflo-workflows": {
-      "bundleSha256": "5063352524c916cf8b663dde16bbcf17ff0c63d59d93fda8db62576f458814f8",
+      "bundleSha256": "e72d29c00d61110d0e5f087fe81deb3d34ac896033e805fdbe870ecc4bf5e5ec",
       "entrySha256": "7e8939f65382ec1d0a7afb89d10e511ead02c0cb4c2ff5bde0e6591780e37b20",
-      "runtimeSha256": "0f90b8ee85154e64bdc179930df410571411ae97804b895c62afc8b4de3f6fb7",
+      "runtimeSha256": "bff78e9a01e12f40699c011e780a5e81fb0bcb703ea7548cdd2bdb31f9def53f",
       "inputs": [
         "hooks/screen.ts",
         "hooks/guard.ts",

@@ -218,19 +218,44 @@ try {
   allowed(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'resume' }));
   denied(run(name, 'hooks_worker-dispatch', {}));
   assert.equal(JSON.parse(fs.readFileSync(state)).stats.calls['hooks_worker-dispatch'], 100);
-  fs.writeFileSync(state, '{');
-  refused(run(name, 'hooks_worker-dispatch', {}));
-  refused(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'startup' }));
-  fs.unlinkSync(state);
-  refused(run(name, 'hooks_worker-dispatch', {}));
-  refused(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'resume' }));
-  allowed(run(name, 'unrelated_freeform', 'text'));
+  const safeFile = path.join(cwd, 'safe-read.txt'); fs.writeFileSync(safeFile, 'qualified read');
+  const unavailable = result => {
+    allowed(result);
+    assert.match(result.stderr, /authoritative counters unavailable; guarded worker tools remain blocked/);
+  };
+  const invalidStates = [undefined, '{', JSON.stringify({ ...saved, cwd: path.join(cwd, 'foreign') }),
+    JSON.stringify({ ...saved, sessionId: 'foreign' }), JSON.stringify({ ...saved, host: 'claude' }),
+    ...[-1, 0.5, '0', Number.MAX_SAFE_INTEGER + 1].map(value => JSON.stringify({ ...saved,
+      stats: { ...saved.stats, calls: { 'hooks_worker-dispatch': value } } })),
+    JSON.stringify({ ...saved, stats: { ...saved.stats, calls: { foreign: 0 } } })];
+  for (const bytes of invalidStates) {
+    if (bytes === undefined) fs.rmSync(state, { force: true }); else fs.writeFileSync(state, bytes);
+    for (const source of ['resume', 'compact']) unavailable(run(name, '', {}, { hook_event_name: 'SessionStart', source }));
+    // An existing malformed record is never converted into a fresh startup quota.
+    if (bytes !== undefined) unavailable(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'startup' }));
+    for (const tool of ['hooks_worker-dispatch', 'hooks_worker-status', 'mcp__ruflo__hooks_worker-detect']) refused(run(name, tool, {}));
+    const read = run(name, 'read_file', { path: safeFile }); allowed(read);
+    assert.equal(fs.readFileSync(safeFile, 'utf8'), 'qualified read'); // Inert admitted read, no native client/tool.
+    assert.equal(fs.existsSync(state) ? fs.readFileSync(state, 'utf8') : undefined, bytes);
+  }
+  fs.rmSync(state, { force: true });
+  // Courtesy data cannot initialize authority for an existing session.
+  unavailable(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'resume' }));
+  assert.equal(fs.existsSync(state), false);
   allowed(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'startup' }));
+  const fresh = fs.readFileSync(state, 'utf8');
   fs.mkdirSync(`${state}.lock`);
+  unavailable(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'resume' }));
+  allowed(run(name, 'read_file', { path: safeFile })); assert.equal(fs.readFileSync(state, 'utf8'), fresh);
   refused(run(name, 'hooks_worker-dispatch', {})); assert.ok(fs.existsSync(`${state}.lock`));
   fs.rmdirSync(`${state}.lock`);
-  fs.writeFileSync(state, JSON.stringify({ ...saved, cwd: path.join(cwd, 'other') }));
+  refused(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'resume', cwd: 'relative' }));
+  refused(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'resume', session_id: '' }));
+  fs.unlinkSync(state); fs.symlinkSync(safeFile, state);
+  unavailable(run(name, '', {}, { hook_event_name: 'SessionStart', source: 'resume' }));
   refused(run(name, 'hooks_worker-dispatch', {}));
+  assert.equal(fs.lstatSync(state).isSymbolicLink(), true); assert.equal(fs.readFileSync(safeFile, 'utf8'), 'qualified read');
+  fs.unlinkSync(state);
 
   // No input or secret reaches persisted status, and no client/tool is launched by these bundles.
   function check(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
