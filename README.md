@@ -80,14 +80,14 @@ exposes 165 existing source differences and requires the existing managed-memory
 transaction before composition. That footprint is being qualified explicitly; it
 has not been applied or concealed behind the additive plugin install.
 
-**30 November Brain 5.5.2 compatibility candidate remains uninstalled:**
-The current generation's capture and snapshot members are native upstream bytes
-because selected-bundle preflight refused their old diagnostics/status profiles.
-Restored input/shim/transcript markers do not establish the previously qualified
-AGY Stop checkpoint or distillation. This is downstream composition incompatibility,
-not corrupted upstream bytes or a new AGY mode failure.
+**30 November Brain 5.5.2 compatibility is installed in .222:**
+The old selected-bundle diagnostics/status profiles refused the new native capture
+and snapshot source, leaving the AGY Stop checkpoint/distillation contributions
+unapplied. The verified .222 composition resolves this downstream incompatibility
+and restores those existing contributions; input/shim markers alone were insufficient.
+No upstream bytes were corrupted and this was not a new AGY mode failure.
 
-The source candidate reuses native terminal-error, duplicate, correlation and
+The installed correction reuses native terminal-error, duplicate, correlation and
 sanitized-stderr behavior. Readback retirement is route-specific: raw structured
 owner values and the selected piped Ruflo CLI's unframed content retain exact-byte
 checks. Brain's one-terminator normalization alone does not justify removing them.
@@ -106,16 +106,23 @@ session/key before lookup, without changing consent, dispatch or cleanup.
 
 Focused fixtures cover exact 5.4.1/5.5.2 reversals, privacy, failures and normal full
 bundle prepare/preflight/apply, including the existing AGY Stop/checkpoint and both
-distillation contributions. Twelve affected suites pass. Read-only full selected
-composition passes on all 37 Mac and 45 HZ members, with six and 27 proposed changes.
+distillation contributions. Twelve affected suites pass. Full selected composition
+passes for all 37 Mac and 45 HZ members. The scoped apply changed six and 27 files
+respectively, with no errors; independent verification matched all 1,312 actual
+source/framework files. Pristine backups and target selections remain unchanged.
+Stable libraries match and later scheduled monitor heartbeats are observed.
+
 The first HZ proof is retained: its private verifier omitted native-pristine
 admission, and inactive-generation discovery omitted the existing capture-pair
 ownership marker. The corrected discovery preserves that exact older composition;
-it does not remove the pair or infer ownership from a new marker. Nothing in this
-candidate is published or installed. The affected Opus invocation has since
-settled, but prospective root/queen hooks and other consumers still require the
-exact reviewed write boundary. Earlier .221 execution remains qualified only for
-its recorded generation.
+it does not remove the pair or infer ownership from a new marker. The immutable
+release excludes the unpublished Fabric implementation and its later alias fix.
+The original affected Opus operation and automatic effects settled before the
+reviewed writes. Fresh executing-hook cuts are point observations, not enduring
+quiescence or loaded-code proof. The installed handback was delivered to the
+originating root; new native lifecycle and semantic acceptance remain its
+responsibility. Earlier .221 execution stays qualified only for its recorded
+generation. No hook/model/store/author operation was replayed for this installation.
 See [Brain #518](https://github.com/stuinfla/ruvnet-brain/issues/518),
 [#519](https://github.com/stuinfla/ruvnet-brain/issues/519),
 [#520](https://github.com/stuinfla/ruvnet-brain/issues/520),
