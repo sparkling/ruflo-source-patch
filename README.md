@@ -8,33 +8,43 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
-**30 November Antigravity append-contract candidate (not installed):**
-A later native `write_file` request used `Append:true` without `Overwrite`.
-Our existing Brain qualification required a boolean `Overwrite` and refused it
-before the write gate. This is an overly narrow downstream input contract, not a
-native AGY failure. The candidate admits that observed append form, preserves the
-exact content, native flags and absent `Overwrite`, and rejects nonboolean flags
-or both modes set true. Existing boolean `Overwrite` forms remain supported;
-both-absent modes and `Append:false` without `Overwrite` remain unqualified.
-No full-file substitution, synthesized defaults or permission override is added.
-Exact released .219 parser/shim provenance and real composer upgrade/restoration
-fixtures preserve sibling contributions and pristine backups. On exact published
-Brain 5.5.2 source, native AGY normalization replaces the duplicated downstream
-parser functions; only the missing shared context export remains. The existing
-[Gemini #554](https://github.com/stuinfla/ruvnet-brain/issues/554) contribution gains
-an exact 5.5.2 raw-parser anchor, retaining native AGY/Grok branches and its existing
-Gemini semantics. Native Gemini replacement is not proved, so it is not retired.
-Both composition orders and the real full-selected upgrade are tested. The
-selected monitor would also add existing Gemini contributions to six currently
-incomplete 5.5.2 lifecycle/grounding members; those proposed writes require custody
-alongside the parser and shim changes. This is not an append-only activation.
-No target selection is changed. The failed append was not replayed. Native hook
-stdin was not captured; retained native request and
-error evidence are distinct from synthetic hook-envelope tests. Publication and
-installation are held for the affected consumers' final effect boundary; original-owner native
-qualification remains pending. Existing Stop recovery and separate live Opus
-mutation/effect limits are unchanged. See the existing
-[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563) report.
+**30 November Antigravity append contract installed (4.46.220):**
+A native `write_file` request used `Append:true` without `Overwrite`. Our Brain
+qualification required a boolean `Overwrite` and refused it before the write gate.
+The corrected downstream predicate admits the observed append form, preserving
+content, flags and absent `Overwrite`. Present flags must be booleans; both true
+is refused. Existing boolean `Overwrite` forms remain supported. Both-absent modes
+and `Append:false` without `Overwrite` remain unqualified. No whole-file
+substitution, synthesized defaults or permission override is added.
+
+Exact .219 parser/shim provenance and real composer upgrade/restoration preserve
+siblings and pristine backups. On exact published Brain 5.5.2 source, native AGY
+normalization replaces duplicated downstream parser functions; only the missing
+shared context export remains. The existing
+[Gemini #554](https://github.com/stuinfla/ruvnet-brain/issues/554) contribution uses
+an exact 5.5.2 raw-parser anchor, preserving native AGY/Grok and existing Gemini
+behavior. Both composition orders and the actual selected-set upgrade pass.
+Native Gemini replacement is unproved, so its contribution remains selected.
+
+Source installation changed 12 of 38 script members on macOS and 14 of 40 on HZ;
+26 members on each host were unchanged. This includes the six reviewed existing
+Gemini lifecycle/grounding contributions in 5.5.2. Ten obsolete HZ Claude 5.5.0
+cache members disappeared before publication; only the surviving reviewed pairs
+were authorized and applied. Their removal actor is unproved; none was recreated.
+All three framework prefixes match the immutable 407-file release. Parent review
+independently matched 1,299 framework/script hashes; named-owner inverses, backups,
+stable libraries and bytes after subsequent scheduled ticks also pass. Six affected
+code suites pass; eight historical Markdown findings remain. No target selection,
+client, project configuration, service or author was changed.
+
+The originating root received the installed packet. Its later status polling and
+native `plugin contents changed; hook approval required` notice are retained:
+preapply process checks prove only point-in-time absence of executing affected
+hooks. Supported native approval reconciliation and one new original-history append
+operation remain root-owned; native append execution is unqualified. Exact failed
+hook stdin was not captured, the failed call was not replayed, and existing Stop,
+semantic-learning, research and separate live-Opus custody limits remain. See
+[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).
 
 **30 November Antigravity native distillation integration (4.46.218 / 4.46.219):**
 The qualified AGY Stop path previously returned after turn recording/checkpointing.

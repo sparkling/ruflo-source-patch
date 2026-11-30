@@ -2,25 +2,27 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-11-30. The uninstalled append-contract candidate corrects
-our required-`Overwrite` predicate for the observed native `write_file` append
-form. `Append:true` may omit `Overwrite`; present mode fields remain booleans and
-both true is refused. Native argument absence/content, cwd/path/step identity,
-consent and existing policy outputs are preserved. Unproved default forms remain
-refused. Exact .219 context provenance joins the existing inverse/historical
-composition path, with real managed-boundary upgrade and foreign-edit refusal.
-Exact published 5.5.2 native parser proof retires only duplicated AGY normalization,
-retaining the missing context export. The selected Gemini raw-parser contribution
-uses a literal 5.5.2 anchor variant with unchanged native AGY/Grok dispatch and
-existing Gemini semantics. Exact sibling inverse/replay precedes native block-hash
-admission; both composition orders and the real full-selected upgrade are tested.
-Full selected application also proposes six existing Gemini lifecycle/grounding
-contributions absent from the current 5.5.2 files, so custody covers those writes
-as well as the append/parser repair. No target selection is changed or native
-Gemini replacement inferred. This is source/fixture qualification only; publication
-and installation remain held for the affected consumers' final effect boundary.
-No failed native append is replayed and no Stop or
-persistence success is inferred from its interrupted operation.
+**Updated**: 2026-11-30. Release 4.46.220 installs the observed native
+`write_file` append contract: `Append:true` may omit `Overwrite`; present flags
+remain booleans and both true is refused. Native arguments, content, cwd/path/step
+identity, consent and policy outputs are preserved. Unproved default forms remain
+refused. Exact .219 profiles and real managed-boundary upgrade/restoration retain
+pristine backups and refuse foreign edits. Published 5.5.2 native normalization
+retires only the overlapping AGY parser contribution; the missing context export
+remains. The existing Gemini contribution uses a literal 5.5.2 anchor, preserving
+native AGY/Grok branches and Gemini behavior through both exact composition orders.
+The approved selected set includes six existing Gemini lifecycle/grounding members.
+Installation changed 12 of 38 macOS and 14 of 40 HZ members; 26 on each stayed
+unchanged. Ten obsolete HZ Claude 5.5.0 members disappeared before publication;
+only the accepted surviving pairs were applied, with no recreation or selector
+change. Removal cause remains unproved. All three 407-file framework installations,
+named-owner inverses, backups, stable libraries and post-tick bytes qualify;
+1,299 framework/script hashes were independently verified. The installed packet
+was delivered to the original root. Later polling and the native plugin-content
+approval refusal qualify custody: fresh process checks establish a point-in-time
+boundary, not enduring quiescence or executed-byte proof. Native approval and a
+new append qualification remain original-owner responsibilities. No failed call,
+hook or outcome was replayed; prior Stop/learning/research and Opus limits remain.
 **Updated**: 2026-11-30. A later original-history AGY operation qualifies one
 write-route allow path: all eight native policies returned code zero in 555 ms
 under the unchanged 2,000 ms budget, with exact shim `allow` output. Independent
