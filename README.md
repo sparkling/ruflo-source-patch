@@ -39,9 +39,22 @@ released inverse/current-or-historical replay with a healthy predecessor and ref
 unproved AGY-marked bytes. The actual old-bundle apply regression preserves pristine
 backups and rejects foreign edits. This is our downstream installer regression,
 not a Brain or Google fault; the .218 runtime code and immutable release are unchanged.
-Corrective installation and a new owner-controlled native qualification are pending.
-Google research remains
-held; source grounding and full guard/semantic-learning parity remain separate.
+Corrective source installation is verified in three framework prefixes and all
+21 laptop / 35 HZ target members. Independent review matched 1,333 framework,
+source and backup hashes, and subsequent scheduled ticks retained exact bytes.
+The HZ registry advanced natively to 5.5.1 during qualification; its seven target
+members already matched the desired bytes and were excluded from the explicit
+apply. Existing diagnostics coverage remains 22/24 on the laptop and 21/24 on HZ;
+those unrelated baseline limits were not repaired by this slice.
+
+The scheduled HZ monitor applied twelve older-generation members at 04:15:40Z,
+including three Claude 5.5.0 lifecycle files used by an open Opus session that our
+activation clearance missed. The later explicit apply was a no-op, not proof that
+no earlier mutation occurred. The originating root received the exact timeline
+and hashes; loaded/executed bytes and automatic effects remain unproved. No
+rollback, author signal or replay was performed. New native distillation settlement
+and semantic correctness remain owner-qualified work. Google research remains held;
+source grounding and full guard/semantic-learning parity remain separate.
 
 **30 November Antigravity native write contract (4.46.217):**
 An actual AGY 1.5.19 `PreToolUse` named `write_file` with

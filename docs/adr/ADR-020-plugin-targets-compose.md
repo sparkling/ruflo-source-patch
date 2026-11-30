@@ -10,8 +10,17 @@ snapshot previously blocked HZ's whole bundle before any target mutation.
 The real disposable whole-bundle apply regression preserves every pristine backup,
 upgrades only the three intended members and rejects foreign AGY/native-route edits.
 No runtime distillation code, diagnostic policy or native lifecycle changes here;
-the .218 tag/archive remain immutable. Corrective installed-byte verification is
-pending, and new native distillation qualification remains with the original owner.
+the .218 tag/archive remain immutable. Corrective source installation is verified
+in three framework prefixes and 21 laptop / 35 HZ target members, with 1,333
+independent framework/source/backup hash checks and post-tick byte stability.
+The newly discovered native 5.5.1 root's seven already-current members were excluded
+from the explicit apply. Existing diagnostics health remains 22/24 laptop and
+21/24 HZ. The scheduled HZ monitor changed twelve older-generation members before
+the later no-op apply, including three Claude 5.5.0 lifecycle files while an Opus
+consumer missed by our activation clearance remained open. The root received the
+timeline and exact hashes; current installed correctness does not prove loaded
+bytes or automatic effects. No rollback, author signal or replay followed.
+New native distillation qualification remains with the original owner.
 **Updated**: 2026-11-30. Release 4.46.218 extends the existing AGY contribution
 to dispatch the two existing native distillation owners after a newly verified
 eligible Stop turn. Project turns retain their canonical worker/receipt route;
@@ -23,8 +32,9 @@ queued means a request, never completed learning. The exact .217 capture/snapsho
 profile joins historical forward/inverse provenance. Existing learn-capture is the
 seventh named target member; only exact AGY inverse/forward proof recognizes its
 unchanged capture-launch/diagnostic siblings, including the retained 5.0 shape.
-Focused inert and real composer fixtures precede installation. Installed-byte and
-new original-owner native qualification remain pending; no project hooks, stores,
+Focused inert and real composer fixtures preceded installation. Installed-byte
+verification is recorded above; new original-owner native qualification remains
+pending. No project hooks, stores,
 authors, vendor clients or configuration were invoked or changed by this review.
 Google research remains held, and semantic correctness remains unqualified.
 **Updated**: 2026-11-30. Release 4.46.217 extends the existing AGY contribution
