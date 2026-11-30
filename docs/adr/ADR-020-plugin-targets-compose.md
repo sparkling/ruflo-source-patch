@@ -2,6 +2,21 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. Release 4.46.218 extends the existing AGY contribution
+to dispatch the two existing native distillation owners after a newly verified
+eligible Stop turn. Project turns retain their canonical worker/receipt route;
+observations retain persisted project/user consent, native scope and incremental
+structural distillation. Checkpointing remains independent. Actual Stop attribution
+crosses existing job/CLI seams without replacing legacy defaults or inventing events.
+Skipped, failed, pending and previously recorded turns do not launch new work;
+queued means a request, never completed learning. The exact .217 capture/snapshot
+profile joins historical forward/inverse provenance. Existing learn-capture is the
+seventh named target member; only exact AGY inverse/forward proof recognizes its
+unchanged capture-launch/diagnostic siblings, including the retained 5.0 shape.
+Focused inert and real composer fixtures precede installation. Installed-byte and
+new original-owner native qualification remain pending; no project hooks, stores,
+authors, vendor clients or configuration were invoked or changed by this review.
+Google research remains held, and semantic correctness remains unqualified.
 **Updated**: 2026-11-30. Release 4.46.217 extends the existing AGY contribution
 for the observed native `write_file` / `Content, Overwrite, Path` envelope. Shared
 normalization and strict Pre/Post input validation reuse the existing write gate

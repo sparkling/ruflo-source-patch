@@ -115,7 +115,7 @@ try {
   const privacy = fixture('brain-native-4510/scripts/turn-capture-privacy.mjs');
   const scopedFs = Object.create(fs);
   const ctx = vm.createContext({ fs: scopedFs, os, path, crypto, Buffer, process, Date,
-    ...lifecycle, nativeTurnLines: reader.nativeTurnLines,
+    ...lifecycle, nativeTurnLines: reader.nativeTurnLines, antigravityHookContext,
     redactText: s => s, normalizeHostEvent: normalizeAntigravityEvent,
     MIN_OUTCOME_CHARS: 200, TRANSCRIPT_TAIL_BYTES: 2 * 1024 * 1024, STEP_TIMEOUT_MS: 60_000, TURN_NAMESPACE: 'turns',
     RECEIPTS_READ_BYTES: 512 * 1024,
@@ -237,12 +237,15 @@ try {
   const moduleFile = path.join(dir, 'snapshot-test.mjs');
   let body = extract(patched['session-snapshot-hook.mjs'], 'runLifecycleBoundary');
   body = body.replace("const { captureLearning } = await import('./learn-capture.mjs');", 'const { captureLearning } = globalThis.__agyFixture;');
+  body = body.replaceAll("await import('./runtime-preferences.mjs')", 'globalThis.__agyFixture')
+    .replaceAll("await import('./learn-capture.mjs')", 'globalThis.__agyFixture');
   fs.writeFileSync(moduleFile, `const {path,os,antigravityHookContext,normalizeHostEvent,captureTurnOutcome,checkpointNow,recordHookFailure,failureScope,projectDirectory}=globalThis.__agyFixture;\nconst CHECKPOINT_NEED_MS=2600;const effectiveBudgetMs=()=>30000;\nexport ${body}`);
   globalThis.__agyFixture = { path, os, antigravityHookContext, normalizeHostEvent: normalizeAntigravityEvent,
     projectDirectory: () => { throw Error('unexpected plugin cwd fallback'); }, failureScope: () => ({}),
     captureTurnOutcome: args => { lifecycleState.calls.push(['turn', args]); return lifecycleState.turn; },
     checkpointNow: args => { lifecycleState.calls.push(['checkpoint', args]); if (lifecycleState.checkpoint instanceof Error) throw lifecycleState.checkpoint; return lifecycleState.checkpoint; },
     captureLearning: (input, options) => { lifecycleState.calls.push(['learning', input, options]); return false; },
+    learningContext: () => ({ enabled: false, disabledReason: 'fixture-opt-out' }),
     recordHookFailure: row => lifecycleState.calls.push(['failure', row]),
   };
   const boundary = (await import('file://' + moduleFile)).runLifecycleBoundary;
@@ -355,6 +358,7 @@ try {
     write('scripts/turn-outcome-capture.mjs',${JSON.stringify(originals['scripts/turn-outcome-capture.mjs'].source)});
     write('scripts/session-snapshot-hook.mjs',${JSON.stringify(originals['scripts/session-snapshot-hook.mjs'].source)});
     write('scripts/ruflo-memory-hooks.mjs',${JSON.stringify(originals['scripts/ruflo-memory-hooks.mjs'].source)});
+    write('scripts/learn-capture.mjs',${JSON.stringify(originals['scripts/learn-capture.mjs'].source)});
     fs.writeFileSync(path.join(home,'.cache/ruvnet-brain/active.json'),JSON.stringify({version:'9.9.9',codeRoot:'versions/9.9.9'}));
     const boundary=await import(${JSON.stringify(new URL('../lib/brain-managed-memory-boundary/patcher.mjs', import.meta.url).href)});
     const state=await import(${JSON.stringify(new URL('../lib/cwd/state.mjs', import.meta.url).href)});
@@ -423,7 +427,24 @@ try {
       const denied=apply();assert(denied.errors+denied.incomplete>0);assert.equal(fs.readFileSync(target,'utf8'),bad);
       assert.equal(fs.readFileSync(saved,'utf8'),before);fs.writeFileSync(target,next);
     }
-    console.log('actual managed-boundary gate and .215/.216 install: exact released provenance and upgrade accepted, foreign edits refused, pristine unchanged');
+    for(const spec of released.LEGACY_217_LIFECYCLE_SPECS) {
+      const target=path.join(root,spec.relative),saved=target+'.rsp-backup',raw=fs.readFileSync(target,'utf8');
+      const base=gemini.patchSource(raw).next;
+      const old=spec.edits.reduce((text,[,from,to])=>text.replace(from,()=>to),base);
+      fs.writeFileSync(saved,raw);fs.writeFileSync(target,old);
+      assert.equal(agy.reverseSource(old),base);assert.equal(historical(base,old).next,old);
+      assert(boundary.composerPreflight().ok);
+      const apply=()=>applyComposed(state.readState().pluginTargets,{files:[target]});
+      const result=apply();assert.equal(result.errors+result.incomplete,0,JSON.stringify(result));
+      const next=fs.readFileSync(target,'utf8');assert.equal(next,agy.patchSource(base).next);
+      assert.equal(agy.reverseSource(next),base);assert.equal(fs.readFileSync(saved,'utf8'),raw);
+      assert.equal(apply().unchanged,1);
+      const foreign=old.replace("host !== 'antigravity'","host === 'foreign'");assert.notEqual(foreign,old);
+      fs.writeFileSync(target,foreign);
+      const refused=apply();assert(refused.errors+refused.incomplete>0);assert.equal(fs.readFileSync(saved,'utf8'),raw);
+      fs.writeFileSync(target,next);
+    }
+    console.log('actual managed-boundary gate and .215/.216/.217 install: exact released provenance and upgrade accepted, foreign edits refused, pristine unchanged');
   `;
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8',
     env: { ...process.env, HOME: upgradeHome, RUFLO_SOURCE_PATCH_HOME: upgradeHome,

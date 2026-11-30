@@ -8,6 +8,33 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**30 November Antigravity native distillation integration (4.46.218):**
+The qualified AGY Stop path previously returned after turn recording/checkpointing.
+It did not reach either existing native distillation owner; this was uncovered
+integration, not an observed failed distillation operation. The existing
+[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563) contribution now
+permits a newly verified, meaningful, eligible Stop turn to request both owners:
+canonical project `turns` through the existing turn worker, and consent-selected
+project/user `learning-observations` through existing `detachLearning --distill`.
+The native incremental commands, structural observation judge, zero-dollar budget,
+store/consent checks and checkpoint behavior remain unchanged. No second capture,
+learner, queue, synthetic lifecycle event or replay is introduced.
+
+Opt-out, tiny/private, duplicate/reconciled-old, pending, refused and failed
+boundaries dispatch neither path. Checkpointing remains independent of distillation.
+Actual Stop attribution crosses the existing native job/CLI seams; legacy event
+defaults remain unchanged. A launch receipt reports only queued work. Native turn
+worker receipts and observation distillation status are needed to qualify completion;
+neither spawning a child nor Stop exit zero proves learning or semantic correctness.
+
+Exact .217 capture/snapshot profiles retain upgrade/restoration provenance. The
+seventh target member is existing `learn-capture.mjs`; exact inverse/forward proof
+preserves its capture-launch and diagnostics owners, including the retained 5.0
+source shape. Focused inert tests cover both native dispatches, child consent/owner
+rechecks, failures, real composer gates and unchanged siblings. Source installation
+and a new owner-controlled native qualification are pending. Google research remains
+held; source grounding and full guard/semantic-learning parity remain separate.
+
 **30 November Antigravity native write contract (4.46.217):**
 An actual AGY 1.5.19 `PreToolUse` named `write_file` with
 `{Content, Overwrite, Path}`. Our qualified-tool list rejected it before the
@@ -4446,7 +4473,7 @@ installed disposition; those historical version numbers are not a fresh fleet au
 | **`brain-console-provider-keys`** | **Retired on executable proof in Brain 4.0.12.** A copied active runtime stages and validates `model-catalog.json`, detects synthetic OpenAI/Google keys, refuses activation with the catalog missing, and renders the explicit `keysVerified: false` “Not checked” state instead of a false credential negative | [stuinfla/ruvnet-brain#86 · closed](https://github.com/stuinfla/ruvnet-brain/issues/86) · [PR #110](https://github.com/stuinfla/ruvnet-brain/pull/110) |
 | **`brain-release-lockstep`** | Historical read-only version-drift repair; current native ADR-089/098 doctors retire the equality overlay after exact helper, check-assembly and verdict proof. Legacy sources retain the original repair. Historical restoration preserves sibling patches; unknown native code refuses qualification. No updater, downloads, versions, `active.json`, KB or host caches are changed | [stuinfla/ruvnet-brain#77 · closed](https://github.com/stuinfla/ruvnet-brain/issues/77) |
 | **`brain-plugin-lease-identity`** | Compare native Linux start ticks against `/proc/PID/stat` field 22; unknown identity retains, reused PID and empty/dead cleanup stay native. Exact installer/pristine composition only; no vendor lease writer, update or cache execution. Historical deletion cause remains unproved | [stuinfla/ruvnet-brain#153](https://github.com/stuinfla/ruvnet-brain/issues/153) |
-| **`brain-antigravity-hook-contract`** | Normalize native AGY input, startup/write-gate output and bounded Stop public-turn capture/checkpoint through existing owners. Consent, privacy and exact native receipts retained; automatic distillation and root-owned native qualification remain separate | [stuinfla/ruvnet-brain#563](https://github.com/stuinfla/ruvnet-brain/issues/563) |
+| **`brain-antigravity-hook-contract`** | Normalize native AGY input/output; bounded public-turn capture, checkpoint and fresh verified Stop dispatch to the two existing distillation owners. Consent/privacy and native scope retained; queued work is not completion. Source installation and owner-controlled native distillation qualification pending | [stuinfla/ruvnet-brain#563](https://github.com/stuinfla/ruvnet-brain/issues/563) |
 | **`brain-memory-doctor-roots`** | **Retired on executable proof in Brain 4.0.12.** The active standalone doctor finds common and configured roots without `~/Code`, preserves explicit-root scope, fails an all-invalid configured set, falls back safely from malformed configuration, and shares `candidateRoots()` / `findStores()` with the Console | [stuinfla/ruvnet-brain#81 · closed](https://github.com/stuinfla/ruvnet-brain/issues/81) · [PR #93](https://github.com/stuinfla/ruvnet-brain/pull/93) |
 | **`brain-scratch-preservation`** | Protects pre-call, post-call and footprint cleanup through one empty-directory-only removal helper. Nonempty stores, sidecars, unknown files, links and races are retained without raw database access. Independent KB archive proof and native update authority are preserved. Retirement requires the same native preservation behavior at all three call sites. | [stuinfla/ruvnet-brain#335](https://github.com/stuinfla/ruvnet-brain/issues/335#issuecomment-6523577872) |
 | **`brain-managed-memory-boundary`** | Retains the owner-required default raw-SQL refusal for both `.swarm/memory.db` and `.swarm/agentdb-memory.db`, plus the configured user store. Native detector/settings are preserved; the current native Brain-off route does not enforce this owner policy. The legacy exact diagnostic remains limited to ordinary stores and cannot inspect native controller stores. Brain's update plane is untouched | [stuinfla/ruvnet-brain#102 · closed](https://github.com/stuinfla/ruvnet-brain/issues/102) · [#103 · closed](https://github.com/stuinfla/ruvnet-brain/issues/103) · owner policy [ADR-028](docs/adr/ADR-028-managed-agentdb-interface-boundary.md) |
