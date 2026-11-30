@@ -9,7 +9,7 @@ remains available for older Ruflo builds but retires itself on current native be
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
 **30 November Antigravity upgrade provenance correction (4.46.215):**
-The first .214 laptop activation stopped at the managed-boundary preflight after
+Our .214 installer stopped at the managed-boundary preflight on the laptop after
 15 script updates, one unchanged native member and two refused older shims.
 The exact .212 inverse was present but its historical forward contribution was
 not registered with the shared provenance checker. The correction registers that
@@ -17,8 +17,18 @@ existing released profile; unknown edits still fail against the saved pristine.
 Identity-qualified partial active shells also remain discoverable for unrelated
 targets, while selected AGY preflight still requires all six safe script members.
 The actual managed-boundary gate and active-shell regressions cover both cases.
-Runtime behavior and the .214 immutable release remain unchanged. Corrective
-source installation is pending at publication; no native lifecycle success is claimed.
+These were our installer provenance/discovery regressions, not upstream Brain
+faults. Runtime behavior and the .214 immutable release remain unchanged.
+
+**Source activation:** .215 is installed in all three framework prefixes and
+the 18 qualified Brain script members on each host match exact expected source,
+pristine and inverse proofs. Independent review rehashed 1,290 source, backup and
+framework files without mismatch. The corrected laptop apply changed the two
+previously refused shims; HZ's guarded apply found all 18 members already current,
+so it does not establish which writer installed them. No original hook, model,
+memory operation or project registration was invoked. Both hosts passed a subsequent
+scheduled monitor tick and fresh exact-byte verification. Root-owned native lifecycle
+qualification remains pending.
 
 **30 November bounded Antigravity lifecycle extension (4.46.214):**
 The existing `brain-antigravity-hook-contract` target extends Brain's own capture
@@ -49,7 +59,7 @@ observations. Host-reported completion proves neither task success nor file chan
 
 The target composes after existing capture owners, restores the exact .212
 contribution and preserves its Gemini sibling. The already-native 5.5 checkpoint
-is qualified without rewriting it. Source installation is pending at publication. Original
+is qualified without rewriting it. The .215 source activation proof is recorded above. Original
 root registration, real Stop dispatch and exact turn/observation/checkpoint readbacks
 remain separate native qualification. No author or hook is launched by installation.
 Automatic distillation remains unresolved; this is partial lifecycle coverage and

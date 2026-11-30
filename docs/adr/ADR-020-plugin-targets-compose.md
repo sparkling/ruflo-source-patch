@@ -9,6 +9,9 @@ pristine validation or changing runtime predicates. Discovery admits identity-va
 partial active shells for unrelated inventory; selected AGY preflight still requires
 all six safe members. Actual gate fixtures prove old-profile acceptance and foreign
 edit refusal. The immutable .214 artifact and partial-activation evidence are retained.
+Corrective source activation is verified on 18 script members per host and three
+framework prefixes, with independent byte review and subsequent scheduled-tick
+stability. Original-root registration and real lifecycle receipts remain unqualified.
 **Updated**: 2026-11-30. Release 4.46.214 extends the existing #563 Brain
 contribution after capture/diagnostic owners. It preserves exact .212 restoration
 and Gemini composition, qualifies the already-native checkpoint event profile,
