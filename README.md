@@ -32,11 +32,25 @@ members stayed unchanged. Independent review matched 1,314 framework, source and
 backup hashes. Extracted installed input/output functions pass the same strict
 contract without invoking hooks or stores. Focused fixtures cover malformed input
 before policy, exact arguments, native output, consent/failure, other hosts and actual
-.216-plus-Gemini composer upgrade with exact pristine restoration. Original-owner
-registration and a new native operation must separately qualify real Pre/Post
-dispatch and observation readback. Actual Post has not yet been observed. Prior
-Stop recovery remains accepted; source grounding, full guard/learning parity and
-automatic distillation remain unqualified, and Google research remains held.
+.216-plus-Gemini composer upgrade with exact pristine restoration.
+
+A subsequent new operation in the original AGY history completed with native
+SUCCESS/exit zero and two settled tools. Independent retained-evidence verification
+matched all 28 artifact bindings and reconstructed ten exact stdin captures,
+including actual Pre/Post `write_file` inputs with unchanged arguments and empty
+Post error. The full native transcript contains all 71 read lines matching the
+10,456-byte written note; its original 7,390-byte prefix and both history prefixes
+are unchanged. The compact transcript elides content and is not full-read proof.
+Exact native readbacks confirm the existing user-scope `Write` / `edit file`
+observation, explicitly nonauthoritative `host-reported-success`, plus the
+original-session public turn and automatic `Stop` checkpoint.
+
+This verifies the bounded write-input/Post-observation recovery. Exact gate
+stdout/reason was not captured by the stdin-only trace, so live deny-path or full
+policy coverage is unclaimed. The originating collector's empty-cgroup-path
+mistake was corrected against its recorded original cgroup; no runtime rerun or
+repair-side process probe was needed. Source grounding, full guard/semantic-learning
+parity and automatic distillation remain unqualified, and Google research remains held.
 
 **30 November Antigravity full-transcript correction (4.46.216):**
 Actual native AGY 1.5.19 Stop selected `transcript_full.jsonl`; our .215

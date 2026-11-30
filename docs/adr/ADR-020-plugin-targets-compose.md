@@ -11,8 +11,16 @@ forward/inverse mechanism; real composer fixtures preserve pristine and Gemini
 contributions and refuse foreign edits. Source activation is verified in three
 framework prefixes and 18 laptop / 30 HZ members; six / ten parser/shim files
 changed, with other members unchanged. Independent review matched 1,314 files.
-Actual native Post dispatch/learning remains unobserved; a new original-owner operation
-and exact receipts are required, while prior Stop recovery stays accepted.
+A subsequent new original-history operation now verifies actual Pre/Post
+`write_file` input and the native nonauthoritative user observation through exact
+readback. All 28 retained artifacts, ten raw stdin reconstructions, the full
+71-line native read and unchanged old note/history prefixes were independently
+checked. The original-session public turn and actual Stop checkpoint also match
+native readbacks. Exact gate stdout/reason was not retained; deny/full-policy
+coverage, grounding, semantic learning and automatic distillation remain unqualified.
+The originating cgroup collector correction is local evidence handling, not a
+new runtime defect. No native replay or repair-side runtime call was performed;
+Google research remains held.
 **Updated**: 2026-11-30. Release 4.46.216 corrects our overly narrow AGY
 transcript filename contract after a native Stop selected `transcript_full.jsonl`.
 Only that name and `transcript.jsonl` qualify inside the existing exact conversation
