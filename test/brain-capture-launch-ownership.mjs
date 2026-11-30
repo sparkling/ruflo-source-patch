@@ -12,15 +12,23 @@ import { undoTiming } from '../lib/brain-capture-launch/diagnostics.mjs';
 import { undoWait } from '../lib/brain-capture-launch/backpressure.mjs';
 import { patchSource as diagnose, reverseSource as undiagnose } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource } from '../lib/plugin-compose.mjs';
-const modern = process.argv.includes('--native-541');
+const newest = process.argv.includes('--native-552');
+const modern = newest || process.argv.includes('--native-541');
 const native = fs.readFileSync(new URL('./fixtures/brain-learning-receipts/native-4.7.28.mjs', import.meta.url), 'utf8');
-const published = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url))).sources['scripts/learn-capture.mjs'];
+const published = JSON.parse(fs.readFileSync(new URL(`./fixtures/brain-native-${newest ? '5.5.2' : '5.4.1'}.json`, import.meta.url))).sources['scripts/learn-capture.mjs'];
 assert.equal(crypto.createHash('sha256').update(published.source).digest('hex'),published.sha256);
 const candidate = modern ? diagnose(published.source).next : native;
 const current = patch.patchSource(candidate); assert.deepEqual(current.missing, []);
 assert(patch.isPatched(current.next));
 assert.equal(patch.reverseSource(current.next),candidate);
 assert.equal(patch.patchSource(current.next).next,current.next);
+if (newest) {
+  const unknown = candidate.replace('if (!Number.isInteger(held?.pid)) return true;', 'if (true) return true;');
+  assert(patch.patchSource(unknown).missing.length);
+  const foreign = current.next.replace('brain#519 native-552-slot', 'foreign profile');
+  assert(!patch.isPatched(foreign)); assert.equal(patch.reverseSource(foreign), foreign);
+  assert.equal(undiagnose(patch.reverseSource(current.next)), published.source);
+}
 const v519 = legacy.PREVIOUS_EDITS.reduce((s, [, from, to]) => s.replace(from, () => to), native);
 const v521 = legacy.patchSource(native).next;
 if (!modern) {
@@ -208,6 +216,8 @@ try {
   console.log('Capture ownership: native/historical composition, live/dead/unknown gate, token handoff, consent, failure cleanup, two authorized slots and native persistence boundaries PASS');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }
 if (!modern) {
-  const result=spawnSync(process.execPath,[new URL(import.meta.url).pathname,'--native-541'],{encoding:'utf8',timeout:20000});
-  assert.equal(result.status,0,result.stderr || result.stdout);
+  for (const profile of ['--native-541', '--native-552']) {
+    const result=spawnSync(process.execPath,[new URL(import.meta.url).pathname,profile],{encoding:'utf8',timeout:20000});
+    assert.equal(result.status,0,result.stderr || result.stdout);
+  }
 }

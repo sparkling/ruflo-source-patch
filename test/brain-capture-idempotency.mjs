@@ -8,9 +8,11 @@ import { spawnSync } from 'node:child_process';
 import { HANDOFF_HELPER, HANDOFF_EDITS, LEGACY_HANDOFF_EDITS } from '../lib/brain-capture-idempotency/handoff.mjs';
 import { NATIVE_PAIR_EDITS, NATIVE_PAIR_HELPER } from '../lib/brain-capture-idempotency/native-pair.mjs';
 import { EDITS, patchSource, reverseSource, isPatched } from '../lib/brain-capture-idempotency/patcher.mjs';
+import { NATIVE_552_EDITS } from '../lib/brain-capture-idempotency/native-552.mjs';
 import { patchSource as diagnose, reverseSource as undiagnose, isPatched as diagnosed } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource, COMPOSE_TARGETS } from '../lib/plugin-compose.mjs';
 import { PLUGIN_TARGETS, PLUGIN_INFO } from '../lib/plugin-registry.mjs';
+import { VENDOR_SPECS } from '../lib/brain-managed-memory-boundary/transforms.mjs';
 
 const fixture = name => fs.readFileSync(new URL(`./fixtures/brain-capture-diagnostics/${name}`, import.meta.url), 'utf8');
 const native = fixture('turn-outcome-capture.mjs.part1') + fixture('turn-outcome-capture.mjs.part2');
@@ -34,6 +36,22 @@ assert.deepEqual(modern.missing,[]);assert(isPatched(modern.next));
 assert.equal(reverseSource(modern.next),modernBefore);
 assert.equal(patchSource(modern.next).next,modern.next);
 assert(!isPatched(modern.next.replace("if (turn.actions.length) parts.push", "if (false) parts.push")));
+const newestEntry = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.5.2.json', import.meta.url))).sources['scripts/turn-outcome-capture.mjs'];
+assert.equal(hash(newestEntry.source), newestEntry.sha256);
+const newestBefore = diagnose(newestEntry.source).next, newest = patchSource(newestBefore);
+assert.deepEqual(newest.missing, []); assert(isPatched(newest.next));
+assert.equal(reverseSource(newest.next), newestBefore);
+assert.equal(patchSource(newest.next).next, newest.next);
+for (const [, from, to] of NATIVE_552_EDITS) {
+  if (newestBefore.includes(from))
+    assert(patchSource(newestBefore.replace(from, '// unknown native boundary')).missing.length);
+  if (!newest.next.includes(to)) continue; // Later exact entrypoint layer owns this text.
+  const foreign = newest.next.replace(to, '// unknown selected boundary');
+  assert(!isPatched(foreign)); assert(patchSource(foreign).missing.length);
+  assert.equal(reverseSource(foreign), foreign);
+}
+assert(newest.next.includes("Object.defineProperty({ ...row }, 'committedValue', { value: committedValue, enumerable: false })"));
+assert(newest.next.includes('const rebuilt = maskExcludedPaths(redactText(buildTurnRecord({'));
 assert.equal(composed, patchSource(diagnose(native).next).next);
 assert(diagnosed(composed) && isPatched(composed), 'each owner still recognizes exact composition');
 assert.equal(undiagnose(reverseSource(composed)), native);
@@ -42,7 +60,7 @@ assert(COMPOSE_TARGETS.includes('brain-capture-idempotency') && PLUGIN_TARGETS.i
 assert(PLUGIN_INFO['brain-capture-idempotency'].includes('#520'));
 assert.equal(composeSource(native, ['brain-capture-diagnostics', 'brain-capture-idempotency']), composed);
 assert.equal(composeSource(diagnose(native).next, ['brain-capture-idempotency']), composed, 'existing diagnostics gain only retry proof');
-for (const source of [native, patched.next, composed]) {
+for (const source of [native, patched.next, composed, newest.next]) {
   const changed = source.replace("if (turn.actions.length) parts.push", "if (false) parts.push");
   assert(patchSource(changed).missing.length, 'unknown constructor semantics refuse application');
   assert(!isPatched(changed)); assert.equal(reverseSource(changed), changed);
@@ -61,7 +79,7 @@ for (const [, , to] of [...NATIVE_PAIR_EDITS, ...HANDOFF_EDITS]) {
   assert(!isPatched(changed)); assert(patchSource(changed).missing.length);
   assert.equal(reverseSource(changed), changed);
 }
-for (const source of [patched.next, composed]) assert.equal(spawnSync(process.execPath,
+for (const source of [patched.next, composed, newest.next]) assert.equal(spawnSync(process.execPath,
   ['--input-type=module', '--check'], { input: source, encoding: 'utf8' }).status, 0);
 
 const section = (source, start, end) => {
@@ -127,6 +145,28 @@ function harness(source) {
     set mutate(value) { mutateStep = value; }, set before(value) { beforeStore = value; } };
 }
 try {
+  // A native generation advance must not orphan this owner's released pair
+  // contribution merely because the older #520 marker is no longer emitted.
+  const discoveryHome = path.join(fs.realpathSync(sandbox), 'discovery'), brainHome = path.join(discoveryHome, 'brain');
+  const activeRoot = path.join(brainHome, 'versions/5.5.2'), ownedRoot = path.join(brainHome, 'versions/5.4.1');
+  for (const root of [activeRoot, ownedRoot]) {
+    for (const relative of [...VENDOR_SPECS.map(s => s.relative), 'scripts/hook-input.mjs', '.claude-plugin/plugin.json']) {
+      const file = path.join(root, relative); fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, relative.endsWith('plugin.json')
+        ? JSON.stringify({ name: 'ruvnet-brain', version: path.basename(root) }) : '// inert native member');
+    }
+    fs.writeFileSync(path.join(root, 'scripts/turn-outcome-capture.mjs'), root === ownedRoot ? modern.next : newestEntry.source);
+  }
+  fs.writeFileSync(path.join(brainHome, 'active.json'), JSON.stringify({ version: '5.5.2', codeRoot: 'versions/5.5.2' }));
+  assert(!modern.next.includes('stuinfla/ruvnet-brain#520 committed-turn'));
+  const discovery = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import { discover } from ${JSON.stringify(new URL('../lib/brain-capture-idempotency/patcher.mjs', import.meta.url).href)};
+     console.log(JSON.stringify(discover()));`], { env: { ...process.env,
+    RUFLO_SOURCE_PATCH_HOME: discoveryHome, RSP_RUVNET_BRAIN_HOME: brainHome }, encoding: 'utf8' });
+  assert.equal(discovery.status, 0, discovery.stderr);
+  assert.deepEqual(JSON.parse(discovery.stdout).sort(), [activeRoot, ownedRoot]
+    .map(root => path.join(root, 'scripts/turn-outcome-capture.mjs')).sort());
+
   // Native control: the first write commits despite a missing receipt; the same turn cannot retry.
   const old = harness(native); old.unavailable = true;
   const oldFirst = old.capture(); assert.equal(oldFirst.recorded, false); assert.equal(old.values.size, 1);
@@ -135,7 +175,7 @@ try {
   assert.equal(oldRetry.receipt.error, 'duplicate turn key holds different content');
   assert.notEqual(oldRetry.value, old.values.get(oldRetry.key));
 
-  for (const source of [patched.next, composed, modern.next]) {
+  for (const source of [patched.next, composed, modern.next, newest.next]) {
     const h = harness(source); h.unavailable = true;
     const first = h.capture(); assert.equal(first.recorded, false);
     const committed = h.values.get(first.key); h.unavailable = false;
@@ -145,6 +185,11 @@ try {
     assert.equal(h.values.get(first.key), committed, 'immutable original is never overwritten');
     assert.equal(retry.receipt.alreadyRecorded, true); assert.equal(retry.receipt.committedAt, atFirst);
     assert.equal(retry.receipt.committedValueSha256, hash(committed));
+    if (source === newest.next) {
+      assert.equal(retry.receipt.committedValue, committed);
+      assert(!Object.keys(retry.receipt).includes('committedValue'));
+      assert(!JSON.stringify(retry.receipt).includes(committed));
+    }
     assert.deepEqual(h.calls, ['store', 'retrieve', 'retrieve'], 'initial append/read then read-only reconciliation; no replay');
     const receiptText = fs.readFileSync(path.join(h.home, 'turn-capture', 'receipts.jsonl'), 'utf8');
     assert(!receiptText.includes(outcome), 'receipts expose value identity, not another durable payload');
@@ -157,6 +202,15 @@ try {
       assert.equal(refused.capture().recorded,false,'stdout plus terminal failure cannot prove persistence');
     }
   }
+  const privateValue = harness(newest.next);
+  const nativeRedact = privateValue.ctx.redactText;
+  privateValue.ctx.redactText = text => nativeRedact(text).replaceAll('Checked the synthetic source', '[excluded resource]');
+  privateValue.unavailable = true; const privateFirst = privateValue.capture(); privateValue.unavailable = false;
+  const privateRetry = privateValue.capture({ at: atRetry, event: 'SessionEnd' });
+  assert.equal(privateRetry.recorded, true); assert.equal(privateRetry.alreadyRecorded, true);
+  assert.equal(privateRetry.value, privateValue.values.get(privateFirst.key));
+  assert(privateRetry.value.includes('[excluded resource]'));
+  assert(!privateRetry.value.includes('Checked the synthetic source'), 'native committed report must not reconstruct unmasked content');
 
   const fresh = harness(composed), first = fresh.capture();
   assert.equal(first.recorded, true); assert.equal(first.alreadyRecorded, undefined);
@@ -180,7 +234,7 @@ try {
   assert.equal(differentActions.key, initial.key, 'native key omits actions; this must not hide an action change');
   assert.equal(differentActions.recorded, false); assert.equal(differentActions.receipt.alreadyRecorded, undefined);
 
-  for (const source of [patched.next, composed]) {
+  for (const source of [patched.next, composed, newest.next]) {
     for (const transform of [value => value.replace(atFirst, 'not-an-ISO-time'),
       value => value.replace(atFirst, '2026-02-31T10:00:00.000Z'),
       value => value.replace('OUTCOME:', 'ALTERED OUTCOME:'), value => value + ' trailing corruption',
