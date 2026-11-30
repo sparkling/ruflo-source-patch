@@ -2,6 +2,15 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-11-30. Release 4.46.217 extends the existing AGY contribution
+for the observed native `write_file` / `Content, Overwrite, Path` envelope. Shared
+normalization and strict Pre/Post input validation reuse the existing write gate
+and consent-gated observation owner, without fabricating results or changing
+permissions. Exact released .216 parser/shim profiles join the existing historical
+forward/inverse mechanism; real composer fixtures preserve pristine and Gemini
+contributions and refuse foreign edits. Source activation is pending. Actual
+native Post dispatch/learning remains unobserved; a new original-owner operation
+and exact receipts are required, while prior Stop recovery stays accepted.
 **Updated**: 2026-11-30. Release 4.46.216 corrects our overly narrow AGY
 transcript filename contract after a native Stop selected `transcript_full.jsonl`.
 Only that name and `transcript.jsonl` qualify inside the existing exact conversation

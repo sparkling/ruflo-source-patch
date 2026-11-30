@@ -8,6 +8,32 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**30 November Antigravity native write contract (4.46.217):**
+An actual AGY 1.5.19 `PreToolUse` named `write_file` with
+`{Content, Overwrite, Path}`. Our qualified-tool list rejected it before the
+existing Brain write gate ran. The native client blocked the write and preserved
+the file; a later turn/checkpoint was not evidence of write success. This is our
+incomplete downstream input contract under
+[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).
+
+The shared parser now maps this exact name to `Write`, preserves every original
+argument, and supplies `file_path`/`content` to the existing gate. Both PreToolUse
+and the documented PostToolUse envelope require an absolute NUL-free `Path`,
+string `Content`, boolean `Overwrite` and a nonnegative safe-integer `stepIdx`.
+The hook's agent cwd remains authoritative; tool arguments cannot redirect it.
+Native denial, errors and permissions remain unchanged. Post uses only the existing
+consent-gated, privacy-minimized observation body; failure or malformed error
+values are ineligible. No result, exit code, semantic success or file verification
+is inferred from the absence of an error.
+
+Source installation is pending. Focused fixtures cover malformed input before
+policy, exact arguments, native output, consent/failure, other hosts and actual
+.216-plus-Gemini composer upgrade with exact pristine restoration. Original-owner
+registration and a new native operation must separately qualify real Pre/Post
+dispatch and observation readback. Actual Post has not yet been observed. Prior
+Stop recovery remains accepted; source grounding, full guard/learning parity and
+automatic distillation remain unqualified, and Google research remains held.
+
 **30 November Antigravity full-transcript correction (4.46.216):**
 Actual native AGY 1.5.19 Stop selected `transcript_full.jsonl`; our .215
 conversation validator accepted only `transcript.jsonl` and refused capture.

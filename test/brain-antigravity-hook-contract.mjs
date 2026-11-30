@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { SPECS, patchSource, isPatched, reverseSource } from '../lib/brain-antigravity-hook-contract/patcher.mjs';
-import { antigravityHookContext, antigravityHookOutput } from '../lib/brain-antigravity-hook-contract/runtime.mjs';
+import { createHash } from 'node:crypto';
+import { SPECS, patchSource, isPatched, reverseSource, historicalPatchSource } from '../lib/brain-antigravity-hook-contract/patcher.mjs';
+import { antigravityHookContext, antigravityHookOutput, normalizeAntigravityEvent } from '../lib/brain-antigravity-hook-contract/runtime.mjs';
+import { LEGACY_216_NORMALIZE, LEGACY_216_CONTEXT } from '../lib/brain-antigravity-hook-contract/legacy.mjs';
 import * as gemini from '../lib/brain-gemini-transcript/patcher.mjs';
 
 const originalHost = process.env.RUVNET_HOOK_HOST;
@@ -20,6 +22,43 @@ const common = { conversationId: 'synthetic-conversation', cwd: '/fixture/projec
 const command = 'printf "fixture \\"quoted\\"" && git commit -m "exact words"';
 const event = { ...common, hookEventName: 'PreToolUse', toolCall: { id: 'call-1', name: 'run_command',
   args: { CommandLine: command, Cwd: '/fixture/foreign-tool-cwd' } }, stepIdx: 1 };
+const writeFile = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-antigravity-write-file.json', import.meta.url), 'utf8'));
+const writeFrozen = JSON.stringify(writeFile);
+const writeWith = args => ({ ...writeFile, toolCall: { ...writeFile.toolCall, args } });
+const malformedWrites = [null, [], {}, { ...writeFile.toolCall.args, Path: 'relative.md' },
+  { ...writeFile.toolCall.args, Path: '/fixture/\0bad' }, { ...writeFile.toolCall.args, Path: 2 },
+  { ...writeFile.toolCall.args, Content: null }, { ...writeFile.toolCall.args, Overwrite: undefined },
+  { ...writeFile.toolCall.args, Overwrite: 'true' }].map(writeWith)
+  .concat([undefined, -1, 1.5, Number.MAX_SAFE_INTEGER + 1].map(stepIdx => ({ ...writeFile, stepIdx })));
+for (const hookEventName of ['PreToolUse', 'PostToolUse']) {
+  const id = hookEventName === 'PreToolUse' ? 'decision-gate' : 'session-snapshot';
+  const args = hookEventName === 'PreToolUse' ? ['write', hookEventName] : [hookEventName];
+  const input = { ...writeFile, hookEventName };
+  const mapped = normalized.normalizeHostEvent(input);
+  assert.equal(mapped.tool_name, 'Write'); assert.equal(mapped.host_tool_name, 'write_file');
+  assert.equal(mapped.tool_input.file_path, input.toolCall.args.Path);
+  assert.equal(mapped.tool_input.content, input.toolCall.args.Content);
+  assert.deepEqual(mapped.toolCall, input.toolCall);
+  for (const key of ['Path', 'Content', 'Overwrite']) assert.equal(mapped.tool_input[key], input.toolCall.args[key]);
+  for (const absent of ['tool_response', 'exit_code', 'stdout']) assert.equal(mapped[absent], undefined);
+  assert.equal(antigravityHookContext(JSON.stringify(input), id, args).cwd, writeFile.cwd);
+  for (const bad of malformedWrites)
+    assert.throws(() => antigravityHookContext(JSON.stringify({ ...bad, hookEventName }), id, args), /write_file argument\/step/);
+}
+const emptyWrite = writeWith({ ...writeFile.toolCall.args, Content: '', Overwrite: false, Cwd: '/foreign' });
+assert.equal(normalized.normalizeHostEvent(emptyWrite).tool_input.content, '');
+assert.equal(normalized.normalizeHostEvent(emptyWrite).tool_input.Overwrite, false);
+assert.equal(antigravityHookContext(JSON.stringify(emptyWrite), 'decision-gate', ['write', 'PreToolUse']).cwd, writeFile.cwd);
+assert.equal(JSON.stringify(writeFile), writeFrozen);
+for (const error of [undefined, '', 'write failed', null, false, {}, []]) {
+  const input = { ...writeFile, hookEventName: 'PostToolUse', error };
+  assert.equal(antigravityHookContext(JSON.stringify(input), 'session-snapshot', ['PostToolUse']).eligible,
+    error === undefined || error === '');
+  const failed = normalized.normalizeHostEvent(input);
+  if (typeof error === 'string' && error) assert.deepEqual(failed.tool_response, { error, is_error: true, isError: true });
+  else assert.equal(failed.tool_response, undefined);
+  assert.equal(failed.error, error, 'unknown/malformed error remains visible and cannot become eligible');
+}
 const frozen = JSON.stringify(event);
 assert.equal(original.normalizeHostEvent(event).host, 'grok', 'native defect reproduced');
 assert.equal(original.toolName(original.normalizeHostEvent(event)), '');
@@ -83,6 +122,23 @@ for (const source of [nativeInput, nativeShim, nativeLegacyShim]) {
   assert.equal(reverseSource(both), gemini.patchSource(source).next);
   assert.equal(gemini.reverseSource(both), patched.next);
 }
+const released216 = source => patchSource(source).next
+  .replace(normalizeAntigravityEvent.toString(), () => LEGACY_216_NORMALIZE)
+  .replace(antigravityHookContext.toString(), () => LEGACY_216_CONTEXT)
+  .replace(antigravityHookContext.toString().replaceAll('path.isAbsolute', 'antigravityIsAbsolute'),
+    () => LEGACY_216_CONTEXT.replaceAll('path.isAbsolute', 'antigravityIsAbsolute'));
+for (const [source, expected] of [[nativeInput, '16fcf11e8c0d67a384c49916d32625a5eec289d7b8f20a2e3405dca8931c8c87'],
+  [nativeShim, '45fa18c9aea9972c3ea917cd314f89a2ba67af2296c999bf924ffe7fa4b8faeb'],
+  [nativeLegacyShim, 'aefb4afe14f2f82ea84706654c5759a863442e2679f183629174cb6926f2c552']]) {
+  const sibling = gemini.patchSource(source).next, previous = released216(sibling);
+  assert.equal(createHash('sha256').update(previous).digest('hex'), expected, 'exact immutable .216 fixture bytes');
+  assert.equal(reverseSource(previous), sibling); assert.equal(historicalPatchSource(sibling, previous).next, previous);
+  assert.equal(patchSource(previous).next, patchSource(sibling).next);
+  const foreign = previous.replace('antigravity', 'foreign');
+  assert(patchSource(foreign).missing.length); assert.equal(reverseSource(foreign), foreign);
+}
+const oldParser = await moduleOf(released216(nativeInput));
+assert.throws(() => oldParser.antigravityHookContext(JSON.stringify(writeFile), 'decision-gate', ['write', 'PreToolUse']), /Unqualified Antigravity write-gate tool/);
 const bothParser = await moduleOf(patchSource(gemini.patchSource(nativeInput).next).next);
 const geminiParser = await moduleOf(gemini.patchSource(nativeInput).next);
 for (const input of [{ hook_event_name: 'BeforeTool', tool_name: 'run_shell_command', tool_input: { command } },
@@ -163,6 +219,31 @@ try {
   assert.equal(r.code, 0); assert.equal(JSON.parse(r.stdout).decision, 'deny');
   assert.equal(JSON.parse(r.stdout).reason, 'native refusal'); assert.equal(r.stderr, 'native refusal\n');
   assert.equal(r.calls[0].cwd, paths.project); assert.equal(r.calls[0].payload.tool_name, 'Write');
+  const nativeWrite = { ...writeFile, cwd: paths.project, toolCall: { ...writeFile.toolCall,
+    args: { ...writeFile.toolCall.args, Cwd: path.join(dir, 'foreign') } } };
+  for (const [status, decision] of [[0, 'allow'], [2, 'deny']]) {
+    r = run(patched, 'antigravity', 'decision-gate', ['write', 'PreToolUse'], nativeWrite, status,
+      { FIXTURE_STDOUT: '', FIXTURE_STDERR: status ? 'existing policy denied\n' : '' });
+    assert.equal(r.code, 0); assert.equal(JSON.parse(r.stdout).decision, decision);
+    assert.equal(JSON.parse(r.stdout).permissionOverrides, undefined); assert.equal(JSON.parse(r.stdout).overwrite, undefined);
+    assert.equal(r.calls.length, 1); assert.equal(r.calls[0].cwd, paths.project); assert.equal(r.calls[0].declared, paths.project);
+    assert.equal(r.calls[0].payload.tool_input.content, writeFile.toolCall.args.Content);
+    assert.equal(r.calls[0].payload.tool_input.Cwd, path.join(dir, 'foreign'));
+  }
+  for (const bad of [...malformedWrites.map(value => ({ ...value, cwd: paths.project })),
+    ...[undefined, 'relative', path.join(dir, 'absent')].map(cwd => ({ ...nativeWrite, cwd }))]) {
+    r = run(patched, 'antigravity', 'decision-gate', ['write', 'PreToolUse'], bad);
+    assert.equal(r.code, 1, r.stderr); assert.deepEqual(r.calls, [], 'malformed input refuses before native policy');
+  }
+  r = run(patched, 'antigravity', 'decision-gate', ['write', 'PreToolUse'], nativeWrite, 7);
+  assert.equal(r.code, 7); assert.equal(r.stdout.includes('"decision"'), false);
+  r = run(patched, 'antigravity', 'decision-gate', ['write', 'PreToolUse'], nativeWrite, 0, { FIXTURE_SIGNAL: '1' });
+  assert.equal(r.code, 1); assert.equal(r.stdout.includes('"decision"'), false);
+  r = run(patched, 'antigravity', 'session-snapshot', ['PostToolUse'], { ...nativeWrite, hookEventName: 'PostToolUse' });
+  assert.equal(r.code, 0, r.stderr); assert.deepEqual(JSON.parse(r.stdout), {});
+  assert.equal(r.calls[0].payload.tool_response, undefined, 'documented Post envelope is not a result receipt');
+  r = run(patched, 'antigravity', 'session-snapshot', ['PostToolUse'], { ...nativeWrite, hookEventName: 'PostToolUse' }, 7);
+  assert.equal(r.code, 7, 'Post body failure is not converted to successful empty JSON');
   for (const [id, args, hookEventName] of [['session-snapshot', ['Stop'], 'Stop'], ['session-snapshot', ['PostToolUse'], 'PostToolUse'],
     ['session-start', ['SessionStart'], 'PreInvocation'], ['decision-gate', ['write', 'PreToolUse'], 'PostToolUse']]) {
     r = run(patched, 'antigravity', id, args, { ...input, hookEventName, fullyIdle: true });

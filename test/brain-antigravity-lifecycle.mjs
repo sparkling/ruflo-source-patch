@@ -316,6 +316,18 @@ try {
   assert.equal(observed[0].tool, 'Bash'); assert.equal(observed[0].action, 'npm test');
   assert.deepEqual(Object.keys(observed[0]).sort(), ['action', 'session', 'tool'], 'no fabricated result or success claim');
   assert.equal(observe({ ...post, error: 'failed' }), false); assert.equal(observed.length, 1);
+  const postWrite = { ...JSON.parse(fixture('brain-antigravity-write-file.json')), cwd: project, hookEventName: 'PostToolUse' };
+  for (const error of [undefined, '', 'failed write', null, false, [], { message: 'invalid native error' }]) {
+    lifecycleState.calls = []; await boundary('PostToolUse', { ...postWrite, error }, { env });
+    assert.equal(lifecycleState.calls.length, error === undefined || error === '' ? 1 : 0);
+    if (lifecycleState.calls.length) assert.equal(lifecycleState.calls[0][1].tool_response, undefined);
+  }
+  learningState.enabled = false; assert.equal(observe(postWrite), false); assert.equal(observed.length, 1);
+  learningState.enabled = true; assert.equal(observe(postWrite), true); assert.equal(observed.length, 2);
+  assert.equal(observed[1].tool, 'Write'); assert.equal(observed[1].action, 'edit file', 'native privacy minimization is preserved');
+  assert.deepEqual(Object.keys(observed[1]).sort(), ['action', 'session', 'tool']);
+  assert(!JSON.stringify(observed[1]).includes(postWrite.toolCall.args.Content), 'no file content/result fabricated as learning');
+  assert.equal(observe({ ...postWrite, error: 'write failed' }), false); assert.equal(observed.length, 2);
   for (const host of ['claude', 'codex', 'gemini']) {
     lifecycleState.calls = []; await boundary('Stop', payload, { env: { ...env, RUVNET_HOOK_HOST: host } });
     assert.deepEqual(lifecycleState.calls.map(c => c[0]), ['turn']);
@@ -362,7 +374,7 @@ try {
     assert.equal(fs.readFileSync(file,'utf8'),previous);assert.equal(fs.readFileSync(backup,'utf8'),pristine);
     agy.descriptor.historicalPatchSource=historical;
     const accepted=boundary.composerPreflight();assert(accepted.ok,JSON.stringify(accepted));
-    assert.equal(historical(sibling).next,previous);assert.equal(agy.reverseSource(previous),sibling);
+    assert.equal(historical(sibling,previous).next,previous);assert.equal(agy.reverseSource(previous),sibling);
     const next=agy.patchSource(previous);assert.deepEqual(next.missing,[]);assert(agy.isPatched(next.next));
     assert.equal(agy.reverseSource(next.next),sibling);
     fs.writeFileSync(file,next.next);assert(boundary.composerPreflight().ok);
@@ -388,7 +400,30 @@ try {
     const readerBad=readerOld.replace('stat.uid !== process.getuid()','false');fs.writeFileSync(readerFile,readerBad);
     const refused=install();assert(refused.errors+refused.incomplete>0);assert.equal(fs.readFileSync(readerFile,'utf8'),readerBad);
     assert.equal(fs.readFileSync(readerBackup,'utf8'),readerPristine);
-    console.log('actual managed-boundary gate and .215 reader install: exact released provenance and upgrade accepted, foreign edits refused, pristine unchanged');
+    fs.writeFileSync(readerFile,readerNext);
+    // Actual .216 parser/shim upgrade through the same real managed/composer gates.
+    const runtime=await import(${JSON.stringify(new URL('../lib/brain-antigravity-hook-contract/runtime.mjs', import.meta.url).href)});
+    const old216=source=>agy.patchSource(source).next
+      .replace(runtime.normalizeAntigravityEvent.toString(),()=>released.LEGACY_216_NORMALIZE)
+      .replace(runtime.antigravityHookContext.toString(),()=>released.LEGACY_216_CONTEXT)
+      .replace(runtime.antigravityHookContext.toString().replaceAll('path.isAbsolute','antigravityIsAbsolute'),
+        ()=>released.LEGACY_216_CONTEXT.replaceAll('path.isAbsolute','antigravityIsAbsolute'));
+    for(const [target,base] of [[file,sibling],[path.join(root,'scripts/hook-input.mjs'),
+      gemini.patchSource(fs.readFileSync(path.join(root,'scripts/hook-input.mjs'),'utf8')).next]]) {
+      const saved=target+'.rsp-backup';if(!fs.existsSync(saved))fs.writeFileSync(saved,gemini.reverseSource(base));
+      const before=fs.readFileSync(saved,'utf8'),old=old216(base);fs.writeFileSync(target,old);
+      assert.equal(agy.reverseSource(old),base);assert.equal(historical(base,old).next,old);
+      assert(boundary.composerPreflight().ok);
+      const apply=()=>applyComposed(state.readState().pluginTargets,{files:[target]});
+      const result=apply();assert.equal(result.errors+result.incomplete,0,JSON.stringify(result));assert.equal(result.patched,1);
+      const next=fs.readFileSync(target,'utf8');assert.equal(next,agy.patchSource(base).next);
+      assert.equal(agy.reverseSource(next),base);assert(gemini.isPatched(next));assert.equal(apply().unchanged,1);
+      assert.equal(fs.readFileSync(saved,'utf8'),before);
+      const bad=old.replace('return { event, cwd: input.cwd };','return { event, cwd: "/foreign" };');fs.writeFileSync(target,bad);
+      const denied=apply();assert(denied.errors+denied.incomplete>0);assert.equal(fs.readFileSync(target,'utf8'),bad);
+      assert.equal(fs.readFileSync(saved,'utf8'),before);fs.writeFileSync(target,next);
+    }
+    console.log('actual managed-boundary gate and .215/.216 install: exact released provenance and upgrade accepted, foreign edits refused, pristine unchanged');
   `;
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8',
     env: { ...process.env, HOME: upgradeHome, RUFLO_SOURCE_PATCH_HOME: upgradeHome,
@@ -398,4 +433,4 @@ try {
       RSP_NO_SELF_UPDATE: '1', RSP_NO_MONITOR_RECOVER: '1', RSP_NO_LAUNCHCTL: '1', RSP_NO_HOST_AUTO_UPDATE: '1' } });
   assert.equal(run.status, 0, run.stderr + run.stdout); assert.match(run.stdout, /actual managed-boundary gate/);
 } finally { fs.rmSync(upgradeHome, { recursive: true, force: true }); }
-console.log('brain-antigravity-lifecycle: exact .212/.215 upgrade, compact/full native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');
+console.log('brain-antigravity-lifecycle: exact .212/.215/.216 upgrade, compact/full native bounded reader, ownership/privacy/consent, visible refusal, Stop checkpoint and no-replay fixtures passed');

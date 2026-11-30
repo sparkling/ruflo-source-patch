@@ -1,0 +1,20 @@
+{
+  "conversationId": "12345678-1234-4234-8234-123456789abc",
+  "workspacePaths": ["/fixture/project"],
+  "transcriptPath": "/fixture/home/.gemini/antigravity-cli/brain/12345678-1234-4234-8234-123456789abc/.system_generated/logs/transcript_full.jsonl",
+  "artifactDirectoryPath": "/fixture/home/.gemini/antigravity-cli/brain/12345678-1234-4234-8234-123456789abc",
+  "modelName": "synthetic-model",
+  "lastUserInput": "Synthetic permitted note addendum",
+  "hookEventName": "PreToolUse",
+  "cwd": "/fixture/project",
+  "toolCall": {
+    "id": "synthetic-write-call-0001",
+    "name": "write_file",
+    "args": {
+      "Content": "Existing note\n\n## Addendum\nKeep \"quoted words\" and $literal untouched.\n",
+      "Overwrite": true,
+      "Path": "/fixture/project/note.md"
+    }
+  },
+  "stepIdx": 24
+}
