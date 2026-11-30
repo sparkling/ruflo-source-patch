@@ -41,6 +41,24 @@ native operation remain with the originating root; this does not recover missing
 counter authority or qualify a guarded worker call. Scheduled monitor persistence
 remains unproved by the old guest heartbeat; no monitor or service was restarted.
 
+Later on 30 November, the original-session attempt stopped during required user
+MCP startup after 180 seconds, before any observed model/tool/hook output. A later
+native inventory returned project 393/user 5 tools at Ruflo 3.80.12; this is
+discovery only. The next preflight correctly refused a missing export before
+launch. Read-only inspection found all 138 additive exports absent across both
+marketplace and versioned cache roots, while their 46 exact source profiles still
+qualified. The existing .224 target restored those exports and composed only the
+92 affected hook declarations under its normal lock. All 232 source/backup paths
+match the previously verified outputs, including independent actual-file hashes;
+configuration, trust, counters, selection and framework bytes were preserved.
+The deletion actor and sole timeout cause remain unknown. Native dependency
+preparation occurred inside each `npx ruflo@latest` startup; the origin received
+exact same-version installed-entry registration guidance that avoids that package
+preparation while preserving store/cwd authority. The guest cron service is
+currently inactive. No service restart, recurrence prevention or original-session
+memory/lifecycle recovery is claimed; native qualification remains origin-owned.
+
+
 The earlier nineteen-profile candidate unnecessarily left four policy profiles
 unresolved. Federation/intelligence already provide `piiGuard:false`, and goals
 provides `personal:false`; the entries now pass those explicit owner-policy values
