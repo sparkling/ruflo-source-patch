@@ -153,22 +153,29 @@ from 20 October. Scheduled persistence is therefore unverified despite current
 source selection and stable bytes; installation is not recurrence prevention.
 The originating root owns native operation qualification and existing project holds.
 
-**30 November Antigravity Stop-order source candidate (not installed):**
-An actual Stop refused our downstream transcript projection because older records
-in its bounded tail repeat/decrease step indexes, although the latest complete
-user-to-public-response turn is strictly ordered. The native model completed;
-lifecycle success is not inferred. The candidate still parses and type/size-checks
-every retained record. It scopes ordering to the latest qualified explicit user
-boundary, requires that boundary to exceed all earlier indexes, and retains strict
-order through the final public response. Malformed records, overlapping/replayed
-boundaries, current-turn duplicates/decreases and nonpublic closing records refuse.
-Public-only projection, exact transcript ownership, consent, persistence and native
-Stop eligibility stay unchanged. Synthetic negatives, exact released-reader
-upgrade/inverse with Gemini, actual managed/composer gates and the frozen bounded
-input pass; only the public outcome hash was emitted. Historical duplicate origin
-and loaded bytes remain unproved. This is our parser-scope correction under
-[Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563), with publication,
-installation and original-owner native qualification held for live consumers.
+**30 November Antigravity Stop transcript candidate (not installed):**
+Actual Stops exposed two limits in our downstream projection: historical repeated
+indexes were checked against the whole tail, and valid current turns of roughly
+3 MB and 15 MB exceeded the native 2 MiB tail. That tail could omit their explicit
+user boundary. No inspected contract makes 2 MiB a valid-turn maximum. The revised
+candidate streams the complete owned file in 64 KiB chunks within the existing
+lifecycle deadline, retaining only the current record and projection state.
+There is no new history, turn or record size quota; memory scales with the largest
+record. Every record must be valid UTF-8/JSON with a valid index. The latest explicit
+user boundary must exceed all prior indexes, and its turn must remain strictly
+ordered through the final public response. Exact descriptor/path identity is
+checked before and after reading. Deadline, mutation, incomplete-read, malformed,
+missing-boundary, order and final-response failures remain refusals with fixed
+privacy-safe diagnostics. No private transcript text enters those diagnostics.
+
+Both frozen histories produce their exact public-content hashes in pure tests.
+Large-history/record, chunk-boundary, mutation, deadline, privacy and historical
+inverse tests pass. Consent, native stored-value limits, complete-outcome dedupe,
+Stop eligibility, checkpoint/distillation and other-client readers remain unchanged.
+This corrects our integration under [Brain #563](https://github.com/stuinfla/ruvnet-brain/issues/563).
+Source composition and independent review precede any activation; no native hook,
+model, memory call or failed outcome has been replayed. Installation and new native
+qualification remain pending explicit consumer custody and the original owner.
 
 **30 November Brain 5.5.2 compatibility is installed in .222:**
 The old selected-bundle diagnostics/status profiles refused the new native capture

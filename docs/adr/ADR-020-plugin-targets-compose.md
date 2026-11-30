@@ -2,17 +2,20 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-11-30. The AGY Stop-order candidate scopes ordering to the latest
-qualified explicit user boundary while validating every bounded record's JSON,
-index type and total size. That boundary must exceed all earlier indexes; strict
-current-turn order and public closing-response checks remain. It preserves exact
-released .224 reader inverse/replay and the older .215 identity profile through
-the existing historical composition path. Actual managed/composer upgrade fixtures
-retain Gemini, pristine backups and foreign-edit refusal. Synthetic negatives and
-isolated projection of the frozen original tail pass without emitting private text.
-Transcript ownership, consent, Stop eligibility and native persistence owners do
-not change. This corrects our downstream overbroad order check; duplicate history
-origin remains unknown. Publication/installation remain held for live consumers.
+**Updated**: 2026-11-30. The AGY Stop transcript candidate replaces our
+size-capped tail projection with complete pinned-file record streaming under the
+existing lifecycle deadline. This corrects both historical-order scope and loss
+of the current explicit user boundary on long turns. There is no arbitrary
+accepted-history, turn or record cap; memory scales with a chunk plus the largest
+record. Fatal UTF-8/JSON validation, current-turn ordering, public final response,
+pre/post identity checks and refusal before expired persistence remain mandatory.
+Exact .224 capture/snapshot and prior order-only reader compositions remain
+reversible alongside native Gemini and privacy-safe persistence owners. Two frozen
+native histories produce exact public hashes in pure tests; consent, value limits,
+full-outcome dedupe, checkpoints and distillation remain unchanged. Fixed failure
+codes/counts exclude transcript content. The architecture remains Implemented;
+this correction is a source candidate, with installation/native qualification
+pending independent composition review and affected-consumer custody.
 **Updated**: 2026-11-30. Published .224 is installed in the Fabric guest and makes unavailable
 authoritative loop-worker counters advisory at SessionStart only. It creates no
 replacement state, imports no courtesy counters and changes no source classification.

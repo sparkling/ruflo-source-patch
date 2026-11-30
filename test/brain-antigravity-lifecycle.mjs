@@ -105,8 +105,7 @@ try {
   assert.equal(JSON.parse(projection[0]).message.content, outcome); assert(!JSON.stringify(projection).includes('PRIVATE_'));
   for (const input of [lines.slice(1), [...lines, lines[2]], [lines[1], lines[0], lines[2]], [...lines, '{torn'],
     [...lines.slice(0, 2), JSON.stringify({ ...rows(outcome)[2], status: 'RUNNING' })],
-    [...lines.slice(0, 2), JSON.stringify({ ...rows(outcome)[2], content: { text: 'private nested' } })],
-    [JSON.stringify({ ...rows(outcome)[0], content: 'x'.repeat(2 * 1024 * 1024) }), ...lines.slice(1)]])
+    [...lines.slice(0, 2), JSON.stringify({ ...rows(outcome)[2], content: { text: 'private nested' } })]])
     assert.throws(() => reader.nativeTurnLines(input, 'antigravity'), /Antigravity/);
   const writeTranscript = text => fs.writeFileSync(file, rows(text).map(JSON.stringify).join('\n') + '\n');
   writeTranscript(outcome);
@@ -114,7 +113,7 @@ try {
   const captureSource = patched['turn-outcome-capture.mjs'];
   const privacy = fixture('brain-native-4510/scripts/turn-capture-privacy.mjs');
   const scopedFs = Object.create(fs);
-  const ctx = vm.createContext({ fs: scopedFs, os, path, crypto, Buffer, process, Date,
+  const ctx = vm.createContext({ fs: scopedFs, antigravityFs: scopedFs, os, path, crypto, Buffer, process, Date, TextDecoder,
     ...lifecycle, nativeTurnLines: reader.nativeTurnLines, antigravityHookContext,
     redactText: s => s, normalizeHostEvent: normalizeAntigravityEvent,
     MIN_OUTCOME_CHARS: 200, TRANSCRIPT_TAIL_BYTES: 2 * 1024 * 1024, STEP_TIMEOUT_MS: 60_000, TURN_NAMESPACE: 'turns',
@@ -133,6 +132,7 @@ try {
   const stateStart = captureSource.indexOf('const readTurnState =');
   const stateEnd = captureSource.indexOf('/**\n * Capture this turn', stateStart);
   assert(stateEnd > stateStart);
+  vm.runInContext(lifecycle.antigravityTranscriptLines.toString(), ctx);
   vm.runInContext(['textOf', 'patchFiles', 'claudeTurn', 'readTail', 'readSettledTranscript', 'buildTurnRecord']
     .map(name => extract(captureSource, name)).join('\n') + '\n' + captureSource.slice(stateStart, stateEnd)
       .replace(/^export /gm, '').replaceAll('import.meta.url', "'file:///inert/native-capture.mjs'")
@@ -142,15 +142,16 @@ try {
     deadlineAt: Date.now() + 30_000, write: job => {
       state.writes.push(job); return [{ ...state.row }];
     }, ...overrides });
+  const readSettled = (file, options) => Array.from(ctx.readSettledTranscript(file, { deadlineAt: Date.now() + 30000, ...options }));
   const identity = lifecycle.antigravityTranscriptIdentity(payload, dir);
-  assert.equal(ctx.readSettledTranscript(file, { maxMs: 0, identity }).filter(Boolean).length, 3);
+  assert.equal(readSettled(file, { maxMs: 0, identity }).filter(Boolean).length, 3);
   const fullFile = path.join(path.dirname(file), 'transcript_full.jsonl');
   const fullPayload = normalizeAntigravityEvent({ ...payload, transcriptPath: fullFile });
   const fullText = fixture('brain-antigravity-full-transcript.jsonl');
   fs.writeFileSync(fullFile, fullText);
   assert.throws(() => oldReader.antigravityTranscriptIdentity(fullPayload, dir), /conversation/);
   const fullIdentity = reader.antigravityTranscriptIdentity(fullPayload, dir);
-  const fullLines = ctx.readSettledTranscript(fullFile, { maxMs: 0, identity: fullIdentity });
+  const fullLines = readSettled(fullFile, { maxMs: 0, identity: fullIdentity });
   const fullProjection = reader.nativeTurnLines(fullLines, 'antigravity');
   const fullPublic = JSON.parse(fullText.trim().split('\n').at(-1)).content;
   assert.equal(JSON.parse(fullProjection[0]).message.content, fullPublic);
@@ -168,7 +169,7 @@ try {
   fs.writeFileSync(fullFile, fullText);
   const priorFull = reader.antigravityTranscriptIdentity(fullPayload, dir);
   fs.renameSync(fullFile, fullFile + '.held'); fs.writeFileSync(fullFile, fullText);
-  assert.throws(() => ctx.readSettledTranscript(fullFile, { maxMs: 0, identity: priorFull }), /changed/);
+  assert.throws(() => readSettled(fullFile, { maxMs: 0, identity: priorFull }), /changed/);
   fs.unlinkSync(fullFile); fs.renameSync(fullFile + '.held', fullFile);
   assert.equal(state.writes.length, 0); state.failures.length = 0;
 
@@ -178,27 +179,27 @@ try {
   const foreign = path.join(dir, 'foreign.jsonl'); fs.writeFileSync(foreign, lines.join('\n'));
   fs.renameSync(file, file + '.held'); fs.symlinkSync(foreign, file);
   assert.throws(() => lifecycle.antigravityTranscriptIdentity(payload, dir), /ownership/);
-  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity }));
+  assert.throws(() => readSettled(file, { maxMs: 0, identity }));
   fs.unlinkSync(file); fs.renameSync(file + '.held', file);
   const priorFile = lifecycle.antigravityTranscriptIdentity(payload, dir);
   fs.renameSync(file, file + '.held'); writeTranscript(outcome);
-  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: priorFile }), /changed/);
+  assert.throws(() => readSettled(file, { maxMs: 0, identity: priorFile }), /changed/);
   fs.unlinkSync(file); fs.renameSync(file + '.held', file);
   const priorDirectory = lifecycle.antigravityTranscriptIdentity(payload, dir);
   fs.renameSync(artifact, artifact + '.held'); fs.mkdirSync(path.dirname(file), { recursive: true }); writeTranscript(outcome);
-  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: priorDirectory }), /changed/);
+  assert.throws(() => readSettled(file, { maxMs: 0, identity: priorDirectory }), /changed/);
   fs.rmSync(artifact, { recursive: true }); fs.symlinkSync(artifact + '.held', artifact);
   assert.throws(() => lifecycle.antigravityTranscriptIdentity(payload, dir), /ownership/);
   fs.unlinkSync(artifact); fs.renameSync(artifact + '.held', artifact);
   const stale = lifecycle.antigravityTranscriptIdentity(payload, dir); writeTranscript(outcome + 'changed');
-  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: stale }), /changed/);
+  assert.throws(() => readSettled(file, { maxMs: 0, identity: stale }), /changed/);
   writeTranscript(outcome);
   let mutate = true;
   scopedFs.readSync = (...args) => { const n = fs.readSync(...args); if (mutate) { mutate = false; fs.appendFileSync(file, '\n'); } return n; };
-  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: lifecycle.antigravityTranscriptIdentity(payload, dir) }), /changed/);
+  assert.throws(() => readSettled(file, { maxMs: 0, identity: lifecycle.antigravityTranscriptIdentity(payload, dir) }), /changed/);
   scopedFs.readSync = fs.readSync;
   scopedFs.readSync = (...args) => fs.readSync(...args) - 1;
-  assert.throws(() => ctx.readSettledTranscript(file, { maxMs: 0, identity: lifecycle.antigravityTranscriptIdentity(payload, dir) }), /incomplete/);
+  assert.throws(() => readSettled(file, { maxMs: 0, identity: lifecycle.antigravityTranscriptIdentity(payload, dir) }), /incomplete/);
   scopedFs.readSync = fs.readSync;
   const absent = { ...payload, transcriptPath: '/absent', last_assistant_message: outcome };
   const noRead = { ...payload };
@@ -212,12 +213,13 @@ try {
   for (const text of ['{torn', lines.slice(1).join('\n')]) {
     fs.writeFileSync(file, text); result = capture(); assert.equal(result.refused, true); assert.equal(state.writes.length, 0);
   }
-  fs.writeFileSync(file, JSON.stringify({ ...rows(outcome)[0], content: 'x'.repeat(2 * 1024 * 1024) }) + '\n' + lines.slice(1).join('\n'));
-  result = capture(); assert.equal(result.refused, true, 'tail without a user boundary remains unqualified'); assert.equal(state.writes.length, 0);
+  writeTranscript(outcome); result = capture({ deadlineAt: Date.now() - 1 }); assert.equal(result.transcriptReason, 'deadline'); assert.equal(state.writes.length, 0);
+  result = capture({ now: () => { ctx.Date = { now: () => Infinity }; return new Date(); } }); ctx.Date = Date; assert.equal(result.transcriptReason, 'deadline'); assert.equal(state.writes.length, 0);
   writeTranscript('tiny'); result = capture(); assert.equal(result.skipped, 'trivial turn'); assert.equal(state.writes.length, 0);
   state.exclusions = [path.join(project, 'private')]; writeTranscript(outcome + ' See ' + path.join(project, 'private', 'secret.md'));
   result = capture(); assert.match(result.skipped, /excluded resource/); assert.equal(state.writes.length, 0); state.exclusions = [];
-  writeTranscript(outcome); result = capture(); assert.equal(result.recorded, true); assert.equal(state.writes.length, 1);
+  fs.writeFileSync(file, JSON.stringify({ ...rows(outcome)[0], content: 'x'.repeat(4 * 1024 * 1024) }) + '\n' + lines.slice(1).join('\n'));
+  result = capture(); assert.equal(result.recorded, true); assert.equal(state.writes.length, 1);
   assert(!result.value.includes('PRIVATE_')); assert(!result.value.includes('FILES CHANGED')); assert(!result.value.includes('ACTIONS:'));
   result = capture(); assert.equal(result.recorded, false); assert.match(result.skipped, /already/); assert.equal(state.writes.length, 1);
   writeTranscript(outcome + ' A different result.'); state.row = { status: 1, verified: false };
@@ -396,7 +398,7 @@ try {
     fs.writeFileSync(readerBackup,readerPristine);
     const {applyComposed}=await import(${JSON.stringify(new URL('../lib/plugin-compose.mjs', import.meta.url).href)});
     const install=()=>applyComposed(state.readState().pluginTargets,{files:[readerFile]});
-    for(const readerOld of [historical(readerSibling).next,agy.patchSource(readerSibling).next.replace(${JSON.stringify(lifecycle.antigravityTurnLines.toString())},()=>released.LEGACY_224_TURN_LINES)]){
+    for(const readerOld of [historical(readerSibling).next,agy.patchSource(readerSibling).next.replace(${JSON.stringify('export ' + lifecycle.antigravityTranscriptLines.toString() + '\n\n')},'').replace(${JSON.stringify(lifecycle.antigravityTurnLines.toString())},()=>released.LEGACY_224_TURN_LINES)]){
     fs.writeFileSync(readerFile,readerOld);
     assert.equal(agy.reverseSource(readerOld),readerSibling);assert.equal(historical(readerSibling,readerOld).next,readerOld);
     const installed=install();assert.equal(installed.errors+installed.incomplete,0,JSON.stringify(installed));assert.equal(installed.patched,1);

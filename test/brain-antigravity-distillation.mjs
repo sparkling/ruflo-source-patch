@@ -199,7 +199,7 @@ const c = vm.createContext({ fs: { statSync: () => ({ dev: 1, ino: 2 }), realpat
 });
 vm.runInContext(extract(composed['turn-outcome-capture.mjs'], 'captureTurnOutcome'), c);
 const capture = overrides => c.captureTurnOutcome({ projectDir: project, event: 'Stop', payload, host: 'antigravity',
-  env: {}, brainHome, write: () => [state.row], ...overrides });
+  env: {}, brainHome, deadlineAt: Date.now() + 30000, write: () => [state.row], ...overrides });
 reset(); let result = capture();
 assert.equal(result.recorded, true); assert.equal(result.distill.queued, true); assert.equal(calls.length, 1);
 assert.deepEqual([...calls[0].steps[0].args], ['memory', 'distill', 'run', '--db', db, '--namespace', 'turns', '--max-entries', '500']);

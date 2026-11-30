@@ -32,7 +32,6 @@ for (const invalid of [
   [user(0), '{truncated', ...current],
   [tool(-1), ...current], [tool(1.5), ...current], [tool('31'), ...current],
   [{ ...tool(31), step_index: undefined }, ...current],
-  [{ ...tool(31), content: 'x'.repeat(2 * 1024 * 1024) }, ...current],
 ]) assert.throws(() => antigravityTurnLines(encode(invalid)), /Antigravity/);
 // A later fully delimited turn can follow an earlier unordered one; no old text leaks.
 assert.deepEqual(antigravityTurnLines(encode([...history, ...current, user(405), publicRow(406)])),
