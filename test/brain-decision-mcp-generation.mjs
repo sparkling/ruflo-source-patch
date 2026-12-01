@@ -102,6 +102,8 @@ try {
     'scripts/node-runtime.mjs': 'const deny=()=>{throw Error("unexpected worker startup")};export const firstLine=deny,nodeCandidates=deny,resolveNodeChain=deny,selfTest=deny;',
     'mcp/managed-cli-interface.mjs': 'export const MANAGED_CLI_TOOLS=[];',
     'mcp/managed-memory-diagnostic.mjs': 'export const MANAGED_MEMORY_DIAGNOSTIC_TOOL={name:"inert_diagnostic"};export const callManagedMemoryDiagnostic=()=>{throw Error("unexpected diagnostic")};',
+    'mcp/structured-response.mjs': 'export const enrichSearchResult=()=>{throw Error("unexpected search")};',
+    'mcp/hosted-proxy.mjs': 'const deny=()=>{throw Error("unexpected hosted transport")};export const brainOffResult=deny,brainOffState=deny,callHostedSearch=deny,resolveCallSource=deny,resolveRoutingDecision=deny;',
   };
   for (const [relative, source] of Object.entries(stubs)) put(path.join(shell, relative), source);
   for (const profile of fixture.serverProfiles) {
@@ -112,7 +114,6 @@ try {
     assert.equal(nativeManagedHealth(next.next), true, 'native managed-dispatch boundary remains unchanged');
     assert(patchSource(profile.source + '\n// foreign server').missing.length);
     assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: next.next }).status, 0);
-    if (!profile.name.startsWith('retained-persistent')) continue;
     put(path.join(shell, 'mcp/server.mjs'), next.next);
     const child = spawn(process.execPath, [path.join(shell, 'mcp/server.mjs')], { cwd: project, env,
       stdio: ['pipe', 'pipe', 'pipe'] });
@@ -139,5 +140,130 @@ try {
     }
     assert.equal(stderr, ''); assert.deepEqual(leased(), []);
   }
+  // Actual incident shape: Claude registers a 5.5.3 shell, active.json still
+  // selects 5.5.2. Source-only discovery/apply fixtures never launch that client.
+  const registered = spawnSync(process.execPath, ['--input-type=module', '-'], { encoding: 'utf8', input: `
+import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
+const home = ${JSON.stringify(path.join(root, 'registered-home'))};
+process.env.RUFLO_SOURCE_PATCH_HOME = home;
+process.env.RUFLO_NPX_ROOT = path.join(home, 'npx'); process.env.RUFLO_GLOBAL_ROOT = path.join(home, 'global');
+process.env.RSP_RUVNET_BRAIN_HOME = path.join(home, '.cache/ruvnet-brain');
+process.env.RSP_RUVNET_BRAIN_RUNTIME = path.join(home, '.claude/ruvnet-brain');
+process.env.RSP_RUVNET_BRAIN_MARKETPLACE = path.join(home, '.claude/plugins/marketplaces/ruvnet-brain');
+process.env.RSP_CODEX_HOME = path.join(home, '.codex');
+const use = relative => import(new URL(relative, ${JSON.stringify(import.meta.url)}));
+const decision = await use('../lib/brain-decision-mcp/patcher.mjs');
+const discovery = await use('../lib/brain-managed-memory-boundary/discovery.mjs');
+const boundary = await use('../lib/brain-managed-memory-boundary/patcher.mjs');
+const transforms = await use('../lib/brain-managed-memory-boundary/transforms.mjs');
+const composition = await use('../lib/plugin-compose.mjs');
+const state = await use('../lib/cwd/state.mjs');
+const fixture = ${JSON.stringify(fixture)};
+const nativeServer = fixture.serverProfiles.find(p => p.pristineSha256 === '92a7141031334ae7b430b6c3c6a4ff506527369ed515c98bb4eee5b65356a7be').pristine;
+const brain = process.env.RSP_RUVNET_BRAIN_HOME, active = path.join(brain, 'versions/5.5.2');
+const cache = path.join(home, '.claude/plugins/cache/ruvnet-brain/ruvnet-brain');
+const shell = path.join(cache, '5.5.3'), stale = path.join(cache, '5.5.4');
+const registry = path.join(home, '.claude/plugins/installed_plugins.json');
+const put = (file, body) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, body); };
+const route = { mcpServers: { 'ruvnet-brain': { command: 'node', args: ['\${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs'] } } };
+for (const [dir, version] of [[active, '5.5.2'], [shell, '5.5.3'], [stale, '5.5.4']]) {
+ put(path.join(dir, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version }));
+ put(path.join(dir, '.mcp.json'), JSON.stringify(route));
+ put(path.join(dir, 'mcp/server.mjs'), nativeServer);
+ put(path.join(dir, 'mcp/managed-cli-interface.mjs'), 'export const MANAGED_CLI_TOOLS=[];');
+ put(path.join(dir, 'mcp/managed-cli-generation.mjs'), fixture.files['managed-cli-generation.mjs']);
+}
+put(path.join(brain, 'active.json'), JSON.stringify({ version: '5.5.2', generation: 64, codeRoot: 'versions/5.5.2' }));
+for (const spec of decision.SPECS.filter(spec => spec.relative.startsWith('scripts/')))
+ put(path.join(active, spec.relative), fixture.files[path.basename(spec.relative)]);
+const peripheral = transforms.fixtureSources();
+put(path.join(active, 'scripts/hook-shim.mjs'), peripheral.nativeShim);
+put(path.join(active, 'scripts/hijack-ruvnet.sh'), peripheral.nativeHijack);
+put(path.join(active, 'scripts/hook-input.mjs'), '// inert; never imported');
+const row = { scope: 'user', version: '5.5.3', installPath: shell };
+const register = rows => put(registry, JSON.stringify({ plugins: { 'ruvnet-brain@ruvnet-brain': rows } }));
+register([row]);
+assert.equal(discovery.discover().some(s => s.root === shell), false, 'shared default discovery remains unchanged');
+assert.equal(boundary.discover().find(s => s.root === shell).kind, 'mcp');
+const owned = decision.discover().filter(file => file.startsWith(shell + path.sep));
+assert.deepEqual(owned.sort(), ['mcp/managed-cli-generation.mjs', 'mcp/server.mjs'].map(r => path.join(shell, r)).sort());
+assert.equal(decision.discover().some(file => file.startsWith(stale + path.sep)), false, 'unselected cache is not new authority');
+const names = ['brain-managed-memory-boundary', 'brain-recall-owner-reuse', decision.NAME];
+state.writeState({ patchTargets: [], pluginTargets: names });
+assert.equal(decision.preflight(undefined, { selected: names }).ok, true);
+assert.equal(boundary.composerPreflight().ok, false, 'required native helper install is still a real prerequisite');
+const filesBelow = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+ const file = path.join(dir, entry.name);
+ return entry.isDirectory() ? filesBelow(file) : [[file, fs.readFileSync(file).toString('base64')]];
+}).sort((a, b) => a[0].localeCompare(b[0]));
+for (const member of [path.join(shell, 'mcp/managed-cli-generation.mjs'), path.join(active, 'scripts/decision-record.mjs')]) {
+ const original = fs.readFileSync(member);
+ put(member, original + '\\n// foreign selected companion');
+ const beforeRefusal = filesBelow(home), refused = boundary.apply();
+ assert.equal(refused.incomplete, 1, JSON.stringify(refused));
+ assert.deepEqual(filesBelow(home), beforeRefusal, 'unknown shell or selected-generation companion refuses before any helper, server or backup write');
+ put(member, original);
+}
+const applied = boundary.apply(); assert.equal(applied.errors, 0, JSON.stringify(applied)); assert.equal(applied.incomplete, 0, JSON.stringify(applied));
+const combined = composition.applyComposed(names, { files: owned });
+assert.equal(combined.errors, 0, JSON.stringify(combined)); assert.equal(combined.incomplete, 0, JSON.stringify(combined));
+assert.equal(boundary.composerPreflight().ok, true);
+for (const file of owned) assert.equal(decision.isPatched(fs.readFileSync(file, 'utf8')), true);
+assert.equal(fs.readFileSync(path.join(shell, 'mcp/server.mjs.rsp-backup'), 'utf8'), nativeServer);
+assert.deepEqual(fs.readdirSync(path.join(shell, 'scripts')), ['managed-memory-policy.mjs'], 'no copied planner or lifecycle body');
+assert.ok(fs.existsSync(path.join(shell, 'mcp/managed-memory-diagnostic.mjs')));
+assert.equal(boundary.discover().find(s => s.root === shell).kind, 'mcp', 'installed ownership must not broaden the registered shell into a full generation');
+assert.deepEqual(decision.discover().filter(file => file.startsWith(shell + path.sep)).sort(), owned);
+assert.equal(boundary.apply().patched, 0); assert.equal(composition.applyComposed(names, { files: owned }).patched, 0);
+// If this was previously a full patched generation, its already-owned bodies
+// remain monitored even when the native registry now describes its MCP shell.
+put(path.join(shell, 'scripts/decision-record.mjs'), decision.patchSource(fixture.files['decision-record.mjs']).next);
+assert.equal(decision.discover().filter(file => file.startsWith(shell + path.sep)).length, decision.SPECS.length);
+fs.unlinkSync(path.join(shell, 'scripts/decision-record.mjs'));
+put(path.join(shell, 'scripts/hook-shim.mjs'), transforms.patchShim(peripheral.nativeShim).next);
+put(path.join(shell, 'scripts/hijack-ruvnet.sh'), peripheral.nativeHijack);
+put(path.join(shell, 'scripts/hook-input.mjs'), '// inert; never imported');
+assert.equal(boundary.discover().find(s => s.root === shell).kind, 'full');
+// A retained policy helper is not prior ownership of these native lifecycle bodies.
+const savedServer = fs.readFileSync(path.join(shell, 'mcp/server.mjs'));
+const diagnosticFile = path.join(shell, 'mcp/managed-memory-diagnostic.mjs'), savedDiagnostic = fs.readFileSync(diagnosticFile);
+put(path.join(shell, 'scripts/hook-shim.mjs'), peripheral.nativeShim);
+put(path.join(shell, 'mcp/server.mjs'), nativeServer); fs.unlinkSync(diagnosticFile);
+assert.equal(boundary.discover().find(s => s.root === shell).kind, 'mcp', 'helper-only ownership cannot broaden the registered shell');
+put(path.join(shell, 'mcp/server.mjs'), savedServer); put(diagnosticFile, savedDiagnostic);
+for (const name of ['hook-shim.mjs', 'hijack-ruvnet.sh', 'hook-input.mjs']) fs.unlinkSync(path.join(shell, 'scripts', name));
+assert.equal(boundary.discover().find(s => s.root === shell).kind, 'mcp');
+const serverPath = path.join(shell, 'mcp/server.mjs'), exact = fs.readFileSync(serverPath, 'utf8');
+put(serverPath, exact + '\\n// foreign'); assert.equal(decision.preflight(undefined, { selected: names }).ok, false); put(serverPath, exact);
+// Registration, package identity and native command/args all participate in selection.
+for (const bad of [{ ...row, version: '5.5.2' }, { ...row, installPath: active }, { ...row, scope: 'foreign' },
+ { ...row, scope: 'project' }, { ...row, installPath: 'relative' }, null]) {
+ register([bad]); assert.throws(() => decision.discover());
+}
+register({ wrong: row }); assert.throws(() => decision.discover());
+register([{ ...row, enabled: false }]); assert.equal(boundary.discover({ includeOwned: false }).some(s => s.root === shell), false);
+assert.equal(boundary.discover().find(s => s.root === shell).kind, 'mcp');
+register([]); assert.deepEqual(decision.discover().filter(file => file.startsWith(shell + path.sep)).sort(), owned,
+ 'retained protocol ownership stays narrow after native registration moves');
+register([row, { ...row, scope: 'project', projectPath: '/inert/project' }]);
+assert.equal(boundary.discover().filter(s => s.root === shell).length, 1);
+register([row]);
+const configFile = path.join(shell, '.mcp.json');
+for (const bad of [{ mcpServers: { 'ruvnet-brain': { command: 'node', args: ['../foreign.mjs'] } } },
+ { mcpServers: { 'ruvnet-brain': { command: 'foreign', args: route.mcpServers['ruvnet-brain'].args } } },
+ { mcpServers: { 'ruvnet-brain': { ...route.mcpServers['ruvnet-brain'], env: { RUVNET_BRAIN_HOME: '/foreign' } } } }]) {
+ put(configFile, JSON.stringify(bad)); assert.throws(() => boundary.discover());
+}
+put(configFile, JSON.stringify(route));
+const manifest = path.join(shell, '.claude-plugin/plugin.json'), manifestBytes = fs.readFileSync(manifest);
+put(manifest, JSON.stringify({ name: 'ruvnet-brain', version: '5.5.3', mcpServers: './foreign.json' }));
+assert.throws(() => boundary.discover()); put(manifest, manifestBytes);
+fs.renameSync(serverPath, serverPath + '.kept'); fs.symlinkSync(serverPath + '.kept', serverPath);
+assert.throws(() => decision.discover()); fs.unlinkSync(serverPath); fs.renameSync(serverPath + '.kept', serverPath);
+fs.renameSync(configFile, configFile + '.kept'); assert.throws(() => boundary.discover()); fs.renameSync(configFile + '.kept', configFile);
+console.log('PASS: registered newer shell, native MCP referral, exact prerequisite composition and narrow repeat discovery');
+` });
+  assert.equal(registered.status, 0, registered.stderr || registered.stdout);
+  console.log(registered.stdout.trim());
   console.log('PASS: native selector, immutable module identity, request leases, CLI preservation and persistent MCP plan dispatch (inert)');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }

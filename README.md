@@ -6196,9 +6196,24 @@ fresh-generation preflight pass for 28 selected members across the laptop and HZ
 Removing either required predecessor refuses before changing source, backups or
 selection; complete uninstall removes the decision contribution first. Focused
 composition, generation and dependency regressions pass. All 14 selected HZ members now match the
-reviewed installed source. The originating owner received the installed-source handback; actual native
-MCP serialization and originating-session recovery remain unverified. No client patch, manual receipt, memory CLI fallback or replay
-is introduced. Retire when upstream provides the same guarded native MCP path.
+reviewed installed source. The originating owner then found an additional actual
+Claude 5.5.3 plugin-cache shell outside those fourteen members: its native inventory
+still exposed only the original four tools. That executing shell already matched
+an accepted native source profile; discovery had omitted the registered cache copy
+while the active generation remained 5.5.2.
+
+The corrected discovery follows the installed Claude registry and its exact native
+MCP declaration. It validates same-home ownership, cache containment, regular files
+and the native Node route. Only the server, generation dispatcher and two existing
+managed-memory helpers join this shell's scope; no planner or lifecycle code is
+copied. Previously owned full-generation bodies remain tracked, while MCP/helper-only
+ownership cannot expand into lifecycle files. Before the custom boundary transaction
+writes a decision-enabled server, it reuses the decision preflight for that shell
+and the actual selected generation. Unknown dispatchers or handlers preserve every
+source, helper and backup. Four final focused suites and independent source review
+pass; installation of this discovery correction and native originating-session
+recovery remain pending. No client patch, manual receipt, memory CLI fallback or
+replay is introduced. Retire when upstream provides the same guarded native MCP path.
 
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
