@@ -224,12 +224,12 @@ export const checkpointNamespaces=root=>[path.basename(root),'default'];export c
   // The shell delegates to its native generation owner; this branch never imports a local copy.
   const [, anchor, edited] = SPECS.find(row => row.relative === 'mcp/server.mjs').edits.find(row => row[0] === 'read-only-plan-dispatch');
   const dispatch = edited.slice(0, -anchor.length);
-  const invokePlan = new Function('params', 'id', 'clientOk', 'DECISION_RECORD_PLAN_TOOL', 'dispatchDecisionPlan',
+  const invokePlan = new Function('params', 'id', 'clientOk', 'DECISION_RECORD_PLAN_TOOL', 'decisionGeneration', 'decisionPlanningAvailable', 'clientErr',
     'return (async()=>{' + dispatch + '})()');
   let loads = 0;
   const dispatched = await invokePlan({ name: PLAN_TOOL.name, arguments: planInput }, 1, (_id, value) => value,
-    PLAN_TOOL, async (name, input) => { loads++; assert.equal(name, PLAN_TOOL.name);
-      return { isError: false, content: [{ type: 'text', text: JSON.stringify(decision.planDecisionRecord(input, { env, cwd: root })) }] }; });
+    PLAN_TOOL, { dispatchDecisionPlan: async (name, input) => { loads++; assert.equal(name, PLAN_TOOL.name);
+      return { isError: false, content: [{ type: 'text', text: JSON.stringify(decision.planDecisionRecord(input, { env, cwd: root })) }] }; } }, true);
   assert.equal(loads, 1); assert.equal(dispatched.isError, false);
   assert.equal(JSON.parse(dispatched.content[0].text).executed, false);
   const rows = [];

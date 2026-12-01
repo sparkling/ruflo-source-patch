@@ -6352,6 +6352,25 @@ qualification above closes the observed object-evidence blocker for that operati
 other workflows and document acceptance remain separate. No client patch, manual
 receipt, memory CLI fallback or replay is introduced. Retire when upstream provides the same guarded native MCP path.
 
+**1 December paired-publication candidate:** two configured MCP startups failed
+before initialization because our decision-enabled server imported an export that
+its then-loaded generation companion did not provide. The historical writer and
+failure-time file bytes are unknown. A later owner-run initialize/inventory check
+succeeded with the complete reviewed pair and advertised the planner; no tool or
+author operation was run. Pure source fixtures independently prove that our custom
+boundary transaction could publish the server before its companion. The candidate
+commits all qualified selected companions before the server, retains exact backups
+and rollback, and withdraws server imports before deleting helpers. Other selected
+bundles must pass their existing preflight and be fully installed; this transaction
+does not create partial sibling patches. The added planner export is optional during
+native host copying. An unavailable planner is omitted from inventory and an explicit call
+returns an error; essential native CLI imports and recording guards are unchanged.
+Exact released-pair upgrades, both copy directions, foreign/partial companions,
+rollback and complete-pair protocol fixtures pass. This prevention remains
+uninstalled; the recovered startup does not prove the historical cause or prevent
+future recurrence. No vendor client, native updater, configuration or history is
+changed.
+
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
 that upstream's restructuring has turned from redundant into actively **wrong** would keep re-applying
