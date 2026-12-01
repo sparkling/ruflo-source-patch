@@ -4281,7 +4281,12 @@ The originating root verified those values; this repository verified the bound
 receipt and 15 raw artifact hashes. Same-turn lifecycle evidence remains separate:
 the observed parent-session/child-turn identity differs from the parent-turn
 marker, so exact identity equality does not admit that search as parent-turn
-evidence. No marker copy, identity weakening or historical-cause claim follows.
+evidence. Published Codex 0.172 source deliberately shares session identity among
+root and descendant threads while keeping each turn separate. The inspected
+Brain Stop consumer preserves a mismatched parent marker. Actual child arming/Stop
+payloads and effective settings were not retained, so no shared defect or marker
+storage redesign is justified by this packet. No marker copy, identity weakening,
+additional search or historical-cause claim follows.
 
 **Live verification, 7 November 2026:** v4.46.164 is installed on Mac and HZ,
 with six wrapper copies patched per host, exact stable/retained ownership, 346
