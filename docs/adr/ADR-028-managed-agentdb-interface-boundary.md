@@ -2,7 +2,7 @@
 
 **Status**: Implemented
 **Date**: 2026-08-03
-**Updated**: 2026-12-01. The source candidate extends the same transaction to
+**Updated**: 2026-12-01. Release 4.46.231 extends the same transaction to
 qualified installed native publisher inputs. Repeated native host synchronization
 can otherwise replace a patched persistent MCP shell with its unpatched packaged
 server. Discovery remains opt-in and MCP-only, validates the native copy functions,
@@ -11,8 +11,10 @@ preserves the actual active generation as the decision handler owner. Existing
 #102 helpers and #569 companions are committed before their server. The native
 publisher, update policy and lifecycle are unchanged. This qualifies reviewed
 installed input bytes only: eviction, same-version refetch or an unknown new
-package can still publish before monitor qualification. No installation or native
-recovery is claimed for this candidate.
+package can still publish before monitor qualification. Installed source and common
+framework bytes are verified across seven account scopes; legacy planner limits
+and the frozen guest scheduler are retained. Intended native startup remains with
+the originating owner; installed byte proof is not a lifecycle recovery claim.
 
 Fleet qualification preserves exact Brain 4.7.14 boundary-only publishers. Its
 unsupported decision integration remains visible as incomplete; new discovery

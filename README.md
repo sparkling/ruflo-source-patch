@@ -6416,7 +6416,7 @@ writer or overwriting unrelated changes. The recovered startup does not prove th
 historical cause or guarantee future recurrence prevention. No vendor client,
 native updater, configuration or history is changed.
 
-**1 December native-publisher source candidate:** the retained native host-sync
+**1 December native-publisher repair, released as 4.46.231:** the retained native host-sync
 command can replace that persistent pair from unpatched installed npm inputs.
 The named boundary/decision targets now qualify the producer's complete static
 copy set and plugin manifest, then compose its MCP pair and two diagnostic helpers
@@ -6424,13 +6424,21 @@ through the existing companion-first transaction. Producer discovery is opt-in;
 it does not select a generation or broaden lifecycle patching. Real extracted
 native copy functions reproduce the overwrite and pass repeated-copy, intermediate
 module-linkage, exact inverse and restore tests with composed inputs. Unknown,
-partial or indirect inputs refuse before writes. This candidate is not installed.
+partial or indirect inputs refuse before writes. The repair is installed on all seven managed account scopes.
 Fleet qualification corrected a downstream discovery regression: exact Brain
 4.7.14 publishers retain their existing managed-memory boundary without claiming
 the unsupported decision planner. A legacy publisher cannot qualify prevention
 for a modern planner, and generation rollback never hides already-owned planner
 contributions. The real legacy copy path and both refusal cases pass in disposable
-fixtures; common installed qualification is still pending.
+fixtures. Independent installed verification passed 15,617 file/hash checks with
+zero mismatches across ten package prefixes and seven stable-library owners.
+The HZ transaction installed all 18 reviewed publisher-source/helper/backup
+operations; its later package-only phase preserved those sources and restored
+normal monitor scheduling. One intervening final guard caught an unrelated
+installer-backup mismatch. Its transient bytes/writer remain unknown; complete
+current source verification passed before the package continuation, without
+source replay. The existing frozen guest scheduler and legacy guest planner
+prerequisites remain explicitly unresolved. No future timer execution is claimed.
 Publisher enumeration also remains separate from selected admission, so an
 unknown publisher reports incomplete status without blocking an unrelated patch's
 historical-owner discovery. Selected writes and destructive restoration still
