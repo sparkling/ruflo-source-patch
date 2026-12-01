@@ -103,9 +103,9 @@ try {
   const oldFile = path.join(retained, 'scripts/codex-hook-wrapper.mjs');
   write(stable, fs.readFileSync(oldFile));
   const module = fileURLToPath(new URL('../lib/brain-codex-input/patcher.mjs', import.meta.url));
-  const probe = () => {
+  const probe = (probeEnv = env, physical = false) => {
     const p = spawnSync(process.execPath, ['--input-type=module', '-e',
-      `import {discover,preflight} from ${JSON.stringify(module)}; const files=discover(); console.log(JSON.stringify({files,...preflight(files)}));`], { env, encoding: 'utf8' });
+      `import fs from 'node:fs'; import {discover,preflight} from ${JSON.stringify(module)}; const files=discover().map(file=>${physical} ? fs.realpathSync(file) : file); console.log(JSON.stringify({files,...preflight(files)}));`], { env: probeEnv, encoding: 'utf8' });
     assert.equal(p.status, 0, p.stderr); return JSON.parse(p.stdout);
   };
   const before = probe(); assert.equal(before.ok, true, JSON.stringify(before)); assert.equal(before.files.length, 3);
@@ -146,6 +146,14 @@ try {
   assert.equal(composition("reconcile([], ['brain-codex-input'])").restored, produced.files.length);
   for (const [file, bytes] of originals) assert.deepEqual(fs.readFileSync(file), bytes);
   assert.equal(preflight([stable]).ok, false, 'omitted producer cannot authorize a stable-only write');
+  const alias = path.join(sandbox, 'account-alias'); fs.symlinkSync(sandbox, alias);
+  const aliasEnv = { ...env, RSP_RUVNET_BRAIN_HOME: path.join(alias, '.cache/ruvnet-brain'),
+    RUFLO_NPX_ROOT: path.join(alias, '.npm/_npx') };
+  assert.equal(probe(aliasEnv).ok, true, 'approved account ancestor alias preserves native ownership');
+  assert.equal(probe(aliasEnv, true).ok, true, 'physical composer claims match lexical producer discovery');
+  fs.renameSync(producer, producer + '-actual'); fs.symlinkSync(producer + '-actual', producer);
+  assert.equal(probe(aliasEnv).ok, false, 'a symlink at the package root remains refused');
+  fs.unlinkSync(producer); fs.renameSync(producer + '-actual', producer);
   write(installerFile, installer.replace('fs.copyFileSync(hookWrapperSource, tmp)', 'fs.copyFileSync(source, tmp)'));
   assert.equal(probe().ok, false, 'foreign native producer wiring refuses');
   write(installerFile, installer);

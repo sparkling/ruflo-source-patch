@@ -4237,7 +4237,9 @@ its actual PostToolUse input and terminal result were not retained. Pure executi
 of the current wrapper independently reproduces doubled split input. The candidate
 extends the existing correction to qualified shipped templates and their exact
 stable copy, with package, path, owner, native wiring and retained-generation
-checks. It reconsiders this target's prior native retirement only after every
+checks. Account-home aliases use physical owner identities; linked package roots
+and escaping or linked members remain refused. It reconsiders this target's prior
+native retirement only after every
 current claimant is qualified; unknown bytes refuse. Source tests cover exact
 restoration, native no-ops, malformed/linked/foreign producers and current owner
 equality. Nothing is installed by this candidate, and native grounding recovery
