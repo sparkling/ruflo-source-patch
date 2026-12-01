@@ -1975,8 +1975,9 @@ target files eligible. This corrects downstream coupling under
 [framework #14](https://github.com/sparkling/ruflo-source-patch/issues/14#issuecomment-7298078160),
 without upgrading old caches or changing native learning behavior. Mixed-package,
 alias, sibling-refusal, full/narrow/reconciliation and exact restoration tests
-pass. The original 228 candidate remains unpublished; this corrected source is
-pending final release and installed verification.
+pass. The original 228 candidate was superseded by the corrected immutable artifact.
+Installed coverage and remaining activation limits appear in the common-baseline
+status below.
 
 Release qualification passed the full regression suite and focused Linux tests.
 Installation verified 18 laptop and 24 HZ source files against the qualified
@@ -6189,11 +6190,21 @@ preserved before-bytes. Ruflo/CLI 3.81.0 separately passes isolated source/depen
 Mac and Linux, but no live CLI upgrade was performed to hide this framework defect. Neither a
 complete catalogue nor a timer service exit certifies source composition or author recovery.
 
-**4.46.228 correction, source qualified.** Independent review accepts package-local learning
-preflight and native JSON-object decision-record evidence. These correct the existing targets;
-the common catalogue and vendor clients do not change. Focused refusal, exact readback and
-released-composition upgrade tests pass. Installation and originating-session qualification
-remain separate until the installed byte checks and native results are returned.
+**4.46.228 correction, installed coverage at 03:24 UTC on 1 December 2026.** The final
+immutable artifact is installed on the laptop and all five surveyed guest accounts. Independent
+verification covers 13,100 package, stable-library, source and applicable configuration checks
+with zero source mismatches. The qualified Fabric 3.80.12 learning bundle changes all three
+members together; refused sibling and older bundles remain intact. Two laptop decision-record
+members now accept native JSON-object evidence with the same exact-value and ownership guards.
+The catalogue, generated all-mode state and vendor clients are unchanged.
+
+Five accounts have verified native monitor scheduling. Builder retains its deliberate runtime
+freeze, so its package/source installation is verified but automatic scheduling is not. No thaw,
+service-mask change or package reinstall is required for that disposition. HZ host activation
+and the immutable tag remain held while a live review can execute the changed decision-record
+Stop dependency. All 180 code suites pass; the aggregate wrapper retains eight pre-existing
+Markdown findings in archived reports. Native ADR Write/Stop and project outcome qualification
+remain origin-owned; installed source does not establish historical recovery or durability.
 
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
 published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer
