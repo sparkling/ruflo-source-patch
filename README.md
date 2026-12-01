@@ -4248,15 +4248,15 @@ Independent verification checked 15,867 file/hash/presence bindings. Three extra
 backups contain unchanged qualified native bytes; their writer remains unproved.
 Builder's existing freeze and scheduler disposition remain preserved. Native
 grounding recovery remains pending: Fabric has accepted the installed source but
-still needs actual hook dispatch/payload and child-outcome capture before another
-qualification. No stamp, matcher, trust or vendor-client change is implied.
+still needs actual hook dispatch/payload and child-outcome capture during its next
+bounded qualification. No stamp, matcher, trust or vendor-client change is implied.
 A different future native producer may reject the patched-only
 historical wrapper: exact framework restoration recovers its published-history
 ownership before a normal native lifecycle update. This is an explicit update
 limit, not a claim of automatic future convergence; no updater, history asset,
 grounding rule, matcher, stamp or client is changed.
 
-**Grounding capture follow-up, 4.46.230 source qualification:** the existing hook logger
+**Grounding capture follow-up, 4.46.230 installed:** the existing hook logger
 can follow the exact native Codex grounding command through Brain's owned
 wrapper, adapter and shim. It propagates the existing Node preload only along
 that chain and observes already-materialized child input; it never reads stdin.
@@ -4267,9 +4267,14 @@ is bounded to 1 MiB; larger materialized inputs retain their complete digest.
 The separate pool retains 32 completed successes and admits observations below
 64 pending records; unavailable capacity falls back to existing failure logging.
 Tests cover unchanged stdout/stderr/exit behavior, split UTF-8 input, masked child
-failure, timeout, ownership refusal and retention. This source qualification does
-not establish installation or actual native dispatch. No trace is not proof of
-no dispatch; Fabric retains the next new operation after capture readiness.
+failure, timeout, ownership refusal and retention. The same immutable artifact is
+installed across Mac, HZ host and the Fabric/Oxigraph/Builder/PLM/Query accounts:
+ten package prefixes and seven stable libraries, with 8,962 independent checks
+and zero mismatches. Existing declarations, trust, configuration, generated
+selection and schedulers are preserved. Only the logger runtime changes among
+executable library members. Installation does not establish actual native
+dispatch or grounding recovery. No trace is not proof of no dispatch; Fabric
+received the capture-ready handback and retains its next new operation.
 
 **Live verification, 7 November 2026:** v4.46.164 is installed on Mac and HZ,
 with six wrapper copies patched per host, exact stable/retained ownership, 346
@@ -6792,7 +6797,7 @@ above includes the older repairs and their issue mappings too.
 | [Brain #389](https://github.com/stuinfla/ruvnet-brain/issues/389) | `brain-continuity-summary` | Display bounds preserve exact goals/actions and canonical evidence. A fitting summary is not proof of successful persistence or bounded restoration. |
 | [Brain #390](https://github.com/stuinfla/ruvnet-brain/issues/390#issuecomment-5990955062) | `brain-progression-suspension` | **Partially addressed upstream in 4.5.7:** native outbox containment and operator suspension are replacement candidates. Bounded mature-history capture/restore remains unproved; retain explicit suspension and pending evidence until behavior and migration preservation are verified. |
 | [Brain #391](https://github.com/stuinfla/ruvnet-brain/issues/391) | `brain-host-recovery` | Native causal attribution and exact 4.5.8/4.5.9 declaration reconciliation are accepted with dependency proof. Older overlays stay restricted to known hook-manifest changes; executable/MCP readiness and historical failures require separate evidence. |
-| [Local #5](https://github.com/sparkling/ruflo-source-patch/issues/5) | `hook-failure-log` | Attributed private hook failure receipts without payload logging or execution changes. No automatic native retirement predicate is registered. |
+| [Local #5](https://github.com/sparkling/ruflo-source-patch/issues/5) | `hook-failure-log` | Attributed private hook failures and qualified grounding input/field digests. Scoped native Node preload propagation preserves stdin and hook outcomes; raw payload text is never logged. No automatic native retirement predicate is registered. |
 
 The [4.5.7 #390 assessment](https://github.com/stuinfla/ruvnet-brain/issues/390#issuecomment-5990955062)
 separates tested outbox containment and native suspension from the still-proposed verified frontier.
