@@ -6048,9 +6048,15 @@ another resident watcher would be poor taste. The OS scheduler runs a short-live
 (**launchd** on macOS, an existing **systemd user manager** on Linux, or **cron** when no user manager
 is available) which re-applies the installed target set and exits.
 
-There's no drift heuristic and no timestamp comparison: it recomputes what each file *should* be
-and compares bytes. Files are written **only when the bytes differ**, so a steady-state tick is a
-few `stat`s and no I/O. It logs only when it *repairs* something:
+Files are written **only when the bytes differ**, but the current normal check also reconstructs
+compositions, rediscovers inputs and runs preflights. It is not a few-stat check.
+[Issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15) and
+[ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md) track the correction. The first
+reviewed source slice reuses discovery within one synchronous qualification and verifies its
+membership again before returning. Its disposable regressions pass; the full unchanged-hash
+path, changed-owner repair and normal-tick performance are still being implemented. This slice
+is not released or installed, and it does not establish the two-second warm-check target.
+Repair activity remains logged:
 
 ```
 2026-07-13T10:38:04.222Z REPAIRED 1 file(s) [cwd,daemon,memory] — patched daemon.js <- daemon/command-root
