@@ -6292,10 +6292,15 @@ but our verifier required a string argument even when the native readback exactl
 matched the plan. The source correction accepts only strings or JSON objects,
 compares their native serialized bytes, and retains every owner, immutable-write,
 privacy and latest-readback check. The exact released string-only contribution
-has an inverse/upgrade proof; foreign edits still refuse. This correction is not
-installed yet. Actual ADR Write and Stop recording qualification remain open;
-existing records are preserved without replay. No storage or vendor-client defect
-is asserted.
+has an inverse/upgrade proof; foreign edits still refuse. Release 4.46.228 is
+installed; the origin reports one new guarded native ADR Write/Stop with recognized
+consultation, one object-valued immutable store matching the plan and exact
+readbacks, six successful Stop hooks and no remaining decision-record debt. The
+receipt and its inline value/hook consistency are independently checked here;
+raw event observations remain origin-verified. The ADR remains Proposed pending
+substantive review and length correction, and its companion plan is unwritten.
+Existing records and historical unknowns are preserved without replay. No storage
+or vendor-client defect is asserted.
 
 A read-only Brain `decision_record_plan` prepares the native arguments; it grants
 no authority and performs no memory operation. The persistent MCP shell selects
@@ -6323,9 +6328,10 @@ writes a decision-enabled server, it reuses the decision preflight for that shel
 and the actual selected generation. Unknown dispatchers or handlers preserve every
 source, helper and backup. Four final focused suites and independent source review
 pass. The 4.46.226 installation reached the actual registered shell, and the owner
-verified native planner inventory and consultation. ADR writing and recording
-qualification remain open as described above. No client patch, manual receipt, memory CLI fallback or
-replay is introduced. Retire when upstream provides the same guarded native MCP path.
+verified native planner inventory and consultation. The bounded 4.46.228 Write/Stop
+qualification above closes the observed object-evidence blocker for that operation;
+other workflows and document acceptance remain separate. No client patch, manual
+receipt, memory CLI fallback or replay is introduced. Retire when upstream provides the same guarded native MCP path.
 
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
