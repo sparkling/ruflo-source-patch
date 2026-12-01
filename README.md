@@ -4272,9 +4272,16 @@ installed across Mac, HZ host and the Fabric/Oxigraph/Builder/PLM/Query accounts
 ten package prefixes and seven stable libraries, with 8,962 independent checks
 and zero mismatches. Existing declarations, trust, configuration, generated
 selection and schedulers are preserved. Only the logger runtime changes among
-executable library members. Installation does not establish actual native
-dispatch or grounding recovery. No trace is not proof of no dispatch; Fabric
-received the capture-ready handback and retains its next new operation.
+executable library members. Installation alone does not establish native
+dispatch or grounding recovery; absent traces are not proof of no dispatch.
+One subsequent owner-controlled native search traversed four captured stages,
+all terminal 0. Two 42,805-byte materialized handoffs matched the original
+query/result/tool/session/turn digests, and product/global recency stamps refreshed.
+The originating root verified those values; this repository verified the bound
+receipt and 15 raw artifact hashes. Same-turn lifecycle evidence remains separate:
+the observed parent-session/child-turn identity differs from the parent-turn
+marker, so exact identity equality does not admit that search as parent-turn
+evidence. No marker copy, identity weakening or historical-cause claim follows.
 
 **Live verification, 7 November 2026:** v4.46.164 is installed on Mac and HZ,
 with six wrapper copies patched per host, exact stable/retained ownership, 346
