@@ -6257,6 +6257,18 @@ incomplete inventory, failed or pending calls, another store and caller-written
 receipts cannot satisfy the guard. Recording requires every created ADR to have
 the appropriate immutable native record and a later exact content readback.
 
+Native qualification after 4.46.226 confirmed the planner inventory and consultation
+path. It also exposed a downstream recording-verifier error: Ruflo 3.80.12 accepts
+object-valued `memory_store` arguments and serializes them with `JSON.stringify`,
+but our verifier required a string argument even when the native readback exactly
+matched the plan. The source correction accepts only strings or JSON objects,
+compares their native serialized bytes, and retains every owner, immutable-write,
+privacy and latest-readback check. The exact released string-only contribution
+has an inverse/upgrade proof; foreign edits still refuse. This correction is not
+installed yet. Actual ADR Write and Stop recording qualification remain open;
+existing records are preserved without replay. No storage or vendor-client defect
+is asserted.
+
 A read-only Brain `decision_record_plan` prepares the native arguments; it grants
 no authority and performs no memory operation. The persistent MCP shell selects
 the real decision implementation through Brain's existing generation identity,
@@ -6282,8 +6294,9 @@ ownership cannot expand into lifecycle files. Before the custom boundary transac
 writes a decision-enabled server, it reuses the decision preflight for that shell
 and the actual selected generation. Unknown dispatchers or handlers preserve every
 source, helper and backup. Four final focused suites and independent source review
-pass; installation of this discovery correction and native originating-session
-recovery remain pending. No client patch, manual receipt, memory CLI fallback or
+pass. The 4.46.226 installation reached the actual registered shell, and the owner
+verified native planner inventory and consultation. ADR writing and recording
+qualification remain open as described above. No client patch, manual receipt, memory CLI fallback or
 replay is introduced. Retire when upstream provides the same guarded native MCP path.
 
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to

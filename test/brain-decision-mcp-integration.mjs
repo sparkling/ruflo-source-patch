@@ -73,6 +73,25 @@ try {
     assert.equal(fs.readFileSync(target, 'utf8'), pristine);
     fs.writeFileSync(target, next.next);
   }
+  const released = fixture.released227DecisionRecord;
+  assert.equal(hash(released.source), released.sha256, 'exact retained released member, not a synthetic old profile');
+  const decisionBefore = fixture.files['decision-record.mjs'];
+  const decisionNext = patchSource(decisionBefore).next;
+  assert.equal(reverseSource(released.source), decisionBefore, 'released string-only evidence restores its exact predecessor');
+  assert.equal(descriptor.isPatched(released.source), false, 'released evidence needs the object-value correction');
+  assert.equal(patchSource(released.source).next, decisionNext, 'released contribution upgrades exactly');
+  assert.deepEqual(patchSource(released.source).missing, []);
+  assert.equal(projectPreflight(released.source, { selected }).next, decisionNext);
+  const decisionPristine = scratch.reverse(decisionBefore);
+  assert(isKnownComposition(decisionPristine, released.source, [scratch, descriptor]));
+  assert.equal(composeSource(decisionPristine, [scratch.name, descriptor.name]), decisionNext);
+  assert.equal(reverseSource(decisionNext), decisionBefore);
+  assert.equal(patchSource(decisionNext).next, decisionNext);
+  for (const foreign of [released.source.replace("typeof input.value === 'string'", "input.value != null"),
+    released.source + '\n// foreign']) {
+    assert(!isKnownComposition(decisionPristine, foreign, [scratch, descriptor]));
+    assert(projectPreflight(foreign, { selected }).missing.length);
+  }
   const files = SPECS.map(spec => path.join(base, spec.relative));
   assert.equal(preflight(files, { selected }).ok, true);
   for (const required of [memoryBoundary.name, recallOwner.name]) {

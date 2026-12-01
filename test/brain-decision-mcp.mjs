@@ -205,6 +205,39 @@ function recording(changes = {}) {
 }
 const scope = { after: 1, adrPaths: ['docs/adr/ADR-1.md'] };
 assert.equal(api.recorded(recording().rows, ctx, scope), true);
+// Retained SC native shape: object-valued memory_store, success, then string
+// entry.content exactly equal to the plan's JSON value. Identities/text are inert.
+const objectRecord = recording();
+objectRecord.input.value = JSON.parse(objectRecord.built.value);
+for (const row of objectRecord.rows) for (const block of row.message.content)
+  if (block.name) block.name = block.name.replace('mcp__ruflo__', 'mcp__plugin_ruflo-core_ruflo__');
+const objectBefore = JSON.stringify(objectRecord.rows);
+assert.equal(api.recorded(objectRecord.rows, ctx, scope), true, 'native object request and exact serialized readback qualify');
+assert.equal(JSON.stringify(objectRecord.rows), objectBefore, 'evidence normalization never rewrites requests');
+for (const value of [null, [], 12, true, undefined, 1n, () => {}, new Date(now), { self: null }]) {
+  const sample = recording();
+  if (value?.self === null) value.self = value;
+  sample.input.value = value;
+  assert.equal(api.recorded(sample.rows, ctx, scope), false, 'unsupported or cyclic value cannot establish a record');
+}
+for (const extra of [undefined, () => {}, Symbol('unsupported'), 1n, Infinity]) {
+  const sample = recording(); sample.input.value = { ...JSON.parse(sample.input.value), extra };
+  assert.equal(api.recorded(sample.rows, ctx, scope), false, 'non-JSON object members are not silently omitted or coerced');
+}
+const customSerialization = recording();
+customSerialization.input.value = { toJSON: () => JSON.parse(customSerialization.built.value) };
+assert.equal(api.recorded(customSerialization.rows, ctx, scope), false, 'custom serializers are not native JSON evidence');
+for (const [name, change] of mutationCases) {
+  if (name === 'stale') continue; // Completed recording does not expire at Stop.
+  const rows = clone(objectRecord.rows); change(rows);
+  assert.throws(() => api.recorded(rows, ctx, scope), /unavailable/, 'object request retains ' + name);
+}
+for (const content of ['different', objectRecord.built.value + '\n', objectRecord.input.value]) {
+  const rows = clone(objectRecord.rows);
+  rows[5].message.content[0].content = JSON.stringify({ success: true, found: true,
+    entry: { key: objectRecord.input.key, namespace: ctx.namespace, content } });
+  assert.equal(api.recorded(rows, ctx, scope), false, 'object input still needs exact string readback bytes');
+}
 assert.equal(api.recorded(recording().rows, { ...ctx, now: now + native.CONSULT_MAX_AGE_MS + 1 }, scope), true,
   'a completed current-turn record does not expire merely because Stop happens later');
 for (const result of [{ success: true, found: false }, { success: true, found: true,
@@ -240,9 +273,11 @@ for (const [name, change] of [
   ['different readback', (_input, rows) => { rows[5].message.content[0].content = JSON.stringify({ success: true, found: true,
     entry: { key: rows[4].message.content[0].input.key, namespace: ctx.namespace, content: 'different' } }); }],
   ['missing readback', (_input, rows) => { rows.splice(4); }],
-]) {
-  const { rows, input } = recording(); change(input, rows);
-  assert.equal(api.recorded(rows, ctx, scope), false, name);
+]) for (const objectInput of [false, true]) {
+  const { rows, input } = recording();
+  if (objectInput) input.value = JSON.parse(input.value);
+  change(input, rows);
+  assert.equal(api.recorded(rows, ctx, scope), false, name + (objectInput ? ' object' : ' string'));
 }
 for (const [name, amend] of [
   ['foreign record', value => { value.project = '/foreign'; }],
@@ -252,11 +287,12 @@ for (const [name, amend] of [
   ['not privacy-normalized', value => { value.why = 'SECRET'; }],
   ['excluded path', value => { value.shape = '/excluded'; }],
   ['unrelated ADR', value => { value.evidence = [{ kind: 'adr', ref: 'docs/adr/OTHER.md' }]; }],
-]) {
+]) for (const objectInput of [false, true]) {
   const { rows, input } = recording(); const value = JSON.parse(input.value); amend(value);
-  input.value = JSON.stringify(value); rows[5].message.content[0].content = JSON.stringify({ success: true, found: true,
-    entry: { key: input.key, namespace: input.namespace, content: input.value } });
-  assert.equal(api.recorded(rows, ctx, scope), false, name);
+  input.value = objectInput ? value : JSON.stringify(value);
+  rows[5].message.content[0].content = JSON.stringify({ success: true, found: true,
+    entry: { key: input.key, namespace: input.namespace, content: JSON.stringify(value) } });
+  assert.equal(api.recorded(rows, ctx, scope), false, name + (objectInput ? ' object' : ' string'));
 }
 assert.equal(api.recorded(recording().rows, ctx, { ...scope, after: 5 }), false, 'a prior record does not settle a later ADR');
 assert.equal(api.recorded(recording({ supersedes: ['decision-old-20261130T190000000Z'] }).rows, ctx, scope), false,
