@@ -1856,13 +1856,13 @@ are never rewritten to conceal it. Release 4.46.187 supplies this target;
 `brain-forge-jsonl status` reports installed source activation separately from
 full native update recovery, which is not established.
 
-The 1 December source candidate corrects our path qualification for an account
+The 1 December 4.46.227 correction qualifies the path for an account
 whose `.cache` directory is a persistent alias. The selected Brain root must
 remain a real directory, and the regular guard must resolve to its exact
 `kb/forge-guard.mjs` descendant. Exact source and executable retirement tests
 remain required; linked guards, redirected roots and edited source still refuse.
-This is a downstream guard correction, currently uninstalled, and does not repair
-or invoke Brain's updater.
+This installed downstream correction recognizes Fabric's exact native forge guard
+and retains its retirement without rewriting it or invoking Brain's updater.
 
 Read-only native rollback inspection on 15 November identifies the immediate
 refresh blocker on both hosts: two measured installer-preserved copies exceed the
@@ -3933,13 +3933,14 @@ and retain native durability/fallback qualifiers; statistics alone are not a
 persisted-record census. The patch uses the canonical registry and native
 operation lease, creates no driver or storage, and exposes no mutations.
 
-The 1 December source candidate corrects a downstream preflight refusal observed
+The 1 December 4.46.227 correction resolves a downstream preflight refusal observed
 with the native 3.80.12 package under a persistent npm-home alias. Node resolves
 the tier dependency to its physical path while discovery retains the account
 alias. Qualification now requires the same regular discovered file by canonical
 identity; an identical file outside discovery or a linked leaf remains refused.
 Native helper, controller, schema and whole-bundle checks are unchanged. The
-candidate is uninstalled and changes no store, sidecar or runtime inventory API.
+installed preflight passes on Fabric's actual dependency. This does not certify
+other owners' complete bundle composition or change a store, sidecar or inventory API.
 
 Tier inventory defaults to `state: all`, including persisted expired, future and
 superseded history; it preserves original IDs, keys, values, tier, timestamps and
@@ -4465,13 +4466,13 @@ Healthy, custom, and disabled registrations and unrelated settings are preserved
 ambiguous configurations and linked config files are refused. Ordinary monitor and
 SessionStart patch reapplication does not perform this migration or start MCP servers.
 
-The 1 December source candidate fixes our unnecessary refusal of a healthy
+The 1 December 4.46.227 correction fixes our unnecessary refusal of a healthy
 registration beneath an aliased `CODEX_HOME` ancestor. It first computes the
 existing pure repair result and returns without writing a backup or config when
 the source is unchanged. A linked config leaf still refuses; any actual repair
 still requires the original canonical-path and concurrent-change checks. This
-downstream correction is uninstalled; no client, permission or registration
-change is part of its qualification.
+downstream correction is installed; the actual Fabric healthy registration passes
+without a config write. No client or permission setting is changed.
 
 **Newest installed is not an automatic npm update.** The wrapper examines its
 own installation, effective-account user prefixes, the Node prefix, absolute
@@ -6150,13 +6151,27 @@ The laptop reports 75 trusted hooks and a successful monitor check. Native user 
 restored. These are installation and administrative proofs; original-session tool and lifecycle
 qualification remains with each originating root. Both host roots received the installed handback.
 
-Fabric has the same 449-file package, 444-file stable library, complete generated catalogue and
-working native user timer. Its 240 previously restored hook files remain unchanged. Whole-baseline
-activation is still incomplete: older Brain and Ruflo sources refuse unsupported newer contracts,
-and three path-identity checks reject legitimate linked paths. Those refusals are retained for
-repair; neither catalogue membership nor the timer service exit proves successful composition.
-The other surveyed guest installations remain pending. There is no project-specific patch list
-to maintain, and no claim that every physical installation has converged yet.
+**4.46.227 publication and installed recovery, 1 December 2026.** Immutable tags for .226
+and .227 are published. The same .227 artifact is installed on the laptop, HZ host and all five
+surveyed guest accounts: Fabric, Builder, Oxigraph, PLM and Query. All 449 package files and
+444 stable-library members match in each verified installation. Every guest retains the complete
+generated catalogue, counting native retirements separately; there is no project-specific patch
+selection to maintain. The four additional guests also verify all 138 native export artifacts.
+
+All three linked-path corrections pass against Fabric's actual installed sources: healthy MCP
+registration remains a no-op, the native forge guard is recognized without rewriting it, and the
+controller preflight binds Node's physical dependency to its discovered owner. The 240 previously
+restored hook files and the originating owner's current configuration remain unchanged. Its native
+user timer is active; the root's separate review reports all 74 hooks trusted. The originating
+root received the concrete handback for bounded same-history qualification.
+
+Complete source adoption is still distinct from this verified installation. Older Brain/CLI
+contracts retain honest refusals. A further downstream learning-persistence preflight incorrectly
+couples independent CLI packages: an unsupported old copy blocks the qualified current owner.
+That owner-grouping correction is being qualified; the current memory bridge remains at its
+preserved before-bytes. Ruflo/CLI 3.81.0 separately passes isolated source/dependency checks on
+Mac and Linux, but no live CLI upgrade was performed to hide this framework defect. Neither a
+complete catalogue nor a timer service exit certifies source composition or author recovery.
 
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
 published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer
