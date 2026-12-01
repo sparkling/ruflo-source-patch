@@ -6182,6 +6182,12 @@ preserved before-bytes. Ruflo/CLI 3.81.0 separately passes isolated source/depen
 Mac and Linux, but no live CLI upgrade was performed to hide this framework defect. Neither a
 complete catalogue nor a timer service exit certifies source composition or author recovery.
 
+**4.46.228 correction, source qualified.** Independent review accepts package-local learning
+preflight and native JSON-object decision-record evidence. These correct the existing targets;
+the common catalogue and vendor clients do not change. Focused refusal, exact readback and
+released-composition upgrade tests pass. Installation and originating-session qualification
+remain separate until the installed byte checks and native results are returned.
+
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
 published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer
 coalescing machinery. Inert capture, failed-readback, consent and failed-tool fixtures pass. Native
