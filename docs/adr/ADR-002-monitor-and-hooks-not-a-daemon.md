@@ -2,7 +2,9 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-10-23. Codex whole-plugin fingerprints remain host-owned: a native plugin replacement followed by patch reapplication requires review of the final bundle. Unwrapped modified hooks remain visible as pending; command-only trust migration cannot approve a bundle.
+**Updated**: 2026-12-01. [ADR-040](ADR-040-incremental-patch-health-checks.md) accepts a corrective implementation for the expensive routine health path: exact content checks and changed-owner/dependency-only validation. The scheduled-monitor architecture remains Implemented; that performance correction is not yet implemented or deployed.
+
+23 October 2026 qualification: Codex whole-plugin fingerprints remain host-owned: a native plugin replacement followed by patch reapplication requires review of the final bundle. Unwrapped modified hooks remain visible as pending; command-only trust migration cannot approve a bundle.
 
 20 October 2026 qualification: Explicitly opted-in daily npm/npx maintenance reuses the existing short-lived monitor and mutation lock. Native engine-strict npm updates, online metadata checks, protected native npx-cache removal and cache verification retain receipts; no separate scheduler or resident process is added. Brain-owned assets and live MCP transports remain outside cleanup authority.
 
@@ -26,8 +28,10 @@ multiply without bound; shipping another long-lived process would be poor taste 
 ## Decision
 
 No resident process. The OS scheduler (launchd on macOS, cron on Linux) runs a **short-lived** check on an
-interval (default 300s). It re-applies the installed target set and exits. Steady state is a few stats and
-no writes.
+interval (default 300s). It keeps the installed target set applied and exits. The
+original steady-state intent was a few stats and no writes. Current composition
+validation has drifted from that cost expectation; ADR-040 replaces the routine
+full check with content-hash verification and change-specific deeper checks.
 
 Three surfaces, each with a distinct job:
 
