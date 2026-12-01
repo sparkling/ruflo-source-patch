@@ -1856,6 +1856,14 @@ are never rewritten to conceal it. Release 4.46.187 supplies this target;
 `brain-forge-jsonl status` reports installed source activation separately from
 full native update recovery, which is not established.
 
+The 1 December source candidate corrects our path qualification for an account
+whose `.cache` directory is a persistent alias. The selected Brain root must
+remain a real directory, and the regular guard must resolve to its exact
+`kb/forge-guard.mjs` descendant. Exact source and executable retirement tests
+remain required; linked guards, redirected roots and edited source still refuse.
+This is a downstream guard correction, currently uninstalled, and does not repair
+or invoke Brain's updater.
+
 Read-only native rollback inspection on 15 November identifies the immediate
 refresh blocker on both hosts: two measured installer-preserved copies exceed the
 one-copy retention budget (about 3.3 GB retained per host). The native footprint
@@ -3925,6 +3933,14 @@ and retain native durability/fallback qualifiers; statistics alone are not a
 persisted-record census. The patch uses the canonical registry and native
 operation lease, creates no driver or storage, and exposes no mutations.
 
+The 1 December source candidate corrects a downstream preflight refusal observed
+with the native 3.80.12 package under a persistent npm-home alias. Node resolves
+the tier dependency to its physical path while discovery retains the account
+alias. Qualification now requires the same regular discovered file by canonical
+identity; an identical file outside discovery or a linked leaf remains refused.
+Native helper, controller, schema and whole-bundle checks are unchanged. The
+candidate is uninstalled and changes no store, sidecar or runtime inventory API.
+
 Tier inventory defaults to `state: all`, including persisted expired, future and
 superseded history; it preserves original IDs, keys, values, tier, timestamps and
 temporal fields. It reads the durable table through that store's existing handle,
@@ -4448,6 +4464,14 @@ the upstream 120-second startup timeout and save a private, mode-0600 config bac
 Healthy, custom, and disabled registrations and unrelated settings are preserved;
 ambiguous configurations and linked config files are refused. Ordinary monitor and
 SessionStart patch reapplication does not perform this migration or start MCP servers.
+
+The 1 December source candidate fixes our unnecessary refusal of a healthy
+registration beneath an aliased `CODEX_HOME` ancestor. It first computes the
+existing pure repair result and returns without writing a backup or config when
+the source is unchanged. A linked config leaf still refuses; any actual repair
+still requires the original canonical-path and concurrent-change checks. This
+downstream correction is uninstalled; no client, permission or registration
+change is part of its qualification.
 
 **Newest installed is not an automatic npm update.** The wrapper examines its
 own installation, effective-account user prefixes, the Node prefix, absolute

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-native-inventory-')));
 process.env.RUFLO_SOURCE_PATCH_HOME = scratch;
 process.env.RUFLO_GLOBAL_ROOT = path.join(scratch, 'node_modules');
@@ -16,6 +17,11 @@ const toolFile = path.join(root, 'mcp-tools/agentdb-tools.js');
 const bridgeFile = path.join(root, 'memory/memory-bridge.js');
 const tierFile = path.join(memoryRoot, 'dist/tiered-memory.js');
 const sources = new Map();
+// npm home is a persistent ancestor alias in the affected guest. Node resolves
+// dependencies to physical paths while discovery retains this configured path.
+const physicalModules = path.join(scratch, 'persistent-node-modules');
+fs.mkdirSync(physicalModules);
+fs.symlinkSync(physicalModules, process.env.RUFLO_GLOBAL_ROOT, 'dir');
 const registrySetup = `let registry, leases=0, active=false;
 export const configure = value => {registry=value;};
 export const leaseCount = () => leases;
@@ -89,6 +95,29 @@ try {
   assert(patch.patchSource(registration,toolFile).missing.length,'pristine stats mutation must refuse');
   put(tierFile,tier);
   assert.equal(patch.preflight().ok, true, JSON.stringify(patch.preflight()));
+  assert(patch.discover().includes(tierFile));
+  assert.notEqual(fs.realpathSync(tierFile), tierFile, 'test actually crosses ancestor alias');
+  // A final-component link is not a discovered regular claimant, even if its
+  // target has exactly the same native bytes. No source/backup is written.
+  fs.renameSync(tierFile, tierFile + '.foreign');
+  fs.symlinkSync(tierFile + '.foreign', tierFile);
+  assert.equal(patch.preflight().ok, false, 'linked leaf cannot authorize a foreign member');
+  fs.unlinkSync(tierFile); fs.renameSync(tierFile + '.foreign', tierFile);
+  // Resolve an exact native dependency outside discovery in a fresh process so
+  // Node's module-resolution cache cannot conceal the changed package entry.
+  const foreign = path.join(scratch, 'foreign-memory');
+  fs.cpSync(memoryRoot, foreign, { recursive: true });
+  const metadata = path.join(memoryRoot, 'package.json'), originalMetadata = fs.readFileSync(metadata, 'utf8');
+  put(metadata, JSON.stringify({ name: '@claude-flow/memory', type: 'module', main: path.join(foreign, 'dist/index.js') }));
+  const refused = spawnSync(process.execPath, ['--input-type=module', '-'], {
+    input: `import {preflight} from ${JSON.stringify(new URL('../lib/ruflo-controller-inventory/patcher.mjs', import.meta.url).href)}; console.log(JSON.stringify(preflight()));`,
+    env: process.env, encoding: 'utf8', timeout: 10000,
+  });
+  assert.equal(refused.status, 0, refused.stderr);
+  const foreignProof = JSON.parse(refused.stdout);
+  assert.equal(foreignProof.ok, false);
+  assert(foreignProof.errors.some(error => error.includes('outside discovered package ownership')));
+  put(metadata, originalMetadata);
   const compose = await import('../lib/plugin-compose.mjs');
   const applied = compose.applyComposed([patch.NAME]);
   assert.equal(applied.errors, 0); assert.equal(applied.incomplete, 0); assert.equal(applied.patched, 0);

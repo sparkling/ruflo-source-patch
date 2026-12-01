@@ -60,6 +60,25 @@ fs.unlinkSync(file);
 fs.symlinkSync(path.join(codexHome, backup), file);
 assert.throws(() => repairLegacyRufloMcp({ home, codexHome }), /linked/);
 assert.equal(fs.readFileSync(file, 'utf8'), source);
+// A persistent CODEX_HOME ancestor alias needs no mutation for an already
+// supported direct registration. Keep linked-leaf and actual-write refusals.
+const persistent = path.join(home, 'persistent-codex');
+fs.mkdirSync(persistent);
+const alias = path.join(home, 'codex-alias');
+fs.symlinkSync(persistent, alias, 'dir');
+const healthy = prefix + '[mcp_servers.ruflo]\ncommand = "/usr/bin/env"\nargs = '
+  + JSON.stringify(['--chdir=/project', '/node/bin/node', '/npm/_npx/qualified/node_modules/ruflo/bin/ruflo.js', 'mcp', 'start'])
+  + '\nstartup_timeout_sec = 180\nrequired = true\n' + suffix;
+fs.writeFileSync(path.join(persistent, 'config.toml'), healthy, { mode: 0o600 });
+const healthyStat = fs.statSync(path.join(persistent, 'config.toml'));
+assert.equal(repairLegacyRufloMcp({ home, codexHome: alias }), false);
+assert.deepEqual(fs.readdirSync(persistent), ['config.toml'], 'no backup or temporary for no-op');
+assert.equal(fs.readFileSync(path.join(persistent, 'config.toml'), 'utf8'), healthy);
+assert.equal(fs.statSync(path.join(persistent, 'config.toml')).ino, healthyStat.ino);
+fs.writeFileSync(path.join(persistent, 'config.toml'), source);
+assert.throws(() => repairLegacyRufloMcp({ home, codexHome: alias }), /linked/);
+assert.deepEqual(fs.readdirSync(persistent), ['config.toml'], 'linked ancestor still cannot authorize repair');
+assert.equal(fs.readFileSync(path.join(persistent, 'config.toml'), 'utf8'), source);
 // Exercise the public install dispatch, with every discovery root isolated.
 fs.unlinkSync(file);
 fs.writeFileSync(file, source, { mode: 0o600 });

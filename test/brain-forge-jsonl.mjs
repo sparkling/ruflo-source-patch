@@ -108,6 +108,28 @@ try {
   assert(patcher.patchSource(fs.readFileSync(guard, 'utf8')).missing.length);
   fs.writeFileSync(guard, source);
   assert.equal(probeNativeForge().state, 'live', 'legacy still needs patch');
+  // The account's .cache alias is supported; the selected Brain root and guard
+  // still must be real owned members. This is the observed native 5.0.0 layout.
+  const cache = path.join(dir, '.cache'), physicalCache = path.join(dir, 'persistent-cache');
+  fs.renameSync(cache, physicalCache); fs.symlinkSync(physicalCache, cache, 'dir');
+  fs.writeFileSync(guard, native);
+  fs.writeFileSync(guard + '.rsp-backup', native);
+  const backupBefore = fs.readFileSync(guard + '.rsp-backup', 'utf8');
+  assert(patcher.preflight().ok, 'ancestor cache alias retains exact guard ownership');
+  assert.equal(compose.applyComposed([patcher.NAME]).patched, 0, 'native bytes stay unchanged');
+  assert.equal(fs.readFileSync(guard, 'utf8'), native);
+  assert.equal(fs.readFileSync(guard + '.rsp-backup', 'utf8'), backupBefore);
+  assert.equal(probeNativeForge().state, 'superseded', 'same native behavior proof still required');
+  fs.writeFileSync(guard, native + '\n// foreign edit');
+  assert(!patcher.preflight().ok, 'ancestor alias cannot admit edited source');
+  fs.writeFileSync(guard, native);
+  fs.renameSync(kb, kb + '-owned'); fs.symlinkSync(kb + '-owned', kb, 'dir');
+  assert(!patcher.preflight().ok, 'different physical member path remains refused');
+  fs.unlinkSync(kb); fs.renameSync(kb + '-owned', kb);
+  const brain = process.env.RSP_RUVNET_BRAIN_HOME;
+  fs.renameSync(brain, brain + '-owned'); fs.symlinkSync(brain + '-owned', brain, 'dir');
+  assert(!patcher.preflight().ok, 'selected root itself cannot redirect to another owner');
+  fs.unlinkSync(brain); fs.renameSync(brain + '-owned', brain);
   fs.unlinkSync(guard); fs.symlinkSync(file, guard);
   assert(!patcher.preflight().ok, 'symlink refused');
   console.log('PASS forge JSONL: Unicode, CRLF, EOF, malformed/empty data, UTF8, I/O, callback, validation, composition and restoration');
