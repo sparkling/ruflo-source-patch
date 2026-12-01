@@ -6093,9 +6093,9 @@ it. Selected and retired targets are counted separately; a complete selection do
 source bytes. Automatic children recheck intent and release ordering under the mutation lock. Completed
 stable copies retain their release identity after npx eviction, and failures no longer claim rollback
 or erase unrelated warnings. The full integration run passed 180 code suites. The command retains eight
-pre-existing Markdown findings in archived reports, while changed documentation passes. The HZ host
-package is installed with all 448 packaged files verified; remaining installations are in progress.
-The owner receives one maintained baseline, not project-specific target lists.
+pre-existing Markdown findings in archived reports, while changed documentation passes. The owner receives one maintained baseline, not project-specific target lists. Package, stable-library,
+selected catalogue and actual source composition are verified separately; a current package version
+does not certify a compatible installed dependency.
 
 Final rollout inspection also reproduced a composition-order defect on three copied Brain installers.
 Updating their sole matching peer first made the later copy's missing pristine backup unprovable.
@@ -6109,14 +6109,30 @@ The first host rollout also exposed unnecessary backup creation for already-nati
 vendor files. The composer now observes those qualified files without creating a backup or requiring
 write access. A regression failed before the fix and passes afterward with a read-only native fixture;
 historical overlays, unknown source and mixed active ownership retain the existing provenance path.
-This correction is pending installation; it does not introduce a vendor-client patch.
+This correction is installed and verified on the laptop and HZ host; it does not introduce a
+vendor-client patch.
 
-The 4.46.226 candidate includes this no-write restoration correction, current native
-Codex manifest compatibility and registered Brain MCP-shell coverage. The broad run
-passed all 180 code suites; the final Brain discovery revision separately passed
-its four focused suites. Independent source review accepted both integrations.
-The same immutable artifact will be installed across the surveyed physical owners;
-common activation is not claimed until each installation is verified.
+The immutable 4.46.226 artifact includes this no-write restoration correction, current native
+Codex manifest compatibility and registered Brain MCP-shell coverage. The broad run passed all
+180 code suites; the final Brain discovery revision separately passed its four focused suites.
+Independent source review accepted both integrations.
+
+**Installed verification, 1 December 2026.** All 449 packaged files match on the four laptop
+package prefixes and the HZ host; their stable libraries match all 444 members. HZ source
+verification covers 873 source members, their qualified backups, 138 native export artifacts
+and the actual registered Brain shell. Native administrative inventories report 73 trusted hooks
+for each of the host framework, AI Strategy and semantic-control roots, with no registry errors.
+The laptop reports 75 trusted hooks and a successful monitor check. Native user monitors are
+restored. These are installation and administrative proofs; original-session tool and lifecycle
+qualification remains with each originating root. Both host roots received the installed handback.
+
+Fabric has the same 449-file package, 444-file stable library, complete generated catalogue and
+working native user timer. Its 240 previously restored hook files remain unchanged. Whole-baseline
+activation is still incomplete: older Brain and Ruflo sources refuse unsupported newer contracts,
+and three path-identity checks reject legitimate linked paths. Those refusals are retained for
+repair; neither catalogue membership nor the timer service exit proves successful composition.
+The other surveyed guest installations remain pending. There is no project-specific patch list
+to maintain, and no claim that every physical installation has converged yet.
 
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
 published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer
