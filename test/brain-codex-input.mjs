@@ -25,6 +25,8 @@ assert(nativeOwnershipSatisfied(fs.readFileSync(new URL('./fixtures/brain-wrappe
   + "\n// The bridge's previous bytes"));
 const sandbox = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-codex-input-')));
 const env = { ...process.env, HOME: sandbox, RUFLO_SOURCE_PATCH_HOME: sandbox,
+  RUFLO_GLOBAL_ROOT: path.join(sandbox, 'global/node_modules'),
+  RUFLO_NPX_ROOT: path.join(sandbox, '.npm/_npx'),
   RSP_RUVNET_BRAIN_HOME: path.join(sandbox, '.cache/ruvnet-brain'),
   CODEX_HOME: path.join(sandbox, '.codex'), RSP_CODEX_HOME: path.join(sandbox, '.codex'),
   RSP_RUVNET_BRAIN_MARKETPLACE: path.join(sandbox, '.claude/plugins/marketplaces/ruvnet-brain'),
@@ -123,6 +125,73 @@ try {
   assert.equal(composition("reconcile([], ['brain-codex-input'])").restored, 3);
   assert.equal(fs.readFileSync(oldFile, 'utf8'), native + '\n// retained');
   assert.equal(probe().ok, true);
+  // Native npm host-sync copies its shipped template even when the active Spine
+  // is newer. This exact producer can own a stable wrapper absent from versions/.
+  const producer = path.join(env.RUFLO_NPX_ROOT, 'known/node_modules/ruvnet-brain');
+  const producerFile = path.join(producer, 'plugin/scripts/codex-hook-wrapper.mjs');
+  const installerFile = path.join(producer, 'bin/install.mjs');
+  const ownership = fs.readFileSync(new URL('./fixtures/brain-wrapper-ownership/native-4.7.14.mjs', import.meta.url), 'utf8');
+  const wiring = fs.readFileSync(new URL('./fixtures/brain-codex-input/native-wire-5.0.0.mjs', import.meta.url), 'utf8');
+  const installer = ownership + "\n// The bridge's previous bytes\n" + wiring + "\nconst CODEX_PLUGIN_ID = 'ruvnet-brain@ruvnet-brain';\n";
+  write(path.join(producer, 'package.json'), JSON.stringify({ name: 'ruvnet-brain', version: '5.0.0' }));
+  write(installerFile, installer); write(producerFile, native + '\n// shipped');
+  write(stable, fs.readFileSync(producerFile));
+  const produced = probe(); assert(produced.ok, JSON.stringify(produced));
+  assert(produced.files.includes(producerFile), 'shipped native template participates in ownership');
+  const originals = new Map(produced.files.map(file => [file, fs.readFileSync(file)]));
+  assert.equal(composition("applyComposed(['brain-codex-input'])").patched, produced.files.length);
+  assert.deepEqual(fs.readFileSync(stable), fs.readFileSync(producerFile));
+  assert(probe().ok, 'patched stable/template retain exact native owner equality');
+  assert.equal(composition("applyComposed(['brain-codex-input'])").patched, 0);
+  assert.equal(composition("reconcile([], ['brain-codex-input'])").restored, produced.files.length);
+  for (const [file, bytes] of originals) assert.deepEqual(fs.readFileSync(file), bytes);
+  assert.equal(preflight([stable]).ok, false, 'omitted producer cannot authorize a stable-only write');
+  write(installerFile, installer.replace('fs.copyFileSync(hookWrapperSource, tmp)', 'fs.copyFileSync(source, tmp)'));
+  assert.equal(probe().ok, false, 'foreign native producer wiring refuses');
+  write(installerFile, installer);
+  write(path.join(producer, 'package.json'), JSON.stringify({ name: 'foreign', version: '5.0.0' }));
+  assert.equal(probe().ok, false, 'unrelated package cannot own the stable bridge');
+  write(path.join(producer, 'package.json'), JSON.stringify({ name: 'ruvnet-brain', version: '5.0.0' }));
+  fs.linkSync(producerFile, path.join(sandbox, 'producer-link'));
+  assert.equal(probe().ok, false, 'hardlinked producer refuses');
+  fs.unlinkSync(path.join(sandbox, 'producer-link'));
+  fs.unlinkSync(producerFile); fs.symlinkSync(oldFile, producerFile);
+  assert.equal(probe().ok, false, 'linked producer refuses');
+  fs.unlinkSync(producerFile); write(producerFile, native + '\n// shipped');
+  fs.appendFileSync(stable, '\n// foreign'); assert.equal(probe().ok, false);
+  // No claim that a different future native producer recognizes a patched-only
+  // historical wrapper. Exact framework reversal restores its published proof.
+  const { runInNewContext: ownershipVm } = await import('node:vm');
+  const crypto = await import('node:crypto');
+  const historyFile = path.join(producer, 'data/codex-hook-wrapper-history.json');
+  write(historyFile, JSON.stringify({ schemaVersion: 1, kind: 'ruvnet-brain-codex-hook-wrapper-history',
+    wrappers: [{ sha256: crypto.createHash('sha256').update(native).digest('hex'), bytes: Buffer.byteLength(native), tags: ['v4.7.10'] }] }));
+  const nativeOwner = () => ownershipVm(ownership + '\nlegacyBrainWrapperOwnership(wrapper, home)', {
+    fs, path, crypto, process, REPO_ROOT: producer, wrapper: stable, home: sandbox,
+  }, { timeout: 1000 });
+  write(stable, patched.next); write(producerFile, currentNative);
+  assert.equal(nativeOwner().state, 'conflict', 'different native producer must not mistake an unknown patched wrapper for published bytes');
+  write(stable, reverseSource(patched.next));
+  assert.equal(nativeOwner().state, 'prior-release', 'exact restoration recovers the native published-history ownership proof');
+  // Exact public91db4ade / installed5.5.3 producer: only host detection changed.
+  // It ships a fixed reader and must remain a native no-op, with strict provenance.
+  const host = fs.readFileSync(new URL('./fixtures/brain-codex-input/native-host-5.5.3.mjs', import.meta.url), 'utf8');
+  const modernWiring = wiring.replace("  let host = false;\n  try { host = fs.existsSync(codexDir); } catch { /* unreadable — treat as absent */ }",
+    '  const host = hasCodexHost(codexDir);');
+  const modernInstaller = ownership + "\n// The bridge's previous bytes\n" + host
+    + '\n// The exact bytes we own.\n' + modernWiring + "\nconst CODEX_PLUGIN_ID = 'ruvnet-brain@ruvnet-brain';\n";
+  write(installerFile, modernInstaller); write(producerFile, currentNative); write(stable, currentNative);
+  assert(probe().ok, 'qualified fixed native producer must not block retirement');
+  composition("applyComposed(['brain-codex-input'])");
+  assert.equal(fs.readFileSync(stable, 'utf8'), currentNative);
+  assert.equal(fs.readFileSync(producerFile, 'utf8'), currentNative);
+  assert.equal(fs.readFileSync(installerFile, 'utf8'), modernInstaller);
+  composition("reconcile([], ['brain-codex-input'])");
+  write(installerFile, modernInstaller.replace('if (!st.isDirectory()) return false;', 'if (!st.isDirectory()) return true;'));
+  assert.equal(probe().ok, false, 'unknown host-presence helper refuses');
+  write(installerFile, installer);
+  write(stable, fs.readFileSync(oldFile));
+  fs.rmSync(producer, { recursive: true });
   fs.appendFileSync(stable, '\n// foreign');
   assert.equal(probe().ok, false);
   for (const file of before.files) fs.unlinkSync(file);

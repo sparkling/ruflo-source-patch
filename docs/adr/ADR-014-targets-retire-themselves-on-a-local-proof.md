@@ -2,6 +2,15 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
+**Updated**: 2026-12-01. Brain #525 exposed a retirement regression: a native
+package can later publish a previously defective wrapper after a newer installed
+generation justified retirement. The source correction rechecks this one known
+recurrence under all-mode or an explicit named install. It requires the complete
+current ownership, exact source profile and reversible composition proof; unknown
+files preserve retirement and report the missing proof. The old receipt and new
+file identities/hashes are archived before the same target returns to the selected
+set. This is source behavior, not an installed or native hook recovery claim.
+
 **Updated**: 2026-11-10. Published Ruflo/CLI 3.75.0 supplies native replacements
 for #4886, #4887, #4888 and #4892. Exact-source predicates recognize the native
 schemas and atomic writer without rewriting them. Executable boundary tests
@@ -85,11 +94,14 @@ absent: keep, never retire into a hole. Probe throws: keep. The cost of wrongly 
 redundant command; the cost of wrongly retiring one is an index that reports a successful reconcile and
 reconciles nothing.
 
-Retirement is TERMINAL and AUDITED (reason, evidence, issue, timestamp in `state.json`), because the hook
+Retirement is PERSISTENT and AUDITED (reason, evidence, issue, timestamp in `state.json`), because the hook
 re-applies everything in that file and `make install` installs every target, so a retirement with no memory
 of itself would flip-flop forever. `install` on a retired target refuses and prints the evidence. There is
-deliberately NO `unretire` and no `pin`: if the predicate is right the answer is right, and every override is
-another surface to get wrong.
+deliberately NO `unretire` and no `pin`. An issue-specific recurrence predicate may supersede a prior
+receipt only on fresh, complete source evidence under the mutation lock. Brain #525 is the first such
+predicate; other retirements retain their existing behavior. Automatic reconsideration requires
+`all:true`, and an explicit named install preserves curated mode. Neither an unknown source nor a
+generic failed native-replacement check authorizes reactivation. Read-only checks only report.
 
 ## Consequences
 

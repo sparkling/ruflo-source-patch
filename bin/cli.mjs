@@ -512,16 +512,14 @@ try {
   }
 } catch { /* never let a refresh break the command the user actually asked for */ }
 
-// `install` on a RETIRED target refuses, and that is the whole of the retirement UI.
-//
-// It has to refuse: the SessionStart hook re-applies everything in state.json and `make install` installs
-// every target, so a retirement with no memory of itself would be undone within the hour, re-done on the
-// next monitor tick, and flip-flop forever.
-//
-// There is deliberately no `unretire` and no `pin`. A target retires only when its replacement is proven
-// PRESENT and RUNNABLE on this machine, so "I disagree" is not a state the tool needs to model — and every
-// override is another surface to test, document and get wrong. If the predicate is right, the answer is
-// right; if the predicate is wrong, fix the predicate.
+// Exact user install intent can reconsider a proven recurrence, never force an override.
+if ((action === 'install' || action === 'init') && (target === 'all' || target === 'brain-codex-input')) {
+  const { reconsiderRetired } = await import('../lib/retirement-regression.mjs');
+  const result = reconsiderRetired({ requested: ['brain-codex-input'] });
+  result.log.forEach(line => console.log(`[ruflo-source-patch] ${line}`));
+  if (result.errors) process.exit(1);
+}
+// All other retirements remain persistent; native replacements are never overridden.
 if (PATCH_TARGETS.includes(target) || PLUGIN_PATCH_TARGETS[target]) {
   const { readState, isRetired } = await import('../lib/cwd/state.mjs');
   if ((action === 'install' || action === 'init') && isRetired(target)) {

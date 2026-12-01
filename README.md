@@ -4230,6 +4230,23 @@ complete JSON without EOF, polling, malformed/oversized input, exact reversal an
 stable ownership. Windows pipe behavior has not been exercised on Windows.
 Installed bytes and live full-document search/write admission are verified separately.
 
+**1 December source candidate:** a native npm 5.0.0 host-sync producer still ships
+the exact older double-consumer wrapper, even when the selected Brain generation
+has the fixed reader. A controlled successful search left grounding unchanged;
+its actual PostToolUse input and terminal result were not retained. Pure execution
+of the current wrapper independently reproduces doubled split input. The candidate
+extends the existing correction to qualified shipped templates and their exact
+stable copy, with package, path, owner, native wiring and retained-generation
+checks. It reconsiders this target's prior native retirement only after every
+current claimant is qualified; unknown bytes refuse. Source tests cover exact
+restoration, native no-ops, malformed/linked/foreign producers and current owner
+equality. Nothing is installed by this candidate, and native grounding recovery
+remains pending. A different future native producer may reject the patched-only
+historical wrapper: exact framework restoration recovers its published-history
+ownership before a normal native lifecycle update. This is an explicit update
+limit, not a claim of automatic future convergence; no updater, history asset,
+grounding rule, matcher, stamp or client is changed.
+
 **Live verification, 7 November 2026:** v4.46.164 is installed on Mac and HZ,
 with six wrapper copies patched per host, exact stable/retained ownership, 346
 matching stable library files, and all 13 Brain hooks trusted. The same native
