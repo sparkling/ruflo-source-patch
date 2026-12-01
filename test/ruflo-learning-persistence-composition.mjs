@@ -19,6 +19,7 @@ try {
     fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, source);
     return [file, source];
   });
+  fs.writeFileSync(path.join(process.env.RUFLO_GLOBAL_ROOT, '@claude-flow/cli/package.json'), JSON.stringify({ name: '@claude-flow/cli', version: '3.75.0' }));
   assert.equal(patch.discover().length, 3);
   assert.equal(patch.preflight().ok, true);
   const installed = compose.applyComposed([patch.NAME]);

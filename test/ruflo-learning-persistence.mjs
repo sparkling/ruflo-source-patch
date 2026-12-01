@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
-import { patchSource, reverse, isPatched, rspPatternFlushStatus, rspNativePatternFlushStatus } from '../lib/ruflo-learning-persistence/patcher.mjs';
-import { patchSource as patchSearch, reverse as reverseSearch } from '../lib/ruflo-pattern-search-result/patcher.mjs';
 import { FLUSH_VARIANTS } from '../lib/ruflo-learning-persistence/native.mjs';
+
+const sandbox = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-learning-packages-')));
+const roots = ['current', 'legacy', 'alias'].map(name => path.join(sandbox, name, 'node_modules'));
+process.env.RUFLO_SOURCE_PATCH_HOME = path.join(sandbox, 'home');
+process.env.RUFLO_GLOBAL_ROOT = roots.join(path.delimiter);
+process.env.RUFLO_NPX_ROOT = path.join(sandbox, 'npx');
+process.env.RSP_CODEX_HOME = path.join(sandbox, 'home/.codex');
+process.env.RSP_RUVNET_BRAIN_HOME = path.join(sandbox, 'home/.cache/ruvnet-brain');
+const { patchSource, reverse, isPatched, rspPatternFlushStatus, rspNativePatternFlushStatus, preflight, discover, NAME } = await import('../lib/ruflo-learning-persistence/patcher.mjs');
+const { patchSource: patchSearch, reverse: reverseSearch } = await import('../lib/ruflo-pattern-search-result/patcher.mjs');
 
 const read = name => fs.readFileSync(new URL(`./fixtures/ruflo-learning-persistence/${name}.js`, import.meta.url), 'utf8');
 const native = read('intelligence');
@@ -210,3 +220,85 @@ assert.equal(reverse(reverseSearch(learningThenSearch.next)), combined375);
 assert.equal((await storePattern(patchSource(store375).next, () => false)).result.success, false);
 assert.equal((await storePattern(patchSource(store375).next, () => true)).result.success, true);
 console.log('PASS published 3.75 learning persistence: native flush/counters/status, bridge guards and pattern-search composition');
+
+// Package versions identify independent owners, never qualify their source.
+// These synthetic packages reuse the reviewed native function fixtures above;
+// the legacy copy deliberately lacks one required native anchor.
+const members = ['memory/intelligence.js', 'memory/memory-bridge.js', 'mcp-tools/hooks-tools.js'];
+const sources = [native375, store375, hooks];
+const packages = roots.slice(0, 2).map(root => path.join(root, '@claude-flow/cli'));
+const memberFiles = root => members.map(relative => path.join(root, 'dist/src', relative));
+const write = (file, source) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, source); };
+const snapshot = files => files.flatMap(file => [file, file + '.rsp-backup'])
+  .map(file => [file, fs.existsSync(file) ? sha(fs.readFileSync(file)) : null]);
+const { applyComposed, reconcile, statusComposed } = await import('../lib/plugin-compose.mjs');
+const { writeState } = await import('../lib/cwd/state.mjs');
+const apply = () => applyComposed([NAME], { cliTargets: [] });
+function reset({ bad = false, alias = false } = {}) {
+  for (const root of roots) fs.rmSync(path.dirname(root), { recursive: true, force: true });
+  for (const [index, root] of packages.entries()) {
+    write(path.join(root, 'package.json'), JSON.stringify({ name: '@claude-flow/cli', version: index ? '3.57.0' : '3.80.12' }));
+    for (const [i, file] of memberFiles(root).entries()) write(file,
+      bad && index === 1 && i === 0 ? sources[i].replace('export async function recordTrajectory(', 'export async function legacyTrajectory(') : sources[i]);
+  }
+  if (alias) {
+    fs.mkdirSync(path.dirname(roots[2]), { recursive: true });
+    fs.symlinkSync(roots[0], roots[2]);
+  }
+  writeState({ patchTargets: [], pluginTargets: [] });
+}
+try {
+  reset({ bad: true });
+  const good = memberFiles(packages[0]), bad = memberFiles(packages[1]);
+  const badBefore = snapshot(bad), proof = preflight();
+  assert.equal(proof.ok, false);
+  const mixed = apply();
+  assert.equal(mixed.errors, 0); assert(mixed.incomplete > 0);
+  assert.equal(mixed.patched, 3, 'an unrelated legacy package cannot block the qualified current owner');
+  assert.equal(mixed.skipped, 3);
+  assert.deepEqual(new Set(proof.blockedFiles), new Set(bad), 'refuse the entire bad package, not every installed version');
+  assert.deepEqual(snapshot(bad), badBefore, 'bad package source and backups remain untouched');
+  good.forEach(file => assert(isPatched(fs.readFileSync(file, 'utf8'))));
+  const currentBefore = snapshot(good);
+  assert.equal(apply().patched, 0); assert.deepEqual(snapshot(good), currentBefore);
+  const restored = reconcile([], [NAME]);
+  assert.equal(restored.errors, 0); assert(restored.restored >= 3);
+  good.forEach((file, index) => assert.equal(fs.readFileSync(file, 'utf8'), sources[index]));
+  assert.deepEqual(snapshot(bad), badBefore, 'restoration preserves untouched native legacy files');
+  assert.equal(apply().patched, 3, 'exact restoration can reapply while unrelated legacy remains refused');
+
+  for (const damage of ['missing', 'foreign-family', 'foreign-link', 'foreign-directory', 'wrong-package']) {
+    reset();
+    const files = memberFiles(packages[1]);
+    if (damage === 'missing') fs.unlinkSync(files[2]);
+    if (damage === 'foreign-family') write(files[0], hooks);
+    if (damage === 'foreign-link') {
+      const foreign = path.join(sandbox, 'foreign-intelligence.js'); write(foreign, sources[0]);
+      fs.unlinkSync(files[0]); fs.symlinkSync(foreign, files[0]);
+    }
+    if (damage === 'foreign-directory') {
+      const foreign = path.join(sandbox, 'foreign-memory');
+      fs.renameSync(path.dirname(files[0]), foreign); fs.symlinkSync(foreign, path.dirname(files[0]));
+    }
+    if (damage === 'wrong-package') write(path.join(packages[1], 'package.json'), '{"name":"foreign-package"}');
+    const before = snapshot(files), discoveredBad = discover().filter(file => file.startsWith(packages[1] + path.sep));
+    const failed = preflight();
+    assert.equal(failed.ok, false, damage);
+    assert.deepEqual(new Set(failed.blockedFiles), new Set(discoveredBad), damage + ' protects the complete discovered owner');
+    const result = apply();
+    assert.equal(result.errors, 0, result.log.join('\n'));
+    assert(result.incomplete > 0); assert.equal(result.patched, 3, damage + ' leaves the independent good package eligible');
+    assert.deepEqual(snapshot(files), before, damage + ' preserves all failed-owner bytes');
+    if (damage === 'missing') assert.equal(statusComposed([NAME])[NAME].files, 6,
+      'status retains the missing member in its denominator');
+    fs.rmSync(path.join(sandbox, 'foreign-memory'), { recursive: true, force: true });
+  }
+  reset({ alias: true });
+  assert.equal(preflight().ok, true, 'two lexical aliases of one physical package are one bundle');
+  const aliased = apply();
+  assert.equal(aliased.errors, 0); assert.equal(aliased.incomplete, 0); assert.equal(aliased.patched, 6);
+  assert.equal(apply().patched, 0);
+  assert.equal(reconcile([], [NAME]).restored, 6);
+  packages.forEach(root => memberFiles(root).forEach((file, index) => assert.equal(fs.readFileSync(file, 'utf8'), sources[index])));
+  console.log('PASS learning persistence package scope: mixed versions, complete atomic bundles, missing/foreign members, aliases, exact restore/reapply');
+} finally { fs.rmSync(sandbox, { recursive: true, force: true }); }

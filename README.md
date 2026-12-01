@@ -1962,6 +1962,15 @@ persistence cannot acknowledge a durable write. Tests cover those boundaries,
 exact reversal and composition with the pattern-search guard; they do not prove
 recovery of older pending in-memory learning.
 
+Package preflight now keeps the three learning members atomic within each
+canonical CLI package. Missing, unsafe or unsupported members still refuse that
+whole package and remain visible in status; an independent qualified version can
+proceed. This corrects downstream discovery coupling under
+[framework #14](https://github.com/sparkling/ruflo-source-patch/issues/14#issuecomment-7298078160),
+without upgrading old caches or changing native learning behavior. Mixed-package,
+alias, refusal and exact restoration tests pass. This correction is source-only
+pending release and installed verification.
+
 Release qualification passed the full regression suite and focused Linux tests.
 Installation verified 18 laptop and 24 HZ source files against the qualified
 composition, with immutable source and monitor tracking. Native stats reads on
