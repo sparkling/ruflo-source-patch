@@ -6111,6 +6111,13 @@ write access. A regression failed before the fix and passes afterward with a rea
 historical overlays, unknown source and mixed active ownership retain the existing provenance path.
 This correction is pending installation; it does not introduce a vendor-client patch.
 
+The 4.46.226 candidate includes this no-write restoration correction, current native
+Codex manifest compatibility and registered Brain MCP-shell coverage. The broad run
+passed all 180 code suites; the final Brain discovery revision separately passed
+its four focused suites. Independent source review accepted both integrations.
+The same immutable artifact will be installed across the surveyed physical owners;
+common activation is not claimed until each installation is verified.
+
 **Older Brain source qualification, 30 November 2026.** The source candidate recognizes exact
 published 4.7.14 learning capture before acknowledgement markers existed; it does not add newer
 coalescing machinery. Inert capture, failed-readback, consent and failed-tool fixtures pass. Native
