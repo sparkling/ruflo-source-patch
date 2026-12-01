@@ -1965,11 +1965,18 @@ recovery of older pending in-memory learning.
 Package preflight now keeps the three learning members atomic within each
 canonical CLI package. Missing, unsafe or unsupported members still refuse that
 whole package and remain visible in status; an independent qualified version can
-proceed. This corrects downstream discovery coupling under
+proceed. The composer also propagates any selected sibling's refusal across that
+same three-member package, after all existing prerequisite checks. Narrow CLI or
+reconciliation requests expand to the complete learning bundle before checking
+its claimants. A failed bridge or hook prerequisite cannot leave intelligence
+alone eligible on the next monitor pass. Removal protection is limited to these
+canonical members; even a thrown or unscoped learning refusal leaves unrelated
+target files eligible. This corrects downstream coupling under
 [framework #14](https://github.com/sparkling/ruflo-source-patch/issues/14#issuecomment-7298078160),
 without upgrading old caches or changing native learning behavior. Mixed-package,
-alias, refusal and exact restoration tests pass. This correction is source-only
-pending release and installed verification.
+alias, sibling-refusal, full/narrow/reconciliation and exact restoration tests
+pass. The original 228 candidate remains unpublished; this corrected source is
+pending final release and installed verification.
 
 Release qualification passed the full regression suite and focused Linux tests.
 Installation verified 18 laptop and 24 HZ source files against the qualified
