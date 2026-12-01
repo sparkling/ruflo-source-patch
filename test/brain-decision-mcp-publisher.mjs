@@ -103,6 +103,12 @@ try {
   const packageMetadata = path.join(first.packageRoot, 'package.json'), originalMetadata = fs.readFileSync(packageMetadata);
   put(packageMetadata, JSON.stringify({ name: 'ruvnet-brain', version: '99.0.0' }));
   const beforeUnknown = filesBelow(home); assert(boundary.apply().incomplete > 0);
+  assert(decision.discover().includes(sourceFile), 'unknown publisher remains visible to selected qualification');
+  assert.equal(decision.preflight(undefined, { selected }).ok, false);
+  const unknownStatus = compose.statusComposed(['brain-managed-memory-boundary', decision.NAME]);
+  assert.equal(unknownStatus[decision.NAME].applicability.state, 'error');
+  assert.equal(unknownStatus['brain-managed-memory-boundary'].applicability.state, 'error');
+  assert(compose.applyComposed([decision.NAME]).incomplete > 0, 'ordinary selected mutation refuses unknown publisher');
   assert.deepEqual(filesBelow(home), beforeUnknown); put(packageMetadata, originalMetadata);
   const alias = path.join(root, 'home-alias'); fs.symlinkSync(home, alias);
   assert.equal(publisher.qualifyPublisher(path.join(alias, path.relative(home, first.packageRoot))).root, first.plugin);
@@ -219,6 +225,12 @@ await linked();for(const e of journal){put(e.relative,e.body);await linked();}`,
   state.writeState({ patchTargets: [], pluginTargets: ['brain-managed-memory-boundary'] });
   const withdrew = compose.reconcile(['brain-managed-memory-boundary'], [decision.NAME, recall.NAME]);
   assert.equal(withdrew.errors, 0, JSON.stringify(withdrew)); assert.equal(withdrew.incomplete, 0, JSON.stringify(withdrew));
+  put(packageMetadata, JSON.stringify({ name: 'ruvnet-brain', version: '99.0.0' }));
+  const unknownOwned = filesBelow(home);
+  const boundaryDescriptor = (await import('../lib/brain-managed-memory-boundary/composition.mjs')).descriptor;
+  assert(boundaryDescriptor.discover().includes(sourceFile), 'owned unknown publisher remains in withdrawal discovery');
+  assert(boundary.restore().incomplete > 0, 'destructive custom restore still requires publisher ownership/profile');
+  assert.deepEqual(filesBelow(home), unknownOwned); put(packageMetadata, originalMetadata);
   const remove = fs.rmSync; let removed = 0;
   fs.rmSync = (file, options) => {
     if (file.endsWith('/mcp/managed-memory-diagnostic.mjs')) {
@@ -235,5 +247,68 @@ await linked();for(const e of journal){put(e.relative,e.body);await linked();}`,
     assert(!fs.existsSync(path.join(plugin, 'mcp/managed-memory-diagnostic.mjs')));
     assert(!fs.existsSync(path.join(plugin, 'scripts/managed-memory-policy.mjs')));
   }
+  // Existing4.7.14 owners retain their boundary-only native publication. Their
+  // unsupported #569 is still visible/refused, never reported as planner parity.
+  const legacy = fixture.legacy, legacyRoot = path.join(process.env.RUFLO_NPX_ROOT, 'legacy/node_modules/ruvnet-brain');
+  put(path.join(legacyRoot, 'package.json'), legacy.package);
+  for (const [relative, source] of Object.entries(legacy.files)) {
+    assert.equal(sha(source), legacy.sha256[relative]); put(path.join(legacyRoot, 'plugin', relative), source);
+  }
+  put(path.join(legacyRoot, 'bin/install.mjs'), legacy.cuts.dependencies.source
+    + '\nexport function pruneUnlistedStores() {}\n' + legacy.cuts.atomic.source
+    + '\nfunction legacyBrainWrapperOwnership() {}\n' + legacy.cuts.wire.source + '\nconst CODEX_PLUGIN_ID = "inert";');
+  state.writeState({ patchTargets: [], pluginTargets: selected });
+  const reinstall = compose.applyComposed([recall.NAME]);
+  assert.equal(reinstall.incomplete, 0, JSON.stringify(reinstall));
+  // A legacy producer cannot be admitted as prevention for a modern planner.
+  const modernBefore = filesBelow(home), legacyRefusal = boundary.apply();
+  assert(legacyRefusal.incomplete > 0, JSON.stringify(legacyRefusal)); assert.deepEqual(filesBelow(home), modernBefore);
+  assert(legacyRefusal.log.some(line => line.includes('legacy publisher cannot preserve the selected decision planner')),
+    'refusal must be this producer incompatibility, not an unrelated missing prerequisite: ' + JSON.stringify(legacyRefusal));
+  const legacyActive = path.join(process.env.RSP_RUVNET_BRAIN_HOME, 'versions/4.7.14');
+  fs.cpSync(active, legacyActive, { recursive: true });
+  put(path.join(legacyActive, 'mcp/server.mjs'), legacy.files['mcp/server.mjs']);
+  put(path.join(legacyActive, '.claude-plugin/plugin.json'), legacy.files['.claude-plugin/plugin.json']);
+  put(activeFile, JSON.stringify({ version: '4.7.14', generation: 65, codeRoot: 'versions/4.7.14' }));
+  assert.equal(decision.preflight(undefined, { selected }).ok, false, 'legacy planner remains explicitly unsupported');
+  assert(decision.discover().some(file => file.startsWith(legacyActive + path.sep)), 'original unsupported members stay in denominator');
+  assert(!decision.discover().some(file => file.startsWith(legacyRoot + path.sep)), 'do not manufacture #569 in a legacy publisher');
+  const ownedPublisher = packages[0].plugin, ownedServer = path.join(ownedPublisher, 'mcp/server.mjs');
+  const unownedBytes = fs.readFileSync(ownedServer, 'utf8');
+  put(ownedServer, decision.patchSource(transforms.patchMcp(unownedBytes).next).next);
+  assert(decision.discover().includes(ownedServer), 'generation rollback cannot hide already-owned publisher contributions');
+  assert.equal(decision.preflight(undefined, { selected }).ok, false);
+  const beforeOwnedLegacy = filesBelow(home); assert(boundary.apply().incomplete > 0);
+  assert.deepEqual(filesBelow(home), beforeOwnedLegacy, 'unsupported active handler refuses retained owned publication');
+  put(ownedServer, unownedBytes);
+  const ownedHelper = path.join(ownedPublisher, 'mcp/managed-cli-generation.mjs'), helperBytes = fs.readFileSync(ownedHelper, 'utf8');
+  put(ownedHelper, decision.patchSource(helperBytes).next);
+  assert(decision.discover().includes(ownedHelper), 'helper-only ownership survives generation rollback');
+  put(ownedHelper, helperBytes); fs.renameSync(ownedHelper, ownedHelper + '.kept');
+  assert(decision.discover().includes(ownedHelper), 'missing companion stays visible without an enumeration throw');
+  assert.equal(decision.preflight(undefined, { selected }).ok, false);
+  fs.renameSync(ownedHelper + '.kept', ownedHelper);
+  const legacyApplied = boundary.apply(); assert.equal(legacyApplied.errors, 0, JSON.stringify(legacyApplied));
+  assert.equal(legacyApplied.incomplete, 0, JSON.stringify(legacyApplied));
+  const legacyServer = fs.readFileSync(path.join(legacyRoot, 'plugin/mcp/server.mjs'), 'utf8');
+  assert(transforms.isPatched('mcp', legacyServer)); assert(!decision.hasPatch(legacyServer));
+  const legacyDestination = path.join(root, 'legacy-publication'), legacyCodex = path.join(root, 'legacy-codex');
+  const legacyConfig = path.join(legacyCodex, 'config.toml'), legacyConfigBytes = '[mcp_servers.ruvnet-brain]\ncommand="node"\n';
+  put(legacyConfig, legacyConfigBytes);
+  put(path.join(legacyRoot, 'plugin/scripts/codex-hook-wrapper.mjs'), '// inert bridge, never executed');
+  const nativeLegacy = vm.runInNewContext(Object.values(legacy.cuts).map(cut => cut.source.replaceAll('export function ', 'function ')).join('\n')
+    + '\n({wireCodexHost,serverDependencies});', { fs, path, process, REPO_ROOT: legacyRoot,
+      legacyBrainWrapperOwnership: () => ({ state: 'verified' }), retireManagedHookRegistrations: () => ({ conflicts: [] }),
+      CODEX_BLOCK_START: '# --- ruvnet-brain (managed block, installer-rewritten) ---', CODEX_BLOCK_END: '# --- end ruvnet-brain ---' });
+  for (let i = 0; i < 2; i++) {
+    const r = nativeLegacy.wireCodexHost({ codexDir: legacyCodex, configPath: legacyConfig,
+      serverDir: path.join(legacyDestination, 'mcp'), source: path.join(legacyRoot, 'plugin/mcp/server.mjs'),
+      hookWrapperPath: path.join(legacyCodex, 'codex-hook.mjs'), announce: false });
+    assert.equal(r.action, 'user-owned');
+    assert.equal(fs.readFileSync(path.join(legacyDestination, 'mcp/server.mjs'), 'utf8'), legacyServer);
+    for (const dep of nativeLegacy.serverDependencies(path.join(legacyRoot, 'plugin/mcp/server.mjs')))
+      assert.deepEqual(fs.readFileSync(path.resolve(legacyDestination, 'mcp', dep.spec)), fs.readFileSync(dep.from));
+  }
+  assert.equal(fs.readFileSync(legacyConfig, 'utf8'), legacyConfigBytes);
   console.log('PASS: native publisher full closure, repeated publication, intermediate linkage, ownership/refusal and exact inverse');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }

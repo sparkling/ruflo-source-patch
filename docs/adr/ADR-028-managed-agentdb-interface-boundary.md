@@ -14,6 +14,16 @@ installed input bytes only: eviction, same-version refetch or an unknown new
 package can still publish before monitor qualification. No installation or native
 recovery is claimed for this candidate.
 
+Fleet qualification preserves exact Brain 4.7.14 boundary-only publishers. Its
+unsupported decision integration remains visible as incomplete; new discovery
+must not turn that existing limitation into a failure of the older boundary.
+Legacy inputs cannot qualify prevention for a modern planner. Previously owned
+planner inputs stay discoverable after a generation rollback, so unsupported
+compositions refuse instead of silently losing ownership or restoration scope.
+Enumeration does not admit source: unknown publisher members remain visible to
+status and restoration, while selected preflight and custom mutation retain exact
+qualification. This prevents unrelated historical-owner enumeration from failing.
+
 **Updated**: 2026-11-02. Version 4.46.98 closes the omitted native controller-store
 identity: `.swarm/agentdb-memory.db` receives the same host-native raw-SQL refusal
 as `.swarm/memory.db`, including Brain-off operation. The finite historical

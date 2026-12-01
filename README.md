@@ -6425,6 +6425,16 @@ it does not select a generation or broaden lifecycle patching. Real extracted
 native copy functions reproduce the overwrite and pass repeated-copy, intermediate
 module-linkage, exact inverse and restore tests with composed inputs. Unknown,
 partial or indirect inputs refuse before writes. This candidate is not installed.
+Fleet qualification corrected a downstream discovery regression: exact Brain
+4.7.14 publishers retain their existing managed-memory boundary without claiming
+the unsupported decision planner. A legacy publisher cannot qualify prevention
+for a modern planner, and generation rollback never hides already-owned planner
+contributions. The real legacy copy path and both refusal cases pass in disposable
+fixtures; common installed qualification is still pending.
+Publisher enumeration also remains separate from selected admission, so an
+unknown publisher reports incomplete status without blocking an unrelated patch's
+historical-owner discovery. Selected writes and destructive restoration still
+require the exact ownership, profile and inverse proofs.
 It protects only reviewed installed producer bytes. Native cache eviction,
 same-version refetch or a new package can still reintroduce unpatched inputs before
 monitor qualification; no universal update prevention or new startup success is
