@@ -4230,11 +4230,11 @@ complete JSON without EOF, polling, malformed/oversized input, exact reversal an
 stable ownership. Windows pipe behavior has not been exercised on Windows.
 Installed bytes and live full-document search/write admission are verified separately.
 
-**1 December source candidate:** a native npm 5.0.0 host-sync producer still ships
+**1 December repair, released as 4.46.229:** a native npm 5.0.0 host-sync producer still ships
 the exact older double-consumer wrapper, even when the selected Brain generation
 has the fixed reader. A controlled successful search left grounding unchanged;
 its actual PostToolUse input and terminal result were not retained. Pure execution
-of the current wrapper independently reproduces doubled split input. The candidate
+of the current wrapper independently reproduces doubled split input. The repair
 extends the existing correction to qualified shipped templates and their exact
 stable copy, with package, path, owner, native wiring and retained-generation
 checks. Account-home aliases use physical owner identities; linked package roots
@@ -4242,8 +4242,15 @@ and escaping or linked members remain refused. It reconsiders this target's prio
 native retirement only after every
 current claimant is qualified; unknown bytes refuse. Source tests cover exact
 restoration, native no-ops, malformed/linked/foreign producers and current owner
-equality. Nothing is installed by this candidate, and native grounding recovery
-remains pending. A different future native producer may reject the patched-only
+equality. The immutable 4.46.229 package is installed across seven account scopes
+and ten package prefixes, with the full generated all-mode catalogue retained.
+Independent verification checked 15,867 file/hash/presence bindings. Three extra
+backups contain unchanged qualified native bytes; their writer remains unproved.
+Builder's existing freeze and scheduler disposition remain preserved. Native
+grounding recovery remains pending: Fabric has accepted the installed source but
+still needs actual hook dispatch/payload and child-outcome capture before another
+qualification. No stamp, matcher, trust or vendor-client change is implied.
+A different future native producer may reject the patched-only
 historical wrapper: exact framework restoration recovers its published-history
 ownership before a normal native lifecycle update. This is an explicit update
 limit, not a claim of automatic future convergence; no updater, history asset,
@@ -6352,13 +6359,13 @@ qualification above closes the observed object-evidence blocker for that operati
 other workflows and document acceptance remain separate. No client patch, manual
 receipt, memory CLI fallback or replay is introduced. Retire when upstream provides the same guarded native MCP path.
 
-**1 December paired-publication candidate:** two configured MCP startups failed
+**1 December paired-publication repair, released as 4.46.229:** two configured MCP startups failed
 before initialization because our decision-enabled server imported an export that
 its then-loaded generation companion did not provide. The historical writer and
 failure-time file bytes are unknown. A later owner-run initialize/inventory check
 succeeded with the complete reviewed pair and advertised the planner; no tool or
 author operation was run. Pure source fixtures independently prove that our custom
-boundary transaction could publish the server before its companion. The candidate
+boundary transaction could publish the server before its companion. The repair
 commits all qualified selected companions before the server, retains exact backups
 and rollback, and withdraws server imports before deleting helpers. Other selected
 bundles must pass their existing preflight and be fully installed; this transaction
@@ -6366,10 +6373,16 @@ does not create partial sibling patches. The added planner export is optional du
 native host copying. An unavailable planner is omitted from inventory and an explicit call
 returns an error; essential native CLI imports and recording guards are unchanged.
 Exact released-pair upgrades, both copy directions, foreign/partial companions,
-rollback and complete-pair protocol fixtures pass. This prevention remains
-uninstalled; the recovered startup does not prove the historical cause or prevent
-future recurrence. No vendor client, native updater, configuration or history is
-changed.
+rollback and complete-pair protocol fixtures pass. The reviewed server/companion
+transaction is now installed on Mac and HZ; the HZ transaction completed normally
+and passed 2,597 independent checks, with its user timer independently active and
+waiting. Existing running MCP processes were not restarted or claimed reloaded.
+The original private deployment-comparator failure and two later prewrite refusals
+remain retained; only unfinished source phases were subsequently applied. Files
+that reverted to known native bytes were requalified, without attributing their
+writer or overwriting unrelated changes. The recovered startup does not prove the
+historical cause or guarantee future recurrence prevention. No vendor client,
+native updater, configuration or history is changed.
 
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
