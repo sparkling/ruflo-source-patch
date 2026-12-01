@@ -2,6 +2,18 @@
 
 **Status**: Implemented
 **Date**: 2026-08-03
+**Updated**: 2026-12-01. The source candidate extends the same transaction to
+qualified installed native publisher inputs. Repeated native host synchronization
+can otherwise replace a patched persistent MCP shell with its unpatched packaged
+server. Discovery remains opt-in and MCP-only, validates the native copy functions,
+package identity, every static dependency and the copied plugin manifest, and
+preserves the actual active generation as the decision handler owner. Existing
+#102 helpers and #569 companions are committed before their server. The native
+publisher, update policy and lifecycle are unchanged. This qualifies reviewed
+installed input bytes only: eviction, same-version refetch or an unknown new
+package can still publish before monitor qualification. No installation or native
+recovery is claimed for this candidate.
+
 **Updated**: 2026-11-02. Version 4.46.98 closes the omitted native controller-store
 identity: `.swarm/agentdb-memory.db` receives the same host-native raw-SQL refusal
 as `.swarm/memory.db`, including Brain-off operation. The finite historical
@@ -59,8 +71,11 @@ Add the `brain-managed-memory-boundary` target, backed by
   preserve and compare DB/WAL/SHM metadata around the read.
 - Preflight and apply the active native generation, matching Claude/Codex copies, and persistent MCP shell
   as one transaction. A later native generation flip is authoritative and is rediscovered on re-apply.
+- Include exact qualified native publisher MCP inputs and their two managed-memory
+  helper files in that transaction. Do not broaden their lifecycle discovery or
+  copy the dynamically selected decision handler into the persistent shell.
 
-The patch may change only exact executable hook/MCP bytes after native activation. It never downloads,
+The patch may change only exact executable hook/MCP bytes and qualified installed publisher inputs. It never downloads,
 selects, promotes, pins, or relabels a Brain generation and never modifies `active.json`, updater receipts,
 KB/cache/model data, or the updater itself.
 
@@ -76,6 +91,15 @@ remains in place while the local boundary adds its missing default enforcement a
 The 4.46.98 regression also proves controller-store denial on both hosts with Brain
 on and off, canonical path aliases and file URIs, no store creation, lookalike
 exclusion and refusal to broaden the diagnostic exception.
+
+Publisher regressions execute the extracted native dependency walk, atomic copy
+and host wiring in disposable roots. They demonstrate the overwrite with native
+inputs, then repeated publication from composed inputs over both native and
+already-composed destinations. Every intermediate static import graph links without
+evaluating Brain. The copied non-import manifest, exact sibling composition,
+unknown/partial/link refusals, unchanged config/selection and real restoration
+order are verified. Dynamic selected-generation execution retains its separate
+identity/lease tests and native qualification boundary.
 
 Current Brain 4.7.28 native block mode recognizes managed controller access, but
 its shim still gives the hijack hook `offBehavior: 'silence'`. That native path

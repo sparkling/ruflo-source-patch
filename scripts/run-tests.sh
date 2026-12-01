@@ -124,6 +124,7 @@ SUITES+=(ruflo-gemini brain-gemini-transcript brain-gemini-generations ruflo-gem
 SUITES+=(brain-plugin-lease-identity)
 SUITES+=(brain-plugin-path)
 SUITES+=(brain-decision-mcp brain-decision-mcp-integration brain-decision-mcp-generation)
+SUITES+=(brain-decision-mcp-publisher)
 SUITES+=(brain-antigravity-hook-contract brain-antigravity-lifecycle brain-antigravity-distillation brain-antigravity-stop-order brain-antigravity-long-turn)
 SUITES+=(ruflo-codex-mod-exports ruflo-codex-mod-packaging)
 # Explicit focused suites reuse every protection above; names cannot escape test/.

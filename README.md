@@ -6416,6 +6416,21 @@ writer or overwriting unrelated changes. The recovered startup does not prove th
 historical cause or guarantee future recurrence prevention. No vendor client,
 native updater, configuration or history is changed.
 
+**1 December native-publisher source candidate:** the retained native host-sync
+command can replace that persistent pair from unpatched installed npm inputs.
+The named boundary/decision targets now qualify the producer's complete static
+copy set and plugin manifest, then compose its MCP pair and two diagnostic helpers
+through the existing companion-first transaction. Producer discovery is opt-in;
+it does not select a generation or broaden lifecycle patching. Real extracted
+native copy functions reproduce the overwrite and pass repeated-copy, intermediate
+module-linkage, exact inverse and restore tests with composed inputs. Unknown,
+partial or indirect inputs refuse before writes. This candidate is not installed.
+It protects only reviewed installed producer bytes. Native cache eviction,
+same-version refetch or a new package can still reintroduce unpatched inputs before
+monitor qualification; no universal update prevention or new startup success is
+claimed. Native publication, settings, clients and existing author custody remain
+unchanged.
+
 **Not the SessionStart hook.** I built it there first, and it was the same mistake the monitor exists to
 fix: the hook fires only when a session *starts*, and people leave Claude Code running for days. A patch
 that upstream's restructuring has turned from redundant into actively **wrong** would keep re-applying

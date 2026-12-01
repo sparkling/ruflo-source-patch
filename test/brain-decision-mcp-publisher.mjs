@@ -1,0 +1,239 @@
+// Exact native publication in disposable files only; no installer/client startup.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-decision-publisher-')));
+const home = path.join(root, 'home');
+process.env.RUFLO_SOURCE_PATCH_HOME = home;
+process.env.RUFLO_NPX_ROOT = path.join(home, 'npx');
+process.env.RUFLO_GLOBAL_ROOT = path.join(home, 'global');
+process.env.RSP_RUVNET_BRAIN_HOME = path.join(home, '.cache/ruvnet-brain');
+process.env.RSP_RUVNET_BRAIN_RUNTIME = path.join(home, '.claude/ruvnet-brain');
+process.env.RSP_RUVNET_BRAIN_MARKETPLACE = path.join(home, 'marketplace');
+process.env.RSP_CODEX_HOME = path.join(home, '.codex');
+const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-publishers.json', import.meta.url)));
+const decisions = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-5.5.2.json', import.meta.url)));
+const recalls = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url))).sources;
+const sha = value => crypto.createHash('sha256').update(value).digest('hex');
+const put = (file, body) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, body); };
+const filesBelow = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+  const file = path.join(dir, entry.name);
+  return entry.isDirectory() ? filesBelow(file) : [[file, sha(fs.readFileSync(file))]];
+}).sort((a, b) => a[0].localeCompare(b[0]));
+try {
+  const decision = await import('../lib/brain-decision-mcp/patcher.mjs');
+  const discovery = await import('../lib/brain-managed-memory-boundary/discovery.mjs');
+  const boundary = await import('../lib/brain-managed-memory-boundary/patcher.mjs');
+  const publisher = await import('../lib/brain-managed-memory-boundary/publishers.mjs');
+  const transforms = await import('../lib/brain-managed-memory-boundary/transforms.mjs');
+  const compose = await import('../lib/plugin-compose.mjs');
+  const state = await import('../lib/cwd/state.mjs');
+  const recall = await import('../lib/brain-recall-owner-reuse/patcher.mjs');
+  const scratch = await import('../lib/brain-scratch-preservation/patcher.mjs');
+  const selected = ['brain-managed-memory-boundary', recall.NAME, decision.NAME];
+  const active = path.join(process.env.RSP_RUVNET_BRAIN_HOME, 'versions/5.5.2');
+  const activeFile = path.join(process.env.RSP_RUVNET_BRAIN_HOME, 'active.json');
+  put(activeFile, JSON.stringify({ version: '5.5.2', generation: 64, codeRoot: 'versions/5.5.2' }));
+  put(path.join(active, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '5.5.2' }));
+  put(path.join(active, 'mcp/server.mjs'), fixture.profiles[1].files['mcp/server.mjs']);
+  put(path.join(active, 'mcp/managed-cli-interface.mjs'), fixture.profiles[1].files['mcp/managed-cli-interface.mjs']);
+  for (const spec of decision.SPECS.filter(s => s.relative !== 'mcp/server.mjs')) {
+    const source = decisions.files[path.basename(spec.relative)];
+    const native = decision.projectPreflight(source, { selected, includePristine: true });
+    assert.deepEqual(native.missing, []); put(path.join(active, spec.relative), native.pristine);
+  }
+  for (const relative of ['scripts/agentdb-recall-reader.mjs', 'scripts/agentdb-recall-process.mjs', 'scripts/learning-store.mjs'])
+    put(path.join(active, relative), recalls[relative].source);
+  const peripheral = transforms.fixtureSources();
+  put(path.join(active, 'scripts/hook-shim.mjs'), peripheral.nativeShim);
+  put(path.join(active, 'scripts/hijack-ruvnet.sh'), peripheral.nativeHijack);
+  put(path.join(active, 'scripts/hook-input.mjs'), '// inert fixture; never executed');
+  state.writeState({ patchTargets: [], pluginTargets: selected });
+  // Install the complete existing prerequisite owner, never only its shared caller.
+  const predecessor = compose.applyComposed([recall.NAME]);
+  assert.equal(predecessor.errors, 0, JSON.stringify(predecessor));
+  assert.equal(predecessor.incomplete, 0, JSON.stringify(predecessor));
+  const packages = fixture.profiles.map(profile => {
+    const packageRoot = path.join(process.env.RUFLO_NPX_ROOT, profile.version, 'node_modules/ruvnet-brain');
+    put(path.join(packageRoot, 'package.json'), profile.package);
+    for (const [relative, source] of Object.entries(profile.files)) {
+      assert.equal(sha(source), profile.sha256[relative]); put(path.join(packageRoot, 'plugin', relative), source);
+    }
+    for (const cut of Object.values(profile.cuts)) assert.equal(sha(cut.source), cut.sha256);
+    // Production hashes qualify these exact native sections. Unrelated native
+    // installer top-level behavior is never imported or executed by this test.
+    put(path.join(packageRoot, 'bin/install.mjs'), profile.cuts.dependencies.source
+      + '\nexport function pruneUnlistedStores() {}\n' + profile.cuts.atomic.source
+      + '\nfunction legacyBrainWrapperOwnership() {}\n' + (profile.cuts.host?.source || '')
+      + '\n// The exact bytes we own.\n' + profile.cuts.wire.source + '\nconst CODEX_PLUGIN_ID = "inert";');
+    return { profile, packageRoot, plugin: path.join(packageRoot, 'plugin') };
+  });
+  assert.equal(discovery.discover().some(s => s.publisher), false, 'other targets retain their original discovery scope');
+  for (const { plugin } of packages) {
+    assert.equal(boundary.discover().find(s => s.root === plugin)?.kind, 'mcp', 'publisher is MCP-only');
+    assert.deepEqual(decision.discover().filter(file => file.startsWith(plugin + path.sep)).sort(),
+      ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'].map(r => path.join(plugin, r)).sort());
+  }
+  const first = packages[0], sourceFile = path.join(first.plugin, 'mcp/server.mjs');
+  const noSource = path.join(process.env.RUFLO_NPX_ROOT, 'console', 'node_modules/ruvnet-brain');
+  put(path.join(noSource, 'package.json'), first.profile.package);
+  put(path.join(noSource, 'bin/install.mjs'), fs.readFileSync(path.join(first.packageRoot, 'bin/install.mjs')));
+  assert.equal(publisher.publisherSurfaces().some(s => s.publisher.root === noSource), false, 'native no-source console is not a publisher');
+  for (const member of ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs', 'scripts/project-identity.mjs', '.claude-plugin/plugin.json']) {
+    const file = path.join(first.plugin, member), original = fs.readFileSync(file);
+    put(file, original + '\n// foreign'); const before = filesBelow(home), result = boundary.apply();
+    assert(result.incomplete > 0, JSON.stringify(result)); assert.deepEqual(filesBelow(home), before);
+    put(file, original);
+  }
+  const missing = path.join(first.plugin, 'scripts/lf-lines.mjs');
+  fs.renameSync(missing, missing + '.kept');
+  const beforeMissing = filesBelow(home); assert(boundary.apply().incomplete > 0);
+  assert.deepEqual(filesBelow(home), beforeMissing); fs.renameSync(missing + '.kept', missing);
+  for (const kind of ['symlink', 'hardlink']) {
+    fs.renameSync(missing, missing + '.kept');
+    if (kind === 'symlink') fs.symlinkSync(missing + '.kept', missing); else fs.linkSync(missing + '.kept', missing);
+    assert.throws(() => publisher.qualifyPublisher(first.packageRoot), /Indirect|Unowned/);
+    fs.unlinkSync(missing); fs.renameSync(missing + '.kept', missing);
+  }
+  const packageMetadata = path.join(first.packageRoot, 'package.json'), originalMetadata = fs.readFileSync(packageMetadata);
+  put(packageMetadata, JSON.stringify({ name: 'ruvnet-brain', version: '99.0.0' }));
+  const beforeUnknown = filesBelow(home); assert(boundary.apply().incomplete > 0);
+  assert.deepEqual(filesBelow(home), beforeUnknown); put(packageMetadata, originalMetadata);
+  const alias = path.join(root, 'home-alias'); fs.symlinkSync(home, alias);
+  assert.equal(publisher.qualifyPublisher(path.join(alias, path.relative(home, first.packageRoot))).root, first.plugin);
+  const packageLink = path.join(root, 'package-link'); fs.symlinkSync(first.packageRoot, packageLink);
+  assert.throws(() => publisher.qualifyPublisher(packageLink), /Unowned/);
+  const stateBefore = fs.readFileSync(path.join(home, '.ruflo-source-patch/state.json'));
+  const selectionBefore = fs.readFileSync(activeFile);
+  const applied = boundary.apply(); assert.equal(applied.incomplete, 0, JSON.stringify(applied));
+  assert.equal(applied.errors, 0, JSON.stringify(applied)); assert.equal(boundary.composerPreflight().ok, true);
+  assert.equal(boundary.apply().patched, 0);
+  const composed = compose.applyComposed(selected);
+  assert.equal(composed.incomplete, 0, JSON.stringify(composed)); assert.equal(composed.errors, 0);
+  assert.equal(composed.patched, 0, 'custom and ordinary composition agree');
+  const helper = path.join(first.plugin, 'mcp/managed-cli-generation.mjs'), exactHelper = fs.readFileSync(helper);
+  put(helper, exactHelper + '\n// mutated already-composed companion');
+  const beforeEdited = filesBelow(home); assert(boundary.apply().incomplete > 0);
+  assert.deepEqual(filesBelow(home), beforeEdited); put(helper, exactHelper);
+  for (const { profile, packageRoot, plugin } of packages) {
+    const before = filesBelow(packageRoot);
+    const bin = path.join(plugin, 'scripts/ruflo-bin.mjs'), originalBin = fs.readFileSync(bin, 'utf8');
+    const nativeBin = scratch.reverseSource(originalBin), patchedBin = scratch.patchSource(nativeBin);
+    assert.deepEqual(patchedBin.missing, []); assert.equal(scratch.reverseSource(patchedBin.next), nativeBin);
+    for (const value of [nativeBin, patchedBin.next]) {
+      put(bin, value); assert.equal(publisher.qualifyPublisher(packageRoot).root, plugin);
+    }
+    put(bin, originalBin); assert.deepEqual(filesBelow(packageRoot), before);
+    for (const phase of ['native', 'composed']) {
+    const destination = path.join(root, 'published', profile.version, phase), serverDir = path.join(destination, 'mcp');
+    const seed = { ...profile.files };
+    if (phase === 'composed') for (const relative of ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs',
+      'mcp/managed-memory-diagnostic.mjs', 'scripts/managed-memory-policy.mjs']) seed[relative] = fs.readFileSync(path.join(plugin, relative), 'utf8');
+    for (const [relative, source] of Object.entries(seed)) put(path.join(destination, relative), source);
+    const codexDir = path.join(root, 'codex', profile.version, phase), configPath = path.join(codexDir, 'config.toml');
+    const config = '[mcp_servers.ruvnet-brain]\ncommand="node"\nargs=["user-owned"]\n'; put(configPath, config);
+    put(path.join(packageRoot, 'plugin/scripts/codex-hook-wrapper.mjs'), '// inert native bridge copy, never executed');
+    const context = { fs, path, process, REPO_ROOT: packageRoot,
+      // Only populated disposable Codex homes are exercised here. Host detection
+      // and native hook-registration retirement are outside the copy contract.
+      isVolumeMetadata: () => false,
+      legacyBrainWrapperOwnership: () => ({ state: 'verified' }),
+      retireManagedHookRegistrations: () => ({ conflicts: [] }),
+      CODEX_BLOCK_START: '# --- ruvnet-brain (managed block, installer-rewritten) ---',
+      CODEX_BLOCK_END: '# --- end ruvnet-brain ---' };
+    const code = Object.values(profile.cuts).map(cut => cut.source.replaceAll('export function ', 'function ')).join('\n');
+    const native = vm.runInNewContext(code + '\n({wireCodexHost,serverDependencies});', context);
+    if (phase === 'composed') {
+      const pair = ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'];
+      const saved = pair.map(relative => fs.readFileSync(path.join(plugin, relative)));
+      // Red control: the exact unpatched same-version publisher overwrites a
+      // previously repaired destination. A later refetch remains outside this
+      // installed-input proof until the named target qualifies/applies it.
+      for (const relative of pair) put(path.join(plugin, relative), profile.files[relative]);
+      const old = native.wireCodexHost({ codexDir, configPath, serverDir, source: path.join(plugin, 'mcp/server.mjs'),
+        hookWrapperPath: path.join(codexDir, 'codex-hook.mjs'), announce: false });
+      assert.equal(old.action, 'user-owned');
+      for (const relative of pair) assert.equal(fs.readFileSync(path.join(destination, relative), 'utf8'), profile.files[relative]);
+      for (let i = 0; i < pair.length; i++) put(path.join(plugin, pair[i]), saved[i]);
+      for (const [relative, source] of Object.entries(seed)) put(path.join(destination, relative), source);
+    }
+    const nativeOrder = native.serverDependencies(sourceFile).map(d => path.relative(first.plugin, d.from));
+    assert(nativeOrder.includes('mcp/managed-memory-diagnostic.mjs'));
+    assert(nativeOrder.includes('scripts/managed-memory-policy.mjs'));
+    const journal = [], rename = fs.renameSync;
+    fs.renameSync = (from, to) => {
+      const result = rename(from, to);
+      if (to.startsWith(destination + path.sep)) {
+        journal.push({ relative: path.relative(destination, to), body: fs.readFileSync(to, 'utf8') });
+        if (phase === 'composed') assert(decision.isPatched(fs.readFileSync(path.join(serverDir, 'managed-cli-generation.mjs'), 'utf8')),
+          'complete producer cannot withdraw the planner during publication over a composed destination');
+      }
+      return result;
+    };
+    try {
+      for (let iteration = 0; iteration < 2; iteration++) {
+        const result = native.wireCodexHost({ codexDir, configPath, serverDir, source: path.join(plugin, 'mcp/server.mjs'),
+          hookWrapperPath: path.join(codexDir, 'codex-hook.mjs'), announce: false });
+        assert.equal(result.action, 'user-owned'); assert.equal(result.hookWrapperInstalled, true);
+        assert.equal(fs.readFileSync(path.join(serverDir, 'server.mjs'), 'utf8'), fs.readFileSync(path.join(plugin, 'mcp/server.mjs'), 'utf8'));
+        assert(decision.isPatched(fs.readFileSync(path.join(serverDir, 'managed-cli-generation.mjs'), 'utf8')));
+      }
+    } finally { fs.renameSync = rename; }
+    assert.equal(fs.readFileSync(configPath, 'utf8'), config);
+    assert(journal.some(e => e.relative === '.claude-plugin/plugin.json'), 'native non-import resource is preserved');
+    assert.equal(journal.filter(e => e.relative === 'mcp/server.mjs').length, 2);
+    // Replay the observed atomic rename sequence into an inert mirror and link
+    // every intermediate full static graph, without evaluating any Brain module.
+    const validation = spawnSync(process.execPath, ['--experimental-vm-modules', '--input-type=module', '-'], {
+      encoding: 'utf8', input: `import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
+const root=${JSON.stringify(path.join(root, 'linkage', profile.version, phase))}, seed=${JSON.stringify(seed)}, journal=${JSON.stringify(journal)};
+const put=(r,b)=>{const f=path.join(root,r);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,b);};
+for(const[r,b]of Object.entries(seed))put(r,b);
+async function linked(){const cache=new Map();const context=vm.createContext({});
+const get=async file=>{if(cache.has(file))return cache.get(file);let m;
+if(file.startsWith('node:')){const ns=await import(file),names=Object.keys(ns);m=new vm.SyntheticModule(names,function(){for(const n of names)this.setExport(n,ns[n]);},{context,identifier:file});}
+else m=new vm.SourceTextModule(fs.readFileSync(file,'utf8'),{context,identifier:file});cache.set(file,m);return m;};
+const entry=await get(path.join(root,'mcp/server.mjs'));await entry.link((spec,parent)=>get(spec.startsWith('node:')?spec:path.resolve(path.dirname(parent.identifier),spec)));}
+await linked();for(const e of journal){put(e.relative,e.body);await linked();}`,
+    });
+    assert.equal(validation.status, 0, validation.stderr);
+    }
+    for (const [relative, original] of Object.entries(profile.files)) {
+      if (['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'].includes(relative)) continue;
+      assert.equal(fs.readFileSync(path.join(plugin, relative), 'utf8'), original, 'unrelated native copy input unchanged');
+    }
+  }
+  assert.deepEqual(fs.readFileSync(activeFile), selectionBefore);
+  assert.deepEqual(fs.readFileSync(path.join(home, '.ruflo-source-patch/state.json')), stateBefore);
+  // Exact contribution inverse restores all producer pair bytes; no native writer is run.
+  for (const { profile, plugin } of packages) for (const relative of ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs']) {
+    const composed = fs.readFileSync(path.join(plugin, relative), 'utf8');
+    const native = relative === 'mcp/server.mjs' ? transforms.reverseMcp(decision.reverseSource(composed)) : decision.reverseSource(composed);
+    assert.equal(native, profile.files[relative]);
+  }
+  state.writeState({ patchTargets: [], pluginTargets: ['brain-managed-memory-boundary'] });
+  const withdrew = compose.reconcile(['brain-managed-memory-boundary'], [decision.NAME, recall.NAME]);
+  assert.equal(withdrew.errors, 0, JSON.stringify(withdrew)); assert.equal(withdrew.incomplete, 0, JSON.stringify(withdrew));
+  const remove = fs.rmSync; let removed = 0;
+  fs.rmSync = (file, options) => {
+    if (file.endsWith('/mcp/managed-memory-diagnostic.mjs')) {
+      assert(!fs.readFileSync(path.join(path.dirname(file), 'server.mjs'), 'utf8').includes("from './managed-memory-diagnostic.mjs'")); removed++;
+    }
+    return remove(file, options);
+  };
+  let restored; try { restored = boundary.restore(); } finally { fs.rmSync = remove; }
+  assert.equal(restored.errors, 0, JSON.stringify(restored)); assert.equal(restored.incomplete, 0, JSON.stringify(restored));
+  assert.equal(removed, packages.length + 1);
+  for (const { profile, plugin } of packages) {
+    for (const relative of ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'])
+      assert.equal(fs.readFileSync(path.join(plugin, relative), 'utf8'), profile.files[relative]);
+    assert(!fs.existsSync(path.join(plugin, 'mcp/managed-memory-diagnostic.mjs')));
+    assert(!fs.existsSync(path.join(plugin, 'scripts/managed-memory-policy.mjs')));
+  }
+  console.log('PASS: native publisher full closure, repeated publication, intermediate linkage, ownership/refusal and exact inverse');
+} finally { fs.rmSync(root, { recursive: true, force: true }); }
