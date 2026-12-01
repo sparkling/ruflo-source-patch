@@ -4256,6 +4256,21 @@ ownership before a normal native lifecycle update. This is an explicit update
 limit, not a claim of automatic future convergence; no updater, history asset,
 grounding rule, matcher, stamp or client is changed.
 
+**Grounding capture follow-up, 4.46.230 source qualification:** the existing hook logger
+can follow the exact native Codex grounding command through Brain's owned
+wrapper, adapter and shim. It propagates the existing Node preload only along
+that chain and observes already-materialized child input; it never reads stdin.
+Private records retain input and selected-field hashes, child status/signal and
+outer exit, including successful invocations. Query, response and prompt text
+are not stored. Inherited output is explicitly uncaptured. Structured inspection
+is bounded to 1 MiB; larger materialized inputs retain their complete digest.
+The separate pool retains 32 completed successes and admits observations below
+64 pending records; unavailable capacity falls back to existing failure logging.
+Tests cover unchanged stdout/stderr/exit behavior, split UTF-8 input, masked child
+failure, timeout, ownership refusal and retention. This source qualification does
+not establish installation or actual native dispatch. No trace is not proof of
+no dispatch; Fabric retains the next new operation after capture readiness.
+
 **Live verification, 7 November 2026:** v4.46.164 is installed on Mac and HZ,
 with six wrapper copies patched per host, exact stable/retained ownership, 346
 matching stable library files, and all 13 Brain hooks trusted. The same native
@@ -4738,7 +4753,7 @@ above, same actions, and the same fail-closed ownership/pristine discipline.
 
 | Target | What it fixes | Issue |
 |--------|---------------|-------|
-| **`hook-failure-log`** | Attributes installed Node hook failures to their script and process while preserving native output, exceptions and exit behavior. Private receipts exclude stdin/payloads and raw stderr; retention prunes old completed records without deleting live invocation evidence. | [sparkling/ruflo-source-patch #5 · closed](https://github.com/sparkling/ruflo-source-patch/issues/5) |
+| **`hook-failure-log`** | Attributes installed Node hook failures while preserving native outcomes. Its qualified Codex grounding chain also retains private successful input/field digests and child outcomes, without reading stdin or storing payload text. Separate bounded success retention preserves failure evidence; installation and native recovery are verified separately. | [sparkling/ruflo-source-patch #5 · closed](https://github.com/sparkling/ruflo-source-patch/issues/5) |
 
 Receipts live under `~/.ruflo-source-patch/hook-failures` with private directory/file modes.
 They contain execution metadata, stderr byte counts/digests and known failure classifications,

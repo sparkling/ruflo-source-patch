@@ -75,3 +75,4 @@ console.log('hook failure logging: reversible preload, native outcomes, missing 
 await import('./hook-failure-log-trust.mjs');
 await import('./hook-failure-log-socket.mjs');
 await import('./hook-failure-log-stdio.mjs');
+await import('./hook-failure-log-grounding.mjs');
