@@ -45,6 +45,25 @@ fabricated. Later unrelated Mac/HZ configuration drift is disclosed separately.
 Other native hook trust/runtime
 outcomes and unrelated retirement defects are not established by installed bytes.
 
+**2 December learning-receipts retirement correction (reviewed candidate):**
+Our framework recognized unchanged native Brain 4.7.14 capture, then unnecessarily
+recomposed unrelated sibling patches while retiring the obsolete receipt overlay.
+A correct sibling refusal blocked retirement. This is a downstream composition
+mistake, not a new Brain capture defect. The corrected candidate uses existing
+source-preserving retirement only after complete active, owned and registered
+claimant proof. It leaves native source, backups, sibling selections and history
+unchanged; missing, foreign, still-patched or changing claimants refuse.
+Target-specific discovery prevents an unrelated missing MCP member from hiding
+an older owned capture. The native capture behavior proof is unchanged.
+
+Five guarded suites, all 191 code suites and independent review pass. The full
+test command retains eight pre-existing archived Markdown findings; changed
+documentation passes separately. The candidate changes two framework libraries
+and their existing regression suite; it is not yet published or installed. Production retirement and unrelated compatibility, maintenance
+latency and application readiness remain unqualified. The existing
+[Brain #377 follow-up](https://github.com/stuinfla/ruvnet-brain/issues/377#issuecomment-6547043993)
+records this downstream correction separately from the resolved upstream defect.
+
 **30 November Ruflo native Codex exports .223 are published and installed in the Fabric guest:**
 Twenty-three published plugins expose Claude SDK `modules` but no Codex manifest
 or command exports. Native Codex rejects that schema. The existing
@@ -3529,8 +3548,10 @@ The retirement probe executes installed producer and child bodies with inert
 persistence: detached submission never acknowledges capture; failed exact
 readback and withdrawn consent cannot acknowledge; successful synchronous and
 child writes acknowledge only after readback. Pending state is cleared on child
-failure. Mutated regressions fail the probe. Retirement uses the existing shared
-composition engine and never changes Brain's update selection or stored memories.
+failure. Mutated regressions fail the probe. The historical retirement used shared
+composition; the reviewed 2 December correction above preserves already-native
+source after complete claimant proof. Neither changes Brain's update selection
+or stored memories.
 
 Native wrapper ownership and host recovery also retire through their existing
 behaviour and complete dependency checks. Existing sessions are not claimed

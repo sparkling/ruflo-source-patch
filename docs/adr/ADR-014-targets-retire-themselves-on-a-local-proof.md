@@ -2,6 +2,14 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
+**Updated**: 2026-12-02. The reviewed learning-receipts correction retires an
+already-native target through source preservation, without recomposing unrelated
+siblings. Its proof includes active, registered and older owned claimants even
+when unrelated members are absent, and refuses missing selection, path escape
+or changed files. Native capture, historical backups and sibling selections stay
+unchanged. Source and regression proof are complete; production activation is
+tracked separately from this implemented source contract.
+
 **Updated**: 2026-12-01. Brain #525 exposed a retirement regression: a native
 package can later publish a previously defective wrapper after a newer installed
 generation justified retirement. The source correction rechecks this one known
