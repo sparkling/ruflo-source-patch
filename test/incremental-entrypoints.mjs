@@ -90,11 +90,13 @@ try {
   fs.writeFileSync(member + '.rsp-backup', source);
   const physicalStable = path.join(temporary, 'physical-stable');
   fs.mkdirSync(physicalStable, { mode: 0o700 });
+  fs.chmodSync(physicalStable, 0o775); // Existing guest group-managed storage is preserved.
   fs.symlinkSync(physicalStable, paths.STABLE_DIR);
   state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME], all: false });
   const initial = qualify();
   assert.equal(initial.healthy, true, initial.log.join('\n'));
   assert.equal(fs.lstatSync(paths.STABLE_DIR).isSymbolicLink(), true);
+  assert.equal(fs.statSync(paths.STABLE_DIR).mode & 0o777, 0o775);
   assert.equal(fs.statSync(health.HEALTH_PROOF).mode & 0o777, 0o600);
 
   check('normal monitor reuses unchanged installed proof without source mutation', () => {

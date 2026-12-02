@@ -124,6 +124,7 @@ try {
 
   const owned = path.join(root, 'physical-stable'), link = path.join(root, 'stable-link');
   fs.mkdirSync(owned, { mode: 0o700 }); fs.symlinkSync(owned, link);
+  fs.chmodSync(owned, 0o775); // Exact approved guest layout, independent of the fixture umask.
   const linkedProof = path.join(link, 'source-health.json');
   assert.throws(() => writeHealthProof(linkedProof, refused), /Foreign health proof directory/,
     'an arbitrary symlink is not an approved stable root');
@@ -138,7 +139,7 @@ try {
   fs.unlinkSync(path.join(owned, 'hardlink'));
   fs.chmodSync(owned, 0o777);
   assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: link }), /Foreign health proof directory/);
-  fs.chmodSync(owned, 0o700);
+  fs.chmodSync(owned, 0o775);
   const other = path.join(root, 'other-stable'); fs.mkdirSync(other, { mode: 0o700 });
   const write = fs.writeFileSync;
   let changedRoot = false;

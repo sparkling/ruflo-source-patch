@@ -4,7 +4,7 @@
 **Date**: 2026-12-01
 **Updated**: 2026-12-02. Common 4.46.234 deployment and actual installed
 laptop/Linux alternating-context checks independently verified. Guest proof-root
-and changed-input diagnostic candidate independently accepted; release pending.
+and changed-input diagnostic candidate accepted for the actual layout; release pending.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
 
@@ -259,8 +259,15 @@ The candidate passes five guarded suites, including actual normal-entrypoint
 proof reuse through an owned stable-root symlink. Foreign and retargeted roots,
 unsafe proof files, concurrent replacement, file/directory/selector mismatch
 identity, qualification phases and preserved refusal verdicts are exercised.
-Independent review accepted the exact source and focused evidence without
-findings. All 189 code suites pass; aggregate Markdown lint retains eight existing
+Independent review and all 189 code suites accepted the initial candidate.
+Fresh activation preparation then found that all five approved guest physical
+roots use mode `0775`. The candidate added an unsupported group-write refusal,
+so its fixture acceptance did not qualify that actual native layout. No install
+occurred. The corrected candidate accepts that native layout without chmod and
+retains world-write refusal, owner, link, private-file and replacement guards.
+Independent review accepted this final cut; five affected guarded suites pass
+with the exact `0775` fixture. The earlier 189-suite run remains attributed to
+the preceding cut. Aggregate Markdown lint retains eight existing
 archived-report findings. Changed documentation passes separately. Issue #15 is reopened and updated with
 verified readback. The initial work-account authorization refusal was recovered
 through the repository owner's existing login without changing global settings.

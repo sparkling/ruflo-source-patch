@@ -6095,7 +6095,7 @@ outcome of an earlier interrupted hook, repair unrelated guest incompatibilities
 authors or guarantee reuse after future unknown source changes. No vendor client change, manual
 Brain upgrade, author restart or lifecycle replay was used for this qualification.
 
-**2 December guest follow-up.** The reviewed candidate is unpublished. An approved guest layout
+**2 December guest follow-up.** The source candidate is not deployed. An approved guest layout
 uses an owned stable-directory symlink to an owned physical directory.
 `writeHealthProof` rejects that logical root, preventing reusable proof publication.
 A subsequent native SessionStart took 249.303 seconds and reported
@@ -6110,9 +6110,15 @@ approved physical-root resolution and bounded first-mismatch/qualification-phase
 diagnostics. Ownership, link, file and final equality guards remain required.
 The implemented candidate passes five guarded focused suites, including actual
 normal-entrypoint reuse through the approved root and unsafe-path/race refusals.
-Independent review accepted the exact candidate without findings. All 189 code
-suites pass; aggregate Markdown lint retains eight existing archived-report findings.
-The changed documentation passes separately. Nothing is activated.
+Independent review and all 189 code suites passed the initial candidate. Fresh
+activation preparation then established that all five approved guest roots use
+mode `0775`; the candidate's added group-write refusal would reject them. This is
+our unpublished-candidate mistake, not an upstream defect. The corrected candidate
+accepts that native layout without chmod, while retaining world-write refusal,
+ownership, private proof-file and replacement checks. Independent review accepted
+the correction; five affected guarded suites pass on this final source cut.
+Aggregate Markdown lint retains eight existing archived-report findings; changed
+documentation passes separately. Nothing is activated.
 Existing host timing proofs, guest incompatibilities and native client feature
 availability remain separate.
 Issue #15 is reopened and updated, with exact published readback verified.
