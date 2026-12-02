@@ -6142,6 +6142,19 @@ Issue #15 is reopened and updated, with exact published readback verified.
 The initial work-account authorization refusal was recovered using the repository
 owner's existing personal login for those commands; global login settings were preserved.
 
+**Recurring host maintenance remains under investigation.** After 4.46.235,
+a native host monitor took 331.283 seconds wall time and 569.592 CPU seconds,
+ending with exit zero after entering apply/restore paths. Its resulting proof
+has 1,622 units, seventeen negative verdicts, zero nonreusable units and no pending
+repair; the guest's pending retirement does not explain this host run. A later
+authorized review's SessionStart was still in maintenance after 252 seconds,
+with 54 GB logical reads and 4 GB physical reads, before any model message.
+Earlier bounded warm-check measurements remain valid, but do not establish that
+this recurring production cost is resolved. Alternate proof views retain 65
+same-content backup metadata changes; the original trigger and writer remain
+unproved. Disposable reproduction is in progress under existing issue #15;
+there is no new recurrence patch, production replay or activation at this cut.
+
 Repair activity remains logged:
 
 ```

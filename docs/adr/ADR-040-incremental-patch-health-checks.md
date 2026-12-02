@@ -2,9 +2,9 @@
 
 **Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-02. Common 4.46.234 deployment and actual installed
-laptop/Linux alternating-context checks independently verified. Guest proof-root
-and changed-input diagnostic candidate accepted for the actual layout; release pending.
+**Updated**: 2026-12-02. Common 4.46.235 deployment verified. Earlier installed
+laptop/Linux warm checks remain qualified; repeated long host maintenance is
+under investigation separately from the guest retirement and proof-root repair.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
 
@@ -288,6 +288,29 @@ was administratively replaced, pending work cleared or target repair replayed.
 Guest zero-deep-work timing and existing target compatibility remain unqualified.
 This scope does not enable native client feature flags, resolve unrelated target
 compatibility rows, replay a hook or release application work.
+
+## Recurring host maintenance after 4.46.235
+
+A later native host monitor ran from 11:52:57 to 11:58:29 UTC on 2 December:
+331.283 seconds wall time and 569.592 CPU seconds, ending with exit zero. Its
+retained log enters apply/restore paths, so this was not an unchanged hash-only
+check. The resulting proof contains 1,622 units, seventeen negative verdicts,
+zero nonreusable units and no pending repair. The separate guest retirement
+therefore does not explain this host run.
+
+A subsequent authorized host review remained in SessionStart maintenance after
+252 seconds at 12:15:02 UTC, with 54 GB logical reads and 4 GB physical reads;
+three other startup hooks had passed and no model message had started. These
+observations reopen production recurrence investigation without invalidating
+the earlier bounded warm measurements or attributing the cost to hashing alone.
+
+Retained alternate proof views show 65 backup metadata changes with unchanged
+content hashes. They are not an independently captured pre-run proof, so neither
+their writer nor their role in triggering deep work is established. The next
+test is a disposable reproduction of metadata churn and alternate-view
+invalidation using the existing implementation. Preserve replacement/ownership
+guards and live consumers; do not replay production maintenance to obtain a
+measurement. No recurrence correction or new activation is claimed at this cut.
 
 ## Links
 
