@@ -59,7 +59,10 @@ an older owned capture. The native capture behavior proof is unchanged.
 Five guarded suites, all 191 code suites and independent review pass. The full
 test command retains eight pre-existing archived Markdown findings; changed
 documentation passes separately. The candidate changes two framework libraries
-and their existing regression suite; it is not yet published or installed. Production retirement and unrelated compatibility, maintenance
+and their existing regression suite. The immutable .238 artifact is built and
+serial installation has begun: the laptop is independently verified; the remaining
+owners are not yet all verified. The release tag remains unpublished. No fleet-wide
+installation or native retirement recovery is claimed. Production retirement and unrelated compatibility, maintenance
 latency and application readiness remain unqualified. The existing
 [Brain #377 follow-up](https://github.com/stuinfla/ruvnet-brain/issues/377#issuecomment-6547043993)
 records this downstream correction separately from the resolved upstream defect.
