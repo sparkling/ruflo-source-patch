@@ -271,8 +271,21 @@ the preceding cut. Aggregate Markdown lint retains eight existing
 archived-report findings. Changed documentation passes separately. Issue #15 is reopened and updated with
 verified readback. The initial work-account authorization refusal was recovered
 through the repository owner's existing login without changing global settings.
-Release publication and activation have not occurred.
-Installed proof and native guest performance remain separate acceptance steps.
+Release 4.46.235 is published and installed across all seven account owners, ten
+package prefixes and seven stable libraries. Independent readback verifies 7,734
+package/library members. All transaction-bound preservation checks passed; later
+PLM observation found twelve backup paths absent, with their corresponding source
+bytes and all framework/configuration/state/scheduler bytes unchanged. The removal
+actor and historical effects remain unproved.
+
+Nine installed Mac normal calls, in the actual configured interpreter and launchd
+PATH, take 0.397 to 0.429 seconds with zero deep calls, children or source/proof writes.
+An administrative attempt in a different PATH/root order refused before any warm
+call; no setting was changed. The guest now has a native proof through the approved
+symlink. Its existing `retirement:brain-learning-receipts` work remains pending, so
+the guest warm observer refuses before invoking a normal function. No native proof
+was administratively replaced, pending work cleared or target repair replayed.
+Guest zero-deep-work timing and existing target compatibility remain unqualified.
 This scope does not enable native client feature flags, resolve unrelated target
 compatibility rows, replay a hook or release application work.
 

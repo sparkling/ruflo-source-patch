@@ -6095,9 +6095,9 @@ outcome of an earlier interrupted hook, repair unrelated guest incompatibilities
 authors or guarantee reuse after future unknown source changes. No vendor client change, manual
 Brain upgrade, author restart or lifecycle replay was used for this qualification.
 
-**2 December guest follow-up.** The source candidate is not deployed. An approved guest layout
+**2 December guest follow-up.** Release 4.46.235 is published and installed. An approved guest layout
 uses an owned stable-directory symlink to an owned physical directory.
-`writeHealthProof` rejects that logical root, preventing reusable proof publication.
+The earlier `writeHealthProof` rejected that logical root, preventing reusable proof publication.
 A subsequent native SessionStart took 249.303 seconds and reported
 `Qualified input changed before proof publication`, despite wrapper exit zero.
 Its retained sample measured 34.77 GB of logical reads, 663 MB of physical reads
@@ -6118,9 +6118,26 @@ accepts that native layout without chmod, while retaining world-write refusal,
 ownership, private proof-file and replacement checks. Independent review accepted
 the correction; five affected guarded suites pass on this final source cut.
 Aggregate Markdown lint retains eight existing archived-report findings; changed
-documentation passes separately. Nothing is activated.
-Existing host timing proofs, guest incompatibilities and native client feature
-availability remain separate.
+documentation passes separately. The immutable release is installed across seven
+account owners, ten package prefixes and seven stable libraries. Independent
+readback passes all 7,734 package/library checks. The transaction changes four
+framework libraries plus README/version metadata; it does not apply target patches
+or change client settings, permissions or schedules.
+
+Nine actual installed Mac monitor/reapply-observe/check calls, using the configured
+interpreter and current launchd PATH, take 0.397 to 0.429 seconds with zero deep calls,
+children, source writes or proof writes. An initial administrative observation
+used a different PATH/root order and correctly refused before any warm call.
+The guest now has a native proof through its approved owned symlink. It retains
+`retirement:brain-learning-receipts` as pending, so the guest observer refuses
+before any warm call; guest zero-deep-work timing and target recovery are not claimed.
+No administrative proof was published or pending work cleared.
+
+All preservation pins matched at each installation boundary. Later independent
+readback found twelve PLM backup files absent, while their source files and all
+framework/configuration/state/scheduler bytes still matched. Removal cause and
+historical effects remain unproved; no backup was recreated or target reapplied.
+Native client feature availability and originating application holds remain separate.
 Issue #15 is reopened and updated, with exact published readback verified.
 The initial work-account authorization refusal was recovered using the repository
 owner's existing personal login for those commands; global login settings were preserved.
