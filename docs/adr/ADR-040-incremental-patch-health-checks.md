@@ -2,9 +2,10 @@
 
 **Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-02. Common 4.46.235 deployment verified. Earlier installed
-laptop/Linux warm checks remain qualified; repeated long host maintenance is
-under investigation separately from the guest retirement and proof-root repair.
+**Updated**: 2026-12-02. Common 4.46.235 deployment verified. A three-context
+retention correction is implemented and independently reviewed in source, with
+seven focused and all 190 guarded code suites passing; 4.46.236 deployment
+remains pending. Eight preexisting archived Markdown findings remain disclosed.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
 
@@ -325,10 +326,25 @@ refusal must preserve the prior proof rather than silently cycle through context
 No per-project configuration, selector normalization or metadata/ownership/race
 relaxation is authorized by this correction.
 
-Implementation is in progress. No recurrence correction is installed or natively
-qualified at this cut. Preserve live consumers; no production maintenance replay
-was used to obtain the disposable result. The original trigger and share of the
-observed production cost remain unproved.
+The correction is implemented and independently reviewed against six exact source
+and test hashes. All seven focused suites pass. Before-effect capacity refusal
+leaves source and prior proof untouched. Capacity refusal after maintenance or
+file effects publishes complete pending scope through the existing proof owner,
+without retaining alternate healthy views. Its full diagnostic envelope is
+size-checked before any effect; no work is truncated to fit. SessionStart's problem
+projection and the monitor's actual problem feed retain the phase and refusal.
+Validated schema-3 proofs remain readable; new qualifications use schema 4.
+
+The three retained host contexts require 19,197 interned facts and 9,633,382 UTF-8
+bytes in the new representation, within the existing limits. This is an offline
+representation measurement, not installed performance or producer attribution.
+All 190 guarded code suites pass with the six candidate hashes unchanged and no
+protected-runtime mutation. The aggregate command exits one only for eight
+preexisting archived Markdown findings; the changed documentation passes lint.
+Deployment remains pending; no correction is installed or natively qualified at
+this cut. Preserve live consumers; no production
+maintenance replay was used. The original trigger and share of the observed
+production cost remain unproved.
 
 ## Links
 

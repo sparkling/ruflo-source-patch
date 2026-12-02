@@ -190,11 +190,11 @@ try {
   console.log('✓ approved stable alias publishes privately; arbitrary links, unsafe roots, hardlinks and retargets refuse');
   const originalPath = process.env.PATH;
   try {
-    const bins = ['context-a', 'context-b', 'context-c'].map(name => path.join(root, name));
+    const bins = ['context-a', 'context-b', 'context-c', 'context-d'].map(name => path.join(root, name));
     const code = path.join(root, 'owner.mjs'), missing = path.join(root, 'earlier-bin');
     fs.writeFileSync(code, 'qualified owner');
     for (const [i, dir] of bins.entries()) { fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'probe'), i === 1 ? 'false' : 'true'); }
-    const contexts = [missing + path.delimiter + bins[0], bins[1], bins[2]];
+    const contexts = [missing + path.delimiter + bins[0], ...bins.slice(1)];
     const calls = { dependent: 0, independent: 0 };
     const select = { desired: ['dependent', 'independent'] };
     const qualifyContext = previous => {
@@ -212,51 +212,137 @@ try {
     process.env.PATH = contexts[0]; const first = qualifyContext();
     process.env.PATH = contexts[1]; const second = qualifyContext(first);
     assert.deepEqual(calls, { dependent: 2, independent: 1 });
-    assert.ok(second.prior); assert.equal(second.prior.units.independent, undefined, 'unchanged units are shared');
-    assert.deepEqual(second.prior.removed, ['other-only']);
+    const [keyA] = Object.keys(second.contexts), sparseA = second.contexts[keyA];
+    assert.equal(sparseA.units.independent, undefined, 'unchanged units are shared');
+    assert.deepEqual(sparseA.removed, ['other-only']);
+    const freshLegacy = { schema: 3, units: structuredClone(second.units), facts: structuredClone(second.facts),
+      selection: select, prior: structuredClone(sparseA) };
+    freshLegacy.sha256 = createHash('sha256').update(JSON.stringify({ units: freshLegacy.units,
+      facts: freshLegacy.facts, selection: select, prior: freshLegacy.prior })).digest('hex');
+    const legacyFile = path.join(root, 'legacy.json'); writeHealthProof(legacyFile, freshLegacy);
+    for (const context of contexts.slice(0, 2)) {
+      process.env.PATH = context;
+      assert.equal(inspectHealthProof(readHealthProof(legacyFile), select).settled, true,
+        'untouched schema3 current/prior still receive complete freshness checks');
+    }
+    process.env.PATH = contexts[2]; const third = qualifyContext(second);
+    process.env.PATH = contexts[3]; const fourth = qualifyContext(third);
+    assert.equal(Object.keys(fourth.contexts).length, 3);
     const serialized = path.join(root, 'contexts.json'); writeHealthProof(serialized, second);
-    const roundtrip = readHealthProof(serialized);
-    for (let i = 0; i < 3; i++) for (const [index, value] of [true, false].entries()) {
+    writeHealthProof(serialized, fourth);
+    const roundtrip = readHealthProof(serialized), bytes = fs.readFileSync(serialized);
+    for (const index of [0, 1, 2, 0, 2, 1, 3, 1, 0, 2, 3]) {
       process.env.PATH = contexts[index];
       const observed = inspectHealthProof(roundtrip, select);
-      assert.equal(observed.settled, true); assert.equal(observed.units.dependent.value.ok, value);
+      assert.equal(observed.settled, true); assert.equal(observed.units.dependent.value.ok, index !== 1);
       assert.equal(Object.hasOwn(observed.units, 'a-only'), index === 0);
-      assert.equal(Object.hasOwn(observed.units, 'other-only'), index === 1);
+      assert.equal(Object.hasOwn(observed.units, 'other-only'), index !== 0);
     }
-    assert.deepEqual(calls, { dependent: 2, independent: 1 });
+    assert.deepEqual(calls, { dependent: 4, independent: 1 });
+    assert.deepEqual(fs.readFileSync(serialized), bytes, 'observations never rotate or rewrite admitted views');
+    const same = qualifyContext(fourth);
+    assert.equal(same.sha256, fourth.sha256, 'same-context requalification deduplicates exactly');
     assert.equal(inspectHealthProof(roundtrip, { desired: [] }).settled, false);
     process.env.PATH = contexts[0];
-    const pending = pendingHealthRepair(second, { files: [], owners: [], errors: ['retry maintenance'], maintenance: ['stable'] });
-    assert.equal(pending.prior, undefined);
+    const pending = pendingHealthRepair(fourth, { files: [], owners: [], errors: ['retry maintenance'], maintenance: ['stable'] });
+    assert.equal(pending.contexts, undefined);
     assert.equal(inspectHealthProof(pending, select).settled, false);
     const retried = qualifyContext(pending);
-    assert.equal(retried.prior, undefined, 'pending work cannot preserve an alternate settlement');
-    assert.equal(calls.dependent, 3); assert.equal(calls.independent, 1);
+    assert.equal(retried.contexts, undefined, 'pending work cannot preserve any alternate settlement');
+    assert.equal(calls.dependent, 5); assert.equal(calls.independent, 1);
     fs.mkdirSync(missing); fs.writeFileSync(path.join(missing, 'probe'), 'false');
-    assert.deepEqual(inspectHealthProof(second, select).changed, ['dependent'], 'old negative candidates remain binding');
+    assert.deepEqual(inspectHealthProof(fourth, select).changed, ['dependent'], 'old negative candidates remain binding');
     fs.rmSync(missing, { recursive: true });
     fs.writeFileSync(code, 'changed owner');
-    assert.deepEqual(inspectHealthProof(second, select).changed, ['dependent'], 'old context binds its owner implementation');
-    const updated = qualifyContext(second);
+    for (const context of contexts) {
+      process.env.PATH = context;
+      assert.deepEqual(inspectHealthProof(fourth, select).changed, ['dependent'], 'every context binds shared implementation');
+    }
+    process.env.PATH = contexts[0]; const updated = qualifyContext(fourth);
     assert.equal(calls.independent, 1);
-    process.env.PATH = contexts[1]; assert.deepEqual(inspectHealthProof(updated, select).changed, ['dependent']);
-    const refreshed = qualifyContext(updated);
-    process.env.PATH = contexts[2]; const third = qualifyContext(refreshed);
-    assert.ok(third.prior); assert.equal(third.prior.prior, undefined);
-    assert.ok(!third.facts.some(f => f.path === path.join(bins[0], 'probe')), 'evicted context facts are pruned');
-    process.env.PATH = contexts[1]; assert.equal(inspectHealthProof(third, select).settled, true);
-    process.env.PATH = contexts[0]; assert.equal(inspectHealthProof(third, select).settled, false);
+    for (const context of contexts.slice(1)) {
+      process.env.PATH = context;
+      assert.deepEqual(inspectHealthProof(updated, select).changed, ['dependent'], 'refreshing A cannot certify B/C/D');
+    }
+    let refreshed = updated;
+    for (const context of contexts.slice(1)) { process.env.PATH = context; refreshed = qualifyContext(refreshed); }
+    const oldCode = fs.readFileSync(code);
+    fs.writeFileSync(code, oldCode); // Content unchanged; observed metadata is still authoritative.
+    for (const context of contexts) {
+      process.env.PATH = context;
+      assert.deepEqual(inspectHealthProof(refreshed, select).changed, ['dependent']);
+    }
+    let fresh = refreshed;
+    for (const context of contexts) { process.env.PATH = context; fresh = qualifyContext(fresh); }
+    assert.equal(Object.keys(fresh.contexts).length, 3);
+    assert.equal(fresh.facts.filter(f => f.path === code).length, 1, 'superseded facts are pruned after all contexts refresh');
+    const changedSelection = healthPass({ previous: fresh, selection: { desired: [] } }).finish();
+    assert.equal(changedSelection.contexts, undefined, 'a new full selection cannot retain prior contexts');
+    const checksum = proof => {
+      proof.sha256 = createHash('sha256').update(JSON.stringify({ units: proof.units, facts: proof.facts,
+        selection: proof.selection, ...(proof.prior && { prior: proof.prior }),
+        ...(proof.contexts && { contexts: proof.contexts }) })).digest('hex');
+      return proof;
+    };
+    const legacy = checksum({ ...structuredClone(second), schema: 3, contexts: undefined, prior: structuredClone(sparseA) });
+    const legacyBefore = JSON.stringify(legacy);
+    process.env.PATH = contexts[1];
+    const migrated = qualifyContext(legacy);
+    assert.equal(migrated.schema, 4); assert.ok(migrated.contexts);
+    assert.equal(JSON.stringify(legacy), legacyBefore, 'validated legacy migration never changes its caller');
+    assert.equal(inspectHealthProof({ ...legacy, sha256: '0'.repeat(64) }, select).settled, false);
     const malformed = mutate => {
       const copy = JSON.parse(JSON.stringify(second)); mutate(copy);
-      copy.sha256 = createHash('sha256').update(JSON.stringify({ units: copy.units, facts: copy.facts,
-        selection: copy.selection, prior: copy.prior })).digest('hex');
-      assert.equal(inspectHealthProof(copy, select).settled, false);
+      assert.equal(inspectHealthProof(checksum(copy), select).settled, false);
     };
-    malformed(p => p.prior.removed.push('other-only'));
-    malformed(p => p.prior.removed.push('dependent'));
-    malformed(p => p.prior.prior = {});
-    malformed(p => p.prior.units.dependent.inputs.push(p.facts.length));
-    malformed(p => p.prior.units.dependent.environment.SECRET = '0'.repeat(64));
-    console.log('✓ bounded coherent contexts: alternation, refusals, key scope, negatives, code, pending veto, eviction and parsing');
+    malformed(p => p.contexts[keyA].removed.push('other-only'));
+    malformed(p => p.contexts[keyA].removed.push('dependent'));
+    malformed(p => p.contexts[keyA].contexts = {});
+    malformed(p => p.contexts[keyA].units.dependent.inputs.push(p.facts.length));
+    malformed(p => p.contexts[keyA].units.dependent.environment.SECRET = '0'.repeat(64));
+    malformed(p => { p.contexts['0'.repeat(64)] = p.contexts[keyA]; });
+    malformed(p => { p.units.independent.environment.PATH = p.contexts[keyA].units.dependent.environment.PATH; });
+    console.log('✓ coherent context collection: four-context reuse, refusals, sparse keys, invalidation, pruning, legacy and pending');
   } finally { if (originalPath === undefined) delete process.env.PATH; else process.env.PATH = originalPath; }
+  const capacityFile = path.join(root, 'capacity', 'proof.json');
+  const checksum = proof => {
+    proof.sha256 = createHash('sha256').update(JSON.stringify({ units: proof.units, facts: proof.facts,
+      selection: proof.selection, ...(proof.contexts && { contexts: proof.contexts }),
+      ...(proof.pending && { pending: proof.pending }) })).digest('hex');
+    return proof;
+  };
+  const smallPass = healthPass(); smallPass.qualify('size', {}, () => ({ padding: '' }));
+  const small = smallPass.finish();
+  writeHealthProof(capacityFile, small);
+  for (const malformed of [null, {}, { facts: [] }, { facts: [], units: {} }])
+    assert.throws(() => writeHealthProof(capacityFile, malformed), /Invalid health proof/);
+  const hugePass = healthPass({ previous: small });
+  hugePass.qualify('size', { selection: 'larger' }, () => ({ padding: 'é'.repeat(16 * 1024 * 1024) }));
+  assert.throws(() => hugePass.finish(), error => error.code === 'RSP_HEALTH_CAPACITY');
+  assert.equal(readHealthProof(capacityFile).sha256, small.sha256, 'candidate capacity refusal preserves old proof');
+  const boundary = structuredClone(small), limit = 32 * 1024 * 1024;
+  const wire = proof => JSON.stringify({ schema: proof.schema, units: proof.units, facts: proof.facts,
+    selection: proof.selection, sha256: proof.sha256 }) + '\n';
+  const padding = limit - Buffer.byteLength(wire(boundary));
+  boundary.units.size.value.padding = 'é'.repeat(Math.floor(padding / 2)) + (padding % 2 ? 'x' : '');
+  checksum(boundary);
+  assert.equal(Buffer.byteLength(wire(boundary)), limit);
+  writeHealthProof(capacityFile, boundary);
+  assert.equal(fs.statSync(capacityFile).size, limit);
+  assert.equal(readHealthProof(capacityFile).sha256, boundary.sha256, 'exact UTF-8 byte bound is admitted');
+  boundary.units.size.value.padding += 'x'; checksum(boundary);
+  const beforeCapacity = fs.statSync(capacityFile);
+  assert.throws(() => writeHealthProof(capacityFile, boundary), error => error.code === 'RSP_HEALTH_CAPACITY' && error.bytes === limit + 1);
+  assert.equal(fs.statSync(capacityFile).ino, beforeCapacity.ino);
+  assert.equal(fs.statSync(capacityFile).ctimeMs, beforeCapacity.ctimeMs);
+  assert.deepEqual(fs.readdirSync(path.dirname(capacityFile)), ['proof.json'], 'over-capacity publication creates no temporary');
+  fs.appendFileSync(capacityFile, 'x'); assert.equal(readHealthProof(capacityFile), null, 'over-limit reads refuse');
+  writeHealthProof(capacityFile, small);
+  const facts = structuredClone(small); facts.facts = Array.from({ length: 50000 }, () => stable.inputs[0]);
+  checksum(facts); writeHealthProof(capacityFile, facts);
+  assert.equal(readHealthProof(capacityFile).facts.length, 50000);
+  facts.facts.push(stable.inputs[0]); checksum(facts);
+  assert.throws(() => writeHealthProof(capacityFile, facts), error => error.code === 'RSP_HEALTH_CAPACITY' && error.facts === 50001);
+  assert.equal(readHealthProof(capacityFile).facts.length, 50000);
+  console.log('✓ candidate/publication capacity: exact UTF-8 and fact bounds, one-over preserves old proof without a temporary');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }

@@ -128,11 +128,11 @@ try {
 
   check('alternating actual entrypoints retain each exact selector qualification and refusal', () => {
     const originalPath = process.env.PATH, preflight = patcher.descriptor.preflight;
-    const bins = ['context-a', 'context-b'].map(name => path.join(temporary, name));
+    const bins = ['context-a', 'context-b', 'context-c'].map(name => path.join(temporary, name));
     const children = [];
     for (const [i, bin] of bins.entries()) {
       fs.mkdirSync(bin);
-      fs.writeFileSync(path.join(bin, 'probe.mjs'), `console.log(${JSON.stringify(i ? 'refused' : 'qualified')});`);
+      fs.writeFileSync(path.join(bin, 'probe.mjs'), `console.log(${JSON.stringify(i === 1 ? 'refused' : 'qualified')});`);
     }
     patcher.descriptor.preflight = (...args) => {
       const native = preflight?.(...args);
@@ -150,8 +150,11 @@ try {
       fs.unlinkSync(health.HEALTH_PROOF);
       process.env.PATH = bins[0]; assert.equal(qualify().healthy, true);
       process.env.PATH = bins[1]; assert.ok(runOnce().incomplete > 0);
-      assert.ok(children.some(file => file.startsWith(bins[0])) && children.some(file => file.startsWith(bins[1])));
+      process.env.PATH = bins[2]; assert.equal(reapply({ observe: true }).errors, 0);
+      assert.equal(health.inspectInstalledHealth(state.readState()).healthy, true);
+      assert.ok(bins.every(bin => children.some(file => file.startsWith(bin))));
       const qualifiedChildren = children.length;
+      const qualifiedProof = fs.readFileSync(health.HEALTH_PROOF, 'utf8');
       for (let i = 0; i < 2; i++) {
         process.env.PATH = bins[0];
         const start = observeUnchanged(() => reapply({ observe: true }));
@@ -161,8 +164,13 @@ try {
         assert.equal(monitor.observed, true); assert.equal(monitor.healthy, false);
         assert.ok(monitor.log.some(line => line.includes('context fixture refused')));
         assert.ok(observeUnchanged(checkDrift).drifting.some(line => line.includes('context fixture refused')));
+        process.env.PATH = bins[2];
+        assert.equal(observeUnchanged(() => reapply({ observe: true })).healthy, true);
+        assert.equal(observeUnchanged(runOnce).healthy, true);
       }
       assert.equal(children.length, qualifiedChildren, 'alternation must not replay either qualified child');
+      assert.equal(fs.readFileSync(health.HEALTH_PROOF, 'utf8'), qualifiedProof,
+        'matching contexts do not rotate or rewrite the shared proof');
       process.env.PATH = bins[0];
       fs.appendFileSync(path.join(bins[0], 'probe.mjs'), '\n// actual source replacement\n');
       assert.equal(reapply({ observe: true }).errors, 0);

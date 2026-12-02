@@ -6157,9 +6157,16 @@ framework defect: three exact launch environments exceed the proof's two-view
 capacity, forcing dependent requalification without a source change. The retained
 host proofs contain three such PATH identities under the same full selection.
 Existing no-op writes preserve metadata; their writer is not implicated by this
-test. A correction retaining coherent exact-context views in the same bounded
-proof is being implemented under issue #15. It is not yet installed or natively
-qualified; no production replay or runtime mutation was used for this diagnosis.
+test. The reviewed 4.46.236 candidate under issue #15 retains coherent exact-context
+views in the same bounded proof. Before-effect capacity refusal preserves the
+existing proof; after-effect refusal retains complete pending repair scope and
+a visible diagnostic, never an older healthy outcome. All seven focused suites
+pass, including actual monitor/SessionStart function and failure-reporting tests.
+All 190 guarded code suites pass with unchanged candidate hashes and no protected
+runtime mutation. The complete `npm test` command still exits one for eight
+preexisting archived Markdown findings; the changed README and ADR pass lint.
+Installation and native performance verification remain pending; no production
+replay or runtime mutation was used for this diagnosis.
 
 Repair activity remains logged:
 
