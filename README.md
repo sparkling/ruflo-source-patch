@@ -6152,8 +6152,14 @@ with 54 GB logical reads and 4 GB physical reads, before any model message.
 Earlier bounded warm-check measurements remain valid, but do not establish that
 this recurring production cost is resolved. Alternate proof views retain 65
 same-content backup metadata changes; the original trigger and writer remain
-unproved. Disposable reproduction is in progress under existing issue #15;
-there is no new recurrence patch, production replay or activation at this cut.
+unproved. Six disposable cases and independent repetition establish a narrower
+framework defect: three exact launch environments exceed the proof's two-view
+capacity, forcing dependent requalification without a source change. The retained
+host proofs contain three such PATH identities under the same full selection.
+Existing no-op writes preserve metadata; their writer is not implicated by this
+test. A correction retaining coherent exact-context views in the same bounded
+proof is being implemented under issue #15. It is not yet installed or natively
+qualified; no production replay or runtime mutation was used for this diagnosis.
 
 Repair activity remains logged:
 

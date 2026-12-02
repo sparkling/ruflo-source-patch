@@ -307,10 +307,28 @@ the earlier bounded warm measurements or attributing the cost to hashing alone.
 Retained alternate proof views show 65 backup metadata changes with unchanged
 content hashes. They are not an independently captured pre-run proof, so neither
 their writer nor their role in triggering deep work is established. The next
-test is a disposable reproduction of metadata churn and alternate-view
-invalidation using the existing implementation. Preserve replacement/ownership
-guards and live consumers; do not replay production maintenance to obtain a
-measurement. No recurrence correction or new activation is claimed at this cut.
+test used disposable metadata churn and alternate-view invalidation against the
+existing implementation. Six cases pass, independently repeated. Unchanged
+A/B/A contexts reuse proofs; the existing identical-byte writer leaves metadata
+unchanged. An explicit inert same-byte rewrite invalidates only its dependent
+unit and settles after each affected view qualifies once. Neither case identifies
+the production writer.
+
+The three-context case establishes a framework limitation: A/B/C/A evicts A from
+the two-view proof and repeats dependent validation without a source change.
+Retained host proofs have three exact PATH identities with the same full desired
+selection. Independent review accepts a narrow correction: retain coherent exact
+context views in the existing single proof, replace a view only with its own fresh
+qualification, and select one complete matching view without combining outcomes.
+Re-intern retained facts and enforce the existing proof-size/fact limits; capacity
+refusal must preserve the prior proof rather than silently cycle through contexts.
+No per-project configuration, selector normalization or metadata/ownership/race
+relaxation is authorized by this correction.
+
+Implementation is in progress. No recurrence correction is installed or natively
+qualified at this cut. Preserve live consumers; no production maintenance replay
+was used to obtain the disposable result. The original trigger and share of the
+observed production cost remain unproved.
 
 ## Links
 
