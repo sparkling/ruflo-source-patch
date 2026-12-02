@@ -1,9 +1,9 @@
 # ADR-040: Fast hash checks and change-specific patch validation
 
-**Status**: Accepted
+**Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-02. Implementation and common 4.46.233 deployment verified;
-laptop installed normal checks qualified, Linux installed warm timing pending.
+**Updated**: 2026-12-02. Common 4.46.234 deployment and actual installed
+laptop/Linux alternating-context checks independently verified.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
 
@@ -127,7 +127,7 @@ Expensive work follows actual changes rather than the number of elapsed ticks.
 Correct dependency/proof invalidation becomes part of the safety boundary and
 must be tested; speed is not permission to reuse an invalid proof.
 
-## Candidate measurements
+## Measurements and implementation history
 
 The accepted target is at most two seconds for an unchanged local source-health
 check on each representative laptop and Linux inventory. Network tag checks and
@@ -161,12 +161,12 @@ library published a healthy, settled proof. Nine normal monitor/reapply/check
 calls took 0.393 to 0.425 seconds with zero deep descriptor calls or source
 writes. Routine heartbeat/problem output used its native destinations.
 
-Linux installed warm timing remains unqualified. Its ordinary monitor published
+At the 4.46.232 cut, Linux installed warm timing remained unqualified. Its monitor published
 a proof containing 11 explicit incomplete verdicts. A later observation refused
 53 dependent units after their inputs changed and made zero warm calls. A newer
 native proof had no changed facts at a subsequent read-only cut; that does not
 establish timing or target recovery. Earlier refused attempts remain retained.
-The decision remains Accepted pending this installed performance boundary;
+The decision remained Accepted at that cut pending installed performance;
 existing compatibility failures are separate from the performance correction.
 
 Installed validation then established two framework integration gaps in 4.46.232.
@@ -191,19 +191,19 @@ file checks and unchanged target sources, state, configuration and schedules.
 Nine actual laptop monitor/reapply/check calls using the configured interpreter
 and installed 4.46.233 library took 0.437 to 0.607 seconds. They reused a native
 healthy proof, with zero deep calls, child launches or source writes and no
-administrative proof publication. Linux timing is still unqualified. The first
+administrative proof publication. Linux timing remained unqualified at that cut. The first
 observer used the user-manager PATH instead of the service's explicit PATH;
 the resolved package-root inventory differed and reuse was correctly refused.
 A corrected launch was withheld for a native SessionStart observed running for
 at least 336 seconds. That process was later absent with a newer proof present;
 its phase and terminal outcome remain under reconciliation. This long-run
-boundary remains part of the open performance acceptance, independently of
+boundary remained part of performance acceptance, independently of
 package installation and any later warm measurement.
 
 The retained Linux proofs establish repeated context eviction: identical
 selection and existing source facts, but 32 PATH-dependent units are replaced
 when the native entrypoints alternate. A subsequent monitor consumed about
-209 seconds wall time and 259 seconds CPU time. The next candidate retains at
+209 seconds wall time and 259 seconds CPU time. Version 4.46.234 retains at
 most one coherent previous qualification in the same atomic proof, using sparse
 unit overrides and the shared interned fact table. Every reused view must still
 match its exact selection, implementation, environment, source and negative
@@ -215,9 +215,24 @@ invalidate their owners. Independent source review accepts the correction and
 all 189 code suites pass on the frozen candidate. The full command retains eight
 pre-existing Markdown findings in archived reports. Version 4.46.234 is installed
 across all seven owners; independent readback passes 7,734 package/library file
-checks with target bytes, state, configuration and schedules preserved. Actual
-installed A/B/A performance is still being verified. Installation does not settle
-the earlier Linux performance failure or its eleven existing incomplete verdicts.
+checks with target bytes, state, configuration and schedules preserved.
+
+Actual installed normal functions now pass independent performance review. Nine
+laptop calls took 0.391 to 0.410 seconds. Twenty-seven Linux A/B/A calls took
+1.020 to 1.211 seconds, with zero deep descriptor calls, child launches, target
+writes or proof writes. The same proof remained byte-identical; all eleven
+existing incomplete verdicts and their full diagnostics remained visible. A
+natural scheduled monitor completed in 5.266 seconds with exit 0, including work
+outside the local check; it overlapped the B observation as ambient load.
+
+Initial schema qualification took about 270 seconds on Linux; qualifying the
+second context once through the installed source-only owner took 114.257 seconds.
+Those costs are separate from unchanged reuse. The observed two-view proof uses
+8,619,802 bytes, 18,685 shared facts and 32 prior overrides. Changed inputs and
+new contexts still require qualification. These results close the demonstrated
+performance defect, not existing target incompatibilities or historical hook
+outcomes. No author/application hold is released, and no client restart, manual
+Brain upgrade or lifecycle replay was used.
 
 ## Links
 

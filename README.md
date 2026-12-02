@@ -6048,57 +6048,52 @@ another resident watcher would be poor taste. The OS scheduler runs a short-live
 (**launchd** on macOS, an existing **systemd user manager** on Linux, or **cron** when no user manager
 is available) which re-applies the installed target set and exits.
 
-Files are written **only when the bytes differ**. Version 4.46.233 is installed across seven account
-owners, ten package prefixes and seven stable libraries; independent readback passed 7,734 file
+Files are written **only when the bytes differ**. Version 4.46.234 is installed across seven account
+owners, ten package prefixes and seven stable libraries. Independent readback passed 7,734 file
 checks. [Issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15) and
-[ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md) document exact input proofs, one
-comparison per shared fact, and deeper work limited to changed owners and actual dependencies.
-All 189 guarded code suites passed for 4.46.232; eight existing archived Markdown findings remain. The
-framework-only installation preserved target sources, generated selection, configuration and
-schedules. Existing compatibility refusals remain visible.
+[ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md) document the implemented performance
+correction. Framework installation preserved target sources, generated selection, configuration,
+schedules and Builder's existing freeze. Existing compatibility refusals remain visible.
 
-A fresh process using the configured laptop interpreter and installed 4.46.233 stable library
-reused an existing native healthy proof. Nine actual monitor/reapply/check calls took 0.437 to
-0.607 seconds, with zero deep descriptor calls, child launches or source writes; routine
-heartbeat/problem output retained its native destinations. No administrative proof was published.
-Linux installed warm timing remains unqualified. An administrative observer correctly refused a
-different resolved package-root inventory: it had inherited the user-manager PATH instead of the
-monitor service's explicit PATH. Its corrected launch was withheld for an executing native
-SessionStart. That native process was observed running for at least 336 seconds and was later
-absent with a newer proof present; its phase and terminal outcome remain under reconciliation.
-Installation and laptop timing do not resolve that Linux performance boundary.
+Normal checks reuse exact qualified input proofs, compare each shared fact once and perform deeper
+work only for changed owners and their real dependencies. Content, pristine inputs, selected roots,
+implementation bytes, negative executable candidates and final replacement checks remain enforced.
+Hashed PATH/RUFLO_BIN dependencies are captured at actual resolver/probe execution, including
+indirect callers and cached probes. A changed SessionStart revalidates retained monitor checks;
+stable-library repair stays pending for the monitor without granting SessionStart that authority.
 
-Installed Linux validation exposed a downstream proof-sharing regression in 4.46.232: changed
-SessionStart qualification omitted two monitor-only checks, while a global PATH comparison
-invalidated unrelated owners. The installed correction revalidates retained monitor checks and
-records only hashed PATH/RUFLO_BIN dependencies at actual resolver/probe execution. Disposable
-entrypoint, indirect resolver, negative-candidate and cached-probe regressions pass. Stable-library
-repair remains pending for the monitor when SessionStart observes drift; unchanged SessionStart
-reports that pending work without attempting it. An unset inherited PATH is also recorded. All 189
-code suites passed on the initial corrective cut, and ten affected suites passed after the final
-two review corrections; the same eight archived Markdown findings remain. Independent review
-accepted the final source and all seven installations. Earlier 4.46.232 observations, including
-11 incomplete verdicts and a later refusal of 53 dependent units, remain historical evidence;
-they are not measurements of the corrective release.
+The proof retains at most one coherent prior native context as sparse unit overrides sharing its
+interned facts. Returning between the supported monitor and project contexts no longer evicts a
+still-current qualification. Pending repairs veto history, false verdicts retain their diagnostics,
+and a changed source, selector or dependency still invalidates its owning scope. The observed Linux
+proof uses 32 prior overrides and 18,685 facts in 8.62 MB, below its 32 MiB admission bound.
 
-Retained Linux evidence then identified a remaining downstream defect: alternating native
-SessionStart and monitor PATH contexts replace each other's qualified records, despite identical
-source facts. The next candidate retains one coherent prior context as sparse unit overrides in
-the existing atomic proof and shared fact table. Exact selector/source checks, pending work and
-refusal diagnostics remain enforced. Disposable actual-entrypoint alternation and changed-source
-regressions pass, independent source review accepts the correction, and all 189 code suites pass.
-The full command retains eight pre-existing archived Markdown findings. Version 4.46.234 is now
-installed across all seven owners, ten package prefixes and seven stable libraries. Independent
-readback passes 7,734 package/library checks, with target sources, state, configuration and schedules
-preserved. Actual installed A/B/A performance remains under verification; installation alone does
-not resolve the earlier Linux performance failure or the eleven existing incomplete verdicts.
+Fresh processes using the actual installed stable library verified the normal `runOnce`,
+`reapply({observe:true})` and `checkDrift` functions. Nine laptop calls took 0.391 to 0.410 seconds.
+Linux A/B/A observations made 27 calls taking 1.020 to 1.211 seconds, preserving all eleven existing
+incomplete verdicts. Every observation made zero deep descriptor calls, child launches, target
+writes or proof writes. Routine heartbeat/problem output retained its native destinations. The
+same Linux proof remained byte-identical throughout the alternating observations.
 
-The 4.46.232 source-only warm checks took 0.369 to 0.375 seconds on the laptop and 0.902 to 0.985 seconds
-on Linux. Initial qualifications took 53.95 and 189.66 seconds, covering 3,621 and 3,745 physical
-inputs and 287 MB and 455 MB of read-API bytes, not physical disk traffic. Separate read-only
-SessionStart duties took 0.346 seconds for its directory walk and 0.073 seconds for stale-writer
-detection. Scheduled network checks and independently due maintenance have separate costs;
+A natural Linux scheduled monitor also completed with exit 0 in 5.266 seconds, including work
+outside the local unchanged check. It overlapped the B observation as ambient load. The initial
+schema qualification took about 270 seconds; the first source-only B qualification took 114.257
+seconds. These one-time costs are separate from warm reuse. Network/update work, independently due
+maintenance, genuinely changed sources and newly unqualified contexts retain their own costs;
 package installation and fast checks do not establish that every selected target is healthy.
+
+All 189 code suites pass on the frozen 4.46.234 correction, and independent source, installation
+and performance reviews pass. The full test command retains eight pre-existing Markdown findings
+in archived reports. Disposable regressions cover actual entrypoint alternation, indirect resolver
+selectors, negative candidates, source/code changes, pending maintenance, refusal visibility,
+replacement races, scope changes and bounded context eviction.
+
+Earlier 4.46.232 and 4.46.233 timing/refusal receipts remain historical evidence. Those releases
+exposed discarded monitor checks, excessive selector invalidation and repeated native-context
+qualification; 4.46.234 closes those demonstrated performance defects. It does not establish the
+outcome of an earlier interrupted hook, repair unrelated guest incompatibilities, release held
+authors or guarantee reuse after future unknown source changes. No vendor client change, manual
+Brain upgrade, author restart or lifecycle replay was used for this qualification.
 Repair activity remains logged:
 
 ```
