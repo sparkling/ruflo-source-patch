@@ -45,11 +45,11 @@ fabricated. Later unrelated Mac/HZ configuration drift is disclosed separately.
 Other native hook trust/runtime
 outcomes and unrelated retirement defects are not established by installed bytes.
 
-**2 December learning-receipts retirement correction (reviewed candidate):**
+**2 December learning-receipts retirement correction (.238 published and installed):**
 Our framework recognized unchanged native Brain 4.7.14 capture, then unnecessarily
 recomposed unrelated sibling patches while retiring the obsolete receipt overlay.
 A correct sibling refusal blocked retirement. This is a downstream composition
-mistake, not a new Brain capture defect. The corrected candidate uses existing
+mistake, not a new Brain capture defect. The correction uses existing
 source-preserving retirement only after complete active, owned and registered
 claimant proof. It leaves native source, backups, sibling selections and history
 unchanged; missing, foreign, still-patched or changing claimants refuse.
@@ -58,12 +58,17 @@ an older owned capture. The native capture behavior proof is unchanged.
 
 Five guarded suites, all 191 code suites and independent review pass. The full
 test command retains eight pre-existing archived Markdown findings; changed
-documentation passes separately. The candidate changes two framework libraries
-and their existing regression suite. The immutable .238 artifact is built and
-serial installation has begun: the laptop is independently verified; the remaining
-owners are not yet all verified. The release tag remains unpublished. No fleet-wide
-installation or native retirement recovery is claimed. Production retirement and unrelated compatibility, maintenance
-latency and application readiness remain unqualified. The existing
+documentation passes separately. The correction changes two framework libraries
+and their existing regression suite. Immutable tag `v4.46.238` is published, and
+the same artifact is installed across the laptop, HZ host and all five managed
+guests. Independent namespace-aware readback verifies all 7,751 framework members
+and seven stable-library provenance records; all 14 selected stable copies match.
+No target state, plugin source, lesson data, client configuration or scheduler was
+changed by this framework-only transaction. Historical preservation drift remains
+disclosed; no transaction-interval change was observed. Installed bytes do not
+prove native retirement or future source stability. Production retirement and
+unrelated compatibility, maintenance latency and application readiness remain
+unqualified; the originating project owns the next native qualification. The existing
 [Brain #377 follow-up](https://github.com/stuinfla/ruvnet-brain/issues/377#issuecomment-6547043993)
 records this downstream correction separately from the resolved upstream defect.
 
