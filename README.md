@@ -38,9 +38,11 @@ it returned `storeRead.status: missing`, `complete: false`, null row counts and
 `ENOENT`, with `inForce: []`, exit 0 and empty stderr. This distinguishes a missing
 selected source from a complete empty read; it does **not** restore lesson access
 or establish the historical advisory cause. Native source permits an absent
-user-level lesson JSON before its first legitimate save; supported source-owner
-interpretation remains under review. No empty store is fabricated. Later unrelated
-Mac/HZ configuration drift is disclosed separately. Other native hook trust/runtime
+user-level lesson JSON before its first legitimate save; independent source review
+confirms that absence alone establishes no further provisioning defect or data loss.
+The originating owner retains source-history reconciliation. No empty store is
+fabricated. Later unrelated Mac/HZ configuration drift is disclosed separately.
+Other native hook trust/runtime
 outcomes and unrelated retirement defects are not established by installed bytes.
 
 **30 November Ruflo native Codex exports .223 are published and installed in the Fabric guest:**
