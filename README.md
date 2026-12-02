@@ -6048,7 +6048,7 @@ another resident watcher would be poor taste. The OS scheduler runs a short-live
 (**launchd** on macOS, an existing **systemd user manager** on Linux, or **cron** when no user manager
 is available) which re-applies the installed target set and exits.
 
-Files are written **only when the bytes differ**. Version 4.46.232 is installed across seven account
+Files are written **only when the bytes differ**. Version 4.46.233 is installed across seven account
 owners, ten package prefixes and seven stable libraries; independent readback passed 7,734 file
 checks. [Issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15) and
 [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md) document exact input proofs, one
@@ -6057,24 +6057,29 @@ All 189 guarded code suites passed for 4.46.232; eight existing archived Markdow
 framework-only installation preserved target sources, generated selection, configuration and
 schedules. Existing compatibility refusals remain visible.
 
-A fresh process using the configured laptop interpreter and installed stable library qualified a
-healthy, settled proof. Nine actual monitor/reapply/check calls took 0.393 to 0.425 seconds, with
-zero deep descriptor calls or source writes and normal heartbeat/problem destinations. Linux
-installed warm timing remains unqualified: its ordinary monitor published a proof containing 11
-explicit incomplete verdicts, and a later observation refused 53 dependent units after inputs
-changed, before making any warm call. A subsequent native proof had no changed facts at its
-read-only cut; that alone is not a timing or target-recovery result.
+A fresh process using the configured laptop interpreter and installed 4.46.233 stable library
+reused an existing native healthy proof. Nine actual monitor/reapply/check calls took 0.437 to
+0.607 seconds, with zero deep descriptor calls, child launches or source writes; routine
+heartbeat/problem output retained its native destinations. No administrative proof was published.
+Linux installed warm timing remains unqualified. An administrative observer correctly refused a
+different resolved package-root inventory: it had inherited the user-manager PATH instead of the
+monitor service's explicit PATH. Its corrected launch was withheld for an executing native
+SessionStart. That native process was observed running for at least 336 seconds and was later
+absent with a newer proof present; its phase and terminal outcome remain under reconciliation.
+Installation and laptop timing do not resolve that Linux performance boundary.
 
 Installed Linux validation exposed a downstream proof-sharing regression in 4.46.232: changed
 SessionStart qualification omitted two monitor-only checks, while a global PATH comparison
-invalidated unrelated owners. The corrective candidate revalidates retained monitor checks and
+invalidated unrelated owners. The installed correction revalidates retained monitor checks and
 records only hashed PATH/RUFLO_BIN dependencies at actual resolver/probe execution. Disposable
 entrypoint, indirect resolver, negative-candidate and cached-probe regressions pass. Stable-library
 repair remains pending for the monitor when SessionStart observes drift; unchanged SessionStart
 reports that pending work without attempting it. An unset inherited PATH is also recorded. All 189
 code suites passed on the initial corrective cut, and ten affected suites passed after the final
-two review corrections; the same eight archived Markdown findings remain. The 4.46.233 correction
-is not yet released or installed; Linux installed warm performance remains unqualified.
+two review corrections; the same eight archived Markdown findings remain. Independent review
+accepted the final source and all seven installations. Earlier 4.46.232 observations, including
+11 incomplete verdicts and a later refusal of 53 dependent units, remain historical evidence;
+they are not measurements of the corrective release.
 
 The 4.46.232 source-only warm checks took 0.369 to 0.375 seconds on the laptop and 0.902 to 0.985 seconds
 on Linux. Initial qualifications took 53.95 and 189.66 seconds, covering 3,621 and 3,745 physical

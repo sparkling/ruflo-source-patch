@@ -2,7 +2,7 @@
 
 **Status**: Accepted
 **Date**: 2026-12-01
-**Updated**: 2026-12-02. Implementation and common 4.46.232 deployment verified;
+**Updated**: 2026-12-02. Implementation and common 4.46.233 deployment verified;
 laptop installed normal checks qualified, Linux installed warm timing pending.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
@@ -183,8 +183,22 @@ retains only the monitor-owned pending action; unchanged SessionStart reports it
 without healing or repeating unrelated checks. An unset inherited PATH also
 invalidates its dependent child proof when later set. The initial corrective cut
 passed all 189 code suites, followed by ten affected suites on the final correction;
-eight existing archived Markdown findings remain. The 4.46.233 correction is not
-yet installed.
+eight existing archived Markdown findings remain. Independent review accepted
+the final corrective source. Version 4.46.233 is installed across all seven
+owners, ten package prefixes and seven stable libraries, with 7,734 independent
+file checks and unchanged target sources, state, configuration and schedules.
+
+Nine actual laptop monitor/reapply/check calls using the configured interpreter
+and installed 4.46.233 library took 0.437 to 0.607 seconds. They reused a native
+healthy proof, with zero deep calls, child launches or source writes and no
+administrative proof publication. Linux timing is still unqualified. The first
+observer used the user-manager PATH instead of the service's explicit PATH;
+the resolved package-root inventory differed and reuse was correctly refused.
+A corrected launch was withheld for a native SessionStart observed running for
+at least 336 seconds. That process was later absent with a newer proof present;
+its phase and terminal outcome remain under reconciliation. This long-run
+boundary remains part of the open performance acceptance, independently of
+package installation and any later warm measurement.
 
 ## Links
 
