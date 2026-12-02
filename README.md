@@ -6625,6 +6625,12 @@ A patch that silently stops applying, while `status` still says *installed*, is 
 this project exists to prevent. It must not be how the project itself fails, so nothing is allowed
 to end its life in a log file.
 
+Repair-owner work follows the mandatory sender-handback rule in [AGENTS.md](AGENTS.md).
+Every material fix, diagnosis, blocker and no-patch disposition must reach the
+verified originating owner before the task is considered complete. The parent
+retains delivery evidence; a private file copy or internal worker result is not
+a notification. "No routine acknowledgment" does not waive the outcome handback.
+
 ### Anchors are literal, and they will break
 
 Edits are exact string find/replace: no line numbers, no regex, no `sed`. That's deliberate. An

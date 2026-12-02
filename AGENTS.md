@@ -10,6 +10,25 @@
 > it via `@AGENTS.md` at the top of `CLAUDE.md`. Edit SHARED instructions HERE.
 > Claude-Code-only guidance lives in `CLAUDE.md` (below its `@AGENTS.md` line).
 
+## Mandatory sender handback (owner correction, 2 December 2026)
+
+ALWAYS report back to the sender. An incident, repair, investigation, review or
+deployment is NOT complete until its originating owner receives a direct material
+handback and the parent retains verified delivery evidence. File transfer,
+internal agent messages, commits and upstream updates do not close this loop.
+
+Send findings, actual validation, remaining limits, evidence, next action and its
+owner as soon as available. For blocked or running work, report the exact blocker
+or inspectable operation instead of leaving the sender waiting. Verify the live
+recipient and transport result; distinguish submission from observed consumption.
+If delivery fails, tell the user immediately and recover it without duplicates.
+
+The parent is responsible after every worker return. Before ending a turn or a
+long wait, audit outstanding results and deliver missing handbacks. "No routine
+acknowledgment" and "no patch requested" never excuse withholding a material
+disposition, including recovered/local-caller and no-patch outcomes. Only an
+explicit instruction forbidding that specific delivery overrides this rule.
+
 ## Commands
 
 All via `npx github:sparkling/ruflo-source-patch <target> <action>` (a global install exposes the same as
@@ -153,8 +172,9 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   with the originating agent/root. Correct guard enforcement is not a backend
   defect. When a repair request belongs locally, give the sender the evidence,
   responsible owner and concrete safe recovery steps. Evidence-only local reports
-  need no routine acknowledgment or recurring status relay; the dedicated agent
-  sends the verified recovery outcome under the rule above. Preserve frozen trials and
+  need no empty acknowledgment or duplicate status relay; the parent must deliver
+  the dedicated agent's material disposition and verify delivery under the rule
+  above, including recovered and no-patch outcomes. Preserve frozen trials and
   live-call custody; never bypass guards or replay uncertain writes.
 - Shared patches require evidence of a shared implementation or published
   interface defect. One project can establish that defect; repeated caller
