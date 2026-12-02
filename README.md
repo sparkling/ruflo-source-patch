@@ -6165,15 +6165,17 @@ pass, including actual monitor/SessionStart function and failure-reporting tests
 All 190 guarded code suites pass with unchanged candidate hashes and no protected
 runtime mutation. The complete `npm test` command still exits one for eight
 preexisting archived Markdown findings; the changed README and ADR pass lint.
-Version 4.46.236 is installed on the laptop and all five isolated accounts;
-the shared Linux host is waiting for its executing native maintenance to settle.
-The six completed transactions verify 6,825 package/library members and preserve
-target sources, state, configuration and schedules. Nine installed laptop normal
+Version 4.46.236 is published and installed across all seven account owners,
+ten package prefixes and seven stable libraries. Independent review verifies
+7,734 package/library members and 7,989 transaction-time preservation pins for
+target sources, state, configuration and schedules. The shared-host transaction
+followed natural SessionStart and monitor settlement without signals or replay. Nine installed laptop normal
 checks take 0.436 to 0.567 seconds with zero deep calls, children or source/proof writes.
 A first observer refused changed target facts before any normal call; an ordinary
 monitor subsequently published the fresh native proof used by the passing check.
 The external writer and full three-context installed recurrence remain unproved.
-The immutable tag is not yet published; no production replay was used.
+The immutable tag binds the exact reviewed artifact. HZ intended-operation
+qualification remains separate; no target repair or old hook replay was used.
 
 Repair activity remains logged:
 

@@ -5,8 +5,8 @@
 **Updated**: 2026-12-02. Common 4.46.235 deployment verified. A three-context
 retention correction is implemented and independently reviewed in source, with
 seven focused and all 190 guarded code suites passing. Version 4.46.236 is
-installed on six of seven owners; executing shared-host native maintenance still
-blocks that final transaction. Laptop normal checks pass in 0.436 to 0.567 seconds.
+published and installed on all seven owners. Laptop normal checks pass in
+0.436 to 0.567 seconds; HZ intended-operation qualification remains separate.
 Eight preexisting archived Markdown findings remain disclosed.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
@@ -343,10 +343,11 @@ representation measurement, not installed performance or producer attribution.
 All 190 guarded code suites pass with the six candidate hashes unchanged and no
 protected-runtime mutation. The aggregate command exits one only for eight
 preexisting archived Markdown findings; the changed documentation passes lint.
-Six owners now have 4.46.236 installed: the laptop and all five isolated accounts,
-with 6,825 exact package/library readbacks. Their transaction-time source, state,
-configuration and schedule pins pass. The shared host remains on 4.46.235 while
-its executing native maintenance settles; no immutable tag is published yet. Nine
+Version 4.46.236 is published and installed on all seven account owners, ten
+package prefixes and seven stable libraries. Independent review verifies all
+7,734 exact package/library readbacks and 7,989 transaction-time source, state,
+configuration and schedule pins. The shared-host transaction followed natural
+SessionStart and monitor settlement without process control. Nine
 laptop installed normal calls take 0.436 to 0.567 seconds, with no deep work, children
 or source/proof changes. The first observer refused changed target facts before
 any normal call. An ordinary monitor then supplied a fresh native proof; the
