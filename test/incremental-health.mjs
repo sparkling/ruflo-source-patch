@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { captureInputs, inputObservation } from '../lib/composition-inputs.mjs';
-import { healthPass, inspectHealthProof, readHealthProof, writeHealthProof } from '../lib/incremental-health.mjs';
+import { createHash } from 'node:crypto';
+import { captureInputs, inputObservation, observeEnvironment } from '../lib/composition-inputs.mjs';
+import { healthPass, inspectHealthProof, pendingHealthRepair, readHealthProof, writeHealthProof } from '../lib/incremental-health.mjs';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-incremental-health-'));
 try {
@@ -63,4 +64,75 @@ try {
   assert.throws(() => captureInputs(() => { throw Error('refused'); }), /refused/);
   assert.equal(fs.readFileSync, read, 'readers restored on exceptions');
   console.log('✓ health facts: unchanged, selective, known refusal, content, aliases, negatives, races, private atomic proof');
+  const originalPath = process.env.PATH;
+  try {
+    const bins = ['context-a', 'context-b', 'context-c'].map(name => path.join(root, name));
+    const code = path.join(root, 'owner.mjs'), missing = path.join(root, 'earlier-bin');
+    fs.writeFileSync(code, 'qualified owner');
+    for (const [i, dir] of bins.entries()) { fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'probe'), i === 1 ? 'false' : 'true'); }
+    const contexts = [missing + path.delimiter + bins[0], bins[1], bins[2]];
+    const calls = { dependent: 0, independent: 0 };
+    const select = { desired: ['dependent', 'independent'] };
+    const qualifyContext = previous => {
+      const pass = healthPass({ previous, selection: select });
+      pass.qualify('dependent', { code: [code] }, () => {
+        calls.dependent++; observeEnvironment('PATH');
+        const file = process.env.PATH.split(path.delimiter).map(dir => path.join(dir, 'probe')).find(file => fs.existsSync(file));
+        return { ok: fs.readFileSync(file, 'utf8') === 'true' };
+      });
+      pass.qualify('independent', {}, () => { calls.independent++; return { ok: fs.readFileSync(b, 'utf8') === 'other' }; });
+      const scope = process.env.PATH === contexts[0] ? 'a-only' : 'other-only';
+      pass.qualify(scope, {}, () => { observeEnvironment('PATH'); return { ok: true }; });
+      return pass.finish();
+    };
+    process.env.PATH = contexts[0]; const first = qualifyContext();
+    process.env.PATH = contexts[1]; const second = qualifyContext(first);
+    assert.deepEqual(calls, { dependent: 2, independent: 1 });
+    assert.ok(second.prior); assert.equal(second.prior.units.independent, undefined, 'unchanged units are shared');
+    assert.deepEqual(second.prior.removed, ['other-only']);
+    const serialized = path.join(root, 'contexts.json'); writeHealthProof(serialized, second);
+    const roundtrip = readHealthProof(serialized);
+    for (let i = 0; i < 3; i++) for (const [index, value] of [true, false].entries()) {
+      process.env.PATH = contexts[index];
+      const observed = inspectHealthProof(roundtrip, select);
+      assert.equal(observed.settled, true); assert.equal(observed.units.dependent.value.ok, value);
+      assert.equal(Object.hasOwn(observed.units, 'a-only'), index === 0);
+      assert.equal(Object.hasOwn(observed.units, 'other-only'), index === 1);
+    }
+    assert.deepEqual(calls, { dependent: 2, independent: 1 });
+    assert.equal(inspectHealthProof(roundtrip, { desired: [] }).settled, false);
+    process.env.PATH = contexts[0];
+    const pending = pendingHealthRepair(second, { files: [], owners: [], errors: ['retry maintenance'], maintenance: ['stable'] });
+    assert.equal(pending.prior, undefined);
+    assert.equal(inspectHealthProof(pending, select).settled, false);
+    const retried = qualifyContext(pending);
+    assert.equal(retried.prior, undefined, 'pending work cannot preserve an alternate settlement');
+    assert.equal(calls.dependent, 3); assert.equal(calls.independent, 1);
+    fs.mkdirSync(missing); fs.writeFileSync(path.join(missing, 'probe'), 'false');
+    assert.deepEqual(inspectHealthProof(second, select).changed, ['dependent'], 'old negative candidates remain binding');
+    fs.rmSync(missing, { recursive: true });
+    fs.writeFileSync(code, 'changed owner');
+    assert.deepEqual(inspectHealthProof(second, select).changed, ['dependent'], 'old context binds its owner implementation');
+    const updated = qualifyContext(second);
+    assert.equal(calls.independent, 1);
+    process.env.PATH = contexts[1]; assert.deepEqual(inspectHealthProof(updated, select).changed, ['dependent']);
+    const refreshed = qualifyContext(updated);
+    process.env.PATH = contexts[2]; const third = qualifyContext(refreshed);
+    assert.ok(third.prior); assert.equal(third.prior.prior, undefined);
+    assert.ok(!third.facts.some(f => f.path === path.join(bins[0], 'probe')), 'evicted context facts are pruned');
+    process.env.PATH = contexts[1]; assert.equal(inspectHealthProof(third, select).settled, true);
+    process.env.PATH = contexts[0]; assert.equal(inspectHealthProof(third, select).settled, false);
+    const malformed = mutate => {
+      const copy = JSON.parse(JSON.stringify(second)); mutate(copy);
+      copy.sha256 = createHash('sha256').update(JSON.stringify({ units: copy.units, facts: copy.facts,
+        selection: copy.selection, prior: copy.prior })).digest('hex');
+      assert.equal(inspectHealthProof(copy, select).settled, false);
+    };
+    malformed(p => p.prior.removed.push('other-only'));
+    malformed(p => p.prior.removed.push('dependent'));
+    malformed(p => p.prior.prior = {});
+    malformed(p => p.prior.units.dependent.inputs.push(p.facts.length));
+    malformed(p => p.prior.units.dependent.environment.SECRET = '0'.repeat(64));
+    console.log('✓ bounded coherent contexts: alternation, refusals, key scope, negatives, code, pending veto, eviction and parsing');
+  } finally { if (originalPath === undefined) delete process.env.PATH; else process.env.PATH = originalPath; }
 } finally { fs.rmSync(root, { recursive: true, force: true }); }

@@ -6081,6 +6081,14 @@ accepted the final source and all seven installations. Earlier 4.46.232 observat
 11 incomplete verdicts and a later refusal of 53 dependent units, remain historical evidence;
 they are not measurements of the corrective release.
 
+Retained Linux evidence then identified a remaining downstream defect: alternating native
+SessionStart and monitor PATH contexts replace each other's qualified records, despite identical
+source facts. The next candidate retains one coherent prior context as sparse unit overrides in
+the existing atomic proof and shared fact table. Exact selector/source checks, pending work and
+refusal diagnostics remain enforced. Disposable actual-entrypoint alternation and changed-source
+regressions pass, independent source review accepts the correction, and all 189 code suites pass.
+The full command retains eight pre-existing archived Markdown findings. This candidate is not installed.
+
 The 4.46.232 source-only warm checks took 0.369 to 0.375 seconds on the laptop and 0.902 to 0.985 seconds
 on Linux. Initial qualifications took 53.95 and 189.66 seconds, covering 3,621 and 3,745 physical
 inputs and 287 MB and 455 MB of read-API bytes, not physical disk traffic. Separate read-only

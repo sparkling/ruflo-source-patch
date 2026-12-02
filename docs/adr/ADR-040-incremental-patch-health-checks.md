@@ -200,6 +200,21 @@ its phase and terminal outcome remain under reconciliation. This long-run
 boundary remains part of the open performance acceptance, independently of
 package installation and any later warm measurement.
 
+The retained Linux proofs establish repeated context eviction: identical
+selection and existing source facts, but 32 PATH-dependent units are replaced
+when the native entrypoints alternate. A subsequent monitor consumed about
+209 seconds wall time and 259 seconds CPU time. The next candidate retains at
+most one coherent previous qualification in the same atomic proof, using sparse
+unit overrides and the shared interned fact table. Every reused view must still
+match its exact selection, implementation, environment, source and negative
+facts; pending repairs veto history. Eviction prunes unreferenced facts. The
+retained actual inventory needs 8.62 MB against the existing 32 MiB limit.
+Disposable actual-entrypoint A/B/A tests preserve distinct refusals and avoid
+repeated child/deep work; executable, code and negative-candidate changes still
+invalidate their owners. Independent source review accepts the correction and
+all 189 code suites pass on the frozen candidate. The full command retains eight
+pre-existing Markdown findings in archived reports. This candidate is not installed.
+
 ## Links
 
 - [ADR-002: Scheduled monitor and session hooks](ADR-002-monitor-and-hooks-not-a-daemon.md)

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-entrypoints-')));
 const isolatedHome = path.join(temporary, 'account');
@@ -28,6 +29,7 @@ const health = await import('../lib/installed-source-health.mjs');
 const incremental = await import('../lib/cwd/incremental-reapply.mjs');
 const { runOnce, checkDrift } = await import('../lib/cwd/monitor.mjs');
 const { reapply } = await import('../lib/cwd/commands.mjs');
+const { observeEnvironment, sourceBoundProbe } = await import('../lib/composition-inputs.mjs');
 
 const member = path.join(brainRoot, 'kb/forge-guard.mjs');
 const source = fs.readFileSync(new URL('./fixtures/brain-forge-jsonl/forge-guard.mjs', import.meta.url), 'utf8');
@@ -114,6 +116,54 @@ try {
       assert.equal(result.observed, true);
       assert.equal(result.healthy, true);
     } finally { process.env.PATH = before; }
+  });
+
+  check('alternating actual entrypoints retain each exact selector qualification and refusal', () => {
+    const originalPath = process.env.PATH, preflight = patcher.descriptor.preflight;
+    const bins = ['context-a', 'context-b'].map(name => path.join(temporary, name));
+    const children = [];
+    for (const [i, bin] of bins.entries()) {
+      fs.mkdirSync(bin);
+      fs.writeFileSync(path.join(bin, 'probe.mjs'), `console.log(${JSON.stringify(i ? 'refused' : 'qualified')});`);
+    }
+    patcher.descriptor.preflight = (...args) => {
+      const native = preflight?.(...args);
+      if (native?.ok === false) return native;
+      observeEnvironment('PATH');
+      const binary = process.env.PATH.split(path.delimiter).map(dir => path.join(dir, 'probe.mjs'))
+        .find(file => fs.existsSync(file));
+      const source = fs.readFileSync(binary, 'utf8');
+      const child = sourceBoundProbe([process.execPath], () => spawnSync(process.execPath, ['-e', source],
+        { encoding: 'utf8', env: { ...process.env, HOME: isolatedHome }, timeout: 5000 }));
+      assert.equal(child.status, 0, child.stderr); children.push(binary);
+      return { ok: child.stdout.trim() === 'qualified', errors: child.stdout.trim() === 'qualified' ? [] : ['context fixture refused'] };
+    };
+    try {
+      fs.unlinkSync(health.HEALTH_PROOF);
+      process.env.PATH = bins[0]; assert.equal(qualify().healthy, true);
+      process.env.PATH = bins[1]; assert.ok(runOnce().incomplete > 0);
+      assert.ok(children.some(file => file.startsWith(bins[0])) && children.some(file => file.startsWith(bins[1])));
+      const qualifiedChildren = children.length;
+      for (let i = 0; i < 2; i++) {
+        process.env.PATH = bins[0];
+        const start = observeUnchanged(() => reapply({ observe: true }));
+        assert.equal(start.observed, true); assert.equal(start.healthy, true);
+        process.env.PATH = bins[1];
+        const monitor = observeUnchanged(runOnce);
+        assert.equal(monitor.observed, true); assert.equal(monitor.healthy, false);
+        assert.ok(monitor.log.some(line => line.includes('context fixture refused')));
+        assert.ok(observeUnchanged(checkDrift).drifting.some(line => line.includes('context fixture refused')));
+      }
+      assert.equal(children.length, qualifiedChildren, 'alternation must not replay either qualified child');
+      process.env.PATH = bins[0];
+      fs.appendFileSync(path.join(bins[0], 'probe.mjs'), '\n// actual source replacement\n');
+      assert.equal(reapply({ observe: true }).errors, 0);
+      assert.equal(children.length, qualifiedChildren + 1, 'the changed selected executable still requires qualification');
+      process.env.PATH = bins[1]; assert.equal(observeUnchanged(runOnce).healthy, false);
+    } finally {
+      process.env.PATH = originalPath; patcher.descriptor.preflight = preflight;
+      fs.rmSync(health.HEALTH_PROOF, { force: true }); qualify();
+    }
   });
 
   // Unknown native bytes are a real qualification refusal. Cache and report it;
