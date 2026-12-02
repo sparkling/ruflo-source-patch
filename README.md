@@ -28,10 +28,13 @@ pass in the complete rerun; its exit 1 retains eight pre-existing Markdown
 findings in archived reports. The changed README passes separately.
 Nine source pairs across seven installation owners are admitted. The immutable
 4.46.237 package is installed on the laptop; six remaining owners are pending.
-The HZ host administrative preflight refused before writes because its read-only
-Node interpreter has two recorded hard links while our new check required one.
-That installer-only correction is under review; written-source link guards remain
-strict. The release tag and real diagnostic qualification remain pending.
+HZ administrative preflights have refused before any writes. The read-only
+interpreter check is corrected and reviewed; a later custody check incorrectly
+required unrelated same-user services to be readable. Its narrow correction is
+being qualified. These are downstream deployment checks, not new Brain defects;
+a matching file inventory alone does not establish process custody. Written-source
+identity guards remain strict. The release tag and real diagnostic qualification
+remain pending. Installed laptop bytes do not prove native hook trust or execution.
 No lesson data, vendor client or author state has changed.
 A complete empty read and an unavailable read remain distinct; neither settles
 the historical advisory by itself.
