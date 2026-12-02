@@ -355,6 +355,21 @@ parent did not seed one or replay maintenance. Later ambient target changes are
 separate from transaction preservation. The original writer, trigger and share
 of production cost remain unproved, as does installed three-context recurrence.
 
+HZ's first native qualification refused before effects after an identical-content
+replacement of Brain's runtime package manifest changed its inode and change time.
+The prior proof remained intact. The next natural monitor published schema 4 after
+496.755 seconds wall time and 829.538 CPU seconds. All 1,622 units depend on both
+changed shared verifier modules, so their initial qualifications cannot reuse the
+old implementation's evidence. No administrative qualification was submitted.
+
+Nine protected installed normal calls then reused that native proof in 1.359 to
+2.126 seconds. The first call missed the two-second target by 0.126 seconds;
+the other eight completed within 1.841 seconds. Deep owner calls, children and
+source/proof writes were zero; current pins and all eighteen refusal lines stayed
+unchanged. This proves reuse in the actual A launch context, not all-target health,
+the strict timing target or installed three-context recurrence. Post-install source
+and backup changes remain separately recorded without writer attribution.
+
 ## Links
 
 - [ADR-002: Scheduled monitor and session hooks](ADR-002-monitor-and-hooks-not-a-daemon.md)

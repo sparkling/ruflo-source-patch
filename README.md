@@ -6174,8 +6174,18 @@ checks take 0.436 to 0.567 seconds with zero deep calls, children or source/proo
 A first observer refused changed target facts before any normal call; an ordinary
 monitor subsequently published the fresh native proof used by the passing check.
 The external writer and full three-context installed recurrence remain unproved.
-The immutable tag binds the exact reviewed artifact. HZ intended-operation
-qualification remains separate; no target repair or old hook replay was used.
+The immutable tag binds the exact reviewed artifact. HZ's first native qualification
+refused before effects when Brain's runtime package manifest was replaced with
+identical content but a new inode/change time. The next natural monitor published
+a fresh proof after 496.755 seconds wall time and 829.538 CPU seconds. All 1,622
+units depend on the changed shared verifier, requiring initial requalification;
+this cost is separate from unchanged checks. Nine installed HZ normal calls then
+took 1.359 to 2.126 seconds with zero deep work, children or source/proof writes.
+The first call exceeded the two-second target by 0.126 seconds; the other eight
+finished within 1.841 seconds. All eighteen existing refusal lines remain exact,
+so this verifies proof reuse, not target health. No administrative qualification,
+target repair or old hook replay was used. Full installed three-context recurrence
+and the writer of later source/backup changes remain unproved.
 
 Repair activity remains logged:
 
