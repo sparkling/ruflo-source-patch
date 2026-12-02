@@ -4,8 +4,10 @@
 **Date**: 2026-12-01
 **Updated**: 2026-12-02. Common 4.46.235 deployment verified. A three-context
 retention correction is implemented and independently reviewed in source, with
-seven focused and all 190 guarded code suites passing; 4.46.236 deployment
-remains pending. Eight preexisting archived Markdown findings remain disclosed.
+seven focused and all 190 guarded code suites passing. Version 4.46.236 is
+installed on six of seven owners; executing shared-host native maintenance still
+blocks that final transaction. Laptop normal checks pass in 0.436 to 0.567 seconds.
+Eight preexisting archived Markdown findings remain disclosed.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
 
@@ -341,10 +343,16 @@ representation measurement, not installed performance or producer attribution.
 All 190 guarded code suites pass with the six candidate hashes unchanged and no
 protected-runtime mutation. The aggregate command exits one only for eight
 preexisting archived Markdown findings; the changed documentation passes lint.
-Deployment remains pending; no correction is installed or natively qualified at
-this cut. Preserve live consumers; no production
-maintenance replay was used. The original trigger and share of the observed
-production cost remain unproved.
+Six owners now have 4.46.236 installed: the laptop and all five isolated accounts,
+with 6,825 exact package/library readbacks. Their transaction-time source, state,
+configuration and schedule pins pass. The shared host remains on 4.46.235 while
+its executing native maintenance settles; no immutable tag is published yet. Nine
+laptop installed normal calls take 0.436 to 0.567 seconds, with no deep work, children
+or source/proof changes. The first observer refused changed target facts before
+any normal call. An ordinary monitor then supplied a fresh native proof; the
+parent did not seed one or replay maintenance. Later ambient target changes are
+separate from transaction preservation. The original writer, trigger and share
+of production cost remain unproved, as does installed three-context recurrence.
 
 ## Links
 
