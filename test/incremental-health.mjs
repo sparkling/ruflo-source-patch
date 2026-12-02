@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { captureInputs, inputObservation, observeEnvironment } from '../lib/composition-inputs.mjs';
 import { healthPass, inspectHealthProof, pendingHealthRepair, readHealthProof, writeHealthProof } from '../lib/incremental-health.mjs';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-incremental-health-'));
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-incremental-health-')));
 try {
   const a = path.join(root, 'a'), b = path.join(root, 'b'), absent = path.join(root, 'missing');
   fs.writeFileSync(a, 'first'); fs.writeFileSync(b, 'other');
@@ -64,6 +64,129 @@ try {
   assert.throws(() => captureInputs(() => { throw Error('refused'); }), /refused/);
   assert.equal(fs.readFileSync, read, 'readers restored on exceptions');
   console.log('✓ health facts: unchanged, selective, known refusal, content, aliases, negatives, races, private atomic proof');
+  const diagnostic = (prepare, mutate, expected) => {
+    const pass = healthPass({ phase: 'before-effects' });
+    pass.qualify('fixture-owner', {}, prepare);
+    mutate();
+    assert.throws(() => pass.finish(), error => {
+      assert.equal(error.code, 'RSP_HEALTH_INPUT_CHANGED');
+      assert.equal(error.diagnostic.phase, 'before-effects');
+      assert.equal(error.diagnostic.unit, 'fixture-owner');
+      for (const [key, value] of Object.entries(expected)) assert.equal(error.diagnostic[key], value);
+      assert.match(error.diagnostic.expectedSha256, /^[a-f0-9]{64}$/);
+      assert.match(error.diagnostic.actualSha256, /^[a-f0-9]{64}$/);
+      assert.ok(!error.message.includes('synthetic-private-source'));
+      return true;
+    });
+  };
+  const input = path.join(root, 'diagnostic-source'), directory = path.join(root, 'diagnostic-directory');
+  fs.writeFileSync(input, 'synthetic-private-source'); fs.mkdirSync(directory);
+  diagnostic(() => { fs.readFileSync(input); return true; }, () => fs.writeFileSync(input, 'changed'),
+    { operation: 'readFileSync', path: input, stage: 'compare' });
+  diagnostic(() => { fs.readdirSync(directory); return true; }, () => fs.writeFileSync(path.join(directory, 'new'), ''),
+    { operation: 'readdirSync', path: directory, stage: 'compare' });
+  const selector = process.env.RUFLO_BIN;
+  try {
+    diagnostic(() => { observeEnvironment('RUFLO_BIN'); return true; }, () => { process.env.RUFLO_BIN = 'synthetic-private-source'; },
+      { operation: 'environment', selector: 'RUFLO_BIN', stage: 'compare' });
+  } finally { if (selector === undefined) delete process.env.RUFLO_BIN; else process.env.RUFLO_BIN = selector; }
+  const baseline = qualify();
+  fs.appendFileSync(a, 'legitimate prior difference');
+  const later = healthPass({ previous: baseline, phase: 'after-effects' });
+  later.qualify(a, {}, () => ({ ok: fs.readFileSync(a, 'utf8') !== 'false' }));
+  later.qualify(b, {}, () => { throw Error('unchanged unit must reuse'); });
+  fs.appendFileSync(b, 'actual later change');
+  assert.throws(() => later.finish(), error => {
+    assert.equal(error.diagnostic.phase, 'after-effects');
+    assert.equal(error.diagnostic.stage, 'final');
+    assert.equal(error.diagnostic.unit, b);
+    assert.equal(error.diagnostic.path, b, 'a harmless prior-context mismatch must not replace the later failure');
+    return true;
+  });
+  fs.writeFileSync(b, 'other');
+  const final = healthPass({ phase: 'after-maintenance' });
+  final.qualify('final-owner', {}, () => { fs.readFileSync(input); return true; });
+  const realpath = fs.realpathSync.native; let reads = 0;
+  fs.realpathSync.native = function(file, ...args) {
+    if (file === input && ++reads === 2) fs.appendFileSync(input, 'concurrent change');
+    return realpath.call(this, file, ...args);
+  };
+  try {
+    assert.throws(() => final.finish(), error => {
+      assert.equal(error.diagnostic.phase, 'after-maintenance');
+      assert.equal(error.diagnostic.unit, 'final-owner');
+      assert.equal(error.diagnostic.stage, 'final');
+      assert.equal(error.diagnostic.path, input);
+      return true;
+    });
+  } finally { fs.realpathSync.native = realpath; }
+  console.log('✓ first qualified mismatch names owner, input and phase without source or selector values');
+
+  const owned = path.join(root, 'physical-stable'), link = path.join(root, 'stable-link');
+  fs.mkdirSync(owned, { mode: 0o700 }); fs.symlinkSync(owned, link);
+  const linkedProof = path.join(link, 'source-health.json');
+  assert.throws(() => writeHealthProof(linkedProof, refused), /Foreign health proof directory/,
+    'an arbitrary symlink is not an approved stable root');
+  writeHealthProof(linkedProof, refused, { stableRoot: link });
+  assert.equal(readHealthProof(linkedProof).sha256, refused.sha256);
+  assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+  assert.equal(fs.statSync(path.join(owned, 'source-health.json')).mode & 0o777, 0o600);
+  assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: root }), /Foreign health proof directory/);
+  const linkedFile = path.join(owned, 'source-health.json');
+  fs.linkSync(linkedFile, path.join(owned, 'hardlink'));
+  assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: link }), /Foreign health proof/);
+  fs.unlinkSync(path.join(owned, 'hardlink'));
+  fs.chmodSync(owned, 0o777);
+  assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: link }), /Foreign health proof directory/);
+  fs.chmodSync(owned, 0o700);
+  const other = path.join(root, 'other-stable'); fs.mkdirSync(other, { mode: 0o700 });
+  const write = fs.writeFileSync;
+  let changedRoot = false;
+  fs.writeFileSync = function(file, ...args) {
+    const out = write.call(this, file, ...args);
+    if (!changedRoot && (typeof file === 'number' || String(file).endsWith('.tmp'))) {
+      changedRoot = true; fs.unlinkSync(link); fs.symlinkSync(other, link);
+    }
+    return out;
+  };
+  try { assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: link }), /Health proof directory changed/); }
+  finally { fs.writeFileSync = write; }
+  assert.equal(fs.existsSync(path.join(other, 'source-health.json')), false);
+  assert.equal(fs.readdirSync(owned).some(name => name.endsWith('.tmp')), false);
+  fs.unlinkSync(link); fs.symlinkSync(owned, link);
+  for (const foreign of [link, owned]) {
+    const lstat = fs.lstatSync;
+    fs.lstatSync = function(file, ...args) {
+      const result = lstat.call(this, file, ...args);
+      if (file !== foreign) return result;
+      return Object.assign(Object.create(result), { uid: typeof result.uid === 'bigint' ? result.uid + 1n : result.uid + 1 });
+    };
+    try { assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: link }), /Foreign health proof directory/); }
+    finally { fs.lstatSync = lstat; }
+  }
+  fs.unlinkSync(linkedFile); fs.symlinkSync(proofFile, linkedFile);
+  assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: link }), /Foreign health proof/);
+  fs.unlinkSync(linkedFile); writeHealthProof(linkedProof, refused, { stableRoot: link });
+  const replacement = '{"foreignReplacement":true}';
+  fs.writeFileSync = function(file, ...args) {
+    const out = write.call(this, file, ...args);
+    if (typeof file === 'number') {
+      fs.unlinkSync(linkedFile); write.call(this, linkedFile, replacement, { mode: 0o600 });
+    }
+    return out;
+  };
+  try { assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: link }), /Health proof replaced before publication/); }
+  finally { fs.writeFileSync = write; }
+  assert.equal(fs.readFileSync(linkedFile, 'utf8'), replacement, 'a concurrent proof replacement is never overwritten');
+  fs.writeFileSync = function(file, ...args) {
+    const out = write.call(this, file, ...args);
+    if (typeof file === 'number') { fs.renameSync(owned, owned + '.replaced'); fs.mkdirSync(owned, { mode: 0o700 }); }
+    return out;
+  };
+  try { assert.throws(() => writeHealthProof(linkedProof, refused, { stableRoot: link }), /Health proof directory changed/); }
+  finally { fs.writeFileSync = write; }
+  assert.equal(fs.existsSync(linkedFile), false, 'replacement physical directory receives no proof');
+  console.log('✓ approved stable alias publishes privately; arbitrary links, unsafe roots, hardlinks and retargets refuse');
   const originalPath = process.env.PATH;
   try {
     const bins = ['context-a', 'context-b', 'context-c'].map(name => path.join(root, name));

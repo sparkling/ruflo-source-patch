@@ -59,6 +59,7 @@ function observeUnchanged(operation) {
   const writes = [], writeFile = fs.writeFileSync, open = fs.openSync;
   const protectedPath = value => typeof value === 'string' &&
     (value === member || value === member + '.rsp-backup' || value === health.HEALTH_PROOF
+      || value.startsWith(path.join(temporary, 'physical-stable', 'source-health.json'))
       || value.startsWith(state.PATCH_MUTATION_LOCK_PATH));
   for (const key of Object.keys(original)) patcher.descriptor[key] = () => {
     throw Error(`unchanged entrypoint invoked deep ${key}`);
@@ -87,9 +88,14 @@ try {
   fs.mkdirSync(path.dirname(member), { recursive: true });
   fs.writeFileSync(member, desired.next);
   fs.writeFileSync(member + '.rsp-backup', source);
+  const physicalStable = path.join(temporary, 'physical-stable');
+  fs.mkdirSync(physicalStable, { mode: 0o700 });
+  fs.symlinkSync(physicalStable, paths.STABLE_DIR);
   state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME], all: false });
   const initial = qualify();
   assert.equal(initial.healthy, true, initial.log.join('\n'));
+  assert.equal(fs.lstatSync(paths.STABLE_DIR).isSymbolicLink(), true);
+  assert.equal(fs.statSync(health.HEALTH_PROOF).mode & 0o777, 0o600);
 
   check('normal monitor reuses unchanged installed proof without source mutation', () => {
     const result = observeUnchanged(runOnce);

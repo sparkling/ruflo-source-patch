@@ -34,6 +34,18 @@ function fixture(label) {
 }
 
 try {
+  check('installed qualification preserves its caller phase and actual failed input', () => {
+    const f = fixture('phase');
+    assert.throws(() => qualifyInstalledHealth(f.state, { previous: null, descriptors: [f.descriptor],
+      cli: false, custom: false, phase: 'after-effects', extras: [{ key: 'inert-change', code: [], selection: true,
+        run() { fs.appendFileSync(f.files[0], 'changed during qualification'); return { ok: true }; } }] }), error => {
+      assert.equal(error.code, 'RSP_HEALTH_INPUT_CHANGED');
+      assert.equal(error.diagnostic.phase, 'after-effects');
+      assert.equal(error.diagnostic.path, f.files[0]);
+      assert.equal(error.diagnostic.operation, 'readFileSync');
+      return true;
+    });
+  });
   check('unchanged source invokes no discovery, preflight or transform', () => {
     const f = fixture('unchanged');
     const first = f.run();

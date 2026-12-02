@@ -3,7 +3,8 @@
 **Status**: Implemented
 **Date**: 2026-12-01
 **Updated**: 2026-12-02. Common 4.46.234 deployment and actual installed
-laptop/Linux alternating-context checks independently verified.
+laptop/Linux alternating-context checks independently verified. Guest proof-root
+and changed-input diagnostic candidate independently accepted; release pending.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
 
@@ -233,6 +234,40 @@ new contexts still require qualification. These results close the demonstrated
 performance defect, not existing target incompatibilities or historical hook
 outcomes. No author/application hold is released, and no client restart, manual
 Brain upgrade or lifecycle replay was used.
+
+## Accepted guest proof-root and diagnostic follow-up
+
+The 4.46.234 warm measurements did not qualify an approved guest layout whose
+stable directory is an owned symlink to an owned physical directory.
+`writeHealthProof` rejects that logical directory as foreign, so the guest cannot
+publish the reusable proof. A later native SessionStart took 249.303 seconds and
+ended with `Qualified input changed before proof publication`; wrapper exit zero
+did not establish success. Its retained sample recorded 34.77 GB of logical reads,
+663 MB of physical reads and approximately 180 CPU seconds. The exact expensive
+phase, changed input, writer and earlier patch effects remain unproved. A native
+client update overlapped the run; that alone does not establish causation.
+
+The accepted correction resolves the already approved stable root without
+weakening link, directory, file, owner or replacement checks. It also preserves
+the first mismatching unit/input and qualification phase in bounded diagnostics,
+without source contents, raw environment values or credentials. Final equality
+checks still refuse inconsistent evidence. Disposable fixtures already show that
+distinct file and directory changes produce the same current generic error;
+those fixtures demonstrate diagnostic ambiguity, not the historical cause.
+
+The candidate passes five guarded suites, including actual normal-entrypoint
+proof reuse through an owned stable-root symlink. Foreign and retargeted roots,
+unsafe proof files, concurrent replacement, file/directory/selector mismatch
+identity, qualification phases and preserved refusal verdicts are exercised.
+Independent review accepted the exact source and focused evidence without
+findings. All 189 code suites pass; aggregate Markdown lint retains eight existing
+archived-report findings. Changed documentation passes separately. Issue #15 is reopened and updated with
+verified readback. The initial work-account authorization refusal was recovered
+through the repository owner's existing login without changing global settings.
+Release publication and activation have not occurred.
+Installed proof and native guest performance remain separate acceptance steps.
+This scope does not enable native client feature flags, resolve unrelated target
+compatibility rows, replay a hook or release application work.
 
 ## Links
 

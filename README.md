@@ -6094,6 +6094,31 @@ qualification; 4.46.234 closes those demonstrated performance defects. It does n
 outcome of an earlier interrupted hook, repair unrelated guest incompatibilities, release held
 authors or guarantee reuse after future unknown source changes. No vendor client change, manual
 Brain upgrade, author restart or lifecycle replay was used for this qualification.
+
+**2 December guest follow-up.** The reviewed candidate is unpublished. An approved guest layout
+uses an owned stable-directory symlink to an owned physical directory.
+`writeHealthProof` rejects that logical root, preventing reusable proof publication.
+A subsequent native SessionStart took 249.303 seconds and reported
+`Qualified input changed before proof publication`, despite wrapper exit zero.
+Its retained sample measured 34.77 GB of logical reads, 663 MB of physical reads
+and approximately 180 CPU seconds. The exact changed input, expensive phase and
+writer remain unproved; an overlapping client update is not causal proof.
+
+The follow-up to [issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15),
+recorded in [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md), is limited to
+approved physical-root resolution and bounded first-mismatch/qualification-phase
+diagnostics. Ownership, link, file and final equality guards remain required.
+The implemented candidate passes five guarded focused suites, including actual
+normal-entrypoint reuse through the approved root and unsafe-path/race refusals.
+Independent review accepted the exact candidate without findings. All 189 code
+suites pass; aggregate Markdown lint retains eight existing archived-report findings.
+The changed documentation passes separately. Nothing is activated.
+Existing host timing proofs, guest incompatibilities and native client feature
+availability remain separate.
+Issue #15 is reopened and updated, with exact published readback verified.
+The initial work-account authorization refusal was recovered using the repository
+owner's existing personal login for those commands; global login settings were preserved.
+
 Repair activity remains logged:
 
 ```

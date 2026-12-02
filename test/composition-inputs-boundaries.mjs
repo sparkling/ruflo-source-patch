@@ -27,6 +27,32 @@ const cannotReuseAfterChange = (proof, mutate) => {
 };
 
 try {
+  check('final freshness identifies the first file, membership or selector mismatch privately', () => {
+    const target = file('final-diagnostic', 'synthetic-private-source');
+    const directory = path.join(root, 'final-membership'); fs.mkdirSync(directory);
+    const saved = process.env.RUFLO_BIN;
+    try {
+      for (const [operation, subject, read, mutate] of [
+        ['readFileSync', target, () => fs.readFileSync(target), () => fs.unlinkSync(target)],
+        ['readdirSync', directory, () => fs.readdirSync(directory), () => fs.writeFileSync(path.join(directory, 'private-member'), '')],
+        ['environment', 'RUFLO_BIN', () => observeEnvironment('RUFLO_BIN'), () => { process.env.RUFLO_BIN = 'synthetic-private-source'; }],
+      ]) {
+        const captured = captureInputs(() => { read(); return true; }), observed = inputObservation();
+        assert.equal(observed.matches(captured.inputs, 'owner'), true);
+        assert.equal(observed.matchesEnvironment(captured.environment, 'owner'), true);
+        mutate();
+        assert.equal(observed.finish(), false);
+        assert.equal(observed.mismatch.stage, 'final');
+        assert.equal(observed.mismatch.unit, 'owner');
+        assert.equal(observed.mismatch.operation, operation);
+        assert.equal(observed.mismatch[operation === 'environment' ? 'selector' : 'path'], subject);
+        assert.ok(!JSON.stringify(observed.mismatch).includes('synthetic-private-source'));
+        assert.ok(!JSON.stringify(observed.mismatch).includes('private-member'));
+        const copy = observed.mismatch; copy.unit = 'caller mutation';
+        assert.equal(observed.mismatch.unit, 'owner');
+      }
+    } finally { if (saved === undefined) delete process.env.RUFLO_BIN; else process.env.RUFLO_BIN = saved; }
+  });
   check('limited selector evidence is hashed, validated and race checked', () => {
     const saved = process.env.PATH;
     try {
