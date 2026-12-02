@@ -65,10 +65,14 @@ guests. Independent namespace-aware readback verifies all 7,751 framework member
 and seven stable-library provenance records; all 14 selected stable copies match.
 No target state, plugin source, lesson data, client configuration or scheduler was
 changed by this framework-only transaction. Historical preservation drift remains
-disclosed; no transaction-interval change was observed. Installed bytes do not
-prove native retirement or future source stability. Production retirement and
-unrelated compatibility, maintenance latency and application readiness remain
-unqualified; the originating project owns the next native qualification. The existing
+disclosed; no transaction-interval change was observed. Subsequent retained
+evidence verifies the Oxigraph guest's scheduled monitor retired this target at
+19:46:40 UTC on 2 December, with two proven native claimants. The target is no
+longer selected, and all eight capture-source hashes match the origin's retained
+comparison; seven also match the earlier independent installation inventory.
+Other monitor refusals remain recorded. This proves the specific retirement,
+not full monitor health, future stability or application readiness. The origin
+owns the distinct R4 startup/review qualification. The existing
 [Brain #377 follow-up](https://github.com/stuinfla/ruvnet-brain/issues/377#issuecomment-6547043993)
 records this downstream correction separately from the resolved upstream defect.
 

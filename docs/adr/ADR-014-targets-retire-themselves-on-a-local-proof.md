@@ -7,8 +7,11 @@ already-native target through source preservation, without recomposing unrelated
 siblings. Its proof includes active, registered and older owned claimants even
 when unrelated members are absent, and refuses missing selection, path escape
 or changed files. Native capture, historical backups and sibling selections stay
-unchanged. Source and regression proof are complete; production activation is
-tracked separately from this implemented source contract.
+unchanged. Source and regression proof are complete; .238 is published and
+independently installed across seven owners. Retained scheduled-monitor evidence
+now verifies the specific Oxigraph guest retirement with two native claimants;
+source preservation is retained, while full startup/review qualification remains
+separate from this implemented and observed retirement contract.
 
 **Updated**: 2026-12-01. Brain #525 exposed a retirement regression: a native
 package can later publish a previously defective wrapper after a newer installed
