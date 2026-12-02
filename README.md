@@ -6087,7 +6087,11 @@ source facts. The next candidate retains one coherent prior context as sparse un
 the existing atomic proof and shared fact table. Exact selector/source checks, pending work and
 refusal diagnostics remain enforced. Disposable actual-entrypoint alternation and changed-source
 regressions pass, independent source review accepts the correction, and all 189 code suites pass.
-The full command retains eight pre-existing archived Markdown findings. This candidate is not installed.
+The full command retains eight pre-existing archived Markdown findings. Version 4.46.234 is now
+installed across all seven owners, ten package prefixes and seven stable libraries. Independent
+readback passes 7,734 package/library checks, with target sources, state, configuration and schedules
+preserved. Actual installed A/B/A performance remains under verification; installation alone does
+not resolve the earlier Linux performance failure or the eleven existing incomplete verdicts.
 
 The 4.46.232 source-only warm checks took 0.369 to 0.375 seconds on the laptop and 0.902 to 0.985 seconds
 on Linux. Initial qualifications took 53.95 and 189.66 seconds, covering 3,621 and 3,745 physical

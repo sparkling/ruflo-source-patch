@@ -213,7 +213,11 @@ Disposable actual-entrypoint A/B/A tests preserve distinct refusals and avoid
 repeated child/deep work; executable, code and negative-candidate changes still
 invalidate their owners. Independent source review accepts the correction and
 all 189 code suites pass on the frozen candidate. The full command retains eight
-pre-existing Markdown findings in archived reports. This candidate is not installed.
+pre-existing Markdown findings in archived reports. Version 4.46.234 is installed
+across all seven owners; independent readback passes 7,734 package/library file
+checks with target bytes, state, configuration and schedules preserved. Actual
+installed A/B/A performance is still being verified. Installation does not settle
+the earlier Linux performance failure or its eleven existing incomplete verdicts.
 
 ## Links
 
