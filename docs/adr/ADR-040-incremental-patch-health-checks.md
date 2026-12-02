@@ -370,6 +370,14 @@ unchanged. This proves reuse in the actual A launch context, not all-target heal
 the strict timing target or installed three-context recurrence. Post-install source
 and backup changes remain separately recorded without writer attribution.
 
+The next ordinary scheduled HZ cycle completed in 10.074 seconds wall time and
+9.651 CPU seconds. Retained journal and monitor-log bounds identify that exact
+cycle; its log contains eight deferred stale-MCP notices and no repair or
+qualification-failure entry. The proof retains its earlier bytes and modification
+time. This is a post-completion observation, not in-process deep-call counting or
+client freshness proof. A different later SessionStart lock remains under its
+original owner's custody, with no interruption or additional cycle requested.
+
 ## Links
 
 - [ADR-002: Scheduled monitor and session hooks](ADR-002-monitor-and-hooks-not-a-daemon.md)

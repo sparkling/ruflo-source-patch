@@ -6186,6 +6186,11 @@ finished within 1.841 seconds. All eighteen existing refusal lines remain exact,
 so this verifies proof reuse, not target health. No administrative qualification,
 target repair or old hook replay was used. Full installed three-context recurrence
 and the writer of later source/backup changes remain unproved.
+The next naturally scheduled HZ cycle completed in 10.074 seconds wall time and
+9.651 CPU seconds. Its retained interval contains eight deferred stale-MCP notices,
+without a repair or qualification-failure entry; the native proof remains unchanged.
+This post-completion observation is not an in-process deep-call measurement or
+proof of client freshness. The separate current SessionStart consumer was preserved.
 
 Repair activity remains logged:
 
