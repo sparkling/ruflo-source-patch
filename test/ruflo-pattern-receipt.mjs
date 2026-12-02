@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { captureInputs } from '../lib/composition-inputs.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -148,7 +149,9 @@ try {
   assert.equal(probePatternReceiptReplacement().state, 'superseded', 'legacy native repair retires only after both behavior proofs');
   write(bridgeFile, bridge);
   write(file, result.next.replaceAll(patch.PATCH_MARKER, 'native future implementation'));
-  assert.equal(probePatternReceiptReplacement({ files: [file] }).state, 'superseded');
+  const observed = captureInputs(() => probePatternReceiptReplacement({ files: [file] }));
+  assert.equal(observed.value.state, 'superseded');
+  assert.equal(observed.reusable, true, observed.limitations.join('; '));
   assert.equal(probePatternReceiptReplacement().state, 'live', 'unfixed native bridge prevents retirement');
   write(bridgeFile, bridgeResult.next.replaceAll('ruflo-source-patch', 'native future implementation'));
   assert.equal(probePatternReceiptReplacement().state, 'superseded');

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
+import { captureInputs } from '../lib/composition-inputs.mjs';
 
 if (!process.argv[2] || !path.isAbsolute(process.argv[2])) throw new Error('absolute isolated fixture root required');
 const root = fs.realpathSync(process.argv[2]);
@@ -16,7 +17,9 @@ const { PLUGIN_TARGETS } = await import('../lib/plugin-registry.mjs');
 assert(PLUGIN_TARGETS.includes('ruflo-wrapper-guard'));
 assert(c.COMPOSE_TARGETS.includes('ruflo-wrapper-guard'));
 const nativeWrapper = fs.readFileSync(new URL('./fixtures/ruflo-wrapper-3.56.3.mjs', import.meta.url), 'utf8');
-assert.deepEqual(p.patchSource(nativeWrapper), { next: nativeWrapper, applied: [], missing: [] });
+const observed = captureInputs(() => p.patchSource(fs.readFileSync(new URL('./fixtures/ruflo-wrapper-3.56.3.mjs', import.meta.url), 'utf8')));
+assert.deepEqual(observed.value, { next: nativeWrapper, applied: [], missing: [] });
+assert.equal(observed.reusable, true, observed.limitations.join('; '));
 assert.equal(p.isPatched(nativeWrapper), true);
 assert.equal(p.reverseSource(nativeWrapper), nativeWrapper);
 assert.equal(p.isPatched(nativeWrapper.replace('console.error(`ruflo: warning:', 'console.log(`ruflo: warning:')), false);

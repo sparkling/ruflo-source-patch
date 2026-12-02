@@ -142,6 +142,8 @@ try {
     'withdrawn adapter outside active CLI entry table must not be hidden by observation');
   fs.rmSync(withdrawn);
   const { reapply } = await import('../lib/cwd/commands.mjs');
+  const cold = reapply({ observe: true });
+  assert.equal(cold.patched, 0); assert.equal(cold.errors, 0);
   assert.equal(reapply({ observe: true }).observed, true);
   const hook = spawnSync(process.execPath, ['--input-type=module', '--eval', `
     import fs from 'node:fs';
@@ -160,9 +162,11 @@ try {
   write(path.join(immutableLib, 'probe.mjs'), 'export const current = true;');
   syncLibFrom(immutableLib);
   assert.deepEqual(stableLibDrift(), []);
+  assert.equal(runOnce().patched, 0, 'first monitor qualifies its additional maintenance inputs once');
   assert.equal(runOnce().observed, true);
   fs.mkdirSync(path.join(sandbox, 'published-package/.git'));
   assert.equal(stableLibDrift(), null);
+  assert.equal(runOnce().patched, 0, 'changed stable provenance only requalifies that maintenance owner');
   assert.equal(runOnce().observed, true, 'manual source keeps its no-auto-heal policy while exact vendor proof is reused');
   assert.equal(checkDrift().stableLibSource, 'mutable-checkout', 'observation must not turn manual source into current-source proof');
   fs.rmdirSync(path.join(sandbox, 'published-package/.git'));
@@ -170,6 +174,7 @@ try {
   const stray = path.join(roots[0], '@unknown/cli');
   write(path.join(stray, 'package.json'), JSON.stringify({ name: '@unknown/cli', version: '1.0.0' }));
   write(path.join(stray, 'dist/src/commands/daemon.js'), '// runnable foreign build fixture');
+  assert.equal(runOnce().patched, 0, 'new uncovered input is qualified without rewriting independent sources');
   assert.equal(runOnce().observed, true);
   assert.match(fs.readFileSync(PROBLEMS_PATH, 'utf8'), /uncovered ruflo CLI/);
   fs.rmSync(stray, { recursive: true });
@@ -178,6 +183,7 @@ try {
     state.writeState({ ...savedState, all: !savedState.all }); return true;
   }), false, 'state changes during monitor qualification invalidate the proof');
   state.writeState(savedState);
+  assert.equal(runOnce().patched, 0, 'the owner requalifies removed discovery inputs and restored state before releasing followers');
   const leaderRelease = state.acquirePatchMutationLock();
   const childSource = `
     import fs from 'node:fs';
@@ -230,7 +236,6 @@ try {
   assert.equal(compose.installedCompositionHealthy(state.readState()), false);
   assert.notEqual(reapply({ observe: true }).observed, true);
   expectFiles(combined(legacy));
-
   // The pure proof cannot accept markers, missing dependencies or an unstable
   // discovery/source observation. No mutation/recovery hook is invoked.
   const member = path.join(sandbox, 'proof-member.mjs');
@@ -262,7 +267,6 @@ try {
   const { patchPreviousPlatformGenerator } = await import('../lib/ruflo-instruction-contract/skill-contract.mjs');
   for (const file of files) { write(file, patchPreviousPlatformGenerator(cliOnly(legacy)).next); write(backup(file), legacy); }
   healthy(cli.apply(['init'])); expectFiles(combined(legacy));
-
   reset(PLATFORM_GENERATOR);
   state.addPluginTargets([plugin]); healthy(compose.applyComposed([plugin]));
   assert.equal(compose.installedCompositionHealthy({ patchTargets: ['init'], pluginTargets: [plugin] }), false,
@@ -270,13 +274,11 @@ try {
   state.writeState({ patchTargets: [], pluginTargets: [plugin], retired: { init: { reason: 'fixture native bounded init replacement' } } });
   healthy(cli.apply([])); expectFiles(instruction.patchSource(PLATFORM_GENERATOR).next);
   for (const file of files) assert.equal(fs.readFileSync(backup(file), 'utf8'), PLATFORM_GENERATOR);
-
   reset(); state.addTargets(['init']); state.addPluginTargets([plugin]); healthy(compose.applyComposed([plugin]));
   const updated = legacy + '// genuine upstream replacement\n';
   for (const file of files) write(file, updated);
   healthy(cli.apply(['init'])); expectFiles(combined(updated));
   for (const file of files) assert.equal(fs.readFileSync(backup(file), 'utf8'), updated);
-
   const external = combined(updated) + '// external change retained local markers\n';
   const cleanStatus = compose.statusComposed([plugin])[plugin];
   assert.equal(cleanStatus.patched, cleanStatus.files, 'known CLI/plugin composition remains healthy');
@@ -290,12 +292,10 @@ try {
   assert(checkDrift().drifting.some(reason => reason.startsWith(plugin + ':')), 'monitor reports unproved composition');
   expectFiles(external);
   for (const file of files) assert.equal(fs.readFileSync(backup(file), 'utf8'), updated, 'unproved marked edits cannot poison the vendor backup');
-
   reset(PLATFORM_GENERATOR); state.addPluginTargets([plugin]); healthy(compose.applyComposed([plugin]));
   for (const file of files) write(backup(file), fs.readFileSync(file, 'utf8'));
   healthy(cli.apply([]));
   for (const file of files) assert.equal(fs.readFileSync(backup(file), 'utf8'), PLATFORM_GENERATOR, 'existing exact native revision recovery repairs a plugin-only poisoned backup');
-
   reset(); state.addTargets(['init']); state.addPluginTargets([plugin]); healthy(compose.applyComposed([plugin]));
   for (const file of files) write(backup(file), fs.readFileSync(file, 'utf8'));
   const refused = cli.apply(['init']);

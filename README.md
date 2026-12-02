@@ -6048,14 +6048,22 @@ another resident watcher would be poor taste. The OS scheduler runs a short-live
 (**launchd** on macOS, an existing **systemd user manager** on Linux, or **cron** when no user manager
 is available) which re-applies the installed target set and exits.
 
-Files are written **only when the bytes differ**, but the current normal check also reconstructs
-compositions, rediscovers inputs and runs preflights. It is not a few-stat check.
-[Issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15) and
-[ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md) track the correction. The first
-reviewed source slice reuses discovery within one synchronous qualification and verifies its
-membership again before returning. Its disposable regressions pass; the full unchanged-hash
-path, changed-owner repair and normal-tick performance are still being implemented. This slice
-is not released or installed, and it does not establish the two-second warm-check target.
+Files are written **only when the bytes differ**. The released normal check still reconstructs
+compositions and repeats preflights. [Issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
+and [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md) track the reviewed correction:
+exact input proofs, one comparison per shared fact, and deeper work limited to changed owners and
+actual dependencies. All 189 guarded code suites pass; eight existing archived Markdown findings
+remain. The final candidate measured warm source checks at 0.369 to 0.375 seconds on the laptop and
+0.902 to 0.985 seconds on Linux, with zero deep descriptor calls. Initial full qualifications took
+53.95 and 189.66 seconds respectively. The inventories covered 3,621 and 3,745 physical inputs,
+reading 287 MB and 455 MB through file APIs, not necessarily from disk.
+
+Nine laptop monitor/reapply/check function calls with actual sources and private proof/diagnostic
+destinations took 0.405 to 0.457 seconds. Separate read-only SessionStart duties took 0.346 seconds
+for the directory walk and 0.073 seconds for stale-writer detection. A Linux normal-function timing
+attempt correctly waited for an existing mutation owner and timed out; it made no source changes.
+The candidate is not yet released or installed. Fresh installed stable-owner qualification remains
+required; scheduled network checks and independently due maintenance have separate costs.
 Repair activity remains logged:
 
 ```

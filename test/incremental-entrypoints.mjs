@@ -1,0 +1,168 @@
+// Exercise the normal entrypoints against an isolated installed fixture.
+// No scheduler, native client, model, hook or managed store is started.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-entrypoints-')));
+const isolatedHome = path.join(temporary, 'account');
+const brainRoot = path.join(isolatedHome, '.cache/ruvnet-brain');
+Object.assign(process.env, {
+  RUFLO_SOURCE_PATCH_HOME: isolatedHome,
+  RUFLO_NPX_ROOT: path.join(temporary, 'npx'),
+  RUFLO_GLOBAL_ROOT: path.join(temporary, 'global'),
+  RSP_CODEX_HOME: path.join(isolatedHome, '.codex'),
+  RSP_RUVNET_BRAIN_HOME: brainRoot,
+  RSP_RUVNET_BRAIN_RUNTIME: path.join(isolatedHome, '.claude/ruvnet-brain'),
+  RSP_RUVNET_BRAIN_MARKETPLACE: path.join(isolatedHome, '.claude/plugins/marketplaces/ruvnet-brain'),
+  RSP_NO_LAUNCHCTL: '1',
+  RSP_NO_HOST_AUTO_UPDATE: '1',
+});
+
+// Environment isolation must precede every import of the implementation.
+const patcher = await import('../lib/brain-forge-jsonl/patcher.mjs');
+const state = await import('../lib/cwd/state.mjs');
+const paths = await import('../lib/cwd/paths.mjs');
+const health = await import('../lib/installed-source-health.mjs');
+const incremental = await import('../lib/cwd/incremental-reapply.mjs');
+const { runOnce, checkDrift } = await import('../lib/cwd/monitor.mjs');
+const { reapply } = await import('../lib/cwd/commands.mjs');
+
+const member = path.join(brainRoot, 'kb/forge-guard.mjs');
+const source = fs.readFileSync(new URL('./fixtures/brain-forge-jsonl/forge-guard.mjs', import.meta.url), 'utf8');
+const desired = patcher.patchSource(source);
+let failures = 0;
+const check = (label, operation) => {
+  try { operation(); console.log(`PASS ${label}`); }
+  catch (error) { failures++; console.error(`FAIL ${label}: ${error.stack}`); }
+};
+
+function qualify() {
+  const selected = state.readState();
+  const result = health.qualifyInstalledHealth(selected, {
+    extras: incremental.maintenanceChecks(selected, { monitor: true }),
+  });
+  assert.equal(result.settled, true, result.log.join('\n'));
+  const release = state.acquirePatchMutationLock();
+  try { health.publishInstalledHealth(result.proof); } finally { release(); }
+  return result;
+}
+
+// A reusable proof must avoid deep descriptor callbacks. Monitor heartbeat and
+// problem reporting remain permitted; source/proof and mutation-lock writes do not.
+function observeUnchanged(operation) {
+  const original = Object.fromEntries(['discover', 'preflight', 'patchSource']
+    .map(key => [key, patcher.descriptor[key]]));
+  const writes = [], writeFile = fs.writeFileSync, open = fs.openSync;
+  const protectedPath = value => typeof value === 'string' &&
+    (value === member || value === member + '.rsp-backup' || value === health.HEALTH_PROOF
+      || value.startsWith(state.PATCH_MUTATION_LOCK_PATH));
+  for (const key of Object.keys(original)) patcher.descriptor[key] = () => {
+    throw Error(`unchanged entrypoint invoked deep ${key}`);
+  };
+  fs.writeFileSync = function(file, ...args) {
+    if (protectedPath(file)) writes.push(file);
+    return writeFile.call(this, file, ...args);
+  };
+  fs.openSync = function(file, flags, ...args) {
+    if (protectedPath(file) && (typeof flags === 'string' ? /[wa+]/.test(flags)
+      : Boolean(flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR | fs.constants.O_CREAT)))) writes.push(file);
+    return open.call(this, file, flags, ...args);
+  };
+  try {
+    const result = operation();
+    assert.deepEqual(writes, [], 'unchanged source maintenance must not enter the source writer');
+    return result;
+  } finally {
+    Object.assign(patcher.descriptor, original);
+    fs.writeFileSync = writeFile; fs.openSync = open;
+  }
+}
+
+try {
+  assert.deepEqual(desired.missing, []);
+  fs.mkdirSync(path.dirname(member), { recursive: true });
+  fs.writeFileSync(member, desired.next);
+  fs.writeFileSync(member + '.rsp-backup', source);
+  state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME], all: false });
+  const initial = qualify();
+  assert.equal(initial.healthy, true, initial.log.join('\n'));
+
+  check('normal monitor reuses unchanged installed proof without source mutation', () => {
+    const result = observeUnchanged(runOnce);
+    assert.equal(result.observed, true);
+    assert.equal(result.incomplete, 0);
+    assert.equal(result.errors, 0);
+    assert.equal(fs.readFileSync(member, 'utf8'), desired.next);
+  });
+  check('normal SessionStart reapply reuses unchanged installed proof', () => {
+    const result = observeUnchanged(() => reapply({ observe: true }));
+    assert.equal(result.observed, true);
+    assert.equal(result.incomplete, 0);
+  });
+  check('normal read-only drift check retains the healthy source outcome', () => {
+    const result = observeUnchanged(checkDrift);
+    assert.deepEqual(result.drifting, []);
+    assert.deepEqual(result.uncovered, []);
+  });
+
+  // Unknown native bytes are a real qualification refusal. Cache and report it;
+  // neither a cached check nor a second identical tick may relabel it healthy.
+  const unqualified = '// unknown native source\n';
+  fs.writeFileSync(member, unqualified);
+  const refused = qualify();
+  assert.equal(refused.healthy, false);
+  check('cached refusal remains visible through monitor, reapply and drift check', () => {
+    for (const operation of [runOnce, () => reapply({ observe: true })]) {
+      const result = observeUnchanged(operation);
+      assert.equal(result.observed, true);
+      assert.ok(result.incomplete > 0);
+      assert.ok(result.log.some(line => /INCOMPLETE/.test(line)));
+    }
+    const result = observeUnchanged(checkDrift);
+    assert.ok(result.drifting.length > 0);
+    assert.equal(fs.readFileSync(member, 'utf8'), unqualified);
+    assert.ok(JSON.parse(fs.readFileSync(paths.PROBLEMS_PATH, 'utf8')).problems.length > 0);
+  });
+  check('transient source rename failure retries only the pending repair', () => {
+    fs.writeFileSync(member, source);
+    const rename = fs.renameSync; let attempts = 0;
+    fs.renameSync = function(from, to) {
+      if (to === member && attempts++ === 0) throw Object.assign(Error('fixture busy'), { code: 'EBUSY' });
+      return rename.call(this, from, to);
+    };
+    let failed;
+    try { failed = reapply({ observe: true }); } finally { fs.renameSync = rename; }
+    assert.ok(failed.errors > 0);
+    assert.equal(health.inspectInstalledHealth(state.readState()).settled, false);
+    const recovered = reapply({ observe: true });
+    assert.equal(recovered.errors, 0, recovered.log.join('\n'));
+    assert.equal(fs.readFileSync(member, 'utf8'), desired.next);
+    assert.equal(health.inspectInstalledHealth(state.readState()).settled, true);
+  });
+  check('all-mode catalogue gaps remain visible on warm monitor and check', () => {
+    state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME], all: true });
+    assert.equal(qualify().healthy, false);
+    const result = observeUnchanged(runOnce);
+    assert.ok(result.log.some(line => line.includes('all-mode adoption incomplete')));
+    assert.ok(observeUnchanged(checkDrift).drifting.some(line => line.includes('all-mode adoption incomplete')));
+  });
+  check('selected CLI target with no discovered members is incomplete', () => {
+    state.writeState({ patchTargets: ['cwd'], pluginTargets: [], all: false });
+    const result = qualify();
+    assert.equal(result.healthy, false);
+    assert.ok(result.log.some(line => line.includes('target:cli:cwd') && line.includes('no installed target files')));
+    assert.ok(observeUnchanged(checkDrift).drifting.length > 0);
+  });
+  check('absent optional plugin retains its not-applicable report', () => {
+    fs.rmSync(brainRoot, { recursive: true, force: true });
+    state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME], all: false });
+    assert.equal(qualify().healthy, true);
+    const result = observeUnchanged(checkDrift);
+    assert.ok(result.notApplicable.some(row => row.target === patcher.NAME && row.reason));
+  });
+} finally {
+  fs.rmSync(temporary, { recursive: true, force: true });
+}
+if (failures) process.exitCode = 1;

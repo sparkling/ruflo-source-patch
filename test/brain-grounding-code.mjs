@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { captureInputs } from '../lib/composition-inputs.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -129,7 +130,9 @@ assert.equal(pluginStatusHealthy({ files: 1, patched: 1, applicability: applicab
 assert.equal(probeGroundingCodeReplacement({ files: [nativeFile] }).state, 'live');
 fs.writeFileSync(helperFile, nativeHelper);
 assert.equal(preflight([nativeFile]).ok, true);
-const proof = probeGroundingCodeReplacement({ files: [nativeFile] });
+const observed = captureInputs(() => probeGroundingCodeReplacement({ files: [nativeFile] }));
+const proof = observed.value;
+assert.equal(observed.reusable, true, observed.limitations.join('; '));
 assert.equal(proof.state, 'superseded', 'original single-file retirement contract remains valid');
 assert.equal(probeMultifileReplacement({ files: [helperFile] }).state, 'live');
 assert.equal(typeof brainNativeSupersessions['brain-grounding-code'].check, 'function');

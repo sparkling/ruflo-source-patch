@@ -2,8 +2,8 @@
 
 **Status**: Accepted
 **Date**: 2026-12-01
-**Updated**: 2026-12-01. Owner requires implementation and verified deployment;
-this decision does not claim that the current monitor meets it.
+**Updated**: 2026-12-02. Candidate implementation and independent source review
+complete; common deployment and installed behavior remain unqualified.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
 
@@ -127,9 +127,39 @@ Expensive work follows actual changes rather than the number of elapsed ticks.
 Correct dependency/proof invalidation becomes part of the safety boundary and
 must be tested; speed is not permission to reuse an invalid proof.
 
+## Candidate measurements
+
+The accepted target is at most two seconds for an unchanged local source-health
+check on each representative laptop and Linux inventory. Network tag checks and
+independently due maintenance have separate costs; this is not a two-second bound
+on every scheduled process.
+
+The final source candidate qualified the actual laptop inventory once in 53.95
+seconds and the Linux inventory in 189.66 seconds. Warm source observations took
+0.369 to 0.375 seconds and 0.902 to 0.985 seconds respectively, with zero deep
+descriptor calls. The inventories cover 3,621 and 3,745 physical inputs, reading
+287 MB and 455 MB through file APIs; this does not measure physical disk I/O.
+A bounded Linux profile identified repeated serialization/comparison of shared
+proof facts. Comparing each interned fact once reduced that cost while retaining
+all dependent invalidations and the final input replacement check.
+
+Nine actual laptop monitor/reapply/check function calls, with private proof and
+routine diagnostic destinations, took 0.405 to 0.457 seconds. Separate read-only
+SessionStart duties took 0.346 seconds for the directory walk and 0.073 seconds
+for stale-writer detection. The Linux normal-function timing attempt encountered
+an existing mutation owner and correctly refused after its normal wait. No
+installed source or managed memory was changed by these measurements. All 189
+guarded code suites pass; eight preexisting archived Markdown findings remain.
+
+A fresh process using the installed stable library remains required on every
+activated owner. A proof made from an administrative source snapshot cannot qualify an
+installed module path. The decision remains Accepted until common activation and
+that actual installed behavior have been verified.
+
 ## Links
 
 - [ADR-002: Scheduled monitor and session hooks](ADR-002-monitor-and-hooks-not-a-daemon.md)
 - [ADR-016: Behavioral and mutation tests](ADR-016-tests-are-behavioural-and-mutation-tested.md)
+- [Framework performance issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
 - `lib/plugin-compose.mjs`, `lib/composition-proof.mjs`
 - `lib/cwd/monitor.mjs`, `lib/cwd/state.mjs`, `lib/cwd/session-start.mjs`

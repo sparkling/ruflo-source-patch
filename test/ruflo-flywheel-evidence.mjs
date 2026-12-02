@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { captureInputs } from '../lib/composition-inputs.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -69,7 +70,9 @@ try {
   assert.equal(compose.reconcile([], [patch.NAME]).errors, 0);
   assert.equal(fs.readFileSync(file, 'utf8'), source, 'uninstall restores pristine');
   write(file, result.next.replaceAll(patch.PATCH_MARKER, 'native equivalent evidence encoding'));
-  assert.equal(probeFlywheelEvidenceReplacement().state, 'superseded', 'retirement requires native protocol behavior');
+  const observed = captureInputs(() => probeFlywheelEvidenceReplacement());
+  assert.equal(observed.value.state, 'superseded', 'retirement requires native protocol behavior');
+  assert.equal(observed.reusable, true, observed.limitations.join('; '));
   write(file, source.replace('evidence: input.evidence', 'evidence: changed.evidence'));
   assert.equal(patch.preflight().ok, false); assert.ok(compose.applyComposed([patch.NAME]).incomplete > 0);
   console.log('ruflo-flywheel-evidence: native repro, signed nested fractions, identities, strict/tamper refusal, preservation, idempotence, uninstall and behavioral retirement passed');

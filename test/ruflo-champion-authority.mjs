@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { captureInputs } from '../lib/composition-inputs.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -73,7 +74,9 @@ try {
   assert.equal(compose.reconcile([], [patch.NAME]).errors, 0);
   assert.equal(fs.readFileSync(file, 'utf8'), source);
   write(file, result.next.replaceAll(patch.PATCH_MARKER, 'native equivalent authority serialization'));
-  assert.equal(probeChampionAuthorityReplacement().state, 'superseded', 'retirement requires native behavior');
+  const observed = captureInputs(() => probeChampionAuthorityReplacement());
+  assert.equal(observed.value.state, 'superseded', 'retirement requires native behavior');
+  assert.equal(observed.reusable, true, observed.limitations.join('; '));
   write(file, source.replace('if (!adopted?.championId)', 'if (!adopted)'));
   assert.equal(patch.preflight().ok, false); assert.ok(compose.applyComposed([patch.NAME]).incomplete > 0);
   console.log('ruflo-champion-authority: native repro, authority and lock preservation, framework adoption, cwd composition, uninstall and behavioral retirement passed');
