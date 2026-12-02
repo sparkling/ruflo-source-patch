@@ -8,6 +8,18 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**2 December lesson-read diagnostic candidate (not installed):**
+Brain 5.5.2 and current upstream return the same successful `lesson-gate --json`
+output for valid empty data, missing files, malformed JSON, invalid containers
+and valid nonapplicable lessons. Seven isolated exact-source cases establish this
+diagnostic ambiguity, not the cause of any particular production advisory.
+[Brain #572](https://github.com/stuinfla/ruvnet-brain/issues/572) contains a verified,
+self-contained reproduction. The candidate adds completeness and sanitized counts
+from the existing single read while preserving the lesson array API, applicability,
+ratification, frequency limits and native hook policy. It is not published,
+installed or production-qualified; no lesson data, vendor client or author state
+has changed. A complete empty read and an unavailable read must remain distinct.
+
 **30 November Ruflo native Codex exports .223 are published and installed in the Fabric guest:**
 Twenty-three published plugins expose Claude SDK `modules` but no Codex manifest
 or command exports. Native Codex rejects that schema. The existing
