@@ -6069,7 +6069,11 @@ Installed Linux validation exposed a downstream proof-sharing regression in 4.46
 SessionStart qualification omitted two monitor-only checks, while a global PATH comparison
 invalidated unrelated owners. The corrective candidate revalidates retained monitor checks and
 records only hashed PATH/RUFLO_BIN dependencies at actual resolver/probe execution. Disposable
-entrypoint, indirect resolver, negative-candidate and cached-probe regressions pass. This correction
+entrypoint, indirect resolver, negative-candidate and cached-probe regressions pass. Stable-library
+repair remains pending for the monitor when SessionStart observes drift; unchanged SessionStart
+reports that pending work without attempting it. An unset inherited PATH is also recorded. All 189
+code suites passed on the initial corrective cut, and ten affected suites passed after the final
+two review corrections; the same eight archived Markdown findings remain. The 4.46.233 correction
 is not yet released or installed; Linux installed warm performance remains unqualified.
 
 The 4.46.232 source-only warm checks took 0.369 to 0.375 seconds on the laptop and 0.902 to 0.985 seconds

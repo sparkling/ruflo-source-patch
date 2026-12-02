@@ -55,6 +55,9 @@ try {
   assert.equal(check.finish(), false, 'replacement after a read cannot publish health');
   const proofFile = path.join(root, 'proof.json'); writeHealthProof(proofFile, refused);
   assert.equal(readHealthProof(proofFile).sha256, refused.sha256);
+  fs.writeFileSync(proofFile, JSON.stringify({ ...refused, schema: 1 }));
+  assert.equal(readHealthProof(proofFile), null, 'old proof lacks the explicit selector contract');
+  writeHealthProof(proofFile, refused);
   fs.appendFileSync(proofFile, 'broken'); assert.equal(readHealthProof(proofFile), null);
   const read = fs.readFileSync;
   assert.throws(() => captureInputs(() => { throw Error('refused'); }), /refused/);

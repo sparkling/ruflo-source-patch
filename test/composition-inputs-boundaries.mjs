@@ -3,7 +3,7 @@ import fs, { readFileSync as namedRead } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync as namedSpawn } from 'node:child_process';
-import { captureInputs, inputObservation, sourceBoundProbe } from '../lib/composition-inputs.mjs';
+import { captureInputs, inputObservation, sourceBoundProbe, observeEnvironment } from '../lib/composition-inputs.mjs';
 import { healthPass } from '../lib/incremental-health.mjs';
 import { existingPathRelative } from '../lib/path-containment.mjs';
 
@@ -27,6 +27,55 @@ const cannotReuseAfterChange = (proof, mutate) => {
 };
 
 try {
+  check('limited selector evidence is hashed, validated and race checked', () => {
+    const saved = process.env.PATH;
+    try {
+      const proof = captureInputs(() => { observeEnvironment('PATH'); return { ok: true }; });
+      assert.deepEqual(Object.keys(proof.environment), ['PATH']);
+      assert.match(proof.environment.PATH, /^[a-f0-9]{64}$/);
+      const observed = inputObservation();
+      assert.equal(observed.matchesEnvironment(proof.environment), true);
+      process.env.PATH = root + path.delimiter + saved;
+      assert.equal(observed.finish(), false);
+      assert.equal(inputObservation().matchesEnvironment(proof.environment), false);
+      assert.equal(inputObservation().matchesEnvironment({ SECRET: 'a'.repeat(64) }), false);
+      assert.equal(inputObservation().matchesEnvironment({ PATH: saved }), false);
+      assert.equal(inputObservation().matchesEnvironment(null), false);
+      assert.throws(() => observeEnvironment('SECRET'), /Unsupported source selector/);
+      const racing = captureInputs(() => { observeEnvironment('PATH'); process.env.PATH = saved; return true; });
+      assert.equal(racing.reusable, false);
+    } finally { process.env.PATH = saved; }
+  });
+  check('indirect source-bound child captures inherited PATH without arbitrary environment', () => {
+    const indirect = () => namedSpawn(process.execPath, ['-e', 'process.exit(0)'],
+      { env: { HOME: root, PATH: process.env.PATH, SECRET: 'synthetic-do-not-record' }, timeout: 1000 });
+    const proof = captureInputs(() => sourceBoundProbe([process.execPath], () => ({ ok: indirect().status === 0 })));
+    assert.equal(proof.reusable, true, proof.limitations.join('; '));
+    assert.deepEqual(Object.keys(proof.environment), ['PATH']);
+    assert.ok(!JSON.stringify(proof).includes('synthetic-do-not-record'));
+  });
+  check('absent PATH fallback invalidates before a later inherited child selection', () => {
+    const saved = process.env.PATH; let children = 0;
+    const run = previous => {
+      const pass = healthPass({ previous });
+      const result = pass.qualify('child', {}, () => sourceBoundProbe([process.execPath], () => {
+        children++;
+        const child = namedSpawn(process.execPath, ['-e', 'process.stdout.write(process.env.PATH)'],
+          { env: { PATH: process.env.PATH || '' }, encoding: 'utf8', timeout: 1000 });
+        assert.equal(child.status, 0);
+        return { ok: true, path: child.stdout };
+      }));
+      return { proof: pass.finish(), value: result.value };
+    };
+    try {
+      delete process.env.PATH;
+      const first = run(); assert.equal(first.value.path, '');
+      assert.deepEqual(Object.keys(first.proof.units.child.environment), ['PATH']);
+      process.env.PATH = root;
+      const second = run(first.proof); assert.equal(second.value.path, root);
+      assert.equal(children, 2); assert.equal(run(second.proof).value.path, root); assert.equal(children, 2);
+    } finally { if (saved === undefined) delete process.env.PATH; else process.env.PATH = saved; }
+  });
   check('repeated returned stat snapshots share only their observed projection', () => {
     const target = file('repeated-stat');
     const proof = captureInputs(() => {

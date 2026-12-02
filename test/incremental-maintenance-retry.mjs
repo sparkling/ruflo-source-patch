@@ -25,6 +25,7 @@ const health = await import('../lib/installed-source-health.mjs');
 const { maintenanceChecks, incrementalReapply } = await import('../lib/cwd/incremental-reapply.mjs');
 const { readHealthProof, healthPass } = await import('../lib/incremental-health.mjs');
 const { SUPERSEDED_BY } = await import('../lib/supersede.mjs');
+const { probeGroundingCodeReplacement } = await import('../lib/brain-grounding-code/probe.mjs');
 const member = path.join(brainRoot, 'kb/forge-guard.mjs');
 const marker = path.join(temporary, 'replacement-proof.txt');
 const source = fs.readFileSync(new URL('./fixtures/brain-forge-jsonl/forge-guard.mjs', import.meta.url), 'utf8');
@@ -49,7 +50,9 @@ try {
       const pass = healthPass({ previous });
       for (const check of maintenanceChecks(selection).filter(check => check.key.startsWith('retirement:')))
         pass.qualify(check.key, { selection: check.selection }, () => {
-          calls[check.key.slice('retirement:'.length)]++; return { ok: true };
+          const target = check.key.slice('retirement:'.length); calls[target]++;
+          if (target !== 'daemon') probeGroundingCodeReplacement({ files: [], multiFile: target.endsWith('multifile') });
+          return { ok: true };
         });
       return pass.finish();
     };

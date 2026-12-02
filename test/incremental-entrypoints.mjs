@@ -106,6 +106,15 @@ try {
     assert.deepEqual(result.drifting, []);
     assert.deepEqual(result.uncovered, []);
   });
+  check('unrelated native PATH changes preserve the unchanged entrypoint proof', () => {
+    const before = process.env.PATH;
+    try {
+      process.env.PATH = `${path.join(temporary, 'unused-bin')}${path.delimiter}${before}`;
+      const result = observeUnchanged(() => reapply({ observe: true }));
+      assert.equal(result.observed, true);
+      assert.equal(result.healthy, true);
+    } finally { process.env.PATH = before; }
+  });
 
   // Unknown native bytes are a real qualification refusal. Cache and report it;
   // neither a cached check nor a second identical tick may relabel it healthy.
@@ -141,6 +150,49 @@ try {
     assert.equal(fs.readFileSync(member, 'utf8'), desired.next);
     assert.equal(health.inspectInstalledHealth(state.readState()).settled, true);
   });
+  check('changed SessionStart retains prior monitor maintenance scope and freshness', () => {
+    const proof = JSON.parse(fs.readFileSync(health.HEALTH_PROOF, 'utf8'));
+    assert.ok(proof.units['maintenance:stable'], 'SessionStart dropped the stable-library proof');
+    assert.ok(proof.units['maintenance:uncovered'], 'SessionStart dropped uncovered-build proof');
+    const result = observeUnchanged(runOnce);
+    assert.equal(result.observed, true);
+    assert.equal(result.healthy, true);
+    fs.mkdirSync(paths.NPX_ROOT, { recursive: true });
+    try {
+      assert.equal(incremental.incrementalObservation(state.readState(), { monitor: true }).settled, false,
+        'retained uncovered-build inputs must still invalidate on new inventory');
+    } finally { fs.rmdirSync(paths.NPX_ROOT); }
+  });
+  check('SessionStart defers stable healing to the monitor without consuming its action', () => {
+    const packageRoot = path.join(temporary, 'immutable-package'), libRoot = path.join(packageRoot, 'lib');
+    const stableMember = path.join(paths.STABLE_LIB, 'fixture.mjs');
+    fs.mkdirSync(libRoot, { recursive: true }); fs.mkdirSync(paths.STABLE_LIB, { recursive: true });
+    fs.writeFileSync(path.join(packageRoot, 'package.json'), '{"version":"1.0.0"}');
+    fs.writeFileSync(path.join(libRoot, 'fixture.mjs'), 'export const fixture = 1;');
+    fs.writeFileSync(stableMember, 'export const fixture = 1;');
+    fs.writeFileSync(path.join(paths.STABLE_DIR, 'lib-source.json'), JSON.stringify({ root: libRoot, version: '1.0.0' }));
+    assert.equal(qualify().healthy, true);
+    fs.writeFileSync(path.join(libRoot, 'fixture.mjs'), 'export const fixture = 2;');
+    const first = reapply({ observe: true });
+    assert.equal(fs.readFileSync(stableMember, 'utf8'), 'export const fixture = 1;', 'SessionStart must not heal');
+    assert.ok(first.incomplete > 0);
+    const pending = JSON.parse(fs.readFileSync(health.HEALTH_PROOF));
+    assert.deepEqual(pending.pending?.maintenance, ['stable']);
+    assert.equal(observeUnchanged(() => reapply({ observe: true })).observed, true,
+      'unchanged SessionStart must report the pending monitor action without replay');
+    const original = Object.fromEntries(['discover', 'preflight', 'patchSource'].map(k => [k, patcher.descriptor[k]]));
+    try {
+      for (const k of Object.keys(original)) patcher.descriptor[k] = () => { throw Error('independent Forge reran'); };
+      const healed = runOnce();
+      assert.ok(healed.log.some(line => line.includes('SELF-UPDATE stable library refreshed 1')));
+      assert.equal(fs.readFileSync(stableMember, 'utf8'), 'export const fixture = 2;');
+      const next = runOnce();
+      assert.ok(!next.log.some(line => line.includes('SELF-UPDATE')));
+      assert.equal(JSON.parse(fs.readFileSync(health.HEALTH_PROOF)).pending, undefined);
+      assert.equal(observeUnchanged(runOnce).observed, true);
+    } finally { Object.assign(patcher.descriptor, original); }
+  });
+
   check('all-mode catalogue gaps remain visible on warm monitor and check', () => {
     state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME], all: true });
     assert.equal(qualify().healthy, false);

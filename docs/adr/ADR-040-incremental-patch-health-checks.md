@@ -178,7 +178,13 @@ It records hashed PATH/RUFLO_BIN inputs at actual resolver and source-bound prob
 execution, including indirect callers and cached-probe identity. Older proofs
 without this explicit selector contract require qualification. Disposable red and
 green entrypoint tests preserve negative candidates, source freshness, refusal
-visibility and unrelated-owner reuse. The correction is not yet installed.
+visibility and unrelated-owner reuse. A stable-library drift observed by SessionStart
+retains only the monitor-owned pending action; unchanged SessionStart reports it
+without healing or repeating unrelated checks. An unset inherited PATH also
+invalidates its dependent child proof when later set. The initial corrective cut
+passed all 189 code suites, followed by ten affected suites on the final correction;
+eight existing archived Markdown findings remain. The 4.46.233 correction is not
+yet installed.
 
 ## Links
 
