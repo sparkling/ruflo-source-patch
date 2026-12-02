@@ -2,8 +2,8 @@
 
 **Status**: Accepted
 **Date**: 2026-12-01
-**Updated**: 2026-12-02. Candidate implementation and independent source review
-complete; common deployment and installed behavior remain unqualified.
+**Updated**: 2026-12-02. Implementation and common 4.46.232 deployment verified;
+laptop installed normal checks qualified, Linux installed warm timing pending.
 **Deciders**: Henrik Pettersen
 **Tags**: monitor, performance, composition, safety
 
@@ -134,7 +134,7 @@ check on each representative laptop and Linux inventory. Network tag checks and
 independently due maintenance have separate costs; this is not a two-second bound
 on every scheduled process.
 
-The final source candidate qualified the actual laptop inventory once in 53.95
+The 4.46.232 source candidate qualified the actual laptop inventory once in 53.95
 seconds and the Linux inventory in 189.66 seconds. Warm source observations took
 0.369 to 0.375 seconds and 0.902 to 0.985 seconds respectively, with zero deep
 descriptor calls. The inventories cover 3,621 and 3,745 physical inputs, reading
@@ -149,12 +149,36 @@ SessionStart duties took 0.346 seconds for the directory walk and 0.073 seconds
 for stale-writer detection. The Linux normal-function timing attempt encountered
 an existing mutation owner and correctly refused after its normal wait. No
 installed source or managed memory was changed by these measurements. All 189
-guarded code suites pass; eight preexisting archived Markdown findings remain.
+guarded code suites passed for that cut; eight preexisting archived Markdown findings remain.
 
-A fresh process using the installed stable library remains required on every
-activated owner. A proof made from an administrative source snapshot cannot qualify an
-installed module path. The decision remains Accepted until common activation and
-that actual installed behavior have been verified.
+Version 4.46.232 is installed across seven account owners, ten physical package
+prefixes and seven stable libraries. Independent readback passed 7,734 file
+checks. Target sources, generated desired state, configuration and schedules
+were preserved by the framework-only installation.
+
+A fresh process using the configured laptop interpreter and installed stable
+library published a healthy, settled proof. Nine normal monitor/reapply/check
+calls took 0.393 to 0.425 seconds with zero deep descriptor calls or source
+writes. Routine heartbeat/problem output used its native destinations.
+
+Linux installed warm timing remains unqualified. Its ordinary monitor published
+a proof containing 11 explicit incomplete verdicts. A later observation refused
+53 dependent units after their inputs changed and made zero warm calls. A newer
+native proof had no changed facts at a subsequent read-only cut; that does not
+establish timing or target recovery. Earlier refused attempts remain retained.
+The decision remains Accepted pending this installed performance boundary;
+existing compatibility failures are separate from the performance correction.
+
+Installed validation then established two framework integration gaps in 4.46.232.
+A changed SessionStart qualification discarded previously qualified monitor-only
+checks. Global PATH comparison also invalidated independent units before their
+recorded dependencies could be considered. The corrective candidate retains and
+revalidates monitor scope without granting SessionStart library-repair authority.
+It records hashed PATH/RUFLO_BIN inputs at actual resolver and source-bound probe
+execution, including indirect callers and cached-probe identity. Older proofs
+without this explicit selector contract require qualification. Disposable red and
+green entrypoint tests preserve negative candidates, source freshness, refusal
+visibility and unrelated-owner reuse. The correction is not yet installed.
 
 ## Links
 

@@ -6048,22 +6048,36 @@ another resident watcher would be poor taste. The OS scheduler runs a short-live
 (**launchd** on macOS, an existing **systemd user manager** on Linux, or **cron** when no user manager
 is available) which re-applies the installed target set and exits.
 
-Files are written **only when the bytes differ**. The released normal check still reconstructs
-compositions and repeats preflights. [Issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
-and [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md) track the reviewed correction:
-exact input proofs, one comparison per shared fact, and deeper work limited to changed owners and
-actual dependencies. All 189 guarded code suites pass; eight existing archived Markdown findings
-remain. The final candidate measured warm source checks at 0.369 to 0.375 seconds on the laptop and
-0.902 to 0.985 seconds on Linux, with zero deep descriptor calls. Initial full qualifications took
-53.95 and 189.66 seconds respectively. The inventories covered 3,621 and 3,745 physical inputs,
-reading 287 MB and 455 MB through file APIs, not necessarily from disk.
+Files are written **only when the bytes differ**. Version 4.46.232 is installed across seven account
+owners, ten package prefixes and seven stable libraries; independent readback passed 7,734 file
+checks. [Issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15) and
+[ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md) document exact input proofs, one
+comparison per shared fact, and deeper work limited to changed owners and actual dependencies.
+All 189 guarded code suites passed for 4.46.232; eight existing archived Markdown findings remain. The
+framework-only installation preserved target sources, generated selection, configuration and
+schedules. Existing compatibility refusals remain visible.
 
-Nine laptop monitor/reapply/check function calls with actual sources and private proof/diagnostic
-destinations took 0.405 to 0.457 seconds. Separate read-only SessionStart duties took 0.346 seconds
-for the directory walk and 0.073 seconds for stale-writer detection. A Linux normal-function timing
-attempt correctly waited for an existing mutation owner and timed out; it made no source changes.
-The candidate is not yet released or installed. Fresh installed stable-owner qualification remains
-required; scheduled network checks and independently due maintenance have separate costs.
+A fresh process using the configured laptop interpreter and installed stable library qualified a
+healthy, settled proof. Nine actual monitor/reapply/check calls took 0.393 to 0.425 seconds, with
+zero deep descriptor calls or source writes and normal heartbeat/problem destinations. Linux
+installed warm timing remains unqualified: its ordinary monitor published a proof containing 11
+explicit incomplete verdicts, and a later observation refused 53 dependent units after inputs
+changed, before making any warm call. A subsequent native proof had no changed facts at its
+read-only cut; that alone is not a timing or target-recovery result.
+
+Installed Linux validation exposed a downstream proof-sharing regression in 4.46.232: changed
+SessionStart qualification omitted two monitor-only checks, while a global PATH comparison
+invalidated unrelated owners. The corrective candidate revalidates retained monitor checks and
+records only hashed PATH/RUFLO_BIN dependencies at actual resolver/probe execution. Disposable
+entrypoint, indirect resolver, negative-candidate and cached-probe regressions pass. This correction
+is not yet released or installed; Linux installed warm performance remains unqualified.
+
+The 4.46.232 source-only warm checks took 0.369 to 0.375 seconds on the laptop and 0.902 to 0.985 seconds
+on Linux. Initial qualifications took 53.95 and 189.66 seconds, covering 3,621 and 3,745 physical
+inputs and 287 MB and 455 MB of read-API bytes, not physical disk traffic. Separate read-only
+SessionStart duties took 0.346 seconds for its directory walk and 0.073 seconds for stale-writer
+detection. Scheduled network checks and independently due maintenance have separate costs;
+package installation and fast checks do not establish that every selected target is healthy.
 Repair activity remains logged:
 
 ```
