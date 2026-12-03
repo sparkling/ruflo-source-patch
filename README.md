@@ -8,6 +8,20 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**3 December complete lesson input (#577, candidate in preparation):**
+The selected Brain 5.5.2 parent accepts a complete event up to 1 MiB, but its
+lesson shell stops reading early and retains a 64 KiB character prefix. Nested
+session/command readers have a separate 64 KiB byte limit. Retained reader-only
+fixtures reproduce parent `EPIPE` with child status 0 for a 617,730-byte synthetic
+event; a 1,024-byte control passes. The original invocation's loaded bytes and
+lesson effects remain unknown. [Brain #577](https://github.com/stuinfla/ruvnet-brain/issues/577)
+tracks this input contract separately from the diagnostic target below.
+The narrow candidate will reuse complete bounded input handling through session,
+command and gate transport, preserving native budgets, triggers, frequency and
+blocking decisions. Suppressing `EPIPE`, accepting a prefix or moving larger raw
+input into arguments/environment is not a repair. No candidate is published,
+installed or runtime-qualified yet; existing guards and scoped origin holds remain.
+
 **3 December RVF identifier classification .241 (published and installed):**
 The selected Brain guard classified PostgreSQL `pg_foreign_server.srvfdw` as RVF
 because it searched for an arbitrary substring. The originating write recovered
