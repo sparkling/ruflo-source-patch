@@ -8,6 +8,25 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**3 December lesson-producer diagnostics (reviewed candidate, not installed):**
+The native unprompted runtime emits the same incomplete-lessons warning for a
+spawn error, signal, nonzero status or any stderr. It does not retain the nested
+producer result at that branch. [Brain #573](https://github.com/stuinfla/ruvnet-brain/issues/573)
+tracks this observability gap separately from JSON read completeness below.
+The new `brain-lesson-producer-diagnostics` target retains fixed failure
+categories, status, timing, byte counts and digests through the existing native
+failure writer. It does not record payloads, paths, arguments or private stream
+text. The writer is a verified read-only dependency, not a second logger.
+Original producer input, budgets, warning and candidate behavior remain intact;
+logging is best effort and native repeat coalescing is not an occurrence audit.
+Three exact native source families pass 19 case groups each, and independent
+source review has accepted the full target. All 193 code suites pass; the full
+command retains eight pre-existing archived Markdown findings. Publication,
+installation and automatic delivery remain pending. This does not explain earlier
+warnings or provision a lesson store.
+The next useful originating-project operation, after installation, remains the
+boundary for observing a real nested producer result; no old hook is replayed.
+
 **2 December native lesson-read diagnostics .237 (published and installed):**
 Brain 5.5.2 and current upstream return the same successful `lesson-gate --json`
 output for valid empty data, missing files, malformed JSON, invalid containers
@@ -5065,6 +5084,7 @@ installed disposition; those historical version numbers are not a fresh fleet au
 | **`brain-host-recovery`** | **Retired on native behavior proof; older compatibility only.** Native path-specific boot recovery, complete helper dependencies and causal refresh attribution supersede the local repair. Existing sessions are not claimed refreshed. | [#391 · closed](https://github.com/stuinfla/ruvnet-brain/issues/391) |
 | **`brain-restore-diagnostics`** | Preserve native restored/partial context in quiet SessionStart output and keep the failure explanation with its header. List failures retain safe terminal-failure, unavailable, cancelled and timed-out categories; timeout wording requires an observed deadline. All failed checkpoint lists still mean unknown continuity. The private logger retains bounded timing and cause metadata, never memory values or raw exception text. Deadlines, owner guards and updater remain unchanged. This is a reporting repair, not a memory-binding or latency fix. Release 4.46.196 is active on both hosts: all 12 Mac / 10 HZ discovered core/hook files pass exact composition, and installed-code failure-category tests pass. Separate shared preflight gaps remain disclosed above. The 30 November 4.7.14 candidate reuses this core output repair and admits its exact native memory companion unchanged; newer operation diagnostics, guest installation and native qualification are not claimed. | [#522 · open](https://github.com/stuinfla/ruvnet-brain/issues/522) |
 | **`brain-lesson-read-diagnostics`** | Published/installed .237 on all seven owners with independent byte proof. Explicit JSON reports completeness, accepted/rejected counts and sanitized categories from the same native read; unknown counts stay null. One native diagnostic correctly reported a missing source, not healthy empty or recovered lesson access. Normal hook decisions, lesson data and native scope rules remain unchanged. Both source families pass 53 cases each; all 191 code suites pass. | [#572 · open](https://github.com/stuinfla/ruvnet-brain/issues/572) |
+| **`brain-lesson-producer-diagnostics`** | Independently reviewed candidate; not installed. Retains the actual nested lesson-producer failure category, status, timing and stream/input digests through the verified native failure writer. Original warning, input, budgets and candidates are preserved; no private content or lesson data is recorded. Three native families pass 19 focused case groups each; all 193 code suites pass. Historical warning causes and live delivery remain unqualified. | [#573 · open](https://github.com/stuinfla/ruvnet-brain/issues/573) |
 | **`flywheel-daily`** | **Native replacement proved in the 2026-10-10 audit; retained only for older copies.** **Retired.** Upstream's atomic per-project/local-day claim passes repeat/day/project/enabled/eight-way-concurrency probes | [stuinfla/ruvnet-brain#53 · closed](https://github.com/stuinfla/ruvnet-brain/issues/53) |
 | **`codex-hooks`** | **Retired.** Brain 4.0.2 replaced the legacy bridge with a native six-event lifecycle. Brain 4.3.10 subsequently withdrew automatic host hooks and ships an explicit schema-valid empty Codex registry. The target accepts either proven native state and never recreates hooks Brain deliberately removed; `/hooks` trust remains user-owned | [stuinfla/ruvnet-brain#52 · closed](https://github.com/stuinfla/ruvnet-brain/issues/52) |
 | **`brain-codex-skills`** | **Native replacement proved in the 2026-10-10 audit; retained only for older copies.** **Retired on executable proof in Brain 4.0.12.** The active immutable plugin payload contains the skill, manifest, curated notes, and `scripts/whats-new.mjs`; the installed executable returns its exact version and fails nonzero when the notes are removed. The retirement restores only locally owned legacy bytes and preserves the native workflow | [stuinfla/ruvnet-brain#76 · closed](https://github.com/stuinfla/ruvnet-brain/issues/76) · [PR #110](https://github.com/stuinfla/ruvnet-brain/pull/110) |

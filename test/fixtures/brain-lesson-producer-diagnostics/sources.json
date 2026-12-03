@@ -1,0 +1,41 @@
+[
+  {
+    "family": "modern",
+    "version": "5.5.2",
+    "producerFixture": "producer-modern.mjs.part",
+    "producerFixtureSha256": "8c2637ac5467b770dcc714a9eafa6a9ccc7cfe93fbb1b497c8e5eccc2cbbb82b",
+    "sourceSha256": "89e0e547564d600e9cfefd6f27ee7951e84a01719eb0b1a6a3c6f6457437414d",
+    "sourceRelative": "plugin/scripts/unprompted-runtime.mjs",
+    "extraction": "Exact captured-producer block through parse-candidate anchor; native main not imported",
+    "loggerFixture": "hook-failures-modern.mjs",
+    "loggerSha256": "ca6bc66261c2608847e42c66a61d61a0ed89f38734dc7e01f3f0bc257182d29f",
+    "loggerRelative": "plugin/scripts/hook-failures.mjs",
+    "loggerSourceKind": "selected composition with existing #518"
+  },
+  {
+    "family": "repeat",
+    "version": "5.0.0",
+    "producerFixture": "producer-legacy.mjs.part",
+    "producerFixtureSha256": "4c75b2ddc3c50dedd0b6883d693f38cb25dd7dfc114302e24ae35fca24a7eabc",
+    "sourceSha256": "f2d3d6cbc3bdb9e6ec2be8d2c24ff33cbfaecf9224d3a1bd95bebb71f6edbce0",
+    "sourceRelative": "plugin/scripts/unprompted-runtime.mjs",
+    "extraction": "Exact captured-producer block through parse-candidate anchor; native main not imported",
+    "loggerFixture": "hook-failures-repeat.mjs",
+    "loggerSha256": "f3bfb27042b93b879a92c5f96f0f1ee8386a82eb6047c4a10416a27e04cd55b8",
+    "loggerRelative": "plugin/scripts/hook-failures.mjs",
+    "loggerSourceKind": "selected native executable"
+  },
+  {
+    "family": "legacy",
+    "version": "4.7.14",
+    "producerFixture": "producer-legacy.mjs.part",
+    "producerFixtureSha256": "4c75b2ddc3c50dedd0b6883d693f38cb25dd7dfc114302e24ae35fca24a7eabc",
+    "sourceSha256": "190e54b661845f6074332c97d201b949af185748baf08a1b3b43942228f85e59",
+    "sourceRelative": "plugin/scripts/unprompted-runtime.mjs",
+    "extraction": "Exact captured-producer block through parse-candidate anchor; native main not imported",
+    "loggerFixture": "hook-failures-legacy.mjs",
+    "loggerSha256": "03717b0038ab2446baca1eef9d10b78bc73a6035431e8d41e7aebbf69095cf6c",
+    "loggerRelative": "plugin/scripts/hook-failures.mjs",
+    "loggerSourceKind": "selected native executable"
+  }
+]

@@ -2,6 +2,15 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-12-03. The independently reviewed candidate
+`brain-lesson-producer-diagnostics` adds native nested-producer result retention
+under Brain #573. It owns only `unprompted-runtime.mjs`; the existing native
+failure writer is an exact qualified read-only dependency. Three native source
+families preserve their own input and timeout expressions. Fixed categories,
+counts and digests exclude private payloads and stream text. Missing or throwing
+diagnostics never change the existing advisory. Focused regressions and all 193
+code suites pass; publication, installation and actual hook delivery remain pending.
+No lesson data is fabricated and historical warning attribution stays unknown.
 **Updated**: 2026-12-03. The proposed `brain-adr-diagnostics` descriptor adds
 fixed, privacy-safe ADR failure-phase diagnostics under existing Brain #515.
 It preserves the older transport target's valid native retirement: a new
