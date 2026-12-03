@@ -168,6 +168,7 @@ const PLUGIN_PATCH_TARGETS = {
   'brain-grounding-evidence': brainGroundingEvidenceCommand,
   'brain-grounding-code': brainGroundingCodeCommand,
   'brain-grounding-multifile': brainGroundingMultifileCommand,
+  'brain-grounding-identifiers': action => runPluginCommand('brain-grounding-identifiers', action),
   'brain-transition-notice': brainTransitionNoticeCommand,
   'brain-transition-validation': brainTransitionValidationCommand,
   'ruflo-pattern-receipt': rufloPatternReceiptCommand,
@@ -300,6 +301,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('brain-grounding-evidence')}record successful searches for the Stop gate without broadening write authorization (#316)
   ${pad('brain-grounding-code')}ignore prose-only JS/Python comments/docstrings in grounding (#46)
   ${pad('brain-grounding-multifile')}attribute native grounding to each added file in a mixed patch (#373)
+  ${pad('brain-grounding-identifiers')}distinguish RVF product identifiers from unrelated substrings (#574)
   ${pad('brain-transition-notice')}show pending memory once per session; keep capture and failure reporting intact (#380)
   ${pad('brain-transition-validation')}validate full history once per transition; retain native checks and exact readback (#385)
   ${pad('ruflo-controller-inventory')} native pattern/skill inventories; count-only tier statistics (#4707)

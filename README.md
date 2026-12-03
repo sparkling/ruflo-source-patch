@@ -8,6 +8,26 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**3 December RVF identifier classification (reviewed candidate, not installed):**
+The selected Brain guard classified PostgreSQL `pg_foreign_server.srvfdw` as RVF
+because it searched for an arbitrary substring. The originating write recovered
+through genuine native grounding; that did not correct the classifier.
+[Brain #574](https://github.com/stuinfla/ruvnet-brain/issues/574) tracks the distinct
+identifier defect. The new `brain-grounding-identifiers` target changes only RVF
+identification in both raw and projected scans. It retains token, punctuation,
+package/path, underscore, CamelCase and numeric forms, and conservatively keeps
+uncertain escaped boundaries. This is an ASCII spelling heuristic, not semantic
+recognition of every possible collapsed identifier. Other products, unsupported
+projection fallback, input limits, stamps, lifetime and substance checks remain
+unchanged. Exact inverse validation preserves existing native retirement proof;
+unknown overlays still refuse. Independent review and eight affected code suites
+pass, including 48 predicate and seven raw/projected cases. Full regression passed
+193 of 194 code suites; the unchanged capture-backpressure fixture hit a cleanup
+`ENOTEMPTY` and then passed its isolated rerun. Eight pre-existing archived
+Markdown findings remain. All nine selected guard compositions pass, including
+legacy patch ordering; installation is still pending. No installed correction or
+recurrence prevention is claimed yet.
+
 **3 December lesson-producer diagnostics .240 (published and installed):**
 The native unprompted runtime emits the same incomplete-lessons warning for a
 spawn error, signal, nonzero status or any stderr. It does not retain the nested
@@ -5073,6 +5093,7 @@ installed disposition; those historical version numbers are not a fresh fleet au
 | **`brain-codex-completion`** | **Completion-claim feature disabled by operator instruction.** Replaces the former Codex evidence/diagnostic workarounds with one exact upstream audit bypass. No completion-based blocking, automatic completion authority, correction ledger or replacement warning. Other Stop gates remain unchanged. Superseded parser and diagnostic implementations are deleted; old installations must first restore their recorded pristine source. Re-enable only after an explicitly reviewed upstream replacement. | [#425 · closed; operator suspension retained](https://github.com/stuinfla/ruvnet-brain/issues/425), related [#423 · closed](https://github.com/stuinfla/ruvnet-brain/issues/423) |
 | **`brain-grounding-code`** | **Retired on native single-file behavior proof; older compatibility only.** Native executable, product-path, managed-memory and uncertain-context refusals remain intact. Its terminal retirement record is preserved; the later multi-file recurrence has a separate target below | [#373 · closed](https://github.com/stuinfla/ruvnet-brain/issues/373) · related substance gate [#46 · closed](https://github.com/stuinfla/ruvnet-brain/issues/46) |
 | **`brain-grounding-multifile`** | Select the guarded operation from a validated all-Add patch before reusing native projection. Brain 4.7.28's adapter retains the full patch for every file, causing sibling JSON text to be scanned as code. True code and uncertain input retain grounding requirements. Retirement includes the reproduced multi-file case | [#373 · recurrence](https://github.com/stuinfla/ruvnet-brain/issues/373#issuecomment-6637800032) |
+| **`brain-grounding-identifiers`** | Independently reviewed candidate; not installed. Correct RVF-only identifier-substring collisions in both raw/projected scans, preserving genuine lexical forms, uncertain fallback and all native grounding evidence checks. Exact sibling inversion preserves native retirement; selected-owner composition reviewed and full regression limits disclosed above. Installation pending. | [#574 · open](https://github.com/stuinfla/ruvnet-brain/issues/574) |
 | **`brain-router-imports`** | **Native replacement proved in the 2026-10-10 audit; retained only for older copies.** Resolves omitted flat router imports through their existing native Console helpers; does not substitute a new router implementation. | [#341 · closed](https://github.com/stuinfla/ruvnet-brain/issues/341) |
 | **`brain-transition-notice`** | **Native replacement proved in the 2026-10-10 audit; retained only for older copies.** Deduplicates repeated pending-transition warnings through the native session ledger, preserving the first warning, distinct failures, durable capture and exact readback requirements. | [#380 · closed](https://github.com/stuinfla/ruvnet-brain/issues/380) |
 | **`brain-managed-cli-capture`** | **Native replacement proved in the 2026-10-10 audit; retained only for older copies.** Reuses the native redacted action projection before progression no-op comparison so a real managed command is captured while unchanged lifecycle events remain no-op. | [#382 · closed](https://github.com/stuinfla/ruvnet-brain/issues/382) |
