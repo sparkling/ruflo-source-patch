@@ -2,7 +2,7 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-12-03. Candidate `brain-lesson-input` under Brain #577 keeps
+**Updated**: 2026-12-03. Published and installed .242 `brain-lesson-input` under Brain #577 keeps
 complete bounded lesson input across the native shell and lesson gate. The
 shared input helper remains an exact read-only dependency. Session and command
 fields travel on stdin. The shell/gate pair and overlapping lesson-read diagnostic
@@ -11,9 +11,14 @@ writes or removal, while the store reader remains unchanged. Exact native-family
 and sibling inverse/forward proofs remain mandatory. The two-member runtime
 passes independent review, 168 focused cases, seven affected suites and all 195
 code suites; the test-only isolation correction passes its focused rerun. Eight
-pre-existing archived Markdown findings remain. Final owner qualification,
-publication, installation and native operational recovery remain pending. Fixed
-mixed-member tests do not establish atomic publication.
+pre-existing archived Markdown findings remain. All seven owners are installed;
+independent actual readback verifies 7,945 rows with zero mismatches, including
+the selected framework, lesson compositions, pristine backups and read-only
+dependencies. A live HZ startup chain caused an initial pre-write refusal; the
+transaction proceeded after natural settlement and fresh checks. Installation
+waits are closed. Automatic producer delivery, historical hook recovery and
+complete lesson-data coverage remain unproved. Fixed mixed-member tests and
+sequential installation do not establish atomic publication.
 **Updated**: 2026-12-03. Published and installed .241 `brain-grounding-identifiers`
 under Brain #574 owns only RVF product identification in `ground-before-write.sh`.
 A new responsibility does not reactivate the retired inert-text target. Both raw

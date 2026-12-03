@@ -8,7 +8,7 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
-**3 December complete lesson input (#577, source accepted):**
+**3 December complete lesson input .242 (#577, published and installed):**
 The selected Brain 5.5.2 parent accepts a complete event up to 1 MiB, but its
 lesson shell stops reading early and retains a 64 KiB character prefix. Nested
 session/command readers have a separate 64 KiB byte limit. Retained reader-only
@@ -26,10 +26,15 @@ pair; the coupled lesson-store source stays unchanged. All 168 focused cases
 across four native families, seven affected suites and all 195 code suites pass.
 Independent source review accepts the runtime; the test-only marketplace-isolation
 correction passes all 168 focused cases again. Eight pre-existing archived Markdown
-findings remain. Final seven-owner composition and deployment qualification are
-pending. Nothing is installed or runtime-qualified. Per-file publication is not
-atomic; existing guards, unprovisioned lesson-data limits and historical unknowns
-remain. No old hook or store operation is replayed.
+findings remain. Immutable .242 is installed on the laptop, HZ host and five
+guests. Independent actual readback verifies 7,945 rows with zero mismatches,
+including all selected framework files, lesson sources, pristine backups and
+read-only dependencies. The first HZ host attempt refused before writes while
+a startup chain was live; it proceeded only after that chain settled naturally
+and fresh checks passed. All installation waits are closed. Per-file publication
+is not atomic, and installed bytes do not establish automatic lesson delivery or
+recover historical hooks. Existing guards, unprovisioned lesson-data limits and
+historical unknowns remain. No old hook or store operation is replayed.
 
 **3 December RVF identifier classification .241 (published and installed):**
 The selected Brain guard classified PostgreSQL `pg_foreign_server.srvfdw` as RVF
