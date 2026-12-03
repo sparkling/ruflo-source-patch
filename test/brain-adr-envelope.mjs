@@ -20,6 +20,9 @@ process.env.RUFLO_GLOBAL_ROOT = path.join(sandbox, 'global');
 process.env.RSP_CODEX_HOME = path.join(sandbox, 'codex');
 process.env.RSP_RUVNET_BRAIN_HOME = path.join(sandbox, 'brain');
 process.env.RSP_RUVNET_BRAIN_MARKETPLACE = path.join(sandbox, 'marketplace');
+process.env.RSP_RUVNET_BRAIN_RUNTIME = path.join(sandbox, 'runtime');
+process.env.CLAUDE_PLUGIN_ROOT = path.join(sandbox, 'plugin');
+process.env.CODEX_HOME = process.env.RSP_CODEX_HOME;
 const patcher = await import('../lib/brain-adr-envelope/patcher.mjs');
 const { NAME, SPECS, patchSource, reverseSource, isPatched } = patcher;
 const nativeGate = SPECS[1].edits.map(([from]) => from).join('\n');
@@ -210,6 +213,37 @@ if(process.env.FIXTURE_POLICY==='refuse'||process.env.FIXTURE_POLICY==='require-
       { process: { stdin }, Buffer, setTimeout, clearTimeout });
     assert.equal((await read({ maxBytes: 1048576 })).length, 0);
     assert.equal(run('', 'require-json').status, 2);
+    const diagnostics = await import('../lib/brain-adr-diagnostics/patcher.mjs');
+    const fixedAdr = diagnostics.patchSource(diagnostics.SPEC.edits[0][0]).next;
+    // Actual copied shim -> decision dispatcher -> patched ADR entry seam.
+    // The fixture owner/evaluator cannot spawn Git or inspect a real checkout.
+    write(path.join(scripts, 'adr-currency-gate.mjs'), `import nativeFs from 'node:fs';
+const fs={readFileSync(fd,encoding){
+  if(process.env.FIXTURE_ADR==='read-error')throw Error('private exception must not leak');
+  const body=nativeFs.readFileSync(fd,encoding);
+  nativeFs.appendFileSync(${JSON.stringify(receipts)},JSON.stringify({adr:true,bytes:Buffer.byteLength(body)})+'\\n');
+  return body;
+}};
+const owningEditedCheckout=payload=>({root:'/fixture',rel:payload.tool_input.file_path});
+const boundedStaleGovernorsOf=async()=>({stale:process.env.FIXTURE_ADR==='stale'?['fixture']:[]});
+const refusalText=()=> 'fixture stale ADR refusal';
+${fixedAdr}
+`);
+    const complete = JSON.stringify({ ...event, tool_input: { new_string: 'x'.repeat(900000), file_path: '/fixture/TAIL.mjs' } });
+    const completeResult = run(complete);
+    assert.equal(completeResult.status, 0, completeResult.stderr);
+    assert.equal(completeResult.rows.find(row => row.adr)?.bytes, Buffer.byteLength(complete));
+    assert(!completeResult.stdout.includes('Policy adr-currency did not obtain a verdict'));
+    const capped = run(huge.toString());
+    assert.equal(capped.status, 0, 'native missing-verdict admission policy is unchanged');
+    assert.equal(capped.rows.find(row => row.adr)?.bytes, 1048576);
+    assert.match(capped.stdout, /Policy adr-currency did not obtain a verdict.*ADR input JSON invalid or incomplete/);
+    const unreadable = run(complete, '', { FIXTURE_ADR: 'read-error' });
+    assert.equal(unreadable.status, 0);
+    assert.match(unreadable.stdout, /Policy adr-currency did not obtain a verdict.*ADR input read unavailable/);
+    assert(!unreadable.stdout.includes('private exception'));
+    const stale = run(complete, '', { FIXTURE_ADR: 'stale' });
+    assert.equal(stale.status, 2); assert.match(stale.stderr, /fixture stale ADR refusal/);
     console.log('brain-adr-envelope: native executable pipe/full-tail/refusal/error/malformed/oversize checks passed');
   } else console.log('brain-adr-envelope: native executable qualification unavailable (no installed Brain); anchor/composition checks ran');
   console.log('brain-adr-envelope: bounded transport, missing-pair refusal, exact denominator, sibling preservation and reversal passed');

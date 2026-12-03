@@ -209,6 +209,7 @@ const PLUGIN_PATCH_TARGETS = {
   'ruflo-policy-anchor-copy': action => runPluginCommand('ruflo-policy-anchor-copy', action),
   'brain-recall-runtime': action => runPluginCommand('brain-recall-runtime', action),
   'brain-adr-envelope': action => runPluginCommand('brain-adr-envelope', action),
+  'brain-adr-diagnostics': action => runPluginCommand('brain-adr-diagnostics', action),
   'brain-policy-input': action => runPluginCommand('brain-policy-input', action),
   'brain-capture-budget': action => runPluginCommand('brain-capture-budget', action),
   'brain-hook-timeouts': action => runPluginCommand('brain-hook-timeouts', action),
@@ -339,6 +340,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('brain-recall-owner-reuse')}reuse native recall reader for search with confirmed retirement (#429)
   ${pad('brain-decision-mcp')}verify native MCP ADR consultation and recording evidence (#569)
   ${pad('brain-adr-envelope')}bounded complete JSON for ADR scope inspection (#515)
+  ${pad('brain-adr-diagnostics')}privacy-safe unavailable ADR inspection phases (#515)
   ${pad('brain-policy-input')}bound shell input work while retaining native policy decisions (#526)
   ${pad('brain-capture-budget')}align Stop/PreCompact with existing native capture budget (#513)
   ${pad('brain-hook-timeouts')}temporary bounded recall/capture timeout mitigation (#429/#513)

@@ -2,6 +2,18 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-12-03. The proposed `brain-adr-diagnostics` descriptor adds
+fixed, privacy-safe ADR failure-phase diagnostics under existing Brain #515.
+It preserves the older transport target's valid native retirement: a new
+responsibility must not reactivate a retired target or make its existing bundle
+depend on an unrelated member. Normal central-catalogue adoption selects the new
+descriptor. Inert fixtures distinguish malformed input, scope deadlines and
+checkout timeouts that currently share one notice. The diagnostic body and
+revised integration have independent acceptance; all 192 code suites pass.
+Publication and installation remain pending. Caps, deadlines, status/verdict semantics and guards
+stay unchanged. Reproduced compatibility-input duplication is neither attributed
+to the historical S4 event nor changed by this slice. The origin's distinct
+current-operation qualification remains separate from deployment.
 **Updated**: 2026-11-30. The AGY Stop transcript candidate replaces our
 size-capped tail projection with complete pinned-file record streaming under the
 existing lifecycle deadline. This corrects both historical-order scope and loss
