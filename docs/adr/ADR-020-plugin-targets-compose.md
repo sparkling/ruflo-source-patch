@@ -2,14 +2,18 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-12-03. The independently reviewed candidate
+**Updated**: 2026-12-03. Published and installed .240
 `brain-lesson-producer-diagnostics` adds native nested-producer result retention
 under Brain #573. It owns only `unprompted-runtime.mjs`; the existing native
 failure writer is an exact qualified read-only dependency. Three native source
 families preserve their own input and timeout expressions. Fixed categories,
 counts and digests exclude private payloads and stream text. Missing or throwing
 diagnostics never change the existing advisory. Focused regressions and all 193
-code suites pass; publication, installation and actual hook delivery remain pending.
+code suites pass. Immutable .240 is installed on all seven common owners;
+7,826 independent exact reads verify framework, runtime, pristine backup, native
+logger and selected state/provenance bytes with zero mismatches. Native locks
+and full selected composition are preserved. Direct originating-owner handbacks
+close installation waits; actual automatic hook delivery remains unqualified.
 No lesson data is fabricated and historical warning attribution stays unknown.
 **Updated**: 2026-12-03. The proposed `brain-adr-diagnostics` descriptor adds
 fixed, privacy-safe ADR failure-phase diagnostics under existing Brain #515.
