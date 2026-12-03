@@ -1,0 +1,43 @@
+{
+  "upstream": "https://github.com/stuinfla/ruvnet-brain",
+  "issue": "https://github.com/stuinfla/ruvnet-brain/issues/577",
+  "selectionDate": "2026-12-03",
+  "note": "Exact selected native bodies. Sibling parser/gate overlays are separately composed; these fixtures contain no managed store or runtime payload. Gate/store dependencies reuse the existing exact lesson-read-diagnostics fixtures.",
+  "sources": [
+    {
+      "fixtureKey": "shell-modern",
+      "nativeFile": "plugin/scripts/lesson-hooks.sh",
+      "observedVersions": "5.4.1/5.5.2",
+      "sha256": "9594eae41e3f6970363092288d9b9b5a030cb8290201eec52906b98b20f75bbd",
+      "bytes": 17940
+    },
+    {
+      "fixtureKey": "shell-legacy",
+      "nativeFile": "plugin/scripts/lesson-hooks.sh",
+      "observedVersions": "4.7.14/5.0.0",
+      "sha256": "2edc271c85201e563bf73333cd17f69bd90485cd40f820254ed8b4b9513ae352",
+      "bytes": 17902
+    },
+    {
+      "fixtureKey": "helper-modern",
+      "nativeFile": "plugin/scripts/hook-input.mjs",
+      "observedVersions": "5.5.2",
+      "sha256": "a0b4b9993fd9ce6689e0f6b58572351ec442f8241c46e64f1db731697db54c4d",
+      "bytes": 42153
+    },
+    {
+      "fixtureKey": "helper-middle",
+      "nativeFile": "plugin/scripts/hook-input.mjs",
+      "observedVersions": "5.0.0/5.4.1",
+      "sha256": "a668709dff255ac3c7d147c337d7cd2debe03836b5e74d19ca9939547ba7de46",
+      "bytes": 36301
+    },
+    {
+      "fixtureKey": "helper-legacy",
+      "nativeFile": "plugin/scripts/hook-input.mjs",
+      "observedVersions": "4.7.14",
+      "sha256": "71cbfd3d39ac59ad0d1ee720c978f52534ba85111647aee983991b80c073490b",
+      "bytes": 36335
+    }
+  ]
+}

@@ -218,6 +218,7 @@ const PLUGIN_PATCH_TARGETS = {
   'brain-restore-diagnostics': action => runPluginCommand('brain-restore-diagnostics', action),
   'brain-lesson-read-diagnostics': action => runPluginCommand('brain-lesson-read-diagnostics', action),
   'brain-lesson-producer-diagnostics': action => runPluginCommand('brain-lesson-producer-diagnostics', action),
+  'brain-lesson-input': action => runPluginCommand('brain-lesson-input', action),
   'brain-capture-launch': action => runPluginCommand('brain-capture-launch', action),
   'brain-capture-idempotency': action => runPluginCommand('brain-capture-idempotency', action),
   'brain-recall-owner-reuse': action => runPluginCommand('brain-recall-owner-reuse', action),
@@ -351,6 +352,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('brain-restore-diagnostics')}preserve restore context and bounded private cause/timing evidence (#522)
   ${pad('brain-lesson-read-diagnostics')}distinguish complete lesson reads from unavailable diagnostic results (#572)
   ${pad('brain-lesson-producer-diagnostics')}retain private native lesson-producer failure diagnostics (#573)
+  ${pad('brain-lesson-input')}complete bounded lesson input and command transport (#577)
   ${pad('brain-capture-launch')}release admission after failed child spawn; retain two-slot shedding (#519)
   ${pad('brain-capture-idempotency')} verify immutable turn retries using the original committed capture time (#520)
   ${pad('brain-learning-native-owner')}withdraw capture selection and restore native execution (#4666)
