@@ -10,7 +10,11 @@ depend on an unrelated member. Normal central-catalogue adoption selects the new
 descriptor. Inert fixtures distinguish malformed input, scope deadlines and
 checkout timeouts that currently share one notice. The diagnostic body and
 revised integration have independent acceptance; all 192 code suites pass.
-Publication and installation remain pending. Caps, deadlines, status/verdict semantics and guards
+Immutable .239 is published and installed on all seven common owners, with 7,802
+exact independently verified rows and zero mismatches. Unrelated historical
+observations were preserved; transaction interval changes and unknowns are zero.
+Automatic native diagnostic delivery remains unqualified.
+Caps, deadlines, status/verdict semantics and guards
 stay unchanged. Reproduced compatibility-input duplication is neither attributed
 to the historical S4 event nor changed by this slice. The origin's distinct
 current-operation qualification remains separate from deployment.

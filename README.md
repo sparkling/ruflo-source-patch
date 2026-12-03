@@ -2404,7 +2404,7 @@ qualifications are recorded above. Already-loaded source clients still require r
 
 ## ADR envelope repair: updated 4 November 2026
 
-**3 December diagnostic candidate:** eleven inert source fixtures on Brain 5.5.2
+**3 December diagnostic release .239 (published and installed):** eleven inert source fixtures on Brain 5.5.2
 show that malformed input, an expired owning-checkout deadline and a Git timeout
 can all emit the same ADR inspection-unavailable notice. The compatibility
 `tool_input.command` normalization retains the patch in both `command` and
@@ -2424,9 +2424,18 @@ adapter-field change is proposed by this diagnostic slice.
 
 Independent review accepted the diagnostic body and revised descriptor. All 192
 code suites pass; the full command retains eight pre-existing archived Markdown
-findings. Changed documentation passes separately. Publication and installation
-remain pending. The selected inventory contains ten ADR members across seven
-installation owners. The unchanged capture-handoff fixture now passes all eight
+findings. Changed documentation passes separately. Immutable `v4.46.239` is
+published and installed on the laptop, HZ host and all five guests using the same
+artifact. Independent readback verifies 7,768 framework files, ten ADR sources,
+ten pristine backups and fourteen state/provenance files: 7,802 exact rows with
+zero mismatches. Only the new diagnostic target was added; prior selections,
+retirements and histories were preserved. Pre-existing unrelated observations
+(180 laptop files and one host config) were retained, with zero transaction
+interval changes or unknowns. No client, scheduler, permission or author control
+changed. Atomic file publication preserves complete old or new policy bodies;
+executing hook chains and maintenance writers settled before their dependent
+writes. Automatic native diagnostic delivery remains unqualified.
+The unchanged capture-handoff fixture now passes all eight
 completions; its earlier seven-of-eight failure remains retained with cause
 unproved and no capture repair claimed. These checks do not establish the
 historical S4 failure phase.
@@ -5031,7 +5040,7 @@ installed disposition; those historical version numbers are not a fresh fleet au
 | **`ruflo-pattern-withdrawal`** | Expose exact native ReasoningBank get and hash-guarded delete for explicit correction. Preserve unrelated patterns and refuse changed identities; no cross-process compare-and-swap guarantee. | Related [#3450](https://github.com/ruvnet/ruflo/issues/3450) and [#829](https://github.com/ruvnet/ruflo/issues/829), not complete repairs of those issues |
 | **`brain-learning-receipts`** | **Retired on native 4.7.28 behavior proof; older compatibility only.** Native exact readback, consent and child-result handling establish capture before marking an observation complete. | [#377 · closed](https://github.com/stuinfla/ruvnet-brain/issues/377) |
 | **`brain-adr-envelope`** | Preserve the complete decision envelope through native asynchronous bounded stdin reading up to 1 MiB, including tail fields. Native verdict and fail-open policy semantics remain unchanged. | [#515 · open](https://github.com/stuinfla/ruvnet-brain/issues/515) |
-| **`brain-adr-diagnostics`** | Reviewed candidate: distinguish input-read, input-parse, owning-checkout and evaluation failures using fixed private-data-free reasons. Native status, deadlines, guards and the older transport target's retirement remain unchanged. All 192 code suites pass; publication and installation pending. | [#515 · open](https://github.com/stuinfla/ruvnet-brain/issues/515) |
+| **`brain-adr-diagnostics`** | Published/installed .239 on all seven owners, with 7,802 exact independently verified rows and zero mismatches. Distinguishes input-read, input-parse, owning-checkout and evaluation failures using fixed privacy-safe reasons. Native status, deadlines, guards and the older transport retirement are unchanged. All 192 code suites pass; automatic native diagnostic delivery and historical cause remain unqualified. | [#515 · open](https://github.com/stuinfla/ruvnet-brain/issues/515) |
 | **`brain-policy-input`** | Bound shell input consumption before native prefix inspection; preserve content limits, timeouts and refusal decisions. | [#526 · open](https://github.com/stuinfla/ruvnet-brain/issues/526) |
 | **`ruflo-memory-list-pagination`** | Page native row identifiers before hydrating payloads; preserve original queries for unknown or incompatible schemas. | [#4686 · closed](https://github.com/ruvnet/ruflo/issues/4686) |
 | **`brain-learning-native-owner`** | Withdrawn adapter selection; restore upstream learning/checkpoint code. | [#4666 · closed: downstream cause](https://github.com/ruvnet/ruflo/issues/4666) |
