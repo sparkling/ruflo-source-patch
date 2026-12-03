@@ -2,7 +2,7 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
-**Updated**: 2026-12-03. The reviewed `brain-grounding-identifiers` candidate
+**Updated**: 2026-12-03. Published and installed .241 `brain-grounding-identifiers`
 under Brain #574 owns only RVF product identification in `ground-before-write.sh`.
 A new responsibility does not reactivate the retired inert-text target. Both raw
 and projected scans use the same small matcher; other products and native
@@ -11,7 +11,10 @@ native-retirement proof inspect its original bytes and reject unknown overlays.
 Eight affected code suites and independent source review pass. Full regression
 passed 193 of 194 code suites; an unchanged capture test failed during cleanup and
 passed its isolated rerun. Eight archived Markdown findings remain. Nine selected
-guard compositions and legacy ordering pass; installation remains pending. This lexical fix
+guard compositions and legacy ordering pass. All seven owners are installed with
+7,875 independently verified rows, exact pristine backups and preserved native
+selection/retirement. Sequential publication requires fresh affected-chain checks;
+no directory-wide atomicity or future-start exclusion is claimed. This lexical fix
 makes no claim to infer arbitrary semantic product use or recover historical hooks.
 **Updated**: 2026-12-03. Published and installed .240
 `brain-lesson-producer-diagnostics` adds native nested-producer result retention
