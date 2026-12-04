@@ -107,7 +107,8 @@ identity completed before dependent calls, 56 contiguous inventory pages covered
 checkpoint was read exactly after selection. The retained verification report's
 page offsets, totals and ordering are independently consistent here; underlying
 native results and terminal/effect reconstruction remain origin-verified. Three
-candidate ADR paths were accepted across four Write requests, and one new immutable
+candidate ADR paths had successful writes across four requests, the owner reports;
+one new immutable
 decision had exact native serialization and readback. The owner reports terminal
 exit 0, no pending calls or MCP/hook errors, and settled original processes. This
 qualifies that current origin route, not all clients or historical operations.
