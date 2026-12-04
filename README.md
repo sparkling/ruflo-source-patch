@@ -6707,9 +6707,12 @@ acceptance. The laptop transaction completed normally; independent readback matc
 2,310 framework members, 71 source/backup members and preserved state/provenance.
 A later Codex configuration hash/inode change remains unattributed and prevents
 full dependency-set acceptance; no configuration was restored or overwritten.
-HZ host preflight has refused four times before writes. The latest process checks
-were clear, then exact input qualification refused a replaced plugin manifest. Publication remains suspended; the installation-only
-startup windows are closed. Builder's framework-only guest transaction passed
+HZ host preflight has refused six times before writes. A complete logical-root
+comparison found byte-identical files with changed inodes, but the plugin manifest
+was replaced again before the next transaction. The latest process checks were
+clear; exact identity qualification still refused before package or source attempts.
+Publication remains suspended while recurring replacement is investigated; the
+installation-only startup windows are closed. Builder's framework-only guest transaction passed
 independent 975-file/14-absence readback and origin consumption, preserving its
 legacy native sources and frozen runtime. Fabric's selected npx package and stable
 library had already converged to .243. A later preflight refused a replaced state
@@ -6729,8 +6732,10 @@ an appeared native dependency, then replaced server identity, before package or
 source writes. Its marketplace bundle passed exact immutable composition review.
 A later transaction first refused a live startup chain; after natural settlement,
 another refused an appeared diagnostic helper in a distinct npx publisher copy.
-That exact planned bundle is now under composition review. No automatic rebaseline
-or retry is authorized. Legacy guest native consultation
+That exact planned bundle passed immutable composition review. The next transaction
+passed process checks but refused changed guest settings bytes before any package
+or source attempt. Its installation-only startup window is closed; the settings
+delta remains under origin-preserving review. No automatic rebaseline or retry is authorized. Legacy guest native consultation
 refusals remain visible. Installation and native consultation qualification
 remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.
