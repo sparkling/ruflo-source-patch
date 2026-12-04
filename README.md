@@ -6707,15 +6707,23 @@ acceptance. The laptop transaction completed normally; independent readback matc
 2,310 framework members, 71 source/backup members and preserved state/provenance.
 A later Codex configuration hash/inode change remains unattributed and prevents
 full dependency-set acceptance; no configuration was restored or overwritten.
-HZ host preflight refused twice before writes, most recently for active hook
-processes. Host activation is suspended for an originating project's same-queen
-startup. The first Fabric guest preflight also refused before writes because its
-selected framework owner changed. Builder's guest framework-only transaction then
-completed normally: independent readback verified 975 files and 14 absences with
-zero errors; its root consumed the installed handback. Legacy native-source
-refusals and the frozen guest runtime are preserved. Other guests remain pending;
-selected npx/stable files may already be current and must be qualified separately
-from older global packages. Installation and native consultation qualification
+HZ host preflight has refused three times before writes, most recently for
+live startup and hook chains. Publication remains suspended; the installation-only
+startup windows are closed. Builder's framework-only guest transaction passed
+independent 975-file/14-absence readback and origin consumption, preserving its
+legacy native sources and frozen runtime. Fabric's selected npx package and stable
+library had already converged to .243. A later preflight refused a replaced state
+inode; an exact read proved unchanged state bytes and selections. The reviewed
+successor updated only the older global package: native exit 0, 1,445-file and
+21-absence readback, 1,384 framework rows, all 921 selected/stable identities and
+provenance preserved, with zero stable/source/state writes. Independent evidence
+review and originating-root packet consumption passed. Two historical monitor
+configuration differences remain unattributed; the transaction interval had no
+observed preservation changes. Oxigraph's global-only preflight separately refused
+an appeared native dependency before writes; its qualification is retained and a
+successor is under review. PLM and Query remain pending with separately reviewed
+unchanged-content state-identity successors. Legacy guest native consultation
+refusals remain visible. Installation and native consultation qualification
 remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.
 No historical hook, consultation or ADR write is replayed.

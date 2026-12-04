@@ -19,13 +19,18 @@ profile extension. Prospective HZ atomic-target preflight accepts all 24 members
 Immutable 4.46.243 is published with independent exact-artifact acceptance.
 Laptop installation completed normally and independent framework/source/state
 readback passed. A later unattributed Codex configuration change prevents full
-dependency acceptance; it was not overwritten. HZ host and Fabric guest attempts
-refused before writes. Builder's framework-only guest install subsequently passed
-independent 975-file/14-absence readback and origin consumption; legacy native
-sources and the frozen runtime remain unchanged. Other guests remain pending.
-Host activation is suspended
-for an originating project's same-queen startup, with fresh custody required
-before another transaction. Native consultation qualification remains pending.
+dependency acceptance; it was not overwritten. HZ host has refused three preflight
+attempts before writes; publication is suspended and installation-only startup
+windows are closed. Builder's framework-only guest install passed independent
+975-file/14-absence readback and origin consumption. Fabric's reviewed global-only
+successor passed native exit 0 and 1,445-file/21-absence readback, preserving all
+921 already-current selected/stable member identities, state and provenance;
+independent review and origin consumption passed. Legacy native refusals remain,
+and Builder's frozen runtime is unchanged. Oxigraph refused an appeared dependency
+before writes; its exact qualification and the PLM/Query unchanged-content state
+identity successors are under review. Other guests remain pending. Fresh custody
+and exact input guards remain required before each transaction. Native consultation
+qualification remains pending.
 Restricting the write list cannot bypass the complete companion requirements. Deadline
 checks refuse expired evidence but cannot preempt an individual synchronous read
 or parse. No historical consultation, memory operation or ADR write is replayed.
