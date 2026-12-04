@@ -6760,7 +6760,7 @@ remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.
 No historical hook, consultation or ADR write is replayed.
 
-**4 December 5.5.5 publisher prerequisite. Candidate, not installed.**
+**4 December 5.5.5 publisher prerequisite. 4.46.244 published; installation pending.**
 The native registry selected 5.5.5 after the .243 package was published. Exact
 retained source comparison found unchanged installer bytes, five copy/merge
 sections and all 19 executable/resource bodies; only package and plugin-manifest
@@ -6772,8 +6772,10 @@ Four affected code suites pass, including registered-shell sibling preservation,
 modified-copy rejection and unsupported mixed-generation refusal. Independent
 source review accepts the exact candidate. All 195 code suites pass on the
 combined candidate; the aggregate command retains only eight pre-existing archived
-Markdown findings. Changed documentation passes. Version 4.46.244 is prepared for
-immutable artifact review; publication and installation remain pending. Existing .243 remains immutable; the
+Markdown findings. Changed documentation passes. Immutable 4.46.244 is published;
+independent artifact review verifies all 463 members against the exact commit.
+Only the profile, package version and README differ from .243. Fresh host
+selected-source and consumer qualification remains required before installation. Existing .243 remains immutable; the
 successor requires its own release and fresh selected-source/consumer inventory
 before any host installation. All installation-only startup windows remain closed.
 
