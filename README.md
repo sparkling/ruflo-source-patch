@@ -6682,7 +6682,7 @@ incomplete inventory, failed or pending calls, another store and caller-written
 receipts cannot satisfy the guard. Recording requires every created ADR to have
 the appropriate immutable native record and a later exact content readback.
 
-**4 December reader-completeness correction: 4.46.243 published, laptop source installed; HZ pending.**
+**4 December reader-completeness correction: 4.46.243 published; laptop source and four guest frameworks installed; host/Oxigraph pending.**
 Our installed downstream MCP consultation integration reuses the native two-MiB transcript
 tail. A retained owner identity can fall outside that window, so the guard cannot
 prove consultation from otherwise retained evidence. In the reported incident,
@@ -6719,10 +6719,15 @@ successor updated only the older global package: native exit 0, 1,445-file and
 provenance preserved, with zero stable/source/state writes. Independent evidence
 review and originating-root packet consumption passed. Two historical monitor
 configuration differences remain unattributed; the transaction interval had no
-observed preservation changes. Oxigraph's global-only preflight separately refused
-an appeared native dependency before writes; its qualification is retained and a
-successor is under review. PLM and Query remain pending with separately reviewed
-unchanged-content state-identity successors. Legacy guest native consultation
+observed preservation changes. PLM and Query global-only successors also completed
+normally: independent readbacks passed 1,455 and 1,438 present rows respectively,
+with 17 and 14 expected absences and zero mismatches. Each preserved all 921
+selected/stable member identities, state and provenance; neither wrote native
+sources. Query has confirmed its exact packet; Product delivery is accepted,
+with consumption still pending. Oxigraph's global-only preflight first refused
+an appeared native dependency, then replaced server identity, before package or
+source writes. The complete planned publisher bundle is under exact composition
+review; no automatic rebaseline or retry is authorized. Legacy guest native consultation
 refusals remain visible. Installation and native consultation qualification
 remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.

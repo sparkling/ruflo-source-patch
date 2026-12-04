@@ -25,10 +25,14 @@ windows are closed. Builder's framework-only guest install passed independent
 975-file/14-absence readback and origin consumption. Fabric's reviewed global-only
 successor passed native exit 0 and 1,445-file/21-absence readback, preserving all
 921 already-current selected/stable member identities, state and provenance;
-independent review and origin consumption passed. Legacy native refusals remain,
-and Builder's frozen runtime is unchanged. Oxigraph refused an appeared dependency
-before writes; its exact qualification and the PLM/Query unchanged-content state
-identity successors are under review. Other guests remain pending. Fresh custody
+independent review and origin consumption passed. PLM and Query global-only
+successors passed native exit 0 and independent 1,455-row/17-absence and
+1,438-row/14-absence readbacks, preserving the same 921 member identities, state
+and provenance without native source writes. Query consumed its packet; Product
+delivery is accepted and consumption remains pending. Legacy native refusals and
+Builder's frozen runtime remain unchanged. Oxigraph refused an appeared dependency
+and then replaced server identity before package/source writes; its complete
+planned publisher bundle is under exact composition review. Fresh custody
 and exact input guards remain required before each transaction. Native consultation
 qualification remains pending.
 Restricting the write list cannot bypass the complete companion requirements. Deadline
