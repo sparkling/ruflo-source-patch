@@ -30,9 +30,9 @@ refused a live monitor and hook before capture or package/source attempts. The
 next attempt passed process checks and captured the five read-only copies, then
 refused a changed plugin registry before publication. Retained exact Brain rows
 prove the registered source changed from 5.5.4 to 5.5.5; full old registry contents
-and actor remain unproved. Qualify the newly selected native shell and publisher
-closure before deriving a new plan; a registry-only pin refresh is insufficient.
-HOST remains uninstalled and installation-only startup windows are closed.
+and actor remain unproved. That newly selected shell and publisher closure
+required the qualification recorded below; a registry-only pin refresh was
+insufficient. HOST .243 was not installed; the qualified .244 outcome follows.
 Builder's framework-only guest install passed independent
 975-file/14-absence readback and origin consumption. Fabric's reviewed global-only
 successor passed native exit 0 and 1,445-file/21-absence readback, preserving all
@@ -63,7 +63,7 @@ Restricting the write list cannot bypass the complete companion requirements. De
 checks refuse expired evidence but cannot preempt an individual synchronous read
 or parse. No historical consultation, memory operation or ADR write is replayed.
 
-**4 December 5.5.5 publisher prerequisite. 4.46.244 published; installation pending.**
+**4 December 5.5.5 publisher prerequisite. 4.46.244 published and installed on HZ host.**
 The native registry selected 5.5.5 after the .243 package was published. Exact
 retained source comparison found unchanged installer bytes, five copy/merge
 sections and all 19 executable/resource bodies; only package and plugin-manifest
@@ -84,9 +84,21 @@ verified 942 prerequisites and ten deployment files. The first .244 attempt
 then refused a newly started selected Brain consumer and two namespace-unreadable
 candidates before lock acquisition, package, stable-library or native-source
 attempts. A later exact process cut found those named processes absent, without
-proving historical effects or global quiescence. No installation is claimed.
-Existing .243 remains immutable, and all installation-only startup windows are
-closed. Any later attempt requires a separately reviewed current boundary.
+proving historical effects or global quiescence. The separately reviewed second
+attempt completed with native exit 0. Actual independent readback verified
+1,128 present rows and 34 expected absences with zero errors: 921 framework rows,
+83 source/backup/additive rows and the selected read-only dependencies, with
+deduplicated reads. State, target selection, provenance and the five captured
+copy identities match. Three stable library members changed; native composition
+reported ten changed runtime/additive members and four pristine backup creations,
+with zero errors or incomplete members. All 24 selected decision members qualify.
+The complete reader is installed in the active and Codex-cache copies; registered
+5.5.5 and marketplace dispatcher/companion changes are installed separately.
+Installation does not refresh already loaded client modules or prove a native
+consultation, historical recovery, performance or application readiness. Original
+caller ordering and enumeration requirements remain. All seven project roots
+received the installed/readback result and installation-window closure; exact
+packet consumption remains tracked separately. Existing .243 stays immutable.
 **Updated**: 2026-12-03. Published and installed .242 `brain-lesson-input` under Brain #577 keeps
 complete bounded lesson input across the native shell and lesson gate. The
 shared input helper remains an exact read-only dependency. Session and command

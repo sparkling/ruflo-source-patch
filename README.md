@@ -6718,9 +6718,9 @@ this candidate refused a live monitor and hook before capture or package/source
 attempts. A later attempt passed process checks and captured the five copies,
 but refused the changed plugin registry before publication. Exact retained rows
 show Brain registration changed from 5.5.4 to 5.5.5; actor and full registry delta
-remain unknown. The newly selected shell and publisher closure need qualification;
-refreshing only the registry pin is insufficient. HOST remains uninstalled, and
-installation-only startup windows are closed.
+remain unknown. That newly selected shell and publisher closure required the
+qualification recorded below; refreshing only the registry pin was insufficient.
+HOST .243 was not installed. The qualified .244 outcome is recorded below.
 Builder's framework-only guest transaction passed
 independent 975-file/14-absence readback and origin consumption, preserving its
 legacy native sources and frozen runtime. Fabric's selected npx package and stable
@@ -6760,7 +6760,7 @@ remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.
 No historical hook, consultation or ADR write is replayed.
 
-**4 December 5.5.5 publisher prerequisite. 4.46.244 published; installation pending.**
+**4 December 5.5.5 publisher prerequisite. 4.46.244 published and installed on HZ host.**
 The native registry selected 5.5.5 after the .243 package was published. Exact
 retained source comparison found unchanged installer bytes, five copy/merge
 sections and all 19 executable/resource bodies; only package and plugin-manifest
@@ -6781,9 +6781,21 @@ verified 942 prerequisites and ten deployment files. The first .244 attempt
 then refused a newly started selected Brain consumer and two namespace-unreadable
 candidates before lock acquisition, package, stable-library or native-source
 attempts. A later exact process cut found those named processes absent, without
-proving historical effects or global quiescence. No installation is claimed.
-Existing .243 remains immutable, and all installation-only startup windows are
-closed. Any later attempt requires a separately reviewed current boundary.
+proving historical effects or global quiescence. The separately reviewed second
+attempt completed with native exit 0. Actual independent readback verified
+1,128 present rows and 34 expected absences with zero errors: 921 framework rows,
+83 source/backup/additive rows and the selected read-only dependencies, with
+deduplicated reads. State, target selection, provenance and the five captured
+copy identities match. Three stable library members changed; native composition
+reported ten changed runtime/additive members and four pristine backup creations,
+with zero errors or incomplete members. All 24 selected decision members qualify.
+The complete reader is installed in the active and Codex-cache copies; registered
+5.5.5 and marketplace dispatcher/companion changes are installed separately.
+Installation does not refresh already loaded client modules or prove a native
+consultation, historical recovery, performance or application readiness. Original
+caller ordering and enumeration requirements remain. All seven project roots
+received the installed/readback result and installation-window closure; exact
+packet consumption remains tracked separately. Existing .243 stays immutable.
 
 Native qualification after 4.46.226 confirmed the planner inventory and consultation
 path. It also exposed a downstream recording-verifier error: Ruflo 3.80.12 accepts
