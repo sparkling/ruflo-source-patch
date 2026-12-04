@@ -6682,7 +6682,7 @@ incomplete inventory, failed or pending calls, another store and caller-written
 receipts cannot satisfy the guard. Recording requires every created ADR to have
 the appropriate immutable native record and a later exact content readback.
 
-**4 December reader-completeness correction: tested candidate, not installed.**
+**4 December reader-completeness correction: published 4.46.243, not installed.**
 Our installed downstream MCP consultation integration reuses the native two-MiB transcript
 tail. A retained owner identity can fall outside that window, so the guard cannot
 prove consultation from otherwise retained evidence. In the reported incident,
@@ -6703,8 +6703,8 @@ its copy/merge sentinels and executable resources retain the qualified behavior,
 while package metadata differences remain explicit. Focused native-copy and
 negative tests pass without guard changes. Prospective HZ atomic-target preflight
 passes all 24 discovered members. Complete selected deployment planning and
-fresh affected-consumer qualification remain pending; no release or installation
-of this correction is claimed. The full 195-suite result covers the reader
+fresh affected-consumer qualification remain pending. Immutable 4.46.243 is
+published with independent exact-artifact acceptance; installation is not claimed. The full 195-suite result covers the reader
 candidate before this separately tested publisher-profile extension. No historical hook, consultation or ADR write is replayed.
 
 Native qualification after 4.46.226 confirmed the planner inventory and consultation

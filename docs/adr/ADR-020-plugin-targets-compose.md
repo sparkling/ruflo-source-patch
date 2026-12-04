@@ -16,7 +16,8 @@ archived Markdown findings. Changed documentation passes. Activation remains pen
 The exact 5.5.4 publisher profile now has independent source acceptance and a
 passing native-copy/negative suite; the earlier 195-suite result predates this
 profile extension. Prospective HZ atomic-target preflight accepts all 24 members.
-Full selected deployment planning and fresh consumer qualification remain pending.
+Immutable 4.46.243 is published with independent exact-artifact acceptance.
+Fresh consumer qualification and installation remain pending.
 Restricting the write list cannot bypass the complete companion requirements. Deadline
 checks refuse expired evidence but cannot preempt an individual synchronous read
 or parse. No historical consultation, memory operation or ADR write is replayed.
