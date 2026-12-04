@@ -11,13 +11,18 @@ valid consultations. Four affected suites accept the same long valid fixture tha
 the released reader refuses, and preserve malformed, partial, raced and invalid
 ordering refusals. Native capture defaults and Stop recording are unchanged.
 The exact prior contribution must invert and replay before an installed upgrade.
-This is source acceptance only: all 195 code suites pass, with eight pre-existing
-archived Markdown findings. Changed documentation passes. Activation remains pending.
+All 195 code suites pass, with eight pre-existing archived Markdown findings.
+Changed documentation passes.
 The exact 5.5.4 publisher profile now has independent source acceptance and a
 passing native-copy/negative suite; the earlier 195-suite result predates this
 profile extension. Prospective HZ atomic-target preflight accepts all 24 members.
 Immutable 4.46.243 is published with independent exact-artifact acceptance.
-Fresh consumer qualification and installation remain pending.
+Laptop installation completed normally and independent framework/source/state
+readback passed. A later unattributed Codex configuration change prevents full
+dependency acceptance; it was not overwritten. HZ host and Fabric guest attempts
+refused before writes; other guests are staged only. Host activation is suspended
+for an originating project's same-queen startup, with fresh custody required
+before another transaction. Native consultation qualification remains pending.
 Restricting the write list cannot bypass the complete companion requirements. Deadline
 checks refuse expired evidence but cannot preempt an individual synchronous read
 or parse. No historical consultation, memory operation or ADR write is replayed.
