@@ -6710,8 +6710,13 @@ full dependency-set acceptance; no configuration was restored or overwritten.
 HZ host preflight refused twice before writes, most recently for active hook
 processes. Host activation is suspended for an originating project's same-queen
 startup. The first Fabric guest preflight also refused before writes because its
-selected framework owner changed; other guests remain staged only. Installation
-and native consultation qualification remain separate. The full 195-suite result
+selected framework owner changed. Builder's guest framework-only transaction then
+completed normally: independent readback verified 975 files and 14 absences with
+zero errors; its root consumed the installed handback. Legacy native-source
+refusals and the frozen guest runtime are preserved. Other guests remain pending;
+selected npx/stable files may already be current and must be qualified separately
+from older global packages. Installation and native consultation qualification
+remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.
 No historical hook, consultation or ADR write is replayed.
 

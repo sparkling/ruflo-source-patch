@@ -20,7 +20,10 @@ Immutable 4.46.243 is published with independent exact-artifact acceptance.
 Laptop installation completed normally and independent framework/source/state
 readback passed. A later unattributed Codex configuration change prevents full
 dependency acceptance; it was not overwritten. HZ host and Fabric guest attempts
-refused before writes; other guests are staged only. Host activation is suspended
+refused before writes. Builder's framework-only guest install subsequently passed
+independent 975-file/14-absence readback and origin consumption; legacy native
+sources and the frozen runtime remain unchanged. Other guests remain pending.
+Host activation is suspended
 for an originating project's same-queen startup, with fresh custody required
 before another transaction. Native consultation qualification remains pending.
 Restricting the write list cannot bypass the complete companion requirements. Deadline
