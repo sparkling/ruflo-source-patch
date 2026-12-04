@@ -6707,8 +6707,8 @@ acceptance. The laptop transaction completed normally; independent readback matc
 2,310 framework members, 71 source/backup members and preserved state/provenance.
 A later Codex configuration hash/inode change remains unattributed and prevents
 full dependency-set acceptance; no configuration was restored or overwritten.
-HZ host preflight has refused three times before writes, most recently for
-live startup and hook chains. Publication remains suspended; the installation-only
+HZ host preflight has refused four times before writes. The latest process checks
+were clear, then exact input qualification refused a replaced plugin manifest. Publication remains suspended; the installation-only
 startup windows are closed. Builder's framework-only guest transaction passed
 independent 975-file/14-absence readback and origin consumption, preserving its
 legacy native sources and frozen runtime. Fabric's selected npx package and stable
@@ -6726,8 +6726,11 @@ selected/stable member identities, state and provenance; neither wrote native
 sources. Query has confirmed its exact packet; Product delivery is accepted,
 with consumption still pending. Oxigraph's global-only preflight first refused
 an appeared native dependency, then replaced server identity, before package or
-source writes. The complete planned publisher bundle is under exact composition
-review; no automatic rebaseline or retry is authorized. Legacy guest native consultation
+source writes. Its marketplace bundle passed exact immutable composition review.
+A later transaction first refused a live startup chain; after natural settlement,
+another refused an appeared diagnostic helper in a distinct npx publisher copy.
+That exact planned bundle is now under composition review. No automatic rebaseline
+or retry is authorized. Legacy guest native consultation
 refusals remain visible. Installation and native consultation qualification
 remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.

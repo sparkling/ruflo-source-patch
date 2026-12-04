@@ -19,8 +19,9 @@ profile extension. Prospective HZ atomic-target preflight accepts all 24 members
 Immutable 4.46.243 is published with independent exact-artifact acceptance.
 Laptop installation completed normally and independent framework/source/state
 readback passed. A later unattributed Codex configuration change prevents full
-dependency acceptance; it was not overwritten. HZ host has refused three preflight
-attempts before writes; publication is suspended and installation-only startup
+dependency acceptance; it was not overwritten. HZ host has refused four preflight
+attempts before writes; the latest passed process checks, then refused a replaced
+plugin manifest. Publication is suspended and installation-only startup
 windows are closed. Builder's framework-only guest install passed independent
 975-file/14-absence readback and origin consumption. Fabric's reviewed global-only
 successor passed native exit 0 and 1,445-file/21-absence readback, preserving all
@@ -31,8 +32,10 @@ successors passed native exit 0 and independent 1,455-row/17-absence and
 and provenance without native source writes. Query consumed its packet; Product
 delivery is accepted and consumption remains pending. Legacy native refusals and
 Builder's frozen runtime remain unchanged. Oxigraph refused an appeared dependency
-and then replaced server identity before package/source writes; its complete
-planned publisher bundle is under exact composition review. Fresh custody
+and then replaced server identity before package/source writes. Its marketplace
+bundle passed exact immutable composition review. Subsequent preflights refused
+a live startup chain and, after that chain settled, an appeared helper in a distinct
+npx publisher copy; that planned bundle is under exact review. Fresh custody
 and exact input guards remain required before each transaction. Native consultation
 qualification remains pending.
 Restricting the write list cannot bypass the complete companion requirements. Deadline
