@@ -6707,7 +6707,7 @@ acceptance. The laptop transaction completed normally; independent readback matc
 2,310 framework members, 71 source/backup members and preserved state/provenance.
 A later Codex configuration hash/inode change remains unattributed and prevents
 full dependency-set acceptance; no configuration was restored or overwritten.
-HZ host preflight has refused eight times before writes. Retained source and
+HZ host preflight has refused eight times before selected package or source publication. Retained source and
 metadata show that native publication can replace byte-identical derived copies;
 the historical actor remains unproved. Independently reviewed private transaction
 administration now captures only five unchanged read-only copies once under the
@@ -6759,6 +6759,20 @@ refusals remain visible. Installation and native consultation qualification
 remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.
 No historical hook, consultation or ADR write is replayed.
+
+**4 December 5.5.5 publisher prerequisite. Candidate, not installed.**
+The native registry selected 5.5.5 after the .243 package was published. Exact
+retained source comparison found unchanged installer bytes, five copy/merge
+sections and all 19 executable/resource bodies; only package and plugin-manifest
+version fields changed. The registered shell's existing transcript contributions
+pass exact inverse/forward reconstruction and remain read-only. The narrow
+correction adds one complete 5.5.5 publisher profile to the existing #569 target;
+it changes no copier, evidence-reader, admission, ownership or race guard.
+Four affected code suites pass, including registered-shell sibling preservation,
+modified-copy rejection and unsupported mixed-generation refusal. Independent
+source review accepts the exact candidate; full regression remains pending. Existing .243 remains immutable; the
+successor requires its own release and fresh selected-source/consumer inventory
+before any host installation. All installation-only startup windows remain closed.
 
 Native qualification after 4.46.226 confirmed the planner inventory and consultation
 path. It also exposed a downstream recording-verifier error: Ruflo 3.80.12 accepts

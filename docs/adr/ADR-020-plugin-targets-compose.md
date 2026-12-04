@@ -20,7 +20,7 @@ Immutable 4.46.243 is published with independent exact-artifact acceptance.
 Laptop installation completed normally and independent framework/source/state
 readback passed. A later unattributed Codex configuration change prevents full
 dependency acceptance; it was not overwritten. HZ host has refused eight preflight
-attempts before writes. Native source and retained metadata establish a mechanism
+attempts before selected package or source publication. Native source and retained metadata establish a mechanism
 for identical-byte derived-copy replacement, without identifying the historical
 actor. Independent review accepts private administration that captures only five
 unchanged read-only copies once under the native lock and retains their exact
@@ -62,6 +62,20 @@ qualification remains pending.
 Restricting the write list cannot bypass the complete companion requirements. Deadline
 checks refuse expired evidence but cannot preempt an individual synchronous read
 or parse. No historical consultation, memory operation or ADR write is replayed.
+
+**4 December 5.5.5 publisher prerequisite. Candidate, not installed.**
+The native registry selected 5.5.5 after the .243 package was published. Exact
+retained source comparison found unchanged installer bytes, five copy/merge
+sections and all 19 executable/resource bodies; only package and plugin-manifest
+version fields changed. The registered shell's existing transcript contributions
+pass exact inverse/forward reconstruction and remain read-only. The narrow
+correction adds one complete 5.5.5 publisher profile to the existing #569 target;
+it changes no copier, evidence-reader, admission, ownership or race guard.
+Four affected code suites pass, including registered-shell sibling preservation,
+modified-copy rejection and unsupported mixed-generation refusal. Independent
+source review accepts the exact candidate; full regression remains pending. Existing .243 remains immutable; the
+successor requires its own release and fresh selected-source/consumer inventory
+before any host installation. All installation-only startup windows remain closed.
 **Updated**: 2026-12-03. Published and installed .242 `brain-lesson-input` under Brain #577 keeps
 complete bounded lesson input across the native shell and lesson gate. The
 shared input helper remains an exact read-only dependency. Session and command

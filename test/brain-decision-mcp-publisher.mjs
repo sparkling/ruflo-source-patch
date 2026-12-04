@@ -20,10 +20,13 @@ const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mc
 const decisions = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-5.5.2.json', import.meta.url)));
 const recalls = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url))).sources;
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
-// The 5.5.4 publisher retains the exact 5.5.3 executable graph/copy sections.
+// These publishers retain the exact 5.5.3 executable graph/copy sections.
 // Bind that reuse to retained hashes, rather than copying the same native bodies.
-const successor = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-publisher-5.5.4.json', import.meta.url)));
-assert.equal(successor.version, '5.5.4');
+const successors = ['5.5.4', '5.5.5'].map(version => {
+  const source = JSON.parse(fs.readFileSync(new URL(`./fixtures/brain-decision-mcp/native-publisher-${version}.json`, import.meta.url)));
+  assert.equal(source.version, version); return source;
+});
+for (const successor of successors) {
 assert.equal(successor.baseVersion, '5.5.3');
 assert.equal(sha(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-publishers.json', import.meta.url))), successor.baseFixtureSha256);
 assert.equal(sha(successor.package), successor.packageSha256);
@@ -34,6 +37,7 @@ for (const [relative, source] of Object.entries(successorFiles)) assert.equal(sh
 assert.deepEqual(Object.fromEntries(Object.entries(previous.cuts).map(([key, cut]) => [key, sha(cut.source)])), successor.cutSha256);
 fixture.profiles.push({ ...previous, version: successor.version, provenance: successor.provenance,
   package: successor.package, files: successorFiles, sha256: successor.sha256 });
+}
 const put = (file, body) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, body); };
 const filesBelow = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
   const file = path.join(dir, entry.name);
@@ -49,6 +53,8 @@ try {
   const state = await import('../lib/cwd/state.mjs');
   const recall = await import('../lib/brain-recall-owner-reuse/patcher.mjs');
   const scratch = await import('../lib/brain-scratch-preservation/patcher.mjs');
+  const gemini = await import('../lib/brain-gemini-transcript/patcher.mjs');
+  const antigravity = await import('../lib/brain-antigravity-hook-contract/patcher.mjs');
   const selected = ['brain-managed-memory-boundary', recall.NAME, decision.NAME];
   const active = path.join(process.env.RSP_RUVNET_BRAIN_HOME, 'versions/5.5.2');
   const activeFile = path.join(process.env.RSP_RUVNET_BRAIN_HOME, 'active.json');
@@ -87,6 +93,27 @@ try {
       + '\n// The exact bytes we own.\n' + profile.cuts.wire.source + '\nconst CODEX_PLUGIN_ID = "inert";');
     return { profile, packageRoot, plugin: path.join(packageRoot, 'plugin') };
   });
+  const current = successors.find(profile => profile.version === '5.5.5');
+  const currentProfile = packages.find(({ profile }) => profile.version === current.version).profile;
+  const shell = path.join(home, '.claude/plugins/cache/ruvnet-brain/ruvnet-brain', current.version);
+  for (const [relative, source] of Object.entries(currentProfile.files)) put(path.join(shell, relative), source);
+  assert.equal(sha(current.registered.mcpConfig), current.registered.mcpConfigSha256);
+  put(path.join(shell, '.mcp.json'), current.registered.mcpConfig);
+  const transcript = path.join(shell, 'scripts/native-turn-transcript.mjs');
+  const nativeTranscript = fs.readFileSync(transcript, 'utf8');
+  assert.equal(sha(nativeTranscript), current.registered.nativeTranscriptSha256);
+  const geminiTranscript = gemini.patchSource(nativeTranscript);
+  assert.deepEqual(geminiTranscript.missing, []);
+  const composedTranscript = antigravity.patchSource(geminiTranscript.next);
+  assert.deepEqual(composedTranscript.missing, []);
+  assert.equal(sha(composedTranscript.next), current.registered.composedTranscriptSha256);
+  assert.equal(gemini.reverseSource(antigravity.reverseSource(composedTranscript.next)), nativeTranscript);
+  put(transcript, composedTranscript.next);
+  put(path.join(home, '.claude/plugins/installed_plugins.json'), JSON.stringify({ plugins: {
+    'ruvnet-brain@ruvnet-brain': [{ scope: 'user', version: current.version, installPath: shell }],
+  } }));
+  assert.deepEqual(decision.discover().filter(file => file.startsWith(shell + path.sep)).sort(),
+    ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'].map(relative => path.join(shell, relative)).sort());
   assert.equal(discovery.discover().some(s => s.publisher), false, 'other targets retain their original discovery scope');
   for (const { profile, packageRoot, plugin } of packages) {
     assert.equal(publisher.qualifyPublisher(packageRoot).version, profile.version);
@@ -106,7 +133,7 @@ try {
     assert(result.incomplete > 0, JSON.stringify(result)); assert.deepEqual(filesBelow(home), before);
     put(file, original);
   }
-  const latest = packages.find(({ profile }) => profile.version === '5.5.4');
+  for (const latest of packages.filter(({ profile }) => successors.some(row => row.version === profile.version))) {
   const latestInstaller = path.join(latest.packageRoot, 'bin/install.mjs');
   const nativeInstaller = fs.readFileSync(latestInstaller, 'utf8');
   for (const key of ['wire', 'dependencies', 'atomic', 'host']) {
@@ -117,6 +144,7 @@ try {
     assert(refused.incomplete > 0, JSON.stringify(refused));
     assert.deepEqual(filesBelow(home), before, 'unqualified copy wiring blocks the whole selected mutation');
     put(latestInstaller, nativeInstaller);
+  }
   }
   const missing = path.join(first.plugin, 'scripts/lf-lines.mjs');
   fs.renameSync(missing, missing + '.kept');
@@ -150,6 +178,9 @@ try {
   const composed = compose.applyComposed(selected);
   assert.equal(composed.incomplete, 0, JSON.stringify(composed)); assert.equal(composed.errors, 0);
   assert.equal(composed.patched, 0, 'custom and ordinary composition agree');
+  for (const relative of ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'])
+    assert(decision.isPatched(fs.readFileSync(path.join(shell, relative), 'utf8')));
+  assert.equal(fs.readFileSync(transcript, 'utf8'), composedTranscript.next, 'existing selected transcript siblings remain read-only');
   const helper = path.join(first.plugin, 'mcp/managed-cli-generation.mjs'), exactHelper = fs.readFileSync(helper);
   put(helper, exactHelper + '\n// mutated already-composed companion');
   const beforeEdited = filesBelow(home); assert(boundary.apply().incomplete > 0);
@@ -268,7 +299,12 @@ await linked();for(const e of journal){put(e.relative,e.body);await linked();}`,
   };
   let restored; try { restored = boundary.restore(); } finally { fs.rmSync = remove; }
   assert.equal(restored.errors, 0, JSON.stringify(restored)); assert.equal(restored.incomplete, 0, JSON.stringify(restored));
-  assert.equal(removed, packages.length + 1);
+  for (const relative of ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs']) {
+    assert.equal(fs.readFileSync(path.join(shell, relative), 'utf8'), currentProfile.files[relative]);
+    assert.equal(fs.existsSync(path.join(shell, relative + '.rsp-backup')), false);
+  }
+  assert.equal(fs.readFileSync(transcript, 'utf8'), composedTranscript.next, 'restoration does not withdraw unrelated selected siblings');
+  assert.equal(removed, packages.length + 2, 'publishers, active generation and registered shell restore together');
   for (const { profile, plugin } of packages) {
     for (const relative of ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'])
       assert.equal(fs.readFileSync(path.join(plugin, relative), 'utf8'), profile.files[relative]);
@@ -316,6 +352,16 @@ await linked();for(const e of journal){put(e.relative,e.body);await linked();}`,
   assert(decision.discover().includes(ownedHelper), 'missing companion stays visible without an enumeration throw');
   assert.equal(decision.preflight(undefined, { selected }).ok, false);
   fs.renameSync(ownedHelper + '.kept', ownedHelper);
+  const mixedRegistration = filesBelow(home), mixedRefusal = boundary.apply();
+  assert(mixedRefusal.incomplete > 0, 'a registered modern shell does not qualify an unsupported legacy active planner');
+  assert.deepEqual(filesBelow(home), mixedRegistration);
+  // The following pre-existing scenario is a legacy-only native publication.
+  // Retain the newer cache bytes but remove its disposable selection authority.
+  put(path.join(home, '.claude/plugins/installed_plugins.json'), JSON.stringify({ plugins: {
+    'ruvnet-brain@ruvnet-brain': [],
+  } }));
+  assert(!decision.discover().some(file => file.startsWith(shell + path.sep)));
+  assert.equal(fs.readFileSync(transcript, 'utf8'), composedTranscript.next);
   const legacyApplied = boundary.apply(); assert.equal(legacyApplied.errors, 0, JSON.stringify(legacyApplied));
   assert.equal(legacyApplied.incomplete, 0, JSON.stringify(legacyApplied));
   const legacyServer = fs.readFileSync(path.join(legacyRoot, 'plugin/mcp/server.mjs'), 'utf8');
