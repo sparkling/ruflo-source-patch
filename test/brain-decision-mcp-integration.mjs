@@ -8,7 +8,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { patchSource, reverseSource, preflight, projectPreflight, SPECS, descriptor, PATCH_MARKER } from '../lib/brain-decision-mcp/patcher.mjs';
+import { patchSource, reverseSource, recover, preflight, projectPreflight, SPECS, descriptor, PATCH_MARKER } from '../lib/brain-decision-mcp/patcher.mjs';
 import { isKnownComposition } from '../lib/composition-proof.mjs';
 import { composeSource } from '../lib/plugin-compose.mjs';
 import { descriptor as scratch } from '../lib/brain-scratch-preservation/patcher.mjs';
@@ -87,6 +87,24 @@ try {
   assert.equal(composeSource(decisionPristine, [scratch.name, descriptor.name]), decisionNext);
   assert.equal(reverseSource(decisionNext), decisionBefore);
   assert.equal(patchSource(decisionNext).next, decisionNext);
+  const released242 = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/released-242-contribution.json', import.meta.url)));
+  assert.equal(hash(released242.contribution), released242.sha256);
+  const evidence = SPECS.find(spec => spec.relative === 'scripts/decision-record.mjs').edits[0];
+  const oldTailMember = decisionNext.replace(evidence[2], () => released242.contribution);
+  assert.equal(hash(oldTailMember), released242.installedDecisionRecordSha256, 'exact installed .228–.242 member');
+  assert.equal(reverseSource(oldTailMember), decisionBefore);
+  assert.equal(patchSource(oldTailMember).next, decisionNext);
+  assert.deepEqual(patchSource(oldTailMember).missing, []);
+  assert.equal(projectPreflight(oldTailMember, { selected }).next, decisionNext);
+  assert(isKnownComposition(decisionPristine, oldTailMember, [scratch, descriptor]));
+  const oldRecovered = recover(oldTailMember);
+  assert.equal(oldRecovered.candidate, decisionBefore);
+  assert.equal(oldRecovered.verify(decisionBefore), oldTailMember);
+  const recording = source => source.slice(source.indexOf('function decisionMcpTranscript('), source.indexOf('export async function decisionMcpConsult('));
+  const recorded = source => source.slice(source.indexOf('function decisionMcpRecorded('), source.indexOf('export const consultFile'));
+  assert.equal(recording(oldTailMember), recording(decisionNext), 'native tail wrapper retained only for unchanged Stop recording');
+  assert.equal(recorded(oldTailMember), recorded(decisionNext), 'Stop recording path byte-identical');
+  assert(patchSource(oldTailMember.replace('maxMs: 0', 'maxMs: 1')).missing.length, 'altered released reader refuses');
   for (const foreign of [released.source.replace("typeof input.value === 'string'", "input.value != null"),
     released.source + '\n// foreign']) {
     assert(!isKnownComposition(decisionPristine, foreign, [scratch, descriptor]));
@@ -128,6 +146,10 @@ process.env.RUFLO_SOURCE_PATCH_HOME = home;
 process.env.RUFLO_NPX_ROOT = path.join(home, 'npx');
 process.env.RUFLO_GLOBAL_ROOT = path.join(home, 'global');
 process.env.RSP_RUVNET_BRAIN_HOME = path.join(home, '.cache/ruvnet-brain');
+process.env.RSP_RUVNET_BRAIN_RUNTIME = path.join(home, 'runtime');
+process.env.RSP_RUVNET_BRAIN_MARKETPLACE = path.join(home, 'marketplace');
+process.env.CLAUDE_PLUGIN_ROOT = path.join(home, 'plugin');
+process.env.CODEX_HOME = path.join(home, '.codex');
 const use = relative => import(new URL(relative, ${JSON.stringify(import.meta.url)}));
 const decision = await use('../lib/brain-decision-mcp/patcher.mjs');
 const recall = (await use('../lib/brain-recall-owner-reuse/patcher.mjs')).descriptor;
@@ -260,6 +282,21 @@ export const checkpointNamespaces=root=>[path.basename(root),'default'];export c
   assert(!fs.existsSync(brainHome), 'no persisted consult/ack receipt or second driver');
   assert.equal((await gate.evaluate(payload, { env })).code, 0);
   assert(!fs.existsSync(brainHome), 'valid MCP evidence does not enter the native retry ledger');
+
+  const padding = { type: 'assistant', sessionId: session, cwd: root, timestamp: new Date().toISOString(),
+    message: { content: 'x'.repeat(3 * 1024 * 1024) } };
+  const longRows = [...rows.slice(0, 3), padding, ...rows.slice(3)];
+  save(longRows);
+  assert(fs.statSync(transcript).size > 2 * 1024 * 1024);
+  const largeEnv = { ...env, RUVNET_DECISION_DEADLINE: String(Date.now() + 2000) };
+  assert.equal((await gate.evaluate(payload, { env: largeEnv })).code, 0, 'actual composed consultation accepts complete >2MiB chain within inherited budget');
+  assert(!fs.existsSync(brainHome), 'large valid chain creates no private receipt/driver');
+  write('decision-record.mjs', oldTailMember);
+  const oldTail = await import(pathToFileURL(path.join(scripts, 'decision-record.mjs')).href + '?released-tail');
+  assert.equal(await oldTail.decisionMcpConsult(payload, { resolution: { projectRoot: root, canonicalAgentDbPath: store }, env, now: Date.now() }),
+    null, 'same valid large chain was unavailable with exact released tail reader');
+  write('decision-record.mjs', decisionNext);
+  consult();
 
   const cli = spawnSync(process.execPath, [path.join(scripts, 'decision-recall-gate.mjs')],
     { input: JSON.stringify(payload), encoding: 'utf8', env: { ...process.env, ...env } });

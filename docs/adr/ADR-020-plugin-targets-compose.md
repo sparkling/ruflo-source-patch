@@ -2,6 +2,22 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+**Updated**: 2026-12-04. A source-reviewed correction to existing Brain #569
+consultation evidence reads a complete fixed JSONL snapshot in 64-KiB chunks,
+validates every record and retains exact tool records for the existing predicates.
+Path, owner, descriptor, session, ordering, pending-call, enumeration and deadline
+checks remain mandatory. The released two-MiB tail cannot prove some otherwise
+valid consultations. Four affected suites accept the same long valid fixture that
+the released reader refuses, and preserve malformed, partial, raced and invalid
+ordering refusals. Native capture defaults and Stop recording are unchanged.
+The exact prior contribution must invert and replay before an installed upgrade.
+This is source acceptance only: all 195 code suites pass, with eight pre-existing
+archived Markdown findings. Changed documentation passes. Activation remains pending.
+Current HZ atomic-target preflight refuses an unqualified 5.5.4 publisher identity.
+The complete publisher and selected companion composition must qualify before
+activation; restricting the write list cannot bypass that requirement. Deadline
+checks refuse expired evidence but cannot preempt an individual synchronous read
+or parse. No historical consultation, memory operation or ADR write is replayed.
 **Updated**: 2026-12-03. Published and installed .242 `brain-lesson-input` under Brain #577 keeps
 complete bounded lesson input across the native shell and lesson gate. The
 shared input helper remains an exact read-only dependency. Session and command

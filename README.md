@@ -6682,6 +6682,27 @@ incomplete inventory, failed or pending calls, another store and caller-written
 receipts cannot satisfy the guard. Recording requires every created ADR to have
 the appropriate immutable native record and a later exact content readback.
 
+**4 December reader-completeness correction: tested candidate, not installed.**
+Our installed downstream MCP consultation integration reuses the native two-MiB transcript
+tail. A retained owner identity can fall outside that window, so the guard cannot
+prove consultation from otherwise retained evidence. In the reported incident,
+full-history evaluation independently rejects operations issued before identity
+completion and a reset enumeration; repairing the reader will not validate that
+old consultation. The scoped correction belongs to the existing
+[#569](https://github.com/stuinfla/ruvnet-brain/issues/569) integration: a stable,
+owner/session-bound complete evidence interval under the inherited native deadline,
+with a valid consultation exceeding two MiB and negative ordering, enumeration,
+partial-record and source-race tests. Identity, pending-call, failure, freshness,
+exact-read and enumeration guards stay intact. Native capture defaults and Stop
+recording behavior stay unchanged. All four affected code suites pass, including
+the actual composed gate on the same long fixture that the old reader rejects.
+Independent source review accepts the reader candidate; all 195 code suites pass.
+Eight pre-existing archived Markdown findings remain; changed documentation passes.
+Current HZ target
+preflight separately rejects the unqualified native 5.5.4 publisher identity;
+dependency qualification must complete without narrowing the atomic target or
+bypassing publisher guards. No historical hook, consultation or ADR write is replayed.
+
 Native qualification after 4.46.226 confirmed the planner inventory and consultation
 path. It also exposed a downstream recording-verifier error: Ruflo 3.80.12 accepts
 object-valued `memory_store` arguments and serializes them with `JSON.stringify`,

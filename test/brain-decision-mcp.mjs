@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import { createDecisionMcpEvidence } from '../lib/brain-decision-mcp/evidence.mjs';
 import { patchSource } from '../lib/brain-decision-mcp/patcher.mjs';
+import { checkDecisionTranscript } from './brain-decision-mcp-transcript-cases.mjs';
 
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-5.5.2.json', import.meta.url), 'utf8'));
 const declarations = fixture.sections.decisionSchema.replaceAll('export ', '').replace('const SCRIPT = fileURLToPath(import.meta.url);', '');
@@ -318,4 +319,5 @@ const missingPrior = clone(superseding.rows); const priorMissingRows = []; seque
 pair(priorMissingRows, 'memory_retrieve', { ...baseArgs, namespace: ctx.namespace, key: oldKey }, { success: true, found: false });
 missingPrior.splice(4, 0, ...priorMissingRows);
 assert.equal(api.recorded(missingPrior, ctx, scope), false, 'newest prior read before store wins');
+await checkDecisionTranscript(api, ctx, consultation);
 console.log('PASS: decision MCP evidence, native curated planner and exact record negatives (inert candidate only)');
