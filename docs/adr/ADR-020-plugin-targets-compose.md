@@ -38,8 +38,14 @@ bundle passed exact immutable composition review. Subsequent preflights refused
 a live startup chain and, after that chain settled, an appeared helper in a distinct
 npx publisher copy; that planned bundle passed exact composition review. The next
 transaction passed process checks but refused changed guest settings bytes before
-package/source attempts. Its startup window is closed and the settings delta
-remains under review. Fresh custody and exact input guards remain required before
+package/source attempts. An independently reviewed successor preserved the exact
+current settings as data outside the explicit global-package execution inputs. It
+passed native exit 0 and 1,451-file/17-absence readback, including all 921 selected
+identities, state and provenance; final evidence review passed and the installed
+packet was consumed by the originating root. No settings/stable/native-source/state write occurred. The
+historical settings actor and semantic delta remain unknown. All five guest
+frameworks are installed and guest startup windows are closed; HOST publication
+remains pending. Fresh custody and exact input guards remain required before
 each transaction. Native consultation
 qualification remains pending.
 Restricting the write list cannot bypass the complete companion requirements. Deadline

@@ -6682,7 +6682,7 @@ incomplete inventory, failed or pending calls, another store and caller-written
 receipts cannot satisfy the guard. Recording requires every created ADR to have
 the appropriate immutable native record and a later exact content readback.
 
-**4 December reader-completeness correction: 4.46.243 published; laptop source and four guest frameworks installed; host/Oxigraph pending.**
+**4 December reader-completeness correction: 4.46.243 published; laptop source and five guest frameworks installed; host pending.**
 Our installed downstream MCP consultation integration reuses the native two-MiB transcript
 tail. A retained owner identity can fall outside that window, so the guard cannot
 prove consultation from otherwise retained evidence. In the reported incident,
@@ -6734,8 +6734,17 @@ A later transaction first refused a live startup chain; after natural settlement
 another refused an appeared diagnostic helper in a distinct npx publisher copy.
 That exact planned bundle passed immutable composition review. The next transaction
 passed process checks but refused changed guest settings bytes before any package
-or source attempt. Its installation-only startup window is closed; the settings
-delta remains under origin-preserving review. No automatic rebaseline or retry is authorized. Legacy guest native consultation
+or source attempt. A source-reviewed successor then treated the exact current
+settings as preserved data, not as approved settings or an executable input. The
+explicit global-package operation never reads that body for configuration. It
+completed normally; actual readback passed 1,451 present/17 absent rows, including
+1,384 framework rows and all 921 preserved selected/stable identities, state and
+provenance. A separate evidence audit accepted the installed result and the packet
+was consumed by the originating root. No settings, stable, native-source or state
+write occurred. The historical settings edit remains unattributed and its semantic
+delta unknown; transaction preservation does not resolve that history. All guest
+installation-only startup windows are closed. No automatic retry is authorized.
+Legacy guest native consultation
 refusals remain visible. Installation and native consultation qualification
 remain separate. The full 195-suite result
 covers the reader before the separately tested publisher-profile extension.
