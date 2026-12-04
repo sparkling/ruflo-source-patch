@@ -6797,6 +6797,23 @@ caller ordering and enumeration requirements remain. All seven project roots
 received the installed/readback result and installation-window closure; exact
 packet consumption remains tracked separately. Existing .243 stays immutable.
 
+**4 December native consumer qualification after .244.** The originating owner
+reports a distinct consultation in the preserved native Claude history: owner
+identity completed before dependent calls, 56 contiguous inventory pages covered
+1,019 project, 14 default, zero lessons and 325 continuity entries, and the selected
+checkpoint was read exactly after selection. The retained verification report's
+page offsets, totals and ordering are independently consistent here; underlying
+native results and terminal/effect reconstruction remain origin-verified. Three
+candidate ADR paths were accepted across four Write requests, and one new immutable
+decision had exact native serialization and readback. The owner reports terminal
+exit 0, no pending calls or MCP/hook errors, and settled original processes. This
+qualifies that current origin route, not all clients or historical operations.
+An earlier Codex planner call refused a changed managed generation; the owner
+reports recovery through the original Claude route and leaves the stale connection
+unused. The stored immutable record references ADR-0058, not ADR-0061; the latter's
+evidence-reference and wording correction remains origin-owned. No existing record
+is rewritten, failed operation replayed, or application/production hold released.
+
 Native qualification after 4.46.226 confirmed the planner inventory and consultation
 path. It also exposed a downstream recording-verifier error: Ruflo 3.80.12 accepts
 object-valued `memory_store` arguments and serializes them with `JSON.stringify`,
