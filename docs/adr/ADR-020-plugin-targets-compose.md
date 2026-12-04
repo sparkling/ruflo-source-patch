@@ -73,7 +73,10 @@ correction adds one complete 5.5.5 publisher profile to the existing #569 target
 it changes no copier, evidence-reader, admission, ownership or race guard.
 Four affected code suites pass, including registered-shell sibling preservation,
 modified-copy rejection and unsupported mixed-generation refusal. Independent
-source review accepts the exact candidate; full regression remains pending. Existing .243 remains immutable; the
+source review accepts the exact candidate. All 195 code suites pass on the
+combined candidate; the aggregate command retains only eight pre-existing archived
+Markdown findings. Changed documentation passes. Version 4.46.244 is prepared for
+immutable artifact review; publication and installation remain pending. Existing .243 remains immutable; the
 successor requires its own release and fresh selected-source/consumer inventory
 before any host installation. All installation-only startup windows remain closed.
 **Updated**: 2026-12-03. Published and installed .242 `brain-lesson-input` under Brain #577 keeps
