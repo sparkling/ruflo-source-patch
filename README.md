@@ -6698,10 +6698,14 @@ recording behavior stay unchanged. All four affected code suites pass, including
 the actual composed gate on the same long fixture that the old reader rejects.
 Independent source review accepts the reader candidate; all 195 code suites pass.
 Eight pre-existing archived Markdown findings remain; changed documentation passes.
-Current HZ target
-preflight separately rejects the unqualified native 5.5.4 publisher identity;
-dependency qualification must complete without narrowing the atomic target or
-bypassing publisher guards. No historical hook, consultation or ADR write is replayed.
+The exact native 5.5.4 publisher profile is now independently source-reviewed;
+its copy/merge sentinels and executable resources retain the qualified behavior,
+while package metadata differences remain explicit. Focused native-copy and
+negative tests pass without guard changes. Prospective HZ atomic-target preflight
+passes all 24 discovered members. Complete selected deployment planning and
+fresh affected-consumer qualification remain pending; no release or installation
+of this correction is claimed. The full 195-suite result covers the reader
+candidate before this separately tested publisher-profile extension. No historical hook, consultation or ADR write is replayed.
 
 Native qualification after 4.46.226 confirmed the planner inventory and consultation
 path. It also exposed a downstream recording-verifier error: Ruflo 3.80.12 accepts

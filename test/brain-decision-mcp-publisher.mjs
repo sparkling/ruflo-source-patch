@@ -20,6 +20,20 @@ const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mc
 const decisions = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-5.5.2.json', import.meta.url)));
 const recalls = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url))).sources;
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
+// The 5.5.4 publisher retains the exact 5.5.3 executable graph/copy sections.
+// Bind that reuse to retained hashes, rather than copying the same native bodies.
+const successor = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-publisher-5.5.4.json', import.meta.url)));
+assert.equal(successor.version, '5.5.4');
+assert.equal(successor.baseVersion, '5.5.3');
+assert.equal(sha(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-publishers.json', import.meta.url))), successor.baseFixtureSha256);
+assert.equal(sha(successor.package), successor.packageSha256);
+const previous = fixture.profiles.find(profile => profile.version === successor.baseVersion);
+const successorFiles = { ...previous.files, '.claude-plugin/plugin.json': successor.manifest };
+assert.deepEqual(Object.keys(successorFiles).sort(), Object.keys(successor.sha256).sort());
+for (const [relative, source] of Object.entries(successorFiles)) assert.equal(sha(source), successor.sha256[relative]);
+assert.deepEqual(Object.fromEntries(Object.entries(previous.cuts).map(([key, cut]) => [key, sha(cut.source)])), successor.cutSha256);
+fixture.profiles.push({ ...previous, version: successor.version, provenance: successor.provenance,
+  package: successor.package, files: successorFiles, sha256: successor.sha256 });
 const put = (file, body) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, body); };
 const filesBelow = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
   const file = path.join(dir, entry.name);
@@ -74,7 +88,8 @@ try {
     return { profile, packageRoot, plugin: path.join(packageRoot, 'plugin') };
   });
   assert.equal(discovery.discover().some(s => s.publisher), false, 'other targets retain their original discovery scope');
-  for (const { plugin } of packages) {
+  for (const { profile, packageRoot, plugin } of packages) {
+    assert.equal(publisher.qualifyPublisher(packageRoot).version, profile.version);
     assert.equal(boundary.discover().find(s => s.root === plugin)?.kind, 'mcp', 'publisher is MCP-only');
     assert.deepEqual(decision.discover().filter(file => file.startsWith(plugin + path.sep)).sort(),
       ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'].map(r => path.join(plugin, r)).sort());
@@ -84,11 +99,24 @@ try {
   put(path.join(noSource, 'package.json'), first.profile.package);
   put(path.join(noSource, 'bin/install.mjs'), fs.readFileSync(path.join(first.packageRoot, 'bin/install.mjs')));
   assert.equal(publisher.publisherSurfaces().some(s => s.publisher.root === noSource), false, 'native no-source console is not a publisher');
-  for (const member of ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs', 'scripts/project-identity.mjs', '.claude-plugin/plugin.json']) {
-    const file = path.join(first.plugin, member), original = fs.readFileSync(file);
+  for (const { plugin } of packages) for (const member of
+    ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs', 'scripts/project-identity.mjs', '.claude-plugin/plugin.json']) {
+    const file = path.join(plugin, member), original = fs.readFileSync(file);
     put(file, original + '\n// foreign'); const before = filesBelow(home), result = boundary.apply();
     assert(result.incomplete > 0, JSON.stringify(result)); assert.deepEqual(filesBelow(home), before);
     put(file, original);
+  }
+  const latest = packages.find(({ profile }) => profile.version === '5.5.4');
+  const latestInstaller = path.join(latest.packageRoot, 'bin/install.mjs');
+  const nativeInstaller = fs.readFileSync(latestInstaller, 'utf8');
+  for (const key of ['wire', 'dependencies', 'atomic', 'host']) {
+    const cut = latest.profile.cuts[key].source;
+    put(latestInstaller, nativeInstaller.replace(cut, cut.replace('\n', '\n// foreign publisher copy input\n')));
+    assert.throws(() => publisher.qualifyPublisher(latest.packageRoot), /Unqualified native publisher copy wiring/);
+    const before = filesBelow(home), refused = compose.applyComposed(selected);
+    assert(refused.incomplete > 0, JSON.stringify(refused));
+    assert.deepEqual(filesBelow(home), before, 'unqualified copy wiring blocks the whole selected mutation');
+    put(latestInstaller, nativeInstaller);
   }
   const missing = path.join(first.plugin, 'scripts/lf-lines.mjs');
   fs.renameSync(missing, missing + '.kept');

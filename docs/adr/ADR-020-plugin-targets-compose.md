@@ -13,9 +13,11 @@ ordering refusals. Native capture defaults and Stop recording are unchanged.
 The exact prior contribution must invert and replay before an installed upgrade.
 This is source acceptance only: all 195 code suites pass, with eight pre-existing
 archived Markdown findings. Changed documentation passes. Activation remains pending.
-Current HZ atomic-target preflight refuses an unqualified 5.5.4 publisher identity.
-The complete publisher and selected companion composition must qualify before
-activation; restricting the write list cannot bypass that requirement. Deadline
+The exact 5.5.4 publisher profile now has independent source acceptance and a
+passing native-copy/negative suite; the earlier 195-suite result predates this
+profile extension. Prospective HZ atomic-target preflight accepts all 24 members.
+Full selected deployment planning and fresh consumer qualification remain pending.
+Restricting the write list cannot bypass the complete companion requirements. Deadline
 checks refuse expired evidence but cannot preempt an individual synchronous read
 or parse. No historical consultation, memory operation or ADR write is replayed.
 **Updated**: 2026-12-03. Published and installed .242 `brain-lesson-input` under Brain #577 keeps
