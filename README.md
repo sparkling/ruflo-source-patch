@@ -6707,12 +6707,16 @@ acceptance. The laptop transaction completed normally; independent readback matc
 2,310 framework members, 71 source/backup members and preserved state/provenance.
 A later Codex configuration hash/inode change remains unattributed and prevents
 full dependency-set acceptance; no configuration was restored or overwritten.
-HZ host preflight has refused six times before writes. A complete logical-root
-comparison found byte-identical files with changed inodes, but the plugin manifest
-was replaced again before the next transaction. The latest process checks were
-clear; exact identity qualification still refused before package or source attempts.
-Publication remains suspended while recurring replacement is investigated; the
-installation-only startup windows are closed. Builder's framework-only guest transaction passed
+HZ host preflight has refused seven times before writes. Retained source and
+metadata show that native publication can replace byte-identical derived copies;
+the historical actor remains unproved. Independently reviewed private transaction
+administration now captures only five unchanged read-only copies once under the
+native lock, then retains their exact identities through every later check and
+readback. All 14 native write operations and other guards remain unchanged;
+169 disposable transaction/reader/routing tests pass. The first attempt using
+this candidate refused a live monitor and hook before capture or package/source
+attempts. HOST remains uninstalled; installation-only startup windows are closed.
+Builder's framework-only guest transaction passed
 independent 975-file/14-absence readback and origin consumption, preserving its
 legacy native sources and frozen runtime. Fabric's selected npx package and stable
 library had already converged to .243. A later preflight refused a replaced state
@@ -6726,8 +6730,9 @@ observed preservation changes. PLM and Query global-only successors also complet
 normally: independent readbacks passed 1,455 and 1,438 present rows respectively,
 with 17 and 14 expected absences and zero mismatches. Each preserved all 921
 selected/stable member identities, state and provenance; neither wrote native
-sources. Query has confirmed its exact packet; Product delivery is accepted,
-with consumption still pending. Oxigraph's global-only preflight first refused
+sources. Query and Product have confirmed their exact packets; Product's retained
+consumption receipt was independently verified. Oxigraph's global-only preflight
+first refused
 an appeared native dependency, then replaced server identity, before package or
 source writes. Its marketplace bundle passed exact immutable composition review.
 A later transaction first refused a live startup chain; after natural settlement,

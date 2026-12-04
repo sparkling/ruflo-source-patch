@@ -19,19 +19,25 @@ profile extension. Prospective HZ atomic-target preflight accepts all 24 members
 Immutable 4.46.243 is published with independent exact-artifact acceptance.
 Laptop installation completed normally and independent framework/source/state
 readback passed. A later unattributed Codex configuration change prevents full
-dependency acceptance; it was not overwritten. HZ host has refused six preflight
-attempts before writes. A complete logical-root comparison found only inode
-changes, but a later transaction again refused a replaced manifest after clear
-process checks. Recurring replacement remains under investigation; publication
-is suspended and installation-only startup windows are closed. Builder's framework-only guest install passed independent
+dependency acceptance; it was not overwritten. HZ host has refused seven preflight
+attempts before writes. Native source and retained metadata establish a mechanism
+for identical-byte derived-copy replacement, without identifying the historical
+actor. Independent review accepts private administration that captures only five
+unchanged read-only copies once under the native lock and retains their exact
+identities through all later checks and readback. All 14 write operations and
+other guards remain unchanged; 169 disposable cases pass. Its first actual attempt
+refused a live monitor and hook before capture or package/source attempts. HOST
+remains uninstalled and installation-only startup windows are closed.
+Builder's framework-only guest install passed independent
 975-file/14-absence readback and origin consumption. Fabric's reviewed global-only
 successor passed native exit 0 and 1,445-file/21-absence readback, preserving all
 921 already-current selected/stable member identities, state and provenance;
 independent review and origin consumption passed. PLM and Query global-only
 successors passed native exit 0 and independent 1,455-row/17-absence and
 1,438-row/14-absence readbacks, preserving the same 921 member identities, state
-and provenance without native source writes. Query consumed its packet; Product
-delivery is accepted and consumption remains pending. Legacy native refusals and
+and provenance without native source writes. Query and Product consumed their
+packets; Product's retained consumption receipt was independently verified.
+Legacy native refusals and
 Builder's frozen runtime remain unchanged. Oxigraph refused an appeared dependency
 and then replaced server identity before package/source writes. Its marketplace
 bundle passed exact immutable composition review. Subsequent preflights refused
