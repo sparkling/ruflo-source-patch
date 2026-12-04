@@ -19,8 +19,8 @@ profile extension. Prospective HZ atomic-target preflight accepts all 24 members
 Immutable 4.46.243 is published with independent exact-artifact acceptance.
 Laptop installation completed normally and independent framework/source/state
 readback passed. A later unattributed Codex configuration change prevents full
-dependency acceptance; it was not overwritten. HZ host has refused eight preflight
-attempts before selected package or source publication. Native source and retained metadata establish a mechanism
+dependency acceptance; it was not overwritten. HZ host refused eight .243 preflight
+attempts before selected publication; its first .244 attempt also refused before updates. Native source and retained metadata establish a mechanism
 for identical-byte derived-copy replacement, without identifying the historical
 actor. Independent review accepts private administration that captures only five
 unchanged read-only copies once under the native lock and retains their exact
@@ -77,10 +77,16 @@ source review accepts the exact candidate. All 195 code suites pass on the
 combined candidate; the aggregate command retains only eight pre-existing archived
 Markdown findings. Changed documentation passes. Immutable 4.46.244 is published;
 independent artifact review verifies all 463 members against the exact commit.
-Only the profile, package version and README differ from .243. Fresh host
-selected-source and consumer qualification remains required before installation. Existing .243 remains immutable; the
-successor requires its own release and fresh selected-source/consumer inventory
-before any host installation. All installation-only startup windows remain closed.
+Only the profile, package version and README differ from .243. A fresh host
+inventory and independently reviewed .242-to-.244 plan qualify 24 members and
+14 selected operations; 192 retained deployment cases pass. Private staging
+verified 942 prerequisites and ten deployment files. The first .244 attempt
+then refused a newly started selected Brain consumer and two namespace-unreadable
+candidates before lock acquisition, package, stable-library or native-source
+attempts. A later exact process cut found those named processes absent, without
+proving historical effects or global quiescence. No installation is claimed.
+Existing .243 remains immutable, and all installation-only startup windows are
+closed. Any later attempt requires a separately reviewed current boundary.
 **Updated**: 2026-12-03. Published and installed .242 `brain-lesson-input` under Brain #577 keeps
 complete bounded lesson input across the native shell and lesson gate. The
 shared input helper remains an exact read-only dependency. Session and command

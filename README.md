@@ -6707,7 +6707,7 @@ acceptance. The laptop transaction completed normally; independent readback matc
 2,310 framework members, 71 source/backup members and preserved state/provenance.
 A later Codex configuration hash/inode change remains unattributed and prevents
 full dependency-set acceptance; no configuration was restored or overwritten.
-HZ host preflight has refused eight times before selected package or source publication. Retained source and
+HZ host preflight refused eight .243 attempts before selected publication; the first .244 attempt also refused before updates. Retained source and
 metadata show that native publication can replace byte-identical derived copies;
 the historical actor remains unproved. Independently reviewed private transaction
 administration now captures only five unchanged read-only copies once under the
@@ -6774,10 +6774,16 @@ source review accepts the exact candidate. All 195 code suites pass on the
 combined candidate; the aggregate command retains only eight pre-existing archived
 Markdown findings. Changed documentation passes. Immutable 4.46.244 is published;
 independent artifact review verifies all 463 members against the exact commit.
-Only the profile, package version and README differ from .243. Fresh host
-selected-source and consumer qualification remains required before installation. Existing .243 remains immutable; the
-successor requires its own release and fresh selected-source/consumer inventory
-before any host installation. All installation-only startup windows remain closed.
+Only the profile, package version and README differ from .243. A fresh host
+inventory and independently reviewed .242-to-.244 plan qualify 24 members and
+14 selected operations; 192 retained deployment cases pass. Private staging
+verified 942 prerequisites and ten deployment files. The first .244 attempt
+then refused a newly started selected Brain consumer and two namespace-unreadable
+candidates before lock acquisition, package, stable-library or native-source
+attempts. A later exact process cut found those named processes absent, without
+proving historical effects or global quiescence. No installation is claimed.
+Existing .243 remains immutable, and all installation-only startup windows are
+closed. Any later attempt requires a separately reviewed current boundary.
 
 Native qualification after 4.46.226 confirmed the planner inventory and consultation
 path. It also exposed a downstream recording-verifier error: Ruflo 3.80.12 accepts
