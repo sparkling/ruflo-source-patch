@@ -6707,7 +6707,7 @@ acceptance. The laptop transaction completed normally; independent readback matc
 2,310 framework members, 71 source/backup members and preserved state/provenance.
 A later Codex configuration hash/inode change remains unattributed and prevents
 full dependency-set acceptance; no configuration was restored or overwritten.
-HZ host preflight has refused seven times before writes. Retained source and
+HZ host preflight has refused eight times before writes. Retained source and
 metadata show that native publication can replace byte-identical derived copies;
 the historical actor remains unproved. Independently reviewed private transaction
 administration now captures only five unchanged read-only copies once under the
@@ -6715,7 +6715,12 @@ native lock, then retains their exact identities through every later check and
 readback. All 14 native write operations and other guards remain unchanged;
 169 disposable transaction/reader/routing tests pass. The first attempt using
 this candidate refused a live monitor and hook before capture or package/source
-attempts. HOST remains uninstalled; installation-only startup windows are closed.
+attempts. A later attempt passed process checks and captured the five copies,
+but refused the changed plugin registry before publication. Exact retained rows
+show Brain registration changed from 5.5.4 to 5.5.5; actor and full registry delta
+remain unknown. The newly selected shell and publisher closure need qualification;
+refreshing only the registry pin is insufficient. HOST remains uninstalled, and
+installation-only startup windows are closed.
 Builder's framework-only guest transaction passed
 independent 975-file/14-absence readback and origin consumption, preserving its
 legacy native sources and frozen runtime. Fabric's selected npx package and stable

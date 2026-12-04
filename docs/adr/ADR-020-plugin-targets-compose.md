@@ -19,15 +19,20 @@ profile extension. Prospective HZ atomic-target preflight accepts all 24 members
 Immutable 4.46.243 is published with independent exact-artifact acceptance.
 Laptop installation completed normally and independent framework/source/state
 readback passed. A later unattributed Codex configuration change prevents full
-dependency acceptance; it was not overwritten. HZ host has refused seven preflight
+dependency acceptance; it was not overwritten. HZ host has refused eight preflight
 attempts before writes. Native source and retained metadata establish a mechanism
 for identical-byte derived-copy replacement, without identifying the historical
 actor. Independent review accepts private administration that captures only five
 unchanged read-only copies once under the native lock and retains their exact
 identities through all later checks and readback. All 14 write operations and
 other guards remain unchanged; 169 disposable cases pass. Its first actual attempt
-refused a live monitor and hook before capture or package/source attempts. HOST
-remains uninstalled and installation-only startup windows are closed.
+refused a live monitor and hook before capture or package/source attempts. The
+next attempt passed process checks and captured the five read-only copies, then
+refused a changed plugin registry before publication. Retained exact Brain rows
+prove the registered source changed from 5.5.4 to 5.5.5; full old registry contents
+and actor remain unproved. Qualify the newly selected native shell and publisher
+closure before deriving a new plan; a registry-only pin refresh is insufficient.
+HOST remains uninstalled and installation-only startup windows are closed.
 Builder's framework-only guest install passed independent
 975-file/14-absence readback and origin consumption. Fabric's reviewed global-only
 successor passed native exit 0 and 1,445-file/21-absence readback, preserving all
