@@ -1860,11 +1860,14 @@ historical measurements.
 from pristine 3.80.12; the compared MCP client only adds phone-tool registration.
 Native receipt retention and archival do not bound anchor-history rewriting.
 This is source qualification, not an installed upgrade or a 3.82.1 benchmark.
-Independent review supports bounded publication as a direction, but requires exact
-pending-publication crash continuation, old-client/conversion/removal compatibility,
-and immutable chunk publication with safe temporary-file handling before implementation.
-Native proof composition, descriptor bounds and rollback authority also remain
-explicit design requirements. No data conversion, implementation or activation has occurred.
+The second independent design review supports the proposed authenticated pending
+publication, explicit state-version fence and adoption/removal lifecycle. One crash
+case still needs correction: retained uncommitted tails do not identify the exact
+temporary hard-link alias after publication but before unlink. The proposed rules
+refuse that ambiguous state; they do not yet provide the promised continuation.
+The same owner is specifying exact alias custody before implementation. All crash,
+compatibility, composition and resource proofs remain unrun. No data conversion,
+implementation, installation or automatic capture recovery has occurred.
 
 **15 November capture recurrence:** a retained HZ trace shows preliminary read,
 store and confirmation-read timeouts occupying one observation slot for 14.299 s,
