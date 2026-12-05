@@ -1680,7 +1680,7 @@ to closed; that metadata alone does not retire a patch.
 | [Ruflo #4940](https://github.com/ruvnet/ruflo/issues/4940) | Already closed; fresh Mac installed security import and validation pass. |
 | [Ruflo #4963](https://github.com/ruvnet/ruflo/issues/4963) | Already closed; native missing-package failure behavior qualified. Signed AutoMemory helper activation remains separate. |
 | [Ruflo #3175](https://github.com/ruvnet/ruflo/issues/3175) | Original selector diagnostic qualified; complete Node-version transition and policy scope still prevent broad closure. |
-| [Ruflo #4883](https://github.com/ruvnet/ruflo/issues/4883) | Retain: published 3.77.1 still has the qualified full-history scaling limitation. |
+| [Ruflo #4883](https://github.com/ruvnet/ruflo/issues/4883) | Retain: full-history scaling remains unresolved; 5 December patched 3.80.12 component measurements also expose costly durable publication on a nearly full filesystem. |
 | [Brain #528](https://github.com/stuinfla/ruvnet-brain/issues/528) | Retain: a new 16 November upstream recurrence is reported; no native refresh recovery proved. |
 | [Brain #525](https://github.com/stuinfla/ruvnet-brain/issues/525) | Retain: downstream repair verified; upstream equivalence and remaining platform/admission proofs outstanding. |
 
@@ -1840,6 +1840,20 @@ validates 100,001 entries and preserves exact output. Track this residual in
 [#4883](https://github.com/ruvnet/ruflo/issues/4883), separately from the closed
 receipt-retention issue #3164. Existing byte-authenticated downstream reuse
 remains a mitigation, not bounded-cost history or proof of recall-timeout recovery.
+
+**5 December policy publication qualification:** current inspected CLI 3.80.12
+contains the existing downstream authenticated-copy mitigation. Retained current
+owner diagnostics place 6 to 10 seconds in policy publication before memory handlers;
+the original failed capture tuples remain incompletely joined. Exact synthetic
+70 MB publication on the affected ext4 filesystem took 9.47 to 10.75 seconds, dominated
+by file fsync. A later cut found only about 0.14% free capacity; that is an environment
+boundary, not a proved cause. Forced reflink is unsupported there, and additional
+4 MiB temporary-file syncs were slower, so neither candidate is being shipped.
+Native durability, authentication, locking and complete history remain unchanged.
+Capacity restoration and [#4883](https://github.com/ruvnet/ruflo/issues/4883)'s full-history
+write amplification remain separate repair boundaries. No new source release or
+automatic capture recovery is claimed. Earlier fast component timings remain
+historical measurements.
 
 **15 November capture recurrence:** a retained HZ trace shows preliminary read,
 store and confirmation-read timeouts occupying one observation slot for 14.299 s,
