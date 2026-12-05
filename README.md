@@ -1870,13 +1870,14 @@ implementation proof: no data conversion, installation or automatic capture
 recovery has occurred.
 
 Independent source review accepts the I/O, codec, history and native mutable-writer
-components. Their focused suites cover 49, 56, 20 and 12 disposable cases,
+components. Their focused suites cover 49, 56, 20 and 21 disposable cases,
 respectively. The I/O helper retains its created descriptor through publication,
 checks the parent before payload writes, and checks the selected state again
 before detaching the preserved inactive tail. Codec validation rejects non-string
 digests and identifiers, including malformed values with valid authentication.
 History reads reuse the native parser through held descriptors; mutable writes
-preserve the native atomic writer and retry behavior. Final state/lock integration,
+preserve the native atomic writer and retry behavior, with dependency validation
+before every rename attempt. Final state/lock integration,
 conversion, adoption and removal remain unfinished; these source components are
 not installed and do not establish automatic capture recovery.
 The preceding integration passed all 196 code suites; this successor registers

@@ -27,8 +27,8 @@ function fixture(hooks = {}) {
     ${patched.replace('export async function', 'async function')}
     return {writeJsonAtomic,delays};`);
   const owner = compile(adapter, path, crypto, symbol, rspLayoutMutable);
-  const value = (before = null) => rspLayoutMutable.prepare(io, 'tail-0.json', body, before,
-    h => assert.equal(io.scan(h).digest, io.digest(body)));
+  const value = (before = null, validate = () => {}) => rspLayoutMutable.prepare(io, 'tail-0.json', body, before,
+    h => { assert.equal(io.scan(h).digest, io.digest(body)); validate(h); });
   return { root, io, ...owner, value };
 }
 try {
@@ -105,6 +105,49 @@ try {
     await assert.rejects(f.writeJsonAtomic(path.join(f.root, 'other.json'), f.value(before)), /destination/);
     await f.writeJsonAtomic(path.join(f.root, 'tail-0.json'), f.value(before));
   });
-  assert.equal(cases, 12);
+  for (const dependency of ['E', 'M', 'key', 'history']) for (const boundary of ['fsync', 'retry']) {
+    await test('dependency ' + dependency + ' exchanged during ' + boundary + ' refuses before next rename', async () => {
+      let f, changed = false, renames = 0;
+      const exchange = () => {
+        if (changed) return; changed = true;
+        const other = path.join(f.root, 'replacement');
+        fs.writeFileSync(other, 'same authenticated bytes\n', { mode: 0o600 });
+        fs.renameSync(other, path.join(f.root, dependency));
+      };
+      f = fixture({ fsyncSync(fd) {
+        fs.fsyncSync(fd);
+        if (boundary === 'fsync' && fs.fstatSync(fd).isFile()) exchange();
+      }, renameSync(...args) {
+        renames++;
+        if (boundary === 'retry' && renames === 1) { exchange(); throw Object.assign(Error('transient'), { code: 'EBUSY' }); }
+        return fs.renameSync(...args);
+      } });
+      fs.writeFileSync(path.join(f.root, dependency), 'same authenticated bytes\n', { mode: 0o600 });
+      const observed = f.io.read(dependency, 1000);
+      const value = f.value(null, () => {
+        const now = f.io.read(dependency, 1000);
+        assert.equal(now.identity, observed.identity, 'dependency custody');
+        assert.equal(now.digest, observed.digest);
+      });
+      await assert.rejects(f.writeJsonAtomic(path.join(f.root, 'tail-0.json'), value), /dependency custody/);
+      assert.equal(renames, boundary === 'retry' ? 1 : 0);
+      assert.deepEqual(f.delays, boundary === 'retry' ? [25] : []);
+      assert.equal(fs.existsSync(path.join(f.root, 'tail-0.json')), false);
+      assert.equal(fs.readdirSync(f.root).filter(n => n.startsWith('rsp-layout-')).length, 1);
+    });
+  }
+  await test('required validator follows file sync and precedes every native retry attempt', async () => {
+    const trace = []; let attempts = 0;
+    const f = fixture({ fsyncSync(fd) {
+      trace.push(fs.fstatSync(fd).isDirectory() ? 'directory-sync' : 'file-sync'); fs.fsyncSync(fd);
+    }, renameSync(...args) {
+      trace.push('rename'); if (attempts++ === 0) throw Object.assign(Error('busy'), { code: 'EBUSY' });
+      fs.renameSync(...args);
+    } });
+    await f.writeJsonAtomic(path.join(f.root, 'tail-0.json'), f.value(null, () => trace.push('validate')));
+    assert.deepEqual(trace, ['validate', 'file-sync', 'validate', 'rename', 'validate', 'rename', 'directory-sync', 'validate']);
+    assert.deepEqual(f.delays, [25]);
+  });
+  assert.equal(cases, 21);
   console.log('PASS native anchor mutable writer: ' + cases + ' cases');
 } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
