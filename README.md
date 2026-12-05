@@ -183,7 +183,7 @@ authority; two healthy manifests alone do not prove an executable guard. This
 update passes focused packaging/composition tests and independent source review;
 installation and native host qualification remain pending.
 
-**5 December intelligence 0.6.2 compatibility candidate:** installed 0.6.2
+**5 December intelligence 0.6.2 compatibility candidate (4.46.246):** installed 0.6.2
 correctly refused the export target's earlier exact profile list. This downstream
 coverage gap is separate from the automatic capture timeout investigation.
 The candidate adds the exact upstream manifest and native declarations from
@@ -192,7 +192,9 @@ retaining 0.6.0 and 0.6.1. All eight hook sources and the existing executable
 bundle are unchanged. Packaging, functional exports, Swarm schema and cross-engine
 composition suites pass, including version/source/artifact refusal, stable
 backups and exact restoration. Independent source review accepts this narrow
-candidate; it is not published, installed or natively activated. The existing
+candidate. All 204 code suites pass; the aggregate test exit remains 1 solely
+for the same 206 Markdown findings. The successor is not publicly tagged,
+installed or natively activated. The existing
 [functional-export report](https://github.com/ruvnet/ruflo/issues/3688#issuecomment-5983952353)
 tracks this correction without attributing it to a vendor-client defect.
 
