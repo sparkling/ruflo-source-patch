@@ -1869,6 +1869,15 @@ resource tests are assigned to the existing owner. Design acceptance is not
 implementation proof: no data conversion, installation or automatic capture
 recovery has occurred.
 
+The first standalone I/O slice now has independent source acceptance and 46
+passing disposable cases. Review corrected lost inode custody across reopen,
+parent checks that occurred after payload writes, and tests that lacked an
+independent durability-order assertion. The helper retains its created descriptor
+through publication, qualifies the parent before payload writes, and proves
+required sync order with targeted mutations and race cases. Native atomic-writer
+and retry integration remains open, as do the complete protocol and lifecycle
+proofs. This source slice is not installed and does not establish capture recovery.
+
 **15 November capture recurrence:** a retained HZ trace shows preliminary read,
 store and confirmation-read timeouts occupying one observation slot for 14.299 s,
 followed by successful slot release. Later native exact reads prove that the full
