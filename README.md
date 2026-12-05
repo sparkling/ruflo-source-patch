@@ -1880,14 +1880,30 @@ preserve the native atomic writer and retry behavior, with dependency validation
 before every rename attempt. Reversal can copy an exact prepared source through
 a held descriptor in 64-KiB chunks using that same writer, with source custody
 checks through fsync and retries. Complete history authentication remains linear.
-Final state/lock integration,
-conversion, adoption and removal remain unfinished; these source components are
-not installed and do not establish automatic capture recovery.
-The preceding integration passed all 196 code suites; this successor registers
-three additional focused suites. The latest 34-case mutable-writer run passes;
-its aggregate exits with 206 Markdown findings: 188 in copied candidate vendor
-documentation and the prior 18 in archived reports and upstream references.
-The changed README passes. The complete repair remains under implementation.
+The complete native/framework candidate has one independent review finding:
+its four policy files were registered as a composition bundle but omitted from
+dependent-file expansion and refusal propagation. A request selecting only the
+runtime could write it without the companion exports; a shared-owner refusal
+could also leave sibling files writable. This is a downstream integration defect.
+The original owner is correcting it with partial-selection and refusal tests.
+
+The five current candidate suites pass 127 disposable cases: 36 native, 18 protocol,
+31 lifecycle, 22 framework and 20 explicit-maintenance cases. They exercise
+state/HMAC/manifest dependency checks, publication recovery without request
+replay, conversion/reversal, durable adoption, both memory-owner removal orders,
+and selected-source/custody/capacity refusals. They do not cover the missing
+partial-bundle behavior. Ordinary installation never converts policy data.
+These results do not establish power-loss safety, a latency bound, loaded-client
+compatibility or automatic capture recovery.
+
+The full 204-suite guarded regression completed with 203 code suites passing and
+one history-suite failure: an exact literal transform was refused at fixture
+composition. Source bindings were unchanged throughout the run. The author is
+diagnosing this regression alongside the review finding. The aggregate also
+retains 206 Markdown findings: 188 in copied candidate vendor documentation and
+the prior 18 in archived reports and upstream references. Complete independent
+source acceptance, immutable release, installation and coordinated native
+activation remain pending.
 
 **15 November capture recurrence:** a retained HZ trace shows preliminary read,
 store and confirmation-read timeouts occupying one observation slot for 14.299 s,
