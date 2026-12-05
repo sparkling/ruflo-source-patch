@@ -1870,20 +1870,24 @@ implementation proof: no data conversion, installation or automatic capture
 recovery has occurred.
 
 Independent source review accepts the I/O, codec, history and native mutable-writer
-components. Their focused suites cover 49, 56, 20 and 21 disposable cases,
+components. Their focused suites cover 49, 56, 20 and 34 disposable cases,
 respectively. The I/O helper retains its created descriptor through publication,
 checks the parent before payload writes, and checks the selected state again
 before detaching the preserved inactive tail. Codec validation rejects non-string
 digests and identifiers, including malformed values with valid authentication.
 History reads reuse the native parser through held descriptors; mutable writes
 preserve the native atomic writer and retry behavior, with dependency validation
-before every rename attempt. Final state/lock integration,
+before every rename attempt. Reversal can copy an exact prepared source through
+a held descriptor in 64-KiB chunks using that same writer, with source custody
+checks through fsync and retries. Complete history authentication remains linear.
+Final state/lock integration,
 conversion, adoption and removal remain unfinished; these source components are
 not installed and do not establish automatic capture recovery.
 The preceding integration passed all 196 code suites; this successor registers
-three additional focused suites. The aggregate command retains 18 Markdown
-findings in archived reports and copied upstream reference documents; the changed
-README passes. The complete repair remains under implementation.
+three additional focused suites. The latest 34-case mutable-writer run passes;
+its aggregate exits with 206 Markdown findings: 188 in copied candidate vendor
+documentation and the prior 18 in archived reports and upstream references.
+The changed README passes. The complete repair remains under implementation.
 
 **15 November capture recurrence:** a retained HZ trace shows preliminary read,
 store and confirmation-read timeouts occupying one observation slot for 14.299 s,
