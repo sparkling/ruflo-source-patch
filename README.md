@@ -183,6 +183,19 @@ authority; two healthy manifests alone do not prove an executable guard. This
 update passes focused packaging/composition tests and independent source review;
 installation and native host qualification remain pending.
 
+**5 December intelligence 0.6.2 compatibility candidate:** installed 0.6.2
+correctly refused the export target's earlier exact profile list. This downstream
+coverage gap is separate from the automatic capture timeout investigation.
+The candidate adds the exact upstream manifest and native declarations from
+[Ruflo commit c2949a38](https://github.com/ruvnet/ruflo/commit/c2949a38abfbcd697aceec44a28e2aab90bdbe99),
+retaining 0.6.0 and 0.6.1. All eight hook sources and the existing executable
+bundle are unchanged. Packaging, functional exports, Swarm schema and cross-engine
+composition suites pass, including version/source/artifact refusal, stable
+backups and exact restoration. Independent source review accepts this narrow
+candidate; it is not published, installed or natively activated. The existing
+[functional-export report](https://github.com/ruvnet/ruflo/issues/3688#issuecomment-5983952353)
+tracks this correction without attributing it to a vendor-client defect.
+
 Published .224 is installed in the Fabric guest and corrects our overly broad SessionStart refusal: a valid
 session entry with unavailable counters reports that condition without creating
 or resetting a counter, so unrelated read-only qualification can proceed. Every

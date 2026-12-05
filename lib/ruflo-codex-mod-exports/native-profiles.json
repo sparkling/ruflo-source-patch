@@ -85,7 +85,17 @@
     "artifacts": {
       "hooks/codex-hooks.json": "{\n  \"description\": \"The intelligence mod (the guard on this plugin's tools, /intelligence-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-intelligence/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
       ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-intelligence\",\n  \"description\": \"User-facing surface for Ruflo's self-learning system: 6 neural_* + 10 hooks_intelligence_* + 6 routing/meta hooks + 3 hooks_model-* + 4 SONA/MicroLoRA tools (29 total). Implements the 4-step pipeline (RETRIEVE \u2192 JUDGE \u2192 DISTILL \u2192 CONSOLIDATE) and IPFS-based cross-project pattern transfer. On this host the intelligence mod (the guard on this plugin's tools, /intelligence-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.6.1\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
-    }
+    },
+    "alternatives": [
+      {
+        "version": "0.6.2",
+        "claudeManifestSha256": "3892a775f8ca951471178aa6a39a3757894e0689ad0cc4cb0c33c7e76e6540f9",
+        "artifacts": {
+          "hooks/codex-hooks.json": "{\n  \"description\": \"The intelligence mod (the guard on this plugin's tools, /intelligence-mod, the status file) depends on Claude Code's function-hook engine and is unsupported on this host, so its guard does not run here; this plugin's commands, skills and agents are unaffected. See plugins/ruflo-intelligence/hooks/hooks.json for the Claude Code manifest.\",\n  \"hooks\": {}\n}\n",
+          ".codex-plugin/plugin.json": "{\n  \"name\": \"ruflo-intelligence\",\n  \"description\": \"User-facing surface for Ruflo's self-learning system: 6 neural_* + 10 hooks_intelligence_* + 6 routing/meta hooks + 3 hooks_model-* + 4 SONA/MicroLoRA tools (29 total). Implements the 4-step pipeline (RETRIEVE \u2192 JUDGE \u2192 DISTILL \u2192 CONSOLIDATE) and IPFS-based cross-project pattern transfer. On this host the intelligence mod (the guard on this plugin's tools, /intelligence-mod, the status file) needs Claude Code's function-hook engine and does not load, so its guard does not run.\",\n  \"version\": \"0.6.2\",\n  \"author\": {\n    \"name\": \"ruvnet\",\n    \"url\": \"https://github.com/ruvnet\"\n  },\n  \"homepage\": \"https://github.com/ruvnet/ruflo\",\n  \"license\": \"MIT\",\n  \"hooks\": \"./hooks/codex-hooks.json\"\n}\n"
+        }
+      }
+    ]
   },
   "ruflo-jujutsu": {
     "version": "0.3.7",

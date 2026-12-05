@@ -117,10 +117,12 @@ try {
 
   // Exact 623d7b6a profiles: only the Claude manifest version changed. Native Codex
   // declarations now exist and select an empty hook map; their bytes are pristine.
-  const { nativeProfiles, desired } = await import('../lib/ruflo-codex-mod-exports/artifacts.mjs');
+  const { nativeProfiles, desired, profileFor } = await import('../lib/ruflo-codex-mod-exports/artifacts.mjs');
   const { isKnownComposition } = await import('../lib/composition-proof.mjs');
   const nativeInputs = new Map();
-  for (const [plugin, native] of Object.entries(nativeProfiles)) {
+  const nativeRows = Object.entries(nativeProfiles).flatMap(([plugin, native]) =>
+    [native, ...(native.alternatives || [])].map(profile => [plugin, profile]));
+  for (const [plugin, native] of nativeRows) {
     const old = source[plugin];
     const roots = [path.join(temp, '.codex/plugins/cache/ruflo', plugin, native.version),
       path.join(temp, '.codex/.tmp/marketplaces/ruflo/plugins', plugin)];
@@ -135,10 +137,44 @@ try {
     }
   }
   const current = target.discover().filter(s => s.version !== profiles[s.plugin].version);
-  assert.equal(current.length, 46); assert.equal(target.discover().length, 69);
+  const qualifiedNative = new Map(current.map(s => [s.root, profileFor(s.root, s.plugin, s.version)]));
+  assert.equal(current.length, 47); assert.equal(target.discover().length, 70);
+  // Public c2949a38 changes only intelligence's two manifest versions; all eight
+  // reviewed hook sources and its generated executable remain byte-identical.
+  const intelligence = current.filter(s => s.plugin === 'ruflo-intelligence');
+  assert.deepEqual(intelligence.map(s => qualifiedNative.get(s.root).version).sort(), ['0.6.1', '0.6.2', '0.6.2']);
+  assert.equal(surfaces.find(s => s.plugin === 'ruflo-intelligence').version, '0.6.0');
+  const modern = intelligence.find(s => s.version === '0.6.2');
+  assert.equal(hash(fs.readFileSync(path.join(modern.root, '.claude-plugin/plugin.json'))),
+    '3892a775f8ca951471178aa6a39a3757894e0689ad0cc4cb0c33c7e76e6540f9');
+  assert.equal(hash(fs.readFileSync(path.join(modern.root, '.codex-plugin/plugin.json'))),
+    '4801f96b95bfd5ad5afe4f4e6b8bf3b153c3468bc9663df348f48499854d26d6');
+  assert.equal(hash(fs.readFileSync(path.join(modern.root, 'hooks/codex-hooks.json'))),
+    '668c520d8079943b14e4eee15c087bd76019eceb3fdad72e12fb1d0a0b4d22fd');
+  assert.throws(() => target.prepare({ ...modern, version: '0.6.1' }), /identity/);
+  const modernInputs = new Map(Object.keys(source['ruflo-intelligence'].files)
+    .concat(['hooks/codex-hooks.json', '.codex-plugin/plugin.json'])
+    .map(relative => { const file = path.join(modern.root, relative); return [file, fs.readFileSync(file)]; }));
+  for (const [relative, mutate] of [
+    ['.claude-plugin/plugin.json', bytes => bytes.replace('"version": "0.6.2"', '"version": "0.6.3"')],
+    ['.claude-plugin/plugin.json', bytes => bytes + '\n'],
+    ['hooks/guard.ts', bytes => bytes + '\n// foreign\n'],
+    ['.codex-plugin/plugin.json', bytes => bytes.replace('./hooks/codex-hooks.json', './hooks/foreign.json')],
+    ['hooks/codex-hooks.json', bytes => bytes.replace('"hooks": {}', '"hooks": {"PreToolUse": []}')],
+  ]) {
+    const file = path.join(modern.root, relative), bytes = modernInputs.get(file), changed = mutate(bytes.toString());
+    assert.notEqual(changed, bytes.toString()); put(file, changed);
+    assert.equal(target.apply([modern]).incomplete, 1); assert.equal(target.restore([modern]).incomplete, 1);
+    for (const [member, original] of modernInputs)
+      assert.equal(fs.readFileSync(member, 'utf8'), member === file ? changed : original.toString());
+    assert.ok(!fs.existsSync(path.join(modern.root, 'hooks/codex-hook.cjs')));
+    for (const artifact of ['hooks/codex-hooks.json', '.codex-plugin/plugin.json'])
+      assert.ok(!fs.existsSync(path.join(modern.root, artifact + '.rsp-backup')));
+    put(file, bytes);
+  }
   const initial = target.preflight(current); assert.equal(initial.ok, true, initial.errors.join('\n'));
-  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.upgrade).length, 92);
-  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.absent).length, 46);
+  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.upgrade).length, 94);
+  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.absent).length, 47);
   for (const plan of initial.plans) for (const item of plan.artifacts.filter(a => a.pristine)) {
     const forward = target.descriptor.patchSource(item.pristine, item.file);
     assert.deepEqual(forward.missing, []); assert.equal(forward.next, item.body);
@@ -161,13 +197,13 @@ try {
   }
   const nativeFirst = target.apply(current);
   assert.equal(nativeFirst.errors, 0, nativeFirst.log.join('\n')); assert.equal(nativeFirst.incomplete, 0);
-  assert.equal(nativeFirst.patched, 138); assert.equal(nativeFirst.backups, 92);
+  assert.equal(nativeFirst.patched, 141); assert.equal(nativeFirst.backups, 94);
   assert.equal(target.descriptor.preflight().ok, true);
-  assert.equal(target.status(current).patched, 138);
+  assert.equal(target.status(current).patched, 141);
   const nativeRepeat = target.apply(current);
-  assert.equal(nativeRepeat.patched, 0); assert.equal(nativeRepeat.backups, 0); assert.equal(nativeRepeat.unchanged, 138);
+  assert.equal(nativeRepeat.patched, 0); assert.equal(nativeRepeat.backups, 0); assert.equal(nativeRepeat.unchanged, 141);
   for (const s of current) {
-    const entries = desired(s.root, s.plugin), native = nativeProfiles[s.plugin];
+    const entries = desired(s.root, s.plugin), native = qualifiedNative.get(s.root);
     assert.equal(hash(fs.readFileSync(path.join(s.root, entries[0].relative))),
       hash(fs.readFileSync(path.join(surfaces.find(p => p.plugin === s.plugin).root, 'hooks/codex-hook.cjs'))));
     for (const item of entries.filter(a => a.pristine)) assert.equal(fs.readFileSync(path.join(s.root, item.relative + '.rsp-backup'), 'utf8'), item.pristine);
@@ -183,13 +219,13 @@ try {
   assert.equal(nativeCompose.errors, 0, nativeCompose.log.join('\n'));
   assert.equal(nativeCompose.incomplete, 0, nativeCompose.log.join('\n'));
   const { inspectPlugins } = await import('../lib/plugin-registry.mjs');
-  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].files, 207);
-  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].patched, 207);
+  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].files, 210);
+  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].patched, 210);
   for (const s of current) for (const item of desired(s.root, s.plugin).filter(a => a.pristine)) {
     assert.equal(fs.readFileSync(path.join(s.root, item.relative), 'utf8'), logger.patchSource(item.body).next);
     assert.equal(fs.readFileSync(path.join(s.root, item.relative + '.rsp-backup'), 'utf8'), item.pristine);
   }
-  assert.equal(target.apply(current).patched, 0); assert.equal(target.status(current).patched, 138);
+  assert.equal(target.apply(current).patched, 0); assert.equal(target.status(current).patched, 141);
 
   const fresh = current.find(s => s.plugin === 'ruflo-agent'), freshPlan = target.prepare(fresh);
   const pristineFiles = new Map(freshPlan.artifacts.map(a => [a.file, fs.readFileSync(a.file)]));
@@ -216,13 +252,13 @@ try {
     assert.equal(hash(file.endsWith('/hooks/hooks.json') ? logger.reverseSource(legacy.reverseSource(bytes)) : bytes), digest, file);
   }
   const nativeRestore = target.restore(current);
-  assert.equal(nativeRestore.incomplete, 0, nativeRestore.log.join('\n')); assert.equal(nativeRestore.restored, 138);
+  assert.equal(nativeRestore.incomplete, 0, nativeRestore.log.join('\n')); assert.equal(nativeRestore.restored, 141);
   const withoutNativeExports = applyComposed(['ruflo-swarm-codex-hooks', 'hook-failure-log']);
   assert.equal(withoutNativeExports.errors, 0, withoutNativeExports.log.join('\n'));
   assert.equal(withoutNativeExports.incomplete, 0, withoutNativeExports.log.join('\n'));
   for (const s of current) {
     assert.ok(!fs.existsSync(path.join(s.root, 'hooks/codex-hook.cjs')));
-    for (const [relative, bytes] of Object.entries(nativeProfiles[s.plugin].artifacts)) {
+    for (const [relative, bytes] of Object.entries(qualifiedNative.get(s.root).nativeArtifacts)) {
       assert.equal(fs.readFileSync(path.join(s.root, relative), 'utf8'), bytes);
       assert.ok(!fs.existsSync(path.join(s.root, relative + '.rsp-backup')));
     }
