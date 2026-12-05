@@ -2,6 +2,21 @@
 
 **Status**: Implemented
 **Date**: 2026-07-15
+
+**Candidate addendum, 5 December 2026, Ruflo #4883.** The accepted bounded
+anchor-publication design extends the existing anchor-copy target as one exact
+four-member native bundle. Reviewed filesystem custody, authenticated codecs,
+held-descriptor history reads and native-writer/retry extensions are committed;
+their acceptance does not establish the complete runtime or live activation.
+The current framework/lifecycle candidate adds explicit conversion and reversal
+under framework-then-native locks, durable owner-bound format adoption, complete
+native history authentication, and refusal to remove required source support.
+Ordinary installation never converts data. Independent full source review and all
+204 guarded code suites pass; the aggregate retains 206 unrelated Markdown
+findings. Immutable release, owner custody coordination and actual activation
+remain pending. The installed
+Brain #569 history below is a separate, previously verified repair.
+
 **Updated**: 2026-12-04. A source-reviewed correction to existing Brain #569
 consultation evidence reads a complete fixed JSONL snapshot in 64-KiB chunks,
 validates every record and retains exact tool records for the existing predicates.

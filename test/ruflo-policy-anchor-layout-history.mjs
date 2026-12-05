@@ -9,7 +9,7 @@ import { createAnchorLayoutIO } from '../lib/ruflo-policy-anchor-copy/layout-io.
 import { createAnchorLayoutCodec } from '../lib/ruflo-policy-anchor-copy/layout-codec.mjs';
 import { createAnchorLayoutHistory } from '../lib/ruflo-policy-anchor-copy/layout-history.mjs';
 import { applyLayoutEdits, pinnedReaderEdits } from '../lib/ruflo-policy-anchor-copy/layout-reader.mjs';
-import { patchSource, reverse } from '../lib/ruflo-policy-anchor-copy/patcher.mjs';
+import { patchAuthenticatedCopy, reverseAuthenticatedCopy } from '../lib/ruflo-policy-anchor-copy/patcher.mjs';
 
 const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-anchor-history-')));
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/ruflo-policy-anchor-layout/native-3.82.1.json', import.meta.url)));
@@ -58,9 +58,9 @@ function make(chunks = 2, adapter = fs) {
 try {
   test('exact inverse preserves native grammar and existing copy overlay', () => {
     assert.equal(applyLayoutEdits(renderedReader, pinnedReaderEdits, true), nativeReader);
-    const copy = patchSource(nativeReader); assert.deepEqual(copy.missing, []);
+    const copy = patchAuthenticatedCopy(nativeReader); assert.deepEqual(copy.missing, []);
     const both = applyLayoutEdits(copy.next, pinnedReaderEdits);
-    assert.equal(reverse(applyLayoutEdits(both, pinnedReaderEdits, true)), nativeReader);
+    assert.equal(reverseAuthenticatedCopy(applyLayoutEdits(both, pinnedReaderEdits, true)), nativeReader);
     assert.throws(() => applyLayoutEdits(nativeReader.replace('const CHUNK_BYTES = 64 * 1024;', 'const CHUNK_BYTES = 3;'), pinnedReaderEdits));
   });
   test('native borrowed descriptor remains open on success and syntax failure', () => {

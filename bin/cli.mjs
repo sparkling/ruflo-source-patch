@@ -417,6 +417,22 @@ Working with ADRs? Install all three — they cover the whole round-trip:
 
 const [rawTarget, rawAction] = process.argv.slice(2);
 
+// Explicit data-format maintenance bypasses installer/update dispatch. Source
+// installation alone never converts or reverses a policy owner's data.
+if (rawTarget === 'ruflo-policy-anchor-copy' && ['format-status', 'convert', 'reverse', 'confirm-reversal'].includes(rawAction)) {
+  try {
+    const { inspectAnchorLayout, maintainAnchorLayout } = await import('../lib/ruflo-policy-anchor-copy/layout-maintenance.mjs');
+    if (rawAction === 'format-status') {
+      if (process.argv.length !== 6) throw Error('usage: ruflo-policy-anchor-copy format-status <absolute-package-root> <absolute-project-root>');
+      console.log(JSON.stringify(await inspectAnchorLayout(process.argv[4], process.argv[5]), null, 2));
+    } else {
+      if (process.argv.length !== 5) throw Error(`usage: ruflo-policy-anchor-copy ${rawAction} <reviewed-expectation.json>`);
+      console.log(JSON.stringify(await maintainAnchorLayout(rawAction, process.argv[4]), null, 2));
+    }
+  } catch (error) { console.error(`[ruflo-source-patch] ${error?.message || error}`); process.exitCode = 1; }
+  process.exit(process.exitCode || 0);
+}
+
 // Explicit operator recovery does not install patches, refresh stable source or update hosts.
 if (rawTarget === 'memory' && ['inspect-fence', 'recover-fence'].includes(rawAction)) {
   try {

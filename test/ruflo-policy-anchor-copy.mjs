@@ -6,10 +6,14 @@ import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { syncBuiltinESMExports } from 'node:module';
-import { patchSource, reverse, hasPatch, isPatched, historicalPatchSource, historicalSummaryPatchSource } from '../lib/ruflo-policy-anchor-copy/patcher.mjs';
+import { patchAuthenticatedCopy as patchSource, reverseAuthenticatedCopy as reverse,
+  hasAuthenticatedCopy as hasPatch, historicalPatchSource, historicalSummaryPatchSource } from '../lib/ruflo-policy-anchor-copy/patcher.mjs';
 import { patchSource as ownerPatch } from '../lib/ruflo-memory-owner/patcher.mjs';
-import { descriptor } from '../lib/ruflo-policy-anchor-copy/patcher.mjs';
 import { isKnownComposition } from '../lib/composition-proof.mjs';
+// The retained 3.71 fixture proves the released copy contribution, not native
+// eligibility for the separately qualified four-member bounded-layout target.
+const isPatched = source => hasPatch(source) && !patchSource(source).missing.length && patchSource(source).next === source;
+const descriptor = { patchSource, historicalPatchSource, atomic: true };
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-anchor-copy-'));
 const originalEnv = { ...process.env };
 const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
