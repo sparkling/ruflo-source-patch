@@ -1680,7 +1680,7 @@ to closed; that metadata alone does not retire a patch.
 | [Ruflo #4940](https://github.com/ruvnet/ruflo/issues/4940) | Already closed; fresh Mac installed security import and validation pass. |
 | [Ruflo #4963](https://github.com/ruvnet/ruflo/issues/4963) | Already closed; native missing-package failure behavior qualified. Signed AutoMemory helper activation remains separate. |
 | [Ruflo #3175](https://github.com/ruvnet/ruflo/issues/3175) | Original selector diagnostic qualified; complete Node-version transition and policy scope still prevent broad closure. |
-| [Ruflo #4883](https://github.com/ruvnet/ruflo/issues/4883) | Retain: full-history scaling remains unresolved; 5 December patched 3.80.12 component measurements also expose costly durable publication on a nearly full filesystem. |
+| [Ruflo #4883](https://github.com/ruvnet/ruflo/issues/4883) | Retain: published 3.82.1 preserves the full-history path; 5 December patched 3.80.12 measurements expose costly durable publication on a nearly full filesystem. Bounded-publication design remains under revision. |
 | [Brain #528](https://github.com/stuinfla/ruvnet-brain/issues/528) | Retain: a new 16 November upstream recurrence is reported; no native refresh recovery proved. |
 | [Brain #525](https://github.com/stuinfla/ruvnet-brain/issues/525) | Retain: downstream repair verified; upstream equivalence and remaining platform/admission proofs outstanding. |
 
@@ -1854,6 +1854,17 @@ Capacity restoration and [#4883](https://github.com/ruvnet/ruflo/issues/4883)'s 
 write amplification remain separate repair boundaries. No new source release or
 automatic capture recovery is claimed. Earlier fast component timings remain
 historical measurements.
+
+**Published 3.82.1 source check:** official Ruflo and CLI artifacts checked on
+5 December retain eleven relevant native policy/public-memory files byte-for-byte
+from pristine 3.80.12; the compared MCP client only adds phone-tool registration.
+Native receipt retention and archival do not bound anchor-history rewriting.
+This is source qualification, not an installed upgrade or a 3.82.1 benchmark.
+Independent review supports bounded publication as a direction, but requires exact
+pending-publication crash continuation, old-client/conversion/removal compatibility,
+and immutable chunk publication with safe temporary-file handling before implementation.
+Native proof composition, descriptor bounds and rollback authority also remain
+explicit design requirements. No data conversion, implementation or activation has occurred.
 
 **15 November capture recurrence:** a retained HZ trace shows preliminary read,
 store and confirmation-read timeouts occupying one observation slot for 14.299 s,
