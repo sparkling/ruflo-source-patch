@@ -1877,6 +1877,9 @@ through publication, qualifies the parent before payload writes, and proves
 required sync order with targeted mutations and race cases. Native atomic-writer
 and retry integration remains open, as do the complete protocol and lifecycle
 proofs. This source slice is not installed and does not establish capture recovery.
+All 196 code suites pass with this slice registered. The aggregate command retains
+18 Markdown findings in archived reports and copied upstream reference documents;
+the changed README passes. The complete repair remains under implementation.
 
 **15 November capture recurrence:** a retained HZ trace shows preliminary read,
 store and confirmation-read timeouts occupying one observation slot for 14.299 s,
