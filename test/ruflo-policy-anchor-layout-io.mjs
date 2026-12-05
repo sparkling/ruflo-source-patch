@@ -245,6 +245,36 @@ try {
       const f = fixture(); assert.throws(() => f.io.open(bad), /name/);
     });
   }
-  assert.equal(cases, 46, 'all specified IO cases executed');
+  test('selection guard runs after durable archive and before alias detachment', () => {
+    const events = [];
+    const f = fixture({ fsyncSync(fd) {
+      fs.fsyncSync(fd); events.push(fs.fstatSync(fd).isDirectory() ? 'sync-dir' : 'sync-file');
+    }, unlinkSync(...args) { events.push('unlink'); return fs.unlinkSync(...args); } });
+    f.put('tail-1.json');
+    f.io.preserve('tail-1.json', 'uncommitted.json', expected, f.authentic, undefined, () => {
+      events.push('selection'); assert(f.exists('tail-1.json')); assert(f.exists('uncommitted.json'));
+    });
+    assert.deepEqual(events.slice(-4), ['sync-dir', 'selection', 'unlink', 'sync-dir']);
+  });
+  test('failed final selection guard retains both exact aliases without detach', () => {
+    let unlinks = 0;
+    const f = fixture({ unlinkSync(...args) { unlinks++; return fs.unlinkSync(...args); } });
+    f.put('tail-1.json');
+    assert.throws(() => f.io.preserve('tail-1.json', 'uncommitted.json', expected, f.authentic,
+      undefined, () => { throw Error('changed-E-or-M'); }), /changed-E-or-M/);
+    assert.equal(unlinks, 0); assert.equal(fs.statSync(path.join(f.root, 'tail-1.json')).nlink, 2);
+    assert.deepEqual(fs.readFileSync(path.join(f.root, 'uncommitted.json')), body);
+  });
+  test('alias custody is rechecked after the selection callback', () => {
+    let unlinks = 0;
+    const f = fixture({ unlinkSync(...args) { unlinks++; return fs.unlinkSync(...args); } });
+    f.put('tail-1.json');
+    assert.throws(() => f.io.preserve('tail-1.json', 'uncommitted.json', expected, f.authentic,
+      undefined, () => {
+        f.put('replacement.json'); fs.renameSync(path.join(f.root, 'replacement.json'), path.join(f.root, 'tail-1.json'));
+      }), /changed/);
+    assert.equal(unlinks, 0); assert(f.exists('tail-1.json')); assert(f.exists('uncommitted.json'));
+  });
+  assert.equal(cases, 49, 'all specified IO cases executed');
   console.log('PASS anchor layout I/O: ' + cases + ' cases');
 } finally { fs.rmSync(temporary, { recursive: true, force: true }); }

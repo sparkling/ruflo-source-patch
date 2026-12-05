@@ -1680,7 +1680,7 @@ to closed; that metadata alone does not retire a patch.
 | [Ruflo #4940](https://github.com/ruvnet/ruflo/issues/4940) | Already closed; fresh Mac installed security import and validation pass. |
 | [Ruflo #4963](https://github.com/ruvnet/ruflo/issues/4963) | Already closed; native missing-package failure behavior qualified. Signed AutoMemory helper activation remains separate. |
 | [Ruflo #3175](https://github.com/ruvnet/ruflo/issues/3175) | Original selector diagnostic qualified; complete Node-version transition and policy scope still prevent broad closure. |
-| [Ruflo #4883](https://github.com/ruvnet/ruflo/issues/4883) | Retain: published 3.82.1 preserves the full-history path; 5 December patched 3.80.12 measurements expose costly durable publication on a nearly full filesystem. Bounded-publication design remains under revision. |
+| [Ruflo #4883](https://github.com/ruvnet/ruflo/issues/4883) | Retain: published 3.82.1 preserves the full-history path; 5 December patched 3.80.12 measurements expose costly durable publication on a nearly full filesystem. Bounded-publication design and initial source components are accepted; complete integration and installation remain pending. |
 | [Brain #528](https://github.com/stuinfla/ruvnet-brain/issues/528) | Retain: a new 16 November upstream recurrence is reported; no native refresh recovery proved. |
 | [Brain #525](https://github.com/stuinfla/ruvnet-brain/issues/525) | Retain: downstream repair verified; upstream equivalence and remaining platform/admission proofs outstanding. |
 
@@ -1869,17 +1869,20 @@ resource tests are assigned to the existing owner. Design acceptance is not
 implementation proof: no data conversion, installation or automatic capture
 recovery has occurred.
 
-The first standalone I/O slice now has independent source acceptance and 46
-passing disposable cases. Review corrected lost inode custody across reopen,
-parent checks that occurred after payload writes, and tests that lacked an
-independent durability-order assertion. The helper retains its created descriptor
-through publication, qualifies the parent before payload writes, and proves
-required sync order with targeted mutations and race cases. Native atomic-writer
-and retry integration remains open, as do the complete protocol and lifecycle
-proofs. This source slice is not installed and does not establish capture recovery.
-All 196 code suites pass with this slice registered. The aggregate command retains
-18 Markdown findings in archived reports and copied upstream reference documents;
-the changed README passes. The complete repair remains under implementation.
+Independent source review accepts the I/O, codec, history and native mutable-writer
+components. Their focused suites cover 49, 56, 20 and 12 disposable cases,
+respectively. The I/O helper retains its created descriptor through publication,
+checks the parent before payload writes, and checks the selected state again
+before detaching the preserved inactive tail. Codec validation rejects non-string
+digests and identifiers, including malformed values with valid authentication.
+History reads reuse the native parser through held descriptors; mutable writes
+preserve the native atomic writer and retry behavior. Final state/lock integration,
+conversion, adoption and removal remain unfinished; these source components are
+not installed and do not establish automatic capture recovery.
+The preceding integration passed all 196 code suites; this successor registers
+three additional focused suites. The aggregate command retains 18 Markdown
+findings in archived reports and copied upstream reference documents; the changed
+README passes. The complete repair remains under implementation.
 
 **15 November capture recurrence:** a retained HZ trace shows preliminary read,
 store and confirmation-read timeouts occupying one observation slot for 14.299 s,
