@@ -24,7 +24,15 @@ is unsettled and unhealthy. Package/stable identities, state and other controls
 are unchanged; the proof changed and both locks/processes settled. No retry ran.
 This pending representation disables alternate healthy-context reuse; it is not
 a settled multi-context acceptance. Timer restoration and original-author
-admission remain separate from serialization success. The earlier
+admission remain separate from serialization success. Retained classification
+joins all 35 unit changes to non-reusable qualification outcomes, with one
+additional pending sentinel; it does not establish 35 filesystem drifts.
+Twenty-six helper/protection limits and nine descriptor/read observation limits
+require narrow framework compatibility work, currently proposed only. All 14
+recorded vendor bundle units pass. Pending paths are conservative candidates,
+not required writes. The actual startup edge is ordinary unprotected maintenance
+while pending; unrelated unchanged negatives do not create a fleet-wide gate.
+The earlier
 2026-12-02 history remains: common 4.46.235 deployment verified. A three-context
 retention correction is implemented and independently reviewed in source, with
 seven focused and all 190 guarded code suites passing. Version 4.46.236 is

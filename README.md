@@ -6575,6 +6575,18 @@ publication and proof serialization do not release the original author or
 establish automatic hook recovery. No public tag
 has been published for this private artifact.
 
+Retained classification identifies 35 non-reusable qualification units plus the
+pending sentinel, not 35 demonstrated file changes: 26 protection/helper limits
+and nine descriptor/read observation limits. The pinned interpreter's second
+hardlink, owned fixture append/alias operations and a package-directory name
+matching the managed-store filter expose narrow framework compatibility gaps.
+Corrections remain proposals requiring source tests and review. All 14 recorded
+Gemini bundle units pass and need no vendor writes. The 135 pending paths are
+conservative repair candidates, not a write grant. Existing genuine negatives
+remain visible without an all-fleet-green gate. Original startup remains held
+because its ordinary hook can still enter unprotected maintenance while pending;
+the monitor has the same separate writer/custody boundary.
+
 Repair activity remains logged:
 
 ```
