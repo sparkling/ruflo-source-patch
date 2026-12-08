@@ -27,6 +27,132 @@ const cannotReuseAfterChange = (proof, mutate) => {
 };
 
 try {
+  check('held content reads obey captured size, tolerate partial reads and reject growth or early EOF', () => {
+    const helper = new URL('../lib/protected-source-maintenance.mjs', import.meta.url).href;
+    const inputs = new URL('../lib/composition-inputs.mjs', import.meta.url).href;
+    const code = `import fs from 'node:fs'; import assert from 'node:assert/strict';
+const [target,kind,mode]=process.argv.slice(1); fs.writeFileSync(target,'abcdefghijkl');
+const open=fs.openSync,read=fs.readSync,stat=fs.fstatSync,append=fs.appendFileSync,truncate=fs.truncateSync;
+const ino=fs.statSync(target).ino; const requests=[]; let changed=false,bytes=0;
+fs.readSync=function(fd,buffer,offset,length,position){
+  if(stat(fd).ino!==ino || typeof position!=='number' || position<0) return read.apply(this,arguments);
+  requests.push([position,length]);
+  if(!changed && mode!=='partial'){changed=true;if(mode==='grow')append(target,'growth');else truncate(target,0);}
+  const n=read(fd,buffer,offset,Math.min(length,3),position); bytes+=n; return n;
+};
+if(kind==='helper'){
+  const h=await import(${JSON.stringify(helper)});
+  if(mode==='partial')assert.match(h.captureSourceWrite(target).sha256,/^[a-f0-9]{64}$/);
+  else assert.throws(()=>h.captureSourceWrite(target),/changed|short/);
+}else{
+  const h=await import(${JSON.stringify(inputs)});
+  const proof=h.captureInputs(()=>{const fd=fs.openSync(target,'r');try{return fs.readSync(fd,Buffer.alloc(1),0,1,null);}finally{fs.closeSync(fd);}});
+  assert.equal(proof.reusable,mode==='partial',proof.limitations.join('; '));
+}
+assert(requests.length>0); assert(requests.every(([at,n])=>at+n<=12),kind+' '+mode+' read request exceeds captured size: '+JSON.stringify(requests));
+assert(bytes<=12,'reader followed growth beyond the original source');
+if(mode==='partial'){assert.equal(bytes,12);assert.equal(requests.length,4);}
+console.log('bounded '+kind+' '+mode);`;
+    for (const kind of ['helper', 'capture']) for (const mode of ['partial', 'grow', 'truncate']) {
+      const result = namedSpawn(process.execPath, ['--input-type=module', '-e', code,
+        path.join(root, `bounded-${kind}-${mode}`), kind, mode], { encoding: 'utf8', timeout: 5000 });
+      assert.equal(result.status, 0, result.stderr); assert.match(result.stdout, /bounded/);
+    }
+  });
+  check('opened descriptor reads retain offsets and existing whole-file fact schema', () => {
+    const target = file('descriptor-source', 'abcdef');
+    const proof = captureInputs(() => {
+      const fd = fs.openSync(target, 'r'), first = Buffer.alloc(2), at = Buffer.alloc(1);
+      try {
+        assert.equal(fs.readSync(fd, first, 0, 2, null), 2);
+        assert.equal(fs.readSync(fd, at, { position: 4 }), 1);
+        assert.equal(first.toString(), 'ab'); assert.equal(at.toString(), 'e');
+        assert.equal(fs.readFileSync(fd, 'utf8'), 'cdef');
+        return 'native read result';
+      } finally { fs.closeSync(fd); }
+    });
+    assert.equal(proof.value, 'native read result');
+    assert.equal(proof.reusable, true, proof.limitations.join('; '));
+    const facts = proof.inputs.filter(f => f.path === target && f.op === 'readFileSync');
+    assert.equal(facts.length, 1); assert.deepEqual(facts[0].options, {});
+    const ordinary = captureInputs(() => fs.readFileSync(target));
+    assert.deepEqual(facts[0], ordinary.inputs.find(f => f.op === 'readFileSync'));
+    assert.equal(inputObservation().matches(proof.inputs), true);
+    cannotReuseAfterChange(proof, () => fs.writeFileSync(target, 'ABCDEF'));
+  });
+  check('descriptor replacement and mutation cannot certify a different pathname inode', () => {
+    for (const mode of ['replace-before', 'replace-after', 'mutate']) {
+      const target = file('descriptor-' + mode, 'abcdef');
+      const proof = captureInputs(() => {
+        const fd = fs.openSync(target, 'r');
+        const replace = () => { fs.renameSync(target, target + '.old'); fs.writeFileSync(target, 'abcdef'); };
+        try {
+          if (mode === 'replace-before') replace();
+          const bytes = Buffer.alloc(2); assert.equal(fs.readSync(fd, bytes, 0, 2, null), 2);
+          if (mode === 'replace-after') replace();
+          if (mode === 'mutate') fs.writeFileSync(target, 'ABCDEF');
+          return bytes.toString();
+        } finally { fs.closeSync(fd); }
+      });
+      assert.equal(proof.value, 'ab'); assert.equal(proof.reusable, false, mode);
+      assert.ok(proof.limitations.some(s => /descriptor|input changed/.test(s)), proof.limitations.join('; '));
+    }
+  });
+  check('preexisting and writable descriptors remain explicit unobserved inputs', () => {
+    const target = file('unknown-descriptor', 'abcdef'), fd = fs.openSync(target, 'r');
+    try {
+      const proof = captureInputs(() => fs.readFileSync(fd, 'utf8'));
+      assert.equal(proof.value, 'abcdef'); assert.equal(proof.reusable, false);
+      assert.ok(proof.limitations.some(s => /descriptor/.test(s)));
+    } finally { fs.closeSync(fd); }
+    const proof = captureInputs(() => {
+      const writable = fs.openSync(target, 'r+');
+      try { return fs.readSync(writable, Buffer.alloc(1), 0, 1, 0); } finally { fs.closeSync(writable); }
+    });
+    assert.equal(proof.value, 1); assert.equal(proof.reusable, false);
+  });
+  check('fd stat projects consumed metadata and readvSync keeps the native cursor', () => {
+    const target = file('descriptor-stat', 'abcdef');
+    const proof = captureInputs(() => {
+      const fd = fs.openSync(target, 'r');
+      try {
+        const parts = [Buffer.alloc(1), Buffer.alloc(2)];
+        assert.equal(fs.readvSync(fd, parts, null), 3); assert.equal(Buffer.concat(parts).toString(), 'abc');
+        const stats = fs.fstatSync(fd);
+        assert.equal(stats.isFile(), true); assert.equal(stats.size, 6);
+        assert.equal(fs.readFileSync(fd, 'utf8'), 'def');
+        return stats.atimeMs;
+      } finally { fs.closeSync(fd); }
+    });
+    assert.equal(proof.reusable, true, proof.limitations.join('; '));
+    const fact = proof.inputs.find(f => f.op === 'statSync' && f.path === target);
+    assert.equal(fact.result.value.fields.atimeMs, proof.value);
+    const before = fs.statSync(target); fs.utimesSync(target, new Date(before.atimeMs + 10000), before.mtime);
+    assert.equal(inputObservation().matches(proof.inputs), false);
+  });
+  check('closing and reopening a descriptor never carries its earlier read authority', () => {
+    const a = file('descriptor-a', 'aaa'), b = file('descriptor-b', 'bbb');
+    const proof = captureInputs(() => {
+      const fd = fs.openSync(a, 'r'); assert.equal(fs.readFileSync(fd, 'utf8'), 'aaa'); fs.closeSync(fd);
+      assert.throws(() => fs.readSync(fd, Buffer.alloc(1), 0, 1, 0), { code: 'EBADF' });
+      const next = fs.openSync(b, 'r');
+      try { assert.equal(fs.readFileSync(next, 'utf8'), 'bbb'); } finally { fs.closeSync(next); }
+    });
+    assert.equal(proof.reusable, false, 'caught failed read is not certified by another descriptor');
+    assert.ok(proof.inputs.some(f => f.path === a)); assert.ok(proof.inputs.some(f => f.path === b));
+  });
+  check('fd metadata-only observation returns the native snapshot without an unsolicited payload read', () => {
+    const target = file('descriptor-metadata', 'metadata-only');
+    fs.utimesSync(target, new Date('2000-01-01T00:00:00Z'), new Date('2001-01-01T00:00:00Z'));
+    const expected = fs.statSync(target).atimeMs;
+    const proof = captureInputs(() => {
+      const fd = fs.openSync(target, 'r');
+      try { return fs.fstatSync(fd).atimeMs; } finally { fs.closeSync(fd); }
+    });
+    assert.equal(proof.value, expected); assert.equal(fs.statSync(target).atimeMs, expected);
+    assert.equal(proof.reusable, true, proof.limitations.join('; '));
+    assert.equal(proof.inputs.some(f => f.op === 'readFileSync'), false);
+  });
   check('final freshness identifies the first file, membership or selector mismatch privately', () => {
     const target = file('final-diagnostic', 'synthetic-private-source');
     const directory = path.join(root, 'final-membership'); fs.mkdirSync(directory);

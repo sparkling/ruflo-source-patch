@@ -25,6 +25,9 @@ const { readHealthProof } = await import('../lib/incremental-health.mjs');
 const { reapply } = await import('../lib/cwd/commands.mjs');
 const { captureSourceWrite, withProtectedMaintenance } = await import('../lib/protected-source-maintenance.mjs');
 const inputs = await import('../lib/composition-inputs.mjs');
+const { nativeOwnershipSatisfied } = await import('../lib/brain-wrapper-ownership/native.mjs');
+const exportsOwner = await import('../lib/ruflo-codex-mod-exports/patcher.mjs');
+const { nativeProfiles } = await import('../lib/ruflo-codex-mod-exports/artifacts.mjs');
 const workflow = await import('../lib/ruflo-workflow-status/patcher.mjs');
 const notification = await import('../lib/ruflo-mcp-notifications/patcher.mjs');
 const member = path.join(brain, 'kb/forge-guard.mjs'), backup = member + '.rsp-backup';
@@ -88,6 +91,38 @@ try {
     assert.equal(result.healthy, false, '39 genuine negatives remain visible');
     assert.equal(negativeCalls, count);
     assert.deepEqual(fs.readFileSync(health.HEALTH_PROOF), proof);
+  });
+  check('empty source grant qualifies actual native helper and fd inputs beside the full selected negatives', () => {
+    const original = forge.descriptor.preflight;
+    const body = fs.readFileSync(new URL('./fixtures/brain-wrapper-ownership/native-4.7.14.mjs', import.meta.url), 'utf8')
+      + "\n// The bridge's previous bytes";
+    const next = patched; put(member, next); // New inode metadata, exact unchanged desired bytes.
+    let calls = 0;
+    forge.descriptor.preflight = () => {
+      calls++;
+      return inputs.sourceBoundProbe([process.execPath], () => {
+        const fd = fs.openSync(member, 'r');
+        try {
+          const bytes = Buffer.alloc(8); assert.equal(fs.readSync(fd, bytes, 0, 8, 0), 8);
+          assert.equal(fs.fstatSync(fd).size, Buffer.byteLength(next));
+          assert.equal(fs.readFileSync(fd, 'utf8'), next);
+        } finally { fs.closeSync(fd); }
+        return { ok: nativeOwnershipSatisfied(body) };
+      });
+    };
+    try {
+      const count = negativeCalls, result = reapply({ observe: true, protection: policy([]) });
+      assert.equal(result.errors, 0, result.log.join('\n'));
+      assert.equal(calls, 2, 'before-effects qualification plus the composer all-file preflight');
+      const proof = readHealthProof(health.HEALTH_PROOF), unit = proof.units[`preflight:${forge.NAME}:${member}`];
+      assert.equal(unit.value.ok, true); assert.equal(unit.reusable, true, JSON.stringify(unit.limitations));
+      assert.equal(proof.pending, undefined); assert.equal(negativeIds(proof).length, 39);
+      assert.deepEqual([...proof.selection.pluginTargets].sort(), [...selected].sort());
+      assert.equal(negativeCalls, count); assert.equal(fs.readFileSync(member, 'utf8'), next);
+      for (const file of vendorFiles) assert.equal(fs.readFileSync(file, 'utf8'), nativeBody);
+      const again = reapply({ observe: true, protection: policy([]) });
+      assert.equal(again.observed, true); assert.equal(again.healthy, false); assert.equal(calls, 2);
+    } finally { forge.descriptor.preflight = original; }
   });
   check('new denied required plugin write remains pending, then exact custody repairs only affected work', () => {
     fs.writeFileSync(member, pristine);
@@ -179,6 +214,46 @@ try {
       assert.equal(negativeCalls, count, '39 unchanged negative qualifiers are not repeated');
       assert.equal(negativeIds(proof).length, 39);
     } finally { forge.descriptor.prepare = original; }
+  });
+  check('actual coupled export transaction stays pending without one backup, then exact custody repairs and reverses', () => {
+    const plugin = 'ruflo-intelligence', current = nativeProfiles[plugin];
+    const published = current.alternatives?.at(-1) || current;
+    const data = JSON.parse(fs.readFileSync(new URL('./fixtures/ruflo-codex-mod-exports/source-profiles.json', import.meta.url)))[plugin];
+    const owner = path.join(home, '.codex/plugins/cache/ruflo', plugin), dir = path.join(owner, published.version);
+    for (const [relative, body] of Object.entries(data.files)) put(path.join(dir, relative),
+      relative === '.claude-plugin/plugin.json' ? body.replace(`"version": "${data.version}"`, `"version": "${published.version}"`) : body);
+    for (const [relative, body] of Object.entries(published.artifacts)) put(path.join(dir, relative), body);
+    const surface = { root: dir, owner, plugin, version: published.version }, plan = exportsOwner.prepare(surface);
+    const writes = plan.artifacts.flatMap(item => [item.file, ...(item.needsBackup ? [item.file + '.rsp-backup'] : [])]);
+    const denied = writes.filter(file => file.endsWith('.rsp-backup')).at(-1); assert.ok(denied);
+    const snapshot = () => writes.map(file => fs.existsSync(file)
+      ? { file, body: fs.readFileSync(file, 'utf8'), identity: String(fs.statSync(file, { bigint: true }).ino), mode: fs.statSync(file).mode }
+      : { file, absent: true });
+    const before = snapshot(), full = [...selected, exportsOwner.NAME];
+    state.writeState({ ...state.readState(), pluginTargets: full });
+    const refused = reapply({ observe: true, protection: policy(writes.filter(file => file !== denied)) });
+    assert.ok(refused.errors > 0, refused.log.join('\n')); assert.equal(refused.patched, 0);
+    assert.deepEqual(snapshot(), before, 'missing late companion cannot strand any earlier export or backup');
+    let proof = readHealthProof(health.HEALTH_PROOF);
+    assert.ok(proof.pending.owners.includes(exportsOwner.NAME));
+    assert.ok(proof.pending.files.some(file => plan.artifacts.some(item => item.file === file)));
+    assert.equal(negativeIds(proof).length, 39); const count = negativeCalls;
+    const repaired = reapply({ observe: true, protection: policy(writes) });
+    assert.equal(repaired.errors, 0, repaired.log.join('\n')); assert.ok(repaired.patched >= 3);
+    proof = readHealthProof(health.HEALTH_PROOF);
+    assert.equal(proof.pending, undefined); assert.equal(negativeIds(proof).length, 39); assert.equal(negativeCalls, count);
+    assert.deepEqual([...proof.selection.pluginTargets].sort(), [...full].sort());
+    for (const item of plan.artifacts) {
+      assert.equal(fs.readFileSync(item.file, 'utf8'), item.body);
+      if (item.needsBackup) assert.equal(fs.readFileSync(item.file + '.rsp-backup', 'utf8'), item.pristine);
+    }
+    withProtectedMaintenance(policy(writes), paths.STABLE_DIR, () => {
+      const inverse = exportsOwner.restore([surface]); assert.equal(inverse.incomplete, 0, inverse.log.join('\n'));
+    });
+    for (const entry of before) {
+      if (entry.absent) assert.equal(fs.existsSync(entry.file), false);
+      else assert.equal(fs.readFileSync(entry.file, 'utf8'), entry.body);
+    }
   });
   const workflowFixture = JSON.parse(fs.readFileSync(new URL('./fixtures/workflow-status/native.json', import.meta.url)));
   // The prior negative catalogue fixture intentionally replaced this descriptor.

@@ -43,6 +43,153 @@ function check(name, operation) {
   catch (error) { failures++; console.error(`FAIL ${name}: ${error.stack}`); }
 }
 try {
+  check('package-directory spelling preserves managed RVF files, sidecars and physical aliases', () => {
+    const dir = path.join(root, 'node_modules/@ruvector/.rvf-node-linux-x64-gnu-fixture');
+    const entry = path.join(dir, 'dist/entry.js'); put(entry, 'native source');
+    run([], () => assert.equal(fs.readFileSync(entry, 'utf8'), 'native source'));
+    for (const name of ['.rvf', 'payload.rvf', 'payload.rvf-wal', 'payload.rvf.lock']) {
+      const file = path.join(dir, name), alias = path.join(root, name.replaceAll('.', '_') + '-alias');
+      put(file, 'inert managed-name fixture'); fs.symlinkSync(file, alias);
+      run([], () => {
+        assert.throws(() => fs.readFileSync(file), /managed|protected physical/);
+        assert.throws(() => fs.readFileSync(alias), /managed|protected physical/);
+        assert.throws(() => fs.writeFileSync(alias, 'bad'), /managed|protected physical/);
+      });
+      assert.equal(fs.readFileSync(file, 'utf8'), 'inert managed-name fixture');
+    }
+  });
+  check('owned fixture append and internal aliases preserve native namespace behavior', () => {
+    const foreign = path.join(root, 'foreign-fixture-target'); put(foreign, 'untouched');
+    run([], () => protectedSourceProbe([], () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-internal-alias-'));
+      const other = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-other-alias-'));
+      try {
+        const file = path.join(dir, 'source'), alias = path.join(dir, 'alias');
+        fs.writeFileSync(file, 'a'); fs.appendFileSync(file, 'b', 'utf8');
+        fs.symlinkSync('source', alias); assert.equal(fs.readlinkSync(alias), 'source');
+        fs.appendFileSync(alias, 'c'); assert.equal(fs.readFileSync(file, 'utf8'), 'abc');
+        fs.unlinkSync(alias); assert.equal(fs.readFileSync(file, 'utf8'), 'abc');
+        fs.mkdirSync(path.join(dir, 'parent')); fs.symlinkSync('parent', path.join(dir, 'parent-alias'));
+        fs.writeFileSync(path.join(dir, 'parent-alias', 'child'), 'owned');
+        assert.equal(fs.readFileSync(path.join(dir, 'parent', 'child'), 'utf8'), 'owned');
+        for (const target of [foreign, path.join(other, 'target'), '../outside'])
+          assert.throws(() => fs.symlinkSync(target, alias), /fixture/);
+        assert.equal(fs.existsSync(alias), false);
+        assert.throws(() => fs.appendFileSync(foreign, 'bad'), /fixture/);
+        assert.throws(() => fs.symlinkSync(file, path.join(root, 'foreign-alias')), /fixture/);
+      } finally { fs.rmSync(dir, { recursive: true }); fs.rmSync(other, { recursive: true }); }
+    }));
+    assert.equal(fs.readFileSync(foreign, 'utf8'), 'untouched');
+  });
+  check('fixture aliases and writable hardlinks cannot reach foreign bytes', () => {
+    const link = fs.symlinkSync, hardlink = fs.linkSync;
+    const foreign = path.join(root, 'foreign-append'); put(foreign, 'unchanged');
+    const unknown = fs.openSync(foreign, 'a');
+    try { run([], () => protectedSourceProbe([], () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-alias-escape-'));
+      try {
+        const alias = path.join(dir, 'escape'), hard = path.join(dir, 'hard');
+        link(foreign, alias); hardlink(foreign, hard);
+        assert.throws(() => fs.appendFileSync(alias, 'bad'), /fixture/);
+        assert.throws(() => fs.appendFileSync(hard, 'bad'), /unsafe fixture writer/);
+        assert.throws(() => fs.writeFileSync(hard, 'bad'), /unsafe fixture writer/);
+        assert.throws(() => fs.appendFileSync(unknown, 'bad'), /unowned descriptor/);
+        assert.throws(() => fs.symlinkSync(foreign, path.join(dir, 'second')), /fixture/);
+        const held = path.join(dir, 'held'); fs.writeFileSync(held, 'held-original');
+        const fd = fs.openSync(held, 'a'); fs.linkSync(held, path.join(dir, 'held-alias'));
+        try {
+          for (const mutate of [() => fs.writeSync(fd, 'bad'), () => fs.appendFileSync(fd, 'bad'),
+            () => fs.ftruncateSync(fd, 0), () => fs.fchmodSync(fd, 0o600)]) assert.throws(mutate, /unsafe writable descriptor/);
+        } finally { fs.closeSync(fd); }
+        fs.unlinkSync(path.join(dir, 'held-alias'));
+        assert.equal(fs.readFileSync(held, 'utf8'), 'held-original');
+      } finally { fs.rmSync(dir, { recursive: true }); }
+    })); } finally { fs.closeSync(unknown); }
+    assert.equal(fs.readFileSync(foreign, 'utf8'), 'unchanged');
+  });
+  check('minimal native helper env retains bound preloads; mismatched options and bash stay refused', () => {
+    const marker = path.join(root, 'preload-proof.mjs'); put(marker, 'globalThis.__boundPreloadExecuted = true;');
+    const previous = process.env.NODE_OPTIONS;
+    process.env.NODE_OPTIONS = ((previous || '') + ' --import=' + marker).trim();
+    const preloads = [...nodePreloads, captureSourceWrite(marker)];
+    try { withProtectedMaintenance({ writableSources: [], nodePreloads: preloads }, control, () => protectedSourceProbe([process.execPath], () => {
+      const result = spawnSync(process.execPath, ['-e', 'console.log(JSON.stringify({argv:process.execArgv,executed:globalThis.__boundPreloadExecuted}))'],
+        { env: { PATH: process.env.PATH }, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+      const { argv, executed } = JSON.parse(result.stdout); assert.equal(executed, true);
+      for (const item of preloads) assert.ok(argv.includes(item.physical));
+      assert.throws(() => spawnSync(process.execPath, ['-e', ''], { env: { NODE_OPTIONS: '--trace-warnings' } }), /environment/);
+      assert.throws(() => spawnSync(process.execPath, ['-e', ''], { env: { NODE_OPTIONS: '' } }), /environment/);
+      assert.throws(() => spawnSync('/bin/bash', ['-c', 'true']), /unqualified native helper/);
+    })); } finally { if (previous === undefined) delete process.env.NODE_OPTIONS; else process.env.NODE_OPTIONS = previous; }
+  });
+  check('caught native child symlink permission refusal remains independently visible', () => {
+    run([], () => protectedSourceProbe([process.execPath], () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-child-alias-'));
+      try {
+        const file = path.join(dir, 'source'); fs.writeFileSync(file, 'fixture');
+        assert.throws(() => spawnSync(process.execPath, ['-e',
+          `try {require('fs').symlinkSync(${JSON.stringify(file)},${JSON.stringify(path.join(dir, 'alias'))})} catch {} `],
+        { encoding: 'utf8' }), /native helper denied effect/);
+        assert.ok(maintenanceDenials().some(row => /native fixture alias permission/.test(row.operation)));
+        assert.equal(fs.existsSync(path.join(dir, 'alias')), false);
+      } finally { fs.rmSync(dir, { recursive: true }); }
+    }));
+  });
+  check('exact copied Node nlink2 has read-only descriptor custody and rejects replacement or link mutation', () => {
+    const node = path.join(root, 'node-copy'), peer = node + '-peer', program = path.join(root, 'node-custody.mjs');
+    const helper = new URL('../lib/protected-source-maintenance.mjs', import.meta.url).href;
+    put(program, `
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+const rename = fs.renameSync, copy = fs.copyFileSync, link = fs.linkSync;
+const {withProtectedMaintenance,captureSourceWrite,protectedSourceProbe}=await import(${JSON.stringify(helper)});
+const {captureInputs,inputObservation,sourceBoundProbe}=await import(${JSON.stringify(new URL('../lib/composition-inputs.mjs', import.meta.url).href)});
+const [control,guard,original,foreign,mode]=process.argv.slice(2);
+const preloads=process.env.NODE_OPTIONS?[captureSourceWrite(guard)]:[];
+assert.equal(fs.statSync(process.execPath).nlink,2);
+const outside=fs.openSync(foreign,'r'); let fd;
+try { withProtectedMaintenance({writableSources:[],nodePreloads:preloads},control,()=>{
+  assert.throws(()=>fs.readFileSync(process.execPath),/unsafe descriptor/);
+  protectedSourceProbe([process.execPath],()=>{
+    fd=fs.openSync(process.execPath,'r'); const first=Buffer.alloc(1),at=Buffer.alloc(1);
+    assert.equal(fs.readSync(fd,first,0,1,null),1);
+    assert.equal(fs.readSync(fd,at,0,1,0),1); assert.deepEqual(at,first);
+    if(mode==='replace') { rename(process.execPath,process.execPath+'-old'); copy(original,process.execPath); }
+    if(mode==='links') link(process.execPath,process.execPath+'-third');
+    if(mode==='positive') {
+      assert.equal(fs.readFileSync(fd).length,fs.statSync(process.execPath).size-1);
+      assert.throws(()=>fs.openSync(process.execPath,'w'),/refused/);
+      assert.throws(()=>fs.readFileSync(foreign),/unsafe descriptor/);
+      assert.throws(()=>fs.readSync(outside,Buffer.alloc(1),0,1,0),/unowned descriptor/);
+      fs.closeSync(fd);
+    } else {
+      assert.throws(()=>fs.readSync(fd,first,0,1,0),/changed|replaced/);
+      assert.throws(()=>fs.closeSync(fd),/changed|replaced/);
+    }
+  });
+}); } finally { fs.closeSync(outside); }
+assert.throws(()=>fs.fstatSync(fd),{code:'EBADF'}); console.log('PASS interpreter '+mode);
+if(mode==='positive') {
+  let proof;
+  withProtectedMaintenance({writableSources:[],nodePreloads:preloads},control,()=>{
+    proof=captureInputs(()=>sourceBoundProbe([process.execPath],()=>fs.readFileSync(process.execPath).length));
+    assert.equal(proof.reusable,true,proof.limitations.join('; '));
+  });
+  withProtectedMaintenance({writableSources:[],nodePreloads:preloads},control,()=>{
+    const observed=inputObservation(); assert.equal(observed.matches(proof.inputs),true); assert.equal(observed.finish(),true);
+  });
+  console.log('PASS interpreter separate-context exact fact reuse');
+}
+`);
+    const foreign = path.join(root, 'foreign-node-input'); put(foreign, 'not an interpreter'); fs.linkSync(foreign, foreign + '-peer');
+    for (const mode of ['positive', 'replace', 'links']) {
+      fs.copyFileSync(process.execPath, node); fs.linkSync(node, peer);
+      try {
+        const child = spawnSync(node, [program, control, preload, process.execPath, foreign, mode], { encoding: 'utf8' });
+        assert.equal(child.status, 0, child.stderr); assert.match(child.stdout, new RegExp('PASS interpreter ' + mode));
+      } finally { for (const file of [node, peer, node + '-old', node + '-third']) fs.rmSync(file, { force: true }); }
+    }
+  });
   fs.writeFileSync(source, 'native\n');
   check('native atomic plugin writer works with exact source and absent backup custody', () => {
     run([source, backup], () => {

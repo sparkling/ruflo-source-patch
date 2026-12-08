@@ -6580,7 +6580,18 @@ pending sentinel, not 35 demonstrated file changes: 26 protection/helper limits
 and nine descriptor/read observation limits. The pinned interpreter's second
 hardlink, owned fixture append/alias operations and a package-directory name
 matching the managed-store filter expose narrow framework compatibility gaps.
-Corrections remain proposals requiring source tests and review. All 14 recorded
+The scoped source correction passed independent parent review and all 208 code
+suites. It binds read-only Node descriptors to their exact identity and digest,
+retains descriptor read offsets and consumed stat fields in the existing proof
+schema, and confines append and alias operations to owned fixtures. The native
+bridge fixture stages aliases in its existing parent setup; the restricted
+child keeps its permissions and unchanged bridge assertions. Minimal child
+environments retain exact bound policy preloads. The 29 helper, 32 descriptor,
+11 native-probe and 12 continuation cases pass on the final candidate, including
+actual coupled source/backup/additive publication, refusal and reversal in an
+owned fixture. The broad command exits 1 only for the same 206 retained Markdown
+findings; source and changed documentation pass. This accepted source remains
+uninstalled, with no additional host maintenance attempt. All 14 recorded
 Gemini bundle units pass and need no vendor writes. The 135 pending paths are
 conservative repair candidates, not a write grant. Existing genuine negatives
 remain visible without an all-fleet-green gate. Original startup remains held

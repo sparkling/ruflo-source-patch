@@ -10,6 +10,12 @@ import { pathToFileURL } from 'node:url';
 import { patchSource } from '../lib/brain-scratch-preservation/patcher.mjs';
 import { captureInputs } from '../lib/composition-inputs.mjs';
 import { nativeWrapperSatisfied } from '../lib/ruflo-wrapper-guard/native.mjs';
+import { nativeOwnershipSatisfied } from '../lib/brain-wrapper-ownership/native.mjs';
+import { captureSourceWrite, withProtectedMaintenance, maintenanceDenials } from '../lib/protected-source-maintenance.mjs';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+import { nativeMemoryBridgeSatisfied } from '../lib/cwd/native-memory-bridge.mjs';
 
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-observed-resolver-')));
 const publisher = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-publishers.json', import.meta.url)));
@@ -68,6 +74,34 @@ assert.equal(globalThis.__unreviewedNativeModule,undefined,'unknown module top l
 console.log('PASS '+mode);
 `;
 try {
+  const control = path.join(root, 'control'); fs.mkdirSync(control);
+  const preload = fileURLToPath(new URL('./guard-real-runtime.mjs', import.meta.url));
+  const protection = { writableSources: [], nodePreloads: process.env.NODE_OPTIONS ? [captureSourceWrite(preload)] : [] };
+  for (const name of ['native-4.7.6.mjs', 'native-4.7.14.mjs']) {
+    const body = fs.readFileSync(new URL('./fixtures/brain-wrapper-ownership/' + name, import.meta.url), 'utf8') + "\n// The bridge's previous bytes";
+    withProtectedMaintenance(protection, control, () => {
+      const proof = captureInputs(() => nativeOwnershipSatisfied(body));
+      assert.equal(proof.value, true, JSON.stringify(maintenanceDenials()));
+      assert.equal(proof.reusable, true, proof.limitations.join('; '));
+      assert.deepEqual(maintenanceDenials(), []);
+    });
+    console.log('PASS actual protected native wrapper ownership proof ' + name);
+  }
+  const provenance = JSON.parse(fs.readFileSync(new URL('./fixtures/protected-source-maintenance/memory-bridge-native.provenance.json', import.meta.url)));
+  const compressed = fs.readFileSync(new URL('./fixtures/protected-source-maintenance/memory-bridge-native.js.gz', import.meta.url));
+  assert.equal(createHash('sha256').update(compressed).digest('hex'), provenance.gzipSha256);
+  const bridge = gunzipSync(compressed); assert.equal(bridge.length, provenance.bytes);
+  assert.equal(createHash('sha256').update(bridge).digest('hex'), provenance.sha256);
+  const originalSpawn = cp.spawnSync; let bridgeChild;
+  cp.spawnSync = (...args) => { bridgeChild = originalSpawn(...args); return bridgeChild; };
+  syncBuiltinESMExports();
+  try { withProtectedMaintenance(protection, control, () => {
+    const proof = captureInputs(() => nativeMemoryBridgeSatisfied(bridge.toString()));
+    assert.equal(proof.value, true, JSON.stringify({ denials: maintenanceDenials(), stderr: bridgeChild?.stderr, status: bridgeChild?.status }));
+    assert.equal(proof.reusable, true, proof.limitations.join('; '));
+    assert.deepEqual(maintenanceDenials(), []);
+  }); } finally { cp.spawnSync = originalSpawn; syncBuiltinESMExports(); }
+  console.log('PASS exact published bridge native fake-registry lifecycle and aliases under protection');
   const bin = path.join(root, 'ruflo'); fs.writeFileSync(bin, 'inert; never executed');
   const env = { ...process.env, HOME: root, RUFLO_SOURCE_PATCH_HOME: root,
     RUFLO_NPX_ROOT: path.join(root, 'npx'), RUFLO_GLOBAL_ROOT: path.join(root, 'global'), RUFLO_BIN: bin };

@@ -484,6 +484,12 @@ identity. A separately authorized installed maintenance boundary and current
 loader/writer custody remain outstanding. No historical hook effects, managed
 persistence or same-history author continuation are cleared.
 
+The helper compatibility correction passed independent parent review and all 208 code suites; the aggregate exit 1 retains the same 206 Markdown findings.
+Opened descriptor reads preserve native offsets, consumed stat fields and exact identity/digest custody through existing proof facts.
+Read-only Node hardlinks, owned fixture append/internal aliases and parent-staged bridge aliases are qualified without broader child permissions or preload loss.
+The final 29 helper, 32 descriptor, 11 native-probe and 12 continuation cases include actual coupled source/backup/additive refusal, publication and reversal.
+Writable hardlinks, foreign descriptors, managed artifacts, vendor mutations and shell helpers remain refused. This source is uninstalled; no host retry, timer action or author admission follows.
+
 ## Links
 
 - [ADR-002: Scheduled monitor and session hooks](ADR-002-monitor-and-hooks-not-a-daemon.md)
