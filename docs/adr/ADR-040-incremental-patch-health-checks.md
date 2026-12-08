@@ -14,9 +14,17 @@ and the same 206 archived Markdown findings are preserved. Private 4.46.248 is n
 installed on HZ after coordinated affected-reader admission holds: all 483 package
 files and 478 stable bodies match, with one changed serializer and 477 complete
 retained identities. Twelve controls are preserved; the administrator and locks
-are settled. One separately authorized fresh protected pass is running in the
-captured startup context. Native schema-5 proof and current-view results remain
-pending; timer restoration and original-author admission are separate. The earlier
+are settled. The one separately authorized fresh protected pass completed and saved
+a native schema-5 pending-repair proof: 8,836,532 bytes, 18,415 facts and 1,657
+current units, with full selection, matching context and exact native roundtrip.
+No capacity exception occurred. Required source effects remain refused under
+empty grants: zero sources repaired, 66 native errors and 149 incomplete items;
+135 files and 450 owner entries remain pending. The read-only current comparison
+is unsettled and unhealthy. Package/stable identities, state and other controls
+are unchanged; the proof changed and both locks/processes settled. No retry ran.
+This pending representation disables alternate healthy-context reuse; it is not
+a settled multi-context acceptance. Timer restoration and original-author
+admission remain separate from serialization success. The earlier
 2026-12-02 history remains: common 4.46.235 deployment verified. A three-context
 retention correction is implemented and independently reviewed in source, with
 seven focused and all 190 guarded code suites passing. Version 4.46.236 is

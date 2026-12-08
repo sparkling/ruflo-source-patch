@@ -6497,7 +6497,7 @@ without a repair or qualification-failure entry; the native proof remains unchan
 This post-completion observation is not an in-process deep-call measurement or
 proof of client freshness. The separate current SessionStart consumer was preserved.
 
-**8 December protected maintenance. Installed on HZ; fresh proof qualification pending.** The
+**8 December protected maintenance. Installed on HZ; scoped repairs remain pending.** The
 correction under [issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
 adds invocation-scoped protection to the existing incremental reapply operation.
 It keeps the full desired selection and native qualification, composition and
@@ -6554,11 +6554,25 @@ were coordinated before private 4.46.248 publication. Native installation exited
 zero; independent readback verifies all 483 package files, all 478 stable bodies,
 the one changed serializer and 477 retained complete identities. Twelve preserved
 controls and provenance match, and the administrator and both locks are settled.
-One separately authorized fresh protected pass is now running in the captured
-startup context with empty source-write and Node-preload grants. Its native schema-5
-proof, current-view comparison and remaining refusals are pending. The monitor
-timer remains suspended under the originating root; publication alone does not
-release the original author or establish automatic hook recovery. No public tag
+The one separately authorized fresh protected pass completed in the captured
+startup context with empty source-write and Node-preload grants. It saved a native
+schema-5 pending-repair proof of 8,836,532 bytes and 18,415 facts with all 1,657
+current units and the full selection. Native decoding, current environment
+identities and exact re-encoding match. No capacity exception occurred. The
+existing pending-repair representation disables alternate healthy-context reuse;
+this is not a measurement of a settled multi-context proof.
+
+The call reports zero patched or repaired sources, 66 errors and 149 incomplete
+items. Its pending scope contains 135 files, 450 owner entries and 417 diagnostic
+lines; those are native counters, not execution counts. The separate read-only
+comparison is unsettled and unhealthy, with 36 changed entries including pending
+repair. Required source writes remain refused under the empty grants, and native
+helper compatibility refusals require scoped diagnosis. The native process and
+both locks settled; independent readback confirms package/stable identities,
+state, provenance, alias and other controls unchanged. Only the proof changed.
+No retry ran. The monitor timer remains suspended under the originating root;
+publication and proof serialization do not release the original author or
+establish automatic hook recovery. No public tag
 has been published for this private artifact.
 
 Repair activity remains logged:
