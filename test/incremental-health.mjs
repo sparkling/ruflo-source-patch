@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { captureInputs, inputObservation, observeEnvironment } from '../lib/composition-inputs.mjs';
-import { healthPass, inspectHealthProof, pendingHealthRepair, readHealthProof, writeHealthProof } from '../lib/incremental-health.mjs';
+import { healthPass, inspectHealthProof, pendingHealthRepair, readHealthProof, writeHealthProof, encodeHealthProof } from '../lib/incremental-health.mjs';
 
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-incremental-health-')));
 try {
@@ -279,17 +279,19 @@ try {
     const changedSelection = healthPass({ previous: fresh, selection: { desired: [] } }).finish();
     assert.equal(changedSelection.contexts, undefined, 'a new full selection cannot retain prior contexts');
     const checksum = proof => {
-      proof.sha256 = createHash('sha256').update(JSON.stringify({ units: proof.units, facts: proof.facts,
-        selection: proof.selection, ...(proof.prior && { prior: proof.prior }),
-        ...(proof.contexts && { contexts: proof.contexts }) })).digest('hex');
+      proof.sha256 = encodeHealthProof(proof).hash;
       return proof;
     };
     const legacy = checksum({ ...structuredClone(second), schema: 3, contexts: undefined, prior: structuredClone(sparseA) });
     const legacyBefore = JSON.stringify(legacy);
     process.env.PATH = contexts[1];
     const migrated = qualifyContext(legacy);
-    assert.equal(migrated.schema, 4); assert.ok(migrated.contexts);
+    assert.equal(migrated.schema, 5); assert.ok(migrated.contexts);
     assert.equal(JSON.stringify(legacy), legacyBefore, 'validated legacy migration never changes its caller');
+    const legacy4 = checksum({ ...structuredClone(fourth), schema: 4 });
+    writeHealthProof(legacyFile, legacy4);
+    assert.deepEqual(readHealthProof(legacyFile).contexts, legacy4.contexts);
+    assert.equal(qualifyContext(readHealthProof(legacyFile)).schema, 5);
     assert.equal(inspectHealthProof({ ...legacy, sha256: '0'.repeat(64) }, select).settled, false);
     const malformed = mutate => {
       const copy = JSON.parse(JSON.stringify(second)); mutate(copy);
@@ -304,11 +306,53 @@ try {
     malformed(p => { p.units.independent.environment.PATH = p.contexts[keyA].units.dependent.environment.PATH; });
     console.log('✓ coherent context collection: four-context reuse, refusals, sparse keys, invalidation, pruning, legacy and pending');
   } finally { if (originalPath === undefined) delete process.env.PATH; else process.env.PATH = originalPath; }
+  const tablePass = healthPass({ selection: { desired: ['one', 'two'] } });
+  for (const name of ['one', 'two']) tablePass.qualify(name, {}, () => ({
+    ok: false, error: { optional: null, nested: [false, 0, 'historical diagnostic'] },
+    bytes: fs.readFileSync(b).length + fs.readFileSync(a).length,
+  }));
+  const tableProof = tablePass.finish();
+  for (const unit of Object.values(tableProof.units)) unit.inputs.push(...unit.inputs);
+  tableProof.sha256 = encodeHealthProof(tableProof).hash;
+  const tableFile = path.join(root, 'tables.json'); writeHealthProof(tableFile, tableProof);
+  const wireTables = JSON.parse(fs.readFileSync(tableFile));
+  assert.equal(wireTables.schema, 5);
+  assert.equal(wireTables.inputSets.length, 1); assert.equal(wireTables.verdicts.length, 1);
+  const unpacked = readHealthProof(tableFile);
+  const expectedUnits = JSON.parse(JSON.stringify(tableProof.units));
+  assert.deepEqual(unpacked.units, expectedUnits, 'ordered duplicate fact indices and optional diagnostics roundtrip');
+  unpacked.units.one.value.error.nested[0] = true; unpacked.units.one.inputs.reverse();
+  assert.deepEqual(unpacked.units.two, expectedUnits.two, 'one decoded unit cannot mutate another shared verdict/input list');
+  const reused = healthPass({ previous: readHealthProof(tableFile), selection: tableProof.selection });
+  const firstValue = reused.qualify('one', {}, () => { throw Error('must reuse negative'); }).value;
+  firstValue.error.nested[0] = true;
+  const secondValue = reused.qualify('two', {}, () => { throw Error('must reuse negative'); }).value;
+  assert.equal(secondValue.error.nested[0], false);
+  assert.equal(reused.finish().units.one.value.error.nested[0], false, 'returned verdict mutation cannot promote saved refusal');
+  const invalidWire = mutate => {
+    const copy = structuredClone(wireTables); mutate(copy);
+    const { schema: version, sha256: ignored, ...body } = copy;
+    copy.sha256 = createHash('sha256').update(JSON.stringify(body)).digest('hex');
+    fs.writeFileSync(tableFile, JSON.stringify(copy));
+    assert.equal(readHealthProof(tableFile), null);
+  };
+  for (const reference of [-1, 0.5, '0', 1, Number.MAX_SAFE_INTEGER]) {
+    invalidWire(p => { p.units.one.inputs = reference; });
+    invalidWire(p => { p.units.one.value = reference; });
+  }
+  invalidWire(p => { p.inputSets[0][0] = p.facts.length; });
+  invalidWire(p => { p.inputSets[0] = { 0: 0 }; });
+  invalidWire(p => { delete p.verdicts; });
+  invalidWire(p => { p.inputSets.push([...p.inputSets[0]]); p.units.one.inputs = 1; });
+  invalidWire(p => { p.verdicts.push(structuredClone(p.verdicts[0])); });
+  invalidWire(p => { p.units.one.inputs = [0]; });
+  writeHealthProof(tableFile, tableProof);
+  const corrupt = JSON.parse(fs.readFileSync(tableFile)); corrupt.verdicts[0].ok = true;
+  fs.writeFileSync(tableFile, JSON.stringify(corrupt)); assert.equal(readHealthProof(tableFile), null);
+  console.log('✓ compact tables: exact duplicate order, optional errors, isolated verdicts and bounded/canonical references');
   const capacityFile = path.join(root, 'capacity', 'proof.json');
   const checksum = proof => {
-    proof.sha256 = createHash('sha256').update(JSON.stringify({ units: proof.units, facts: proof.facts,
-      selection: proof.selection, ...(proof.contexts && { contexts: proof.contexts }),
-      ...(proof.pending && { pending: proof.pending }) })).digest('hex');
+    proof.sha256 = encodeHealthProof(proof).hash;
     return proof;
   };
   const smallPass = healthPass(); smallPass.qualify('size', {}, () => ({ padding: '' }));
@@ -321,8 +365,7 @@ try {
   assert.throws(() => hugePass.finish(), error => error.code === 'RSP_HEALTH_CAPACITY');
   assert.equal(readHealthProof(capacityFile).sha256, small.sha256, 'candidate capacity refusal preserves old proof');
   const boundary = structuredClone(small), limit = 32 * 1024 * 1024;
-  const wire = proof => JSON.stringify({ schema: proof.schema, units: proof.units, facts: proof.facts,
-    selection: proof.selection, sha256: proof.sha256 }) + '\n';
+  const wire = proof => encodeHealthProof(proof).text;
   const padding = limit - Buffer.byteLength(wire(boundary));
   boundary.units.size.value.padding = 'é'.repeat(Math.floor(padding / 2)) + (padding % 2 ? 'x' : '');
   checksum(boundary);

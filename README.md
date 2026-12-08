@@ -6538,6 +6538,17 @@ performed. Publication does not establish current target health, automatic hook
 recovery or author admission. No public release tag, managed-store operation or
 author restart is credited.
 
+The lossless capacity correction is now a source-reviewed candidate with six
+focused suites passing; full guarded regression is running. Schema 5 shares exact
+input lists and verdicts on disk, then reconstructs independent caller values.
+Schema-3/4 reads, all contexts, ordered duplicate inputs, pending work and genuine
+refusals remain supported with unchanged limits. The retained proof roundtrips
+from 29,098,325 to 18,782,821 bytes, and a synthetic over-limit proof now fits
+without dropping its 190 units or 39 negative verdicts. Actual failed-candidate
+fit remains unproved. Older readers refuse schema 5; loader custody, installed
+verification and the separate monitor decision remain prerequisites. No HZ
+deployment or protected retry of this candidate has occurred.
+
 Repair activity remains logged:
 
 ```

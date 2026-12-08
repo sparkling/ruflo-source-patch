@@ -2,8 +2,12 @@
 
 **Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-08. Protected-source maintenance is reviewed source with all
-208 guarded code suites passing; it is not installed or admitted for host maintenance. The earlier
+**Updated**: 2026-12-08. Private 4.46.247 protected-source maintenance is installed
+and independently verified on HZ. Its separately authorized protected pass refused
+an oversized proof before source repair or proof publication; current recovery is
+not established. The schema-5 lossless serialization candidate below has parent
+source review and six focused suites passing; full guarded regression is running.
+No installation or protected retry of that candidate is released. The earlier
 2026-12-02 history remains: common 4.46.235 deployment verified. A three-context
 retention correction is implemented and independently reviewed in source, with
 seven focused and all 190 guarded code suites passing. Version 4.46.236 is
@@ -337,7 +341,35 @@ file effects publishes complete pending scope through the existing proof owner,
 without retaining alternate healthy views. Its full diagnostic envelope is
 size-checked before any effect; no work is truncated to fit. SessionStart's problem
 projection and the monitor's actual problem feed retain the phase and refusal.
-Validated schema-3 proofs remain readable; new qualifications use schema 4.
+Validated schema-3 proofs remain readable; that release's qualifications use schema 4.
+
+### Lossless proof-capacity correction, 8 December 2026
+
+HZ's fresh protected pass retained all desired units and refused a 42,985,075-byte
+candidate against the existing 33,554,432-byte limit. Its 24,429 facts were below
+the 50,000-fact bound. Source, state and the previous proof remained unchanged.
+The failed candidate was not retained, so its exact fit cannot be established
+offline. Neither context eviction nor a larger capacity limit is the correction.
+
+The source candidate writes schema 5 using shared exact ordered input-index lists
+and JSON verdict tables. Readers validate checksums, references and canonical
+encoding, then return the existing expanded API with independent verdict objects.
+Schema-3 and schema-4 reads remain supported. Current and alternate contexts,
+selection, duplicate input order, pending work and negative verdicts remain intact;
+the complete encoded proof still has the same byte and fact bounds. The byte bound
+does not bound the expanded in-memory representation.
+
+Six focused suites pass, including malformed references, context reuse, mutation
+isolation, capacity refusal and protected continuation. The exact retained proof
+roundtrips from 29,098,325 to 18,782,821 bytes with all 1,638 current units, 23,324
+facts and nine alternate contexts. A full-content synthetic proof exceeding the
+old representation's limit now fits with all 190 units and 39 negative verdicts.
+These are source-fixture results, not evidence that the unavailable failed HZ
+candidate fits. The shared serializer change naturally invalidates dependent proof
+units; their next qualification set is not bounded by the previous dirty count.
+Old schema-4-only loaders refuse schema 5, so publication and rollback require
+explicit loader-generation custody. Ordinary monitor policy remains unchanged;
+this correction does not release the separately suspended timer or author admission.
 
 The three retained host contexts require 19,197 interned facts and 9,633,382 UTF-8
 bytes in the new representation, within the existing limits. This is an offline

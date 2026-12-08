@@ -21,6 +21,7 @@ const { SUPERSEDED_BY, retireSuperseded } = await import('../lib/supersede.mjs')
 const state = await import('../lib/cwd/state.mjs');
 const paths = await import('../lib/cwd/paths.mjs');
 const health = await import('../lib/installed-source-health.mjs');
+const { readHealthProof } = await import('../lib/incremental-health.mjs');
 const { reapply } = await import('../lib/cwd/commands.mjs');
 const { captureSourceWrite, withProtectedMaintenance } = await import('../lib/protected-source-maintenance.mjs');
 const inputs = await import('../lib/composition-inputs.mjs');
@@ -70,7 +71,8 @@ try {
     const result = reapply({ observe: true, protection: policy([member, backup]) });
     assert.equal(result.errors, 0, result.log.join('\n'));
     assert.equal(fs.readFileSync(member, 'utf8'), patched);
-    const proof = JSON.parse(fs.readFileSync(health.HEALTH_PROOF, 'utf8'));
+    const proof = readHealthProof(health.HEALTH_PROOF);
+    assert.equal(proof.schema, 5);
     assert.deepEqual([...proof.selection.pluginTargets].sort(), [...selected].sort());
     assert.equal(negativeIds(proof).length, 39);
     for (const file of vendorFiles) {
@@ -92,14 +94,14 @@ try {
     const count = negativeCalls;
     const refused = reapply({ observe: true, protection: policy([]) });
     assert.ok(refused.errors > 0, JSON.stringify(refused));
-    let proof = JSON.parse(fs.readFileSync(health.HEALTH_PROOF, 'utf8'));
+    let proof = readHealthProof(health.HEALTH_PROOF);
     assert.ok(proof.pending.files.includes(member));
     assert.equal(health.inspectInstalledHealth(state.readState()).settled, false);
     assert.equal(fs.readFileSync(member, 'utf8'), pristine);
     assert.equal(negativeIds(proof).length, 39);
     const recovered = reapply({ observe: true, protection: policy([member, backup]) });
     assert.equal(recovered.errors, 0, recovered.log.join('\n'));
-    proof = JSON.parse(fs.readFileSync(health.HEALTH_PROOF, 'utf8'));
+    proof = readHealthProof(health.HEALTH_PROOF);
     assert.equal(proof.pending, undefined);
     assert.equal(fs.readFileSync(member, 'utf8'), patched);
     assert.equal(negativeCalls, count, 'unchanged unrelated negative qualifiers must not rerun');
@@ -162,7 +164,7 @@ try {
       const refused = reapply({ observe: true, protection: policy([member, backup]) });
       assert.ok(refused.errors > 0, JSON.stringify(refused));
       assert.match(refused.log.join('\n'), /unqualified helper environment/);
-      let proof = JSON.parse(fs.readFileSync(health.HEALTH_PROOF, 'utf8'));
+      let proof = readHealthProof(health.HEALTH_PROOF);
       assert.ok(proof.pending.files.includes(member));
       assert.ok(proof.pending.owners.includes(forge.NAME));
       assert.equal(fs.readFileSync(member, 'utf8'), pristine);
@@ -171,7 +173,7 @@ try {
       const recovered = reapply({ observe: true, protection: policy([member, backup]) });
       assert.equal(recovered.errors, 0, recovered.log.join('\n'));
       assert.equal(calls, 2, 'pending required preparation is executed again');
-      proof = JSON.parse(fs.readFileSync(health.HEALTH_PROOF, 'utf8'));
+      proof = readHealthProof(health.HEALTH_PROOF);
       assert.equal(proof.pending, undefined);
       assert.equal(fs.readFileSync(member, 'utf8'), patched);
       assert.equal(negativeCalls, count, '39 unchanged negative qualifiers are not repeated');

@@ -17,7 +17,7 @@ const patcher = await import('../lib/brain-forge-jsonl/patcher.mjs');
 const state = await import('../lib/cwd/state.mjs');
 const health = await import('../lib/installed-source-health.mjs');
 const { maintenanceChecks } = await import('../lib/cwd/incremental-reapply.mjs');
-const { readHealthProof } = await import('../lib/incremental-health.mjs');
+const { healthPass, readHealthProof, writeHealthProof, encodeHealthProof } = await import('../lib/incremental-health.mjs');
 const { observeEnvironment } = await import('../lib/composition-inputs.mjs');
 const { runOnce } = await import('../lib/cwd/monitor.mjs');
 const { reapply, problemsIn } = await import('../lib/cwd/commands.mjs');
@@ -61,6 +61,42 @@ const assertPending = () => {
 };
 
 try {
+  const selected = Array.from({ length: 190 }, (_, n) => `retained-owner:${n}`);
+  const repeated = healthPass({ selection: { desired: selected } });
+  for (const [n, name] of selected.entries()) repeated.qualify(name, {}, () => ({
+    ok: n >= 39, errors: n < 39 ? ['genuine retained refusal'] : [], padding: 'x'.repeat(190000),
+  }));
+  const complete = repeated.finish();
+  const file = path.join(temporary, 'complete-proof.json'); writeHealthProof(file, complete);
+  const decoded = readHealthProof(file);
+  assert.equal(JSON.stringify(decoded.units), JSON.stringify(complete.units));
+  assert.deepEqual(decoded.selection.desired, selected);
+  assert.equal(Object.values(decoded.units).filter(unit => !unit.value.ok).length, 39);
+  assert.ok(Buffer.byteLength(JSON.stringify(complete.units)) > 32 * 1024 * 1024);
+  assert.ok(fs.statSync(file).size < 32 * 1024 * 1024);
+  console.log('PASS full-content proof exceeds old representation but fits without dropping units or 39 refusals');
+
+  // Optional exact retained evidence is parsed/serialized only. Never inspect its
+  // facts or invoke its qualifiers; all publications below are owned temp files.
+  if (process.argv[2] === '--retained-proof') {
+    assert.equal(process.argv.length, 4);
+    const retained = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+    assert.equal(retained.schema, 4);
+    const originalBytes = encodeHealthProof(retained).text;
+    const legacyFile = path.join(temporary, 'retained-v4.json'); writeHealthProof(legacyFile, retained);
+    assert.equal(fs.readFileSync(legacyFile, 'utf8'), originalBytes);
+    const admitted = readHealthProof(legacyFile); assert.ok(admitted);
+    const next = { ...admitted, schema: 5 }; next.sha256 = encodeHealthProof(next).hash;
+    const nextFile = path.join(temporary, 'retained-v5.json'); writeHealthProof(nextFile, next);
+    const roundtrip = readHealthProof(nextFile); assert.ok(roundtrip);
+    for (const key of ['units', 'facts', 'selection', 'contexts', 'pending'])
+      assert.deepEqual(roundtrip[key], admitted[key], `complete retained ${key}`);
+    assert.equal(fs.readFileSync(legacyFile, 'utf8'), originalBytes);
+    assert.ok(fs.statSync(nextFile).size < fs.statSync(legacyFile).size);
+    console.log(`PASS retained complete-content roundtrip: ${fs.statSync(legacyFile).size} -> ${fs.statSync(nextFile).size} bytes; `
+      + `${Object.keys(admitted.units).length} current units, ${admitted.facts.length} facts, ${Object.keys(admitted.contexts).length} alternate contexts`);
+  } else assert.equal(process.argv.length, 2);
+
   patcher.descriptor.discover = () => members;
   patcher.descriptor.preflight = (...args) => {
     const native = original.preflight(...args); if (!native.ok) return native;
