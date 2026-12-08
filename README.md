@@ -6538,9 +6538,13 @@ performed. Publication does not establish current target health, automatic hook
 recovery or author admission. No public release tag, managed-store operation or
 author restart is credited.
 
-The lossless capacity correction is now a source-reviewed candidate with six
-focused suites passing; full guarded regression is running. Schema 5 shares exact
-input lists and verdicts on disk, then reconstructs independent caller values.
+The lossless capacity correction is source-reviewed. The full guarded run passed
+207 of 208 code suites; the capacity test rejected the runner sandbox argument.
+That test-only entrypoint error is corrected and verified through the guarded
+runner, direct invocation, retained-proof mode and eight malformed arguments.
+The original full-run failure and the same 206 archived Markdown findings remain
+retained. Schema 5 shares exact input lists and verdicts on disk, then reconstructs
+independent caller values.
 Schema-3/4 reads, all contexts, ordered duplicate inputs, pending work and genuine
 refusals remain supported with unchanged limits. The retained proof roundtrips
 from 29,098,325 to 18,782,821 bytes, and a synthetic over-limit proof now fits

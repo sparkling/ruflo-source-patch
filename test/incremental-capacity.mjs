@@ -4,6 +4,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+// The native suite runner supplies one existing sandbox; retained evidence is
+// an explicit separate mode. Reject malformed calls before fixture effects.
+const args = process.argv.slice(2);
+let retainedProofPath;
+if (args[0] === '--retained-proof') {
+  assert.equal(args.length, 2, 'usage: --retained-proof FILE');
+  assert.ok(args[1] && !args[1].startsWith('-'), 'retained proof file is required');
+  retainedProofPath = args[1];
+} else {
+  assert.ok(args.length <= 1, 'usage: [RUNNER_SANDBOX] or --retained-proof FILE');
+  if (args.length) assert.ok(path.isAbsolute(args[0]) && fs.statSync(args[0]).isDirectory(),
+    'runner sandbox must be an existing absolute directory');
+}
+
 const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-capacity-')));
 const isolatedHome = path.join(temporary, 'account'), brainRoot = path.join(isolatedHome, '.cache/ruvnet-brain');
 Object.assign(process.env, {
@@ -78,9 +92,8 @@ try {
 
   // Optional exact retained evidence is parsed/serialized only. Never inspect its
   // facts or invoke its qualifiers; all publications below are owned temp files.
-  if (process.argv[2] === '--retained-proof') {
-    assert.equal(process.argv.length, 4);
-    const retained = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+  if (retainedProofPath !== undefined) {
+    const retained = JSON.parse(fs.readFileSync(retainedProofPath, 'utf8'));
     assert.equal(retained.schema, 4);
     const originalBytes = encodeHealthProof(retained).text;
     const legacyFile = path.join(temporary, 'retained-v4.json'); writeHealthProof(legacyFile, retained);
@@ -95,7 +108,7 @@ try {
     assert.ok(fs.statSync(nextFile).size < fs.statSync(legacyFile).size);
     console.log(`PASS retained complete-content roundtrip: ${fs.statSync(legacyFile).size} -> ${fs.statSync(nextFile).size} bytes; `
       + `${Object.keys(admitted.units).length} current units, ${admitted.facts.length} facts, ${Object.keys(admitted.contexts).length} alternate contexts`);
-  } else assert.equal(process.argv.length, 2);
+  }
 
   patcher.descriptor.discover = () => members;
   patcher.descriptor.preflight = (...args) => {
