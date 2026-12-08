@@ -6487,6 +6487,29 @@ without a repair or qualification-failure entry; the native proof remains unchan
 This post-completion observation is not an in-process deep-call measurement or
 proof of client freshness. The separate current SessionStart consumer was preserved.
 
+**8 December protected maintenance. Reviewed source, not installed.** The
+correction under [issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
+adds invocation-scoped protection to the existing incremental reapply operation.
+It keeps the full desired selection and native qualification, composition and
+proof writers. Exact permitted source writes can complete beside native vendor
+no-ops; vendor-client mutations, managed-store access and unqualified shared-source
+effects remain refused. A coupled refused member must block preparation before
+archives, backups or dependent source writes. Native lock, owned disposable
+fixtures and qualified proof publication remain permitted maintenance effects.
+
+Isolated fixtures exercise permitted plugin repair, fourteen unchanged vendor
+members, thirty-nine retained negative verdicts and continuation after exact write
+custody is supplied. A newly refused required write remains pending; a policy-bound
+qualification refusal cannot masquerade as a reusable native result. These are
+source-fixture results, not the current host's maintenance or author admission.
+Independent review accepted the source correction. All 208 code suites pass,
+including 23 protection checks and 10 continuation checks. The aggregate command
+retains the same 206 Markdown findings in archived reports and copied reference
+material; changed documentation passes. Protection requires the explicit
+`reapply({ observe: true, protection })` invocation. Ordinary installed hooks are
+unchanged; installation and the exact live write-custody decision remain pending.
+No reapply, managed-store operation or author restart is credited.
+
 Repair activity remains logged:
 
 ```

@@ -2,7 +2,9 @@
 
 **Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-02. Common 4.46.235 deployment verified. A three-context
+**Updated**: 2026-12-08. Protected-source maintenance is reviewed source with all
+208 guarded code suites passing; it is not installed or admitted for host maintenance. The earlier
+2026-12-02 history remains: common 4.46.235 deployment verified. A three-context
 retention correction is implemented and independently reviewed in source, with
 seven focused and all 190 guarded code suites passing. Version 4.46.236 is
 published and installed on all seven owners. Laptop normal checks pass in
@@ -377,6 +379,53 @@ qualification-failure entry. The proof retains its earlier bytes and modificatio
 time. This is a post-completion observation, not in-process deep-call counting or
 client freshness proof. A different later SessionStart lock remains under its
 original owner's custody, with no interruption or additional cycle requested.
+
+## Protected-source continuation candidate, 8 December 2026
+
+A stale qualification proof establishes changed inputs, not that every compared
+target requires a write. A protected native vendor member can remain selected and
+qualify without a backup, mode change or restoration. Unchanged genuine negative
+verdicts must remain visible without forcing unrelated repair on every SessionStart.
+
+The source candidate adds one invocation-scoped boundary to the normal incremental
+operation. It preserves full selection, physical claimants, existing composition
+and inverse checks, complete native operation plans, retry behavior and proof
+publication. Write bindings identify exact current source and parent identities;
+the caller separately owns the live loader/writer custody decision. A filesystem
+snapshot alone is not authority to modify a live shared dependency.
+
+Required protected effects block their coupled preparation and writer group.
+Independent admitted groups can still complete. Vendor-client source, managed
+stores and credentials remain protected, including aliases and backup/staging
+destinations. Normal lock operations, owned inert fixtures and qualified proof
+publication are permitted. Native child fixtures use confined reads and writes;
+an unqualified helper remains an explicit refusal rather than a production call.
+
+New policy-denied required writes and preparation failures stay pending.
+Policy-dependent qualification refusals cannot become reusable native negatives
+when permission changes. Genuine
+unchanged negative verdicts retain their identities and diagnostics; current or
+settled never means every selected target is healthy.
+
+The initial isolated continuation fixture exercises an allowed plugin repair,
+fourteen protected native vendor members and thirty-nine retained false verdicts.
+It also exercises unchanged reuse and recovery after exact write custody becomes
+available. This is an inert full-selected fixture, not execution of the affected
+host's 129 changed units. Independent parent review accepted the source correction;
+all 208 normal guarded code suites pass, including 23 protection and 10 continuation
+checks. The aggregate result retains only the same 206 archived/reference Markdown
+findings, and changed documentation passes. Three original failing cases remain
+retained: caught preparation refusals, late dependency propagation and dotted
+credential names. Real capture, managed-boundary and export plans now have both
+complete refusal and permitted-publication fixture coverage. Denied retirement
+preserves its selected target and history.
+
+The boundary is explicit and invocation-scoped through
+`reapply({ observe: true, protection })`; ordinary installed hooks are unchanged.
+New shared verifier code requires native qualification under its own source
+identity. A separately authorized installed maintenance boundary and current
+loader/writer custody remain outstanding. No historical hook effects, managed
+persistence or same-history author continuation are cleared.
 
 ## Links
 
