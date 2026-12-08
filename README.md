@@ -6487,7 +6487,7 @@ without a repair or qualification-failure entry; the native proof remains unchan
 This post-completion observation is not an in-process deep-call measurement or
 proof of client freshness. The separate current SessionStart consumer was preserved.
 
-**8 December protected maintenance. Reviewed source, not installed.** The
+**8 December protected maintenance. Installed on HZ; proof capacity blocks recovery.** The
 correction under [issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
 adds invocation-scoped protection to the existing incremental reapply operation.
 It keeps the full desired selection and native qualification, composition and
@@ -6507,8 +6507,26 @@ including 23 protection checks and 10 continuation checks. The aggregate command
 retains the same 206 Markdown findings in archived reports and copied reference
 material; changed documentation passes. Protection requires the explicit
 `reapply({ observe: true, protection })` invocation. Ordinary installed hooks are
-unchanged; installation and the exact live write-custody decision remain pending.
-No reapply, managed-store operation or author restart is credited.
+unchanged. The private 4.46.247 archive is now installed on HZ under coordinated
+loader admissions. Independent readback verifies all 483 package files and 478
+stable-library bodies. Native sync copied 38 changed files and preserved all 440
+byte-identical members. The private administration checker initially refused 136
+preserved modes that differed from archive modes; complete before/after identity
+joins establish that those modes were unchanged. The original refusal remains
+retained; no chmod or publication replay was needed. State, proof and configuration
+were unchanged by publication, and the native mutation lock was released.
+
+The separately authorized fresh protected pass used the qualified hook context
+with empty source-write and Node-preload grants. Initial qualification refused
+a 42,985,075-byte proof against the existing 33,554,432-byte bound; the 24,429
+facts remain below the 50,000-fact limit. This occurred before source repair or
+proof publication. State, proof, provenance and stable sources remained unchanged,
+and the native process and locks settled. Owned qualification fixtures may have
+run. The failed candidate was not retained, so its exact compression opportunity
+remains unproved. No capacity increase, context removal or maintenance replay was
+performed. Publication does not establish current target health, automatic hook
+recovery or author admission. No public release tag, managed-store operation or
+author restart is credited.
 
 Repair activity remains logged:
 
