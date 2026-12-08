@@ -10,8 +10,13 @@ source review and six focused suites passing. The full guarded run passed 207 of
 208 code suites; its sole failure was the capacity test rejecting the runner
 sandbox argument. A test-only correction passes the guarded runner, direct and
 retained-proof modes plus malformed-argument checks. Original full-run failure
-and the same 206 archived Markdown findings are preserved. No installation or
-protected retry of that candidate is released. The earlier
+and the same 206 archived Markdown findings are preserved. Private 4.46.248 is now
+installed on HZ after coordinated affected-reader admission holds: all 483 package
+files and 478 stable bodies match, with one changed serializer and 477 complete
+retained identities. Twelve controls are preserved; the administrator and locks
+are settled. One separately authorized fresh protected pass is running in the
+captured startup context. Native schema-5 proof and current-view results remain
+pending; timer restoration and original-author admission are separate. The earlier
 2026-12-02 history remains: common 4.46.235 deployment verified. A three-context
 retention correction is implemented and independently reviewed in source, with
 seven focused and all 190 guarded code suites passing. Version 4.46.236 is

@@ -6497,7 +6497,7 @@ without a repair or qualification-failure entry; the native proof remains unchan
 This post-completion observation is not an in-process deep-call measurement or
 proof of client freshness. The separate current SessionStart consumer was preserved.
 
-**8 December protected maintenance. Installed on HZ; proof capacity blocks recovery.** The
+**8 December protected maintenance. Installed on HZ; fresh proof qualification pending.** The
 correction under [issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
 adds invocation-scoped protection to the existing incremental reapply operation.
 It keeps the full desired selection and native qualification, composition and
@@ -6517,7 +6517,7 @@ including 23 protection checks and 10 continuation checks. The aggregate command
 retains the same 206 Markdown findings in archived reports and copied reference
 material; changed documentation passes. Protection requires the explicit
 `reapply({ observe: true, protection })` invocation. Ordinary installed hooks are
-unchanged. The private 4.46.247 archive is now installed on HZ under coordinated
+unchanged. The earlier private 4.46.247 archive was installed on HZ under coordinated
 loader admissions. Independent readback verifies all 483 package files and 478
 stable-library bodies. Native sync copied 38 changed files and preserved all 440
 byte-identical members. The private administration checker initially refused 136
@@ -6549,9 +6549,17 @@ Schema-3/4 reads, all contexts, ordered duplicate inputs, pending work and genui
 refusals remain supported with unchanged limits. The retained proof roundtrips
 from 29,098,325 to 18,782,821 bytes, and a synthetic over-limit proof now fits
 without dropping its 190 units or 39 negative verdicts. Actual failed-candidate
-fit remains unproved. Older readers refuse schema 5; loader custody, installed
-verification and the separate monitor decision remain prerequisites. No HZ
-deployment or protected retry of this candidate has occurred.
+fit remains unproved. Older readers refuse schema 5, so their affected admissions
+were coordinated before private 4.46.248 publication. Native installation exited
+zero; independent readback verifies all 483 package files, all 478 stable bodies,
+the one changed serializer and 477 retained complete identities. Twelve preserved
+controls and provenance match, and the administrator and both locks are settled.
+One separately authorized fresh protected pass is now running in the captured
+startup context with empty source-write and Node-preload grants. Its native schema-5
+proof, current-view comparison and remaining refusals are pending. The monitor
+timer remains suspended under the originating root; publication alone does not
+release the original author or establish automatic hook recovery. No public tag
+has been published for this private artifact.
 
 Repair activity remains logged:
 
