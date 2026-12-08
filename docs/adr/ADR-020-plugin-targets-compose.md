@@ -3,6 +3,18 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-08 (workflow inspection candidate, Ruflo #5303).
+The new `ruflo-workflow-status` contribution qualifies the verbose status producer
+and native CLI display as one two-member bundle. Saved execution diagnostics use
+`executionError`; failed workflow state and genuine inspection errors remain
+unchanged. Either both source members qualify or publication is refused. Published
+3.80.12 and 3.85.0 share the affected source. All 53 behavior checks, 15 composition
+checks and 206 guarded code suites pass. Aggregate exit 1 retains the same 206
+unrelated Markdown findings; the changed documentation passes. HZ's configured
+3.71.4 migration copy remains unqualified, and full installation footprint and
+loaded-owner custody are unresolved. No installation or live activation is claimed.
+The existing framework status and prior installation history below are unchanged.
+
 **Candidate addendum, 5 December 2026, Ruflo #4883.** The accepted bounded
 anchor-publication design extends the existing anchor-copy target as one exact
 four-member native bundle. Reviewed filesystem custody, authenticated codecs,

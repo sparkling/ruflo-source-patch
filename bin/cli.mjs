@@ -94,6 +94,7 @@ import { rufloAidefenceSchemaCommand } from '../lib/ruflo-aidefence-schema/comma
 import { rufloHookIdSchemaCommand } from '../lib/ruflo-hook-id-schema/commands.mjs';
 import { rufloMcpSubscriptionsCommand } from '../lib/ruflo-mcp-subscriptions/commands.mjs';
 import { rufloMcpNotificationsCommand } from '../lib/ruflo-mcp-notifications/commands.mjs';
+import { rufloWorkflowStatusCommand } from '../lib/ruflo-workflow-status/commands.mjs';
 import { rufloTierValueSchemaCommand } from '../lib/ruflo-tier-value-schema/commands.mjs';
 import { rufloAtomicWriteCommand } from '../lib/ruflo-atomic-write/commands.mjs';
 import { rufloSelectiveLearningCommand } from '../lib/ruflo-selective-learning/commands.mjs';
@@ -181,6 +182,7 @@ const PLUGIN_PATCH_TARGETS = {
   'ruflo-hook-id-schema': rufloHookIdSchemaCommand,
   'ruflo-mcp-subscriptions': rufloMcpSubscriptionsCommand,
   'ruflo-mcp-notifications': rufloMcpNotificationsCommand,
+  'ruflo-workflow-status': rufloWorkflowStatusCommand,
   'ruflo-tier-value-schema': rufloTierValueSchemaCommand,
   'ruflo-atomic-write': rufloAtomicWriteCommand,
   'ruflo-tier-consolidation': rufloTierConsolidationCommand,
@@ -316,6 +318,7 @@ Plugin patches (ruvnet-brain)  (actions: install | uninstall | status)
   ${pad('ruflo-mcp-subscriptions')} truthful modern MCP notification advertisement (#5145)
   ${pad('ruflo-swarm-lifetime')} PID-less lifetimes; modern recovery, legacy prevention only (#5194)
   ${pad('ruflo-mcp-notifications')} do not reply to unhandled JSON-RPC notifications (#954)
+  ${pad('ruflo-workflow-status')} retain historical execution errors without failing status lookup (#5303)
   ${pad('ruflo-tier-value-schema')} advertise the native tier value limit (#4892)
   ${pad('ruflo-atomic-write')} complete native atomic writes before publication (#4888)
   ${pad('ruflo-selective-learning')}refuse unsupported native trajectory selection before learning (#4693)
