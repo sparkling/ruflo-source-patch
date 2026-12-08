@@ -6295,6 +6295,16 @@ stops its server. It is conservative by construction:
 
 Keeps the patches applied when something overwrites them.
 
+**Codex hook approvals are a separate host operation.** The owner-authorized
+laptop approval job runs every 60 seconds against the shared Codex daemon. On
+8 December, that daemon reported trusted hooks while a separate running TUI
+continued to reject changed plugin contents. Its native `/hooks` inventory was
+stale; a native UI configuration refresh recovered that session without restarting
+agents, disabling security hooks, or bypassing trust. Successful daemon approval
+does not prove an embedded session refreshed or executed its hooks. Verify the
+affected session; automatic refresh of other embedded sessions remains unproved.
+This local recovery does not release HZ's independently suspended patch monitor.
+
 ```bash
 npx github:sparkling/ruflo-source-patch monitor install     # every 5 min (RSP_MONITOR_INTERVAL=secs)
 npx github:sparkling/ruflo-source-patch monitor status      # scheduled? drifting? last repair?

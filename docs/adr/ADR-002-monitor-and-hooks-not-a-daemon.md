@@ -2,6 +2,8 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
+**Updated**: 2026-12-08. Hook approval and loaded-session refresh are separate from patch maintenance. The owner-authorized laptop approval job runs every 60 seconds against the shared Codex daemon; its trusted inventory does not cover a separate embedded TUI runtime. A live embedded session retained stale hook declarations despite successful approvals. A supported native UI configuration refresh restored its current inventory and subsequent tool hooks without restarting agents or bypassing trust. Other embedded sessions and future automatic refresh remain unverified; scheduler success must not be reported as their execution recovery.
+
 **Updated**: 2026-12-01. [ADR-040](ADR-040-incremental-patch-health-checks.md) accepts a corrective implementation for the expensive routine health path: exact content checks and changed-owner/dependency-only validation. The scheduled-monitor architecture remains Implemented; that performance correction is not yet implemented or deployed.
 
 23 October 2026 qualification: Codex whole-plugin fingerprints remain host-owned: a native plugin replacement followed by patch reapplication requires review of the final bundle. Unwrapped modified hooks remain visible as pending; command-only trust migration cannot approve a bundle.
