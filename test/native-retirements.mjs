@@ -8,6 +8,7 @@ process.env.RUFLO_SOURCE_PATCH_HOME = tmp;
 process.env.RUFLO_NPX_ROOT = path.join(tmp, 'npx');
 process.env.RUFLO_GLOBAL_ROOT = path.join(tmp, 'global');
 process.env.RSP_CODEX_HOME = path.join(tmp, '.codex');
+process.env.RSP_RUVNET_BRAIN_HOME = path.join(tmp, '.cache/ruvnet-brain');
 const { checkNativeFiles, nativeTargetSupersessions, brainRetirementFiles } = await import('../lib/native-retirements.mjs');
 const { evaluate, retireSuperseded, SUPERSEDED_BY } = await import('../lib/supersede.mjs');
 const { rufloSqliteOwnerSupersession } = await import('../lib/ruflo-sqlite-owner/supersede.mjs');
@@ -98,5 +99,43 @@ try {
   assert.deepEqual(brainRetirementFiles({ discover: () => [] }, ['scripts/proof.mjs']), [member]);
   fs.unlinkSync(member);
   assert.throws(() => brainRetirementFiles({ discover: () => [] }, ['scripts/proof.mjs']), /Incomplete registered/);
+
+  // The same native manifest can dispatch to an older stable wrapper. Only
+  // exact shipped AND stable dependencies permit retirement, for every shell.
+  const capture = await import('../lib/brain-capture-budget/patcher.mjs');
+  const captureNative = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url)))
+    .sources['hooks/codex-hooks.json'].source;
+  const wrapper = fs.readFileSync(new URL('./fixtures/brain-capture-budget/codex-wrapper-5.5.6.mjs', import.meta.url), 'utf8');
+  const olderWrapper = fs.readFileSync(new URL('./fixtures/brain-codex-input/native-4.7.28.mjs', import.meta.url), 'utf8');
+  const manifest = path.join(shell, 'hooks/codex-hooks.json');
+  const shipped = path.join(shell, 'scripts/codex-hook-wrapper.mjs');
+  const stable = path.join(tmp, '.cache/ruvnet-brain/codex-hook.mjs');
+  write(manifest, captureNative); write(shipped, wrapper); write(stable, wrapper);
+  assert.equal(evaluate(capture.NAME).state, 'superseded');
+  write(stable, olderWrapper);
+  assert.equal(evaluate(capture.NAME).state, 'live', 'an older stable dispatcher still needs its compatibility contribution');
+  write(stable, wrapper + '\n// unknown');
+  assert.equal(evaluate(capture.NAME).state, 'unknown', 'a foreign stable dependency must refuse');
+  write(stable, wrapper);
+  const secondShell = path.join(tmp, '.claude/plugins/cache/ruvnet-brain/ruvnet-brain/4.7.28');
+  write(path.join(secondShell, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '4.7.28' }));
+  write(path.join(secondShell, 'scripts/hook-shim.mjs'), '// registered older shell');
+  write(path.join(secondShell, 'hooks/codex-hooks.json'), captureNative);
+  const secondWrapper = path.join(secondShell, 'scripts/codex-hook-wrapper.mjs');
+  write(secondWrapper, olderWrapper);
+  write(path.join(tmp, '.claude/plugins/installed_plugins.json'), JSON.stringify({
+    plugins: { 'ruvnet-brain@ruvnet-brain': [{ installPath: shell }, { installPath: secondShell }] },
+  }));
+  assert.equal(evaluate(capture.NAME).state, 'live', 'one older registered shell prevents blanket retirement');
+  fs.unlinkSync(secondWrapper);
+  assert.equal(evaluate(capture.NAME).state, 'unknown', 'missing dependency is not an omitted claimant');
+  write(secondWrapper, wrapper);
+  addPluginTargets([capture.NAME]);
+  const captureResult = retireSuperseded(readState());
+  assert.equal(captureResult.retired, 1, JSON.stringify(captureResult));
+  assert(!readState().pluginTargets.includes(capture.NAME));
+  assert(readState().pluginTargets.includes('brain-scratch-preservation'));
+  assert.equal(fs.readFileSync(manifest, 'utf8'), captureNative);
+  assert.equal(fs.readFileSync(stable, 'utf8'), wrapper);
   console.log('Native retirement: all-claimant and host-shell refusal, retained source/backups/co-owners, terminal state, current SQLite owner and bounded native init passed.');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

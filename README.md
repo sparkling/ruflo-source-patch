@@ -23,6 +23,7 @@ released implementation and its local behavior proof.
 | [Native init PR #5271](https://github.com/ruvnet/ruflo/pull/5271) and [memory owner #4654](https://github.com/ruvnet/ruflo/issues/4654) | Qualify the new native install recorder and await the native asynchronous content guard before local or forwarded work. Preserve native guard failures, loader and retry behavior. |
 | [Identifier schema #4887](https://github.com/ruvnet/ruflo/issues/4887) | Admit the exact released validator shim with its new native path validation; retain older source families and unknown-source refusal. |
 | [Brain JSONL #528](https://github.com/stuinfla/ruvnet-brain/issues/528) and [publisher #569](https://github.com/stuinfla/ruvnet-brain/issues/569) | Qualify released LF/batch guard behavior and the exact 20-member publisher dependency graph, preserving all six older publisher profiles. |
+| [Brain capture budget #513](https://github.com/stuinfla/ruvnet-brain/issues/513) | Retire the redundant override only when every registered hook shell and its selected shipped/stable wrappers prove native budgets. Preserve the exact older stable wrapper, its capture override and the separate temporary timeout mitigation. |
 
 The first guarded broad run passed 206 of 208 code suites. Its two failures were
 test assumptions about the old retirement catalogue. Reviewed test-only corrections
@@ -32,15 +33,20 @@ The aggregate exit remains 1 because of 206 retained Markdown findings in archiv
 and reference material across 543 files; changed documentation passes separately.
 Private macOS qualification passes 115 source claims, a 77-file composed installation
 and idempotence, native dependency loads, synthetic memory store/read/reopen, and
-native RVF ingest/query/reopen. Those fixtures do not establish live owner activation.
+native RVF ingest/query/reopen. Private Linux qualification also passes source
+composition and idempotence, synthetic native memory store/read/reopen and RVF
+ingest/query/reopen on both Node 24.22.0 and 24.14.1. Five affected capture-retirement
+suites pass; a reviewed test-callback correction has its own passing focused run.
+Those fixtures do not establish live owner activation.
 
 The inventory includes 32 physical CLI claimants across the laptop, HZ host and five
 guests, plus 217 registered older official Ruflo plugin roots. The HZ 3.71.4 migration
 runtime remains an execution dependency selected by Opportunity and 27 worktree
 configurations. It stays registered until those callers actually migrate. Live
 source-patch copies remain .243 on the laptop, .248 on HZ and .243/.244 in guests.
-Linux qualification and sequential owner upgrades remain in preparation; no new
-public tag, live package replacement or client refresh is claimed by this audit.
+Owner-specific package layouts, complete write footprints and sequential upgrades
+remain in preparation; no new public tag, live package replacement or client
+refresh is claimed by this audit.
 
 Brain's native updater separately failed because the current release supplies no
 resolvable canonical knowledge-bundle URL. The exact native error and current
@@ -5274,7 +5280,7 @@ installed disposition; those historical version numbers are not a fresh fleet au
 | Target | What it fixes | Upstream |
 |--------|---------------|----------|
 | **`ruflo-policy-anchor-copy`** | Reuse fully authenticated history only with a single-use exact-byte digest checked during atomic publication; preserve native fallback and all receipts. | [#3164](https://github.com/ruvnet/ruflo/issues/3164) |
-| **`brain-capture-budget`** | Aligns Stop/PreCompact's native override with their existing launcher budget. Preserves SessionEnd, wrapper ownership and exact readback. | [#513 · open](https://github.com/stuinfla/ruvnet-brain/issues/513) |
+| **`brain-capture-budget`** | Retires on exact native Stop/PreCompact budgets in every registered hook shell and its shipped/stable wrapper dependencies. Retains the override for the qualified older stable wrapper, exact inverse, SessionEnd behavior and independent timeout mitigation; unknown dependencies refuse. | [#513 · closed: native repair, local dependency proof required](https://github.com/stuinfla/ruvnet-brain/issues/513) |
 | **`brain-codex-input`** | Preserve the native Codex event envelope and complete input through lifecycle dispatch; installation does not prove every host admission path. | [#525](https://github.com/stuinfla/ruvnet-brain/issues/525) |
 | **`brain-hook-timeouts`** | Operator-requested temporary 10s restore / 20s recall / 30s capture budgets with matching outer limits; preserves native checks and SessionEnd host cap. Remove after latency repair qualifies upstream defaults. | [#429](https://github.com/stuinfla/ruvnet-brain/issues/429), [#513](https://github.com/stuinfla/ruvnet-brain/issues/513), [#523](https://github.com/stuinfla/ruvnet-brain/issues/523) |
 | **`brain-capture-diagnostics`** | Keep hashed failure scope through deduplication and detached callers; retain redacted checkpoint stderr and terminal state. Native admission and persistence remain unchanged. | [#518 · open](https://github.com/stuinfla/ruvnet-brain/issues/518) |

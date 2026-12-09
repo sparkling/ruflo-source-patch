@@ -6,8 +6,11 @@ import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { VENDOR_SPECS } from '../lib/brain-managed-memory-boundary/transforms.mjs';
-import { patchSource, reverseSource, isPatched, historicalPatchSource, preflight } from '../lib/brain-hook-timeouts/patcher.mjs';
-import { patchSource as captureBudget, isPatched as captureBudgetApplied } from '../lib/brain-capture-budget/patcher.mjs';
+import { patchSource, reverseSource, isPatched, historicalPatchSource, preflight, descriptor as timeoutDescriptor } from '../lib/brain-hook-timeouts/patcher.mjs';
+import { patchSource as captureBudget, isPatched as captureBudgetApplied, nativeSatisfied as nativeCapture, descriptor as captureDescriptor } from '../lib/brain-capture-budget/patcher.mjs';
+import { descriptor as loggerDescriptor } from '../lib/hook-failure-log/patcher.mjs';
+import { patchSource as inputRepair } from '../lib/brain-codex-input/patcher.mjs';
+import { contribute, isKnownComposition } from '../lib/composition-proof.mjs';
 const cmd=(id,ms=9000)=>`node -e "spawn({env:process.env,timeout:Number(process.argv[1])})" ${ms} ${id}`;
 const row=(command,timeout=10)=>[{hooks:[{type:'command',command,timeout}]}];
 const nativeBudget=fs.readFileSync(new URL('./fixtures/brain-session-start-budget-4.7.28.mjs',import.meta.url),'utf8');
@@ -16,6 +19,8 @@ assert.equal(reverseSource(budgetPatch.next),nativeBudget);
 const manifests={};
 const published=JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json',import.meta.url))).sources;
 const modernBudget=published['scripts/session-start-budget.mjs'].source;
+const nativeWrapper=fs.readFileSync(new URL('./fixtures/brain-capture-budget/codex-wrapper-5.5.6.mjs',import.meta.url),'utf8');
+const legacyWrapper=inputRepair(fs.readFileSync(new URL('./fixtures/brain-codex-input/native-4.7.28.mjs',import.meta.url),'utf8')).next;
 assert(isPatched(modernBudget));assert.equal(patchSource(modernBudget).next,modernBudget);
 assert.equal(reverseSource(modernBudget),modernBudget);
 for(const name of ['hooks.json','codex-hooks.json']) {
@@ -26,6 +31,40 @@ for(const name of ['hooks.json','codex-hooks.json']) {
   assert.deepEqual(after.hooks.SessionStart,before.hooks.SessionStart,'keep native 16-second SessionStart');
   const snapshot=after.hooks.Stop.flatMap(group=>group.hooks||[]).filter(row=>/session-snapshot Stop(?: \|\| true)?$/.test(row.command));
   assert.equal(snapshot.length,1);assert.equal(snapshot[0].timeout,40,'remaining capture mitigation retained');
+}
+// The current native predecessor needs no capture-budget target or marker. The
+// separately authorized mitigation remains reversible and preserves all siblings.
+for(const logging of [false,true]) {
+  const native=published['hooks/codex-hooks.json'].source;
+  const source=logging?loggerDescriptor.patchSource(native).next:native;
+  const current=patchSource(source);assert.deepEqual(current.missing,[]);
+  assert(current.next.includes('; native capture]'));assert(nativeCapture(current.next));
+  assert.equal(reverseSource(current.next),source);
+  assert.equal(contribute(timeoutDescriptor,source,'/fixture/hooks/codex-hooks.json').out,current.next);
+  const before=JSON.parse(source),after=JSON.parse(current.next);
+  for(const event of ['SessionStart','SessionEnd','PreToolUse','PostToolUse'])assert.deepEqual(after.hooks[event],before.hooks[event]);
+  for(const event of ['Stop','PreCompact']) {
+    const row=after.hooks[event].flatMap(group=>group.hooks).find(h=>h.command.endsWith('session-snapshot '+event));
+    assert.equal(row.timeout,40);assert(row.command.includes('" 35000 '));
+    const expression=row.command.match(/-e "([\s\S]*)" 35000 /)[1];
+    for(const override of [null,'2400','33000']) {
+      const env=override===null?{}:{RUVNET_CODEX_HOOK_TIMEOUT_MS:override};let observed;
+      const modules={'node:fs':{statSync:()=>({isFile:()=>true})},'node:os':{homedir:()=>'/fixture'},'node:path':path,
+        'node:child_process':{spawnSync:(...args)=>{observed=args[2];return {status:0};}}};
+      vm.runInNewContext(expression,{process:{env,execPath:'/fixture/node',argv:['node','35000','session-snapshot',event],exit:c=>assert.equal(c,0)},
+        require:name=>{assert(Object.hasOwn(modules,name));return modules[name];}},{timeout:1000});
+      assert.equal(observed.env.RUVNET_CODEX_HOOK_TIMEOUT_MS,override??'33000');assert.equal(observed.timeout,35000);
+    }
+  }
+  const oldCapture=captureDescriptor.historicalPatchSource(native,'').next;
+  const oldBase=logging?loggerDescriptor.patchSource(oldCapture).next:oldCapture;
+  const old=patchSource(oldBase).next;
+  assert(!old.includes('; native capture]'));assert.equal(reverseSource(old),oldBase);
+  assert.equal(historicalPatchSource(oldBase,old).next,old);
+  const owners=[captureDescriptor,...logging?[loggerDescriptor]:[],timeoutDescriptor];
+  assert(isKnownComposition(native,old,owners,'/fixture/hooks/codex-hooks.json'),'prior owned composition remains provable');
+  assert(isKnownComposition(native,current.next,owners,'/fixture/hooks/codex-hooks.json'),'current native predecessor composition is provable');
+  assert(!isKnownComposition(native,current.next.replace("??'33000'","??'33001'"),owners,'/fixture/hooks/codex-hooks.json'));
 }
 for(const codex of [true,false]) {
   const command=(id,ms)=>codex?cmd(id,ms):`node "\${CLAUDE_PLUGIN_ROOT}/scripts/hook-shim.mjs" ${id} || true`;
@@ -123,26 +162,49 @@ const home=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'brain-timeout-g
 try {
   const brain=path.join(home,'brain');
   const write=(file,bytes)=>{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);};
-  for(const version of ['4.7.27','4.7.28','4.7.30']) {
+  for(const version of ['4.7.27','4.7.28','4.7.30','5.5.6']) {
     const root=path.join(brain,'versions',version);
     for(const relative of [...VENDOR_SPECS.map(s=>s.relative),'scripts/hook-input.mjs'])write(path.join(root,relative),'// native fixture\n');
     write(path.join(root,'.claude-plugin/plugin.json'),JSON.stringify({name:'ruvnet-brain',version}));
-    for(const [name,bytes] of Object.entries(manifests))write(path.join(root,'hooks',name),bytes);
+    for(const [name,bytes] of Object.entries(manifests))write(path.join(root,'hooks',name),version==='5.5.6'?published['hooks/'+name].source:bytes);
     const recall='export const DEFAULT_DEADLINE_MS = 1900;\nconst budget = Math.min(requested, 1900) : DEFAULT_DEADLINE_MS;';
     write(path.join(root,'scripts/agentdb-recall.mjs'),version==='4.7.28'?patchSource(recall).next:recall);
     write(path.join(root,'scripts/session-snapshot-hook.mjs'),'export const CAPTURE_BUDGET_MS = 8_000;');
-    write(path.join(root,'scripts/session-start-budget.mjs'),nativeBudget);
+    write(path.join(root,'scripts/session-start-budget.mjs'),version==='5.5.6'?modernBudget:nativeBudget);
+    if(version==='5.5.6')write(path.join(root,'scripts/codex-hook-wrapper.mjs'),nativeWrapper);
   }
-  const active=JSON.stringify({version:'4.7.30',codeRoot:'versions/4.7.30'});
+  write(path.join(brain,'codex-hook.mjs'),nativeWrapper);
+  const active=JSON.stringify({version:'5.5.6',codeRoot:'versions/5.5.6'});
   write(path.join(brain,'active.json'),active);
   const capture=fileURLToPath(new URL('../lib/brain-capture-budget/patcher.mjs',import.meta.url));
   const compose=fileURLToPath(new URL('../lib/plugin-compose.mjs',import.meta.url));
   const code=`import assert from 'node:assert/strict';import fs from 'node:fs';
-    import {discover} from ${JSON.stringify(capture)};import {applyComposed} from ${JSON.stringify(compose)};
+    import {discover,historicalPatchSource,nativeSatisfied} from ${JSON.stringify(capture)};import {applyComposed} from ${JSON.stringify(compose)};
     const files=discover();assert(files.some(f=>f.includes('/4.7.28/')));assert(!files.some(f=>f.includes('/4.7.27/')));
+    const nativeFile=${JSON.stringify(path.join(brain,'versions/5.5.6/hooks/codex-hooks.json'))};
+    const native=fs.readFileSync(nativeFile,'utf8');
+    const timeouts=await import(${JSON.stringify(fileURLToPath(new URL('../lib/brain-hook-timeouts/patcher.mjs',import.meta.url)))});
+    const previous=timeouts.patchSource(historicalPatchSource(native,'').next).next;
+    fs.writeFileSync(nativeFile+'.rsp-backup',native);fs.writeFileSync(nativeFile,previous);
     const targets=['brain-capture-budget','brain-hook-timeouts'];
     const first=applyComposed(targets,{cliTargets:[]});assert.equal(first.errors,0,JSON.stringify(first));assert.equal(first.incomplete,0,JSON.stringify(first));
+    const current=fs.readFileSync(nativeFile,'utf8');assert(current.includes('; native capture]'));assert(nativeSatisfied(current,nativeFile));
+    assert.equal(timeouts.reverseSource(current),native);assert.equal(fs.readFileSync(nativeFile+'.rsp-backup','utf8'),native);
     const second=applyComposed(targets,{cliTargets:[]});assert.equal(second.patched,0,JSON.stringify(second));assert.equal(second.incomplete,0,JSON.stringify(second));
+    // Reproduce the recorded HZ graph without changing its native-owned stable
+    // wrapper. The same manifest must retain the old explicit override.
+    const stable=${JSON.stringify(path.join(brain,'codex-hook.mjs'))};
+    fs.writeFileSync(stable,${JSON.stringify(legacyWrapper)});
+    const oldStable=fs.readFileSync(stable,'utf8');
+    const third=applyComposed(targets,{cliTargets:[]});assert.equal(third.errors,0,JSON.stringify(third));assert.equal(third.incomplete,0,JSON.stringify(third));
+    const legacy=fs.readFileSync(nativeFile,'utf8');assert(!legacy.includes('; native capture]'));assert(!nativeSatisfied(legacy,nativeFile));
+    assert.equal(legacy,previous);assert.equal(fs.readFileSync(stable,'utf8'),oldStable);assert.equal(fs.readFileSync(nativeFile+'.rsp-backup','utf8'),native);
+    const fourth=applyComposed(targets,{cliTargets:[]});assert.equal(fourth.patched,0,JSON.stringify(fourth));assert.equal(fourth.incomplete,0,JSON.stringify(fourth));
+    fs.writeFileSync(stable,oldStable+'\\n// unqualified edit');
+    const refused=applyComposed(targets,{cliTargets:[]});assert(refused.incomplete>0);assert.equal(fs.readFileSync(nativeFile,'utf8'),legacy);
+    fs.writeFileSync(stable,${JSON.stringify(nativeWrapper)});
+    const restored=applyComposed(targets,{cliTargets:[]});assert.equal(restored.errors,0,JSON.stringify(restored));assert.equal(restored.incomplete,0,JSON.stringify(restored));
+    assert.equal(fs.readFileSync(nativeFile,'utf8'),current);assert(nativeSatisfied(current,nativeFile));
     assert.equal(fs.readFileSync(${JSON.stringify(path.join(brain,'active.json'))},'utf8'),${JSON.stringify(active)});`;
   const result=spawnSync(process.execPath,['--input-type=module','-e',code],{encoding:'utf8',env:{...process.env,
     RUFLO_SOURCE_PATCH_HOME:home,RSP_RUVNET_BRAIN_HOME:brain,RSP_CODEX_HOME:path.join(home,'codex'),
