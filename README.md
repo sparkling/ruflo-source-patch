@@ -29,8 +29,9 @@ The first guarded broad run passed 206 of 208 code suites. Its two failures were
 test assumptions about the old retirement catalogue. Reviewed test-only corrections
 now pass both focused suites, including all 39 refusal fixtures and 12 protected
 continuation cases. This is separate focused evidence, not a second 208-suite run.
-The aggregate exit remains 1 because of 206 retained Markdown findings in archived
-and reference material across 543 files; changed documentation passes separately.
+That broad invocation exited 1 with those two code-suite failures and 206 retained
+Markdown findings in archived and reference material across 543 files. Later
+focused passes do not replace that result; changed documentation passes separately.
 Private macOS qualification passes 115 source claims, a 77-file composed installation
 and idempotence, native dependency loads, synthetic memory store/read/reopen, and
 native RVF ingest/query/reopen. Private Linux qualification also passes source
@@ -39,7 +40,9 @@ ingest/query/reopen on both Node 24.22.0 and 24.14.1. Five affected capture-reti
 suites pass; a reviewed test-callback correction has its own passing focused run.
 Those fixtures do not establish live owner activation.
 
-The inventory includes 32 physical CLI claimants across the laptop, HZ host and five
+The reviewed private 4.46.249 archive contains 484 files matching its committed
+source and modes. It remains unpublished and uninstalled. The inventory covers
+28 owning prefixes and 32 physical CLI claimants across the laptop, HZ host and five
 guests, plus 217 registered older official Ruflo plugin roots. The HZ 3.71.4 migration
 runtime remains an execution dependency selected by Opportunity and 27 worktree
 configurations. It stays registered until those callers actually migrate. Live
@@ -1037,8 +1040,9 @@ not a live corpus-health or updater-success claim. The existing
 the complete 5.5.6 publisher graph, including the changed hosted-routing and
 project-settings companions. Inert publication, inverse, refusal and actual
 read-only routing tests preserve all six older profiles. Four guarded suites
-pass and independent review accepts this seven-file source slice. Combined
-regression is running; native Brain upgrade, installed composition and each
+pass and independent review accepts this seven-file source slice. The combined
+broad run and subsequent focused corrections are recorded separately in the
+upgrade audit above. Native Brain upgrade, installed composition and each
 host's loaded declarations still require their own verification. No knowledge
 bundle, cache asset or native updater was manually changed.
 
@@ -1052,8 +1056,9 @@ qualifies the native install-manifest wrapper and recorder introduced by
 [#5271](https://github.com/ruvnet/ruflo/pull/5271), including partial failure,
 nested scopes, exact recorded content and later merges. No native init or
 security implementation is replaced. Four focused guarded suites pass and
-independent source review accepts the seven-file change. Combined regression is
-running; live packages and clients have not been upgraded by this candidate.
+independent source review accepts the seven-file change. The combined broad run
+and subsequent focused corrections are recorded separately in the upgrade audit
+above; live packages and clients have not been upgraded by this candidate.
 
 **9 December workflow inspection retirement candidate:** `ruflo-workflow-status` addresses
 [Ruflo #5303](https://github.com/ruvnet/ruflo/issues/5303). Verbose inspection of
