@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-hook-id-schema-')));
 process.env.RUFLO_SOURCE_PATCH_HOME = temporary;
@@ -13,6 +14,11 @@ const compose = await import('../lib/plugin-compose.mjs');
 const fixture = name => fs.readFileSync(new URL(`./fixtures/hook-id-schema/${name}`, import.meta.url), 'utf8');
 const source = fixture('post-task-native.js'), core = fixture('validator-core.js'), shim = fixture('validator-shim.js');
 const published = fixture('native-3.75.0.js');
+// Complete npm @claude-flow/cli@3.85.1 dist/src/mcp-tools/validate-input.js.
+// Tarball SHA256 ab39cb27d4eeca1c474ed72d4fb1e09c81cfb3cd41d0e6835442bdd718fcf111.
+const currentShim = fixture('validator-shim-3.85.1.js');
+assert.equal(createHash('sha256').update(currentShim).digest('hex'),
+  'a1ecea6645134473e3e83b73771746aa2f0579d761f87e8747ff6ffe770a2296');
 assert(patch.nativeSatisfied(published));
 assert.equal(patch.patchSource(published).next, published);
 assert.equal(patch.reverse(published), published);
@@ -35,11 +41,15 @@ for (const changed of [source + source, source.replace("validateIdentifier(paren
 const validateIdentifier = new Function(core.replace('export function validateIdentifier', 'function coreValidateIdentifier')
   + shim.slice(shim.indexOf('const RESERVED_KEYS')).replace('export function', 'function')
   + '\nreturn validateIdentifier;')();
-const load = text => new Function('validateIdentifier', 'feedbackPatternsSchema', 'validateFeedbackPatterns',
+const currentValidator = new Function(core.replace('export function validateIdentifier', 'function coreValidateIdentifier')
+  + currentShim.slice(currentShim.indexOf('const RESERVED_KEYS')).replaceAll('export function', 'function')
+  + '\nreturn { validateIdentifier, validatePath };')();
+const load = (text, validator = validateIdentifier) => new Function('validateIdentifier', 'feedbackPatternsSchema', 'validateFeedbackPatterns',
   text.slice(0, text.indexOf('        const depthRaw = params.depth;')).replace('export const', 'const')
   + "        return { reachedEffects: true };\n    },\n};\nreturn hooksPostTask;")(
-    validateIdentifier, {}, () => []);
+    validator, {}, () => []);
 const old = load(source), updated = load(result.next), upstream = load(published);
+const currentUpstream = load(published, currentValidator.validateIdentifier);
 const permits = (schema, value) => typeof value === schema.type
   && [...value].length >= (schema.minLength ?? 0) && [...value].length <= schema.maxLength
   && (schema.anyOf ? value === '' || new RegExp(schema.anyOf[1].pattern).test(value)
@@ -53,6 +63,7 @@ for (const field of ['taskId', 'agent', 'parentAgentId']) {
     const args = { taskId: 'task-1', [field]: value };
     const before = await old.handler(args), after = await updated.handler(args);
     assert.deepEqual(await upstream.handler(args), before);
+    assert.deepEqual(await currentUpstream.handler(args), before, '3.85.1 native identifier behavior unchanged');
     assert.equal(permits(upstream.inputSchema.properties[field], value), after.reachedEffects === true);
     assert.deepEqual(after, before, 'native rejection/effects boundary unchanged');
     assert.equal(permits(updated.inputSchema.properties[field], value), after.reachedEffects === true,
@@ -61,6 +72,16 @@ for (const field of ['taskId', 'agent', 'parentAgentId']) {
 }
 assert((await updated.handler({ taskId: 'task-1' })).reachedEffects, 'optional IDs remain optional');
 assert((await upstream.handler({ taskId: 'task-1' })).reachedEffects);
+assert((await currentUpstream.handler({ taskId: 'task-1' })).reachedEffects);
+assert(!(await currentUpstream.handler({})).reachedEffects);
+for (const field of ['taskId', 'agent', 'parentAgentId']) for (const value of [undefined, null, 0, false, {}, []]) {
+  const args = { taskId: 'task-1', [field]: value };
+  assert.deepEqual(await currentUpstream.handler(args), await upstream.handler(args),
+    '3.85.1 native optional/non-string ID outcomes are preserved');
+}
+assert.equal(currentValidator.validatePath('../child', 'path').valid, false);
+assert.equal(currentValidator.validatePath('child/..', 'path').valid, false);
+assert.equal(currentValidator.validatePath('.../child', 'path').valid, true);
 assert(!(await upstream.handler({})).reachedEffects);
 assert(!(await updated.handler({})).reachedEffects, 'required task ID still refuses before effects');
 try {
@@ -75,10 +96,19 @@ try {
   const validatorFile = path.join(coreRoot, 'validate-input.js');
   fs.writeFileSync(validatorFile, core + '/**\n * Validate a git ref');
   assert(patch.preflight([file]).ok);
+  fs.writeFileSync(path.join(path.dirname(file), 'validate-input.js'), currentShim);
+  assert(patch.preflight([file]).ok, 'exact 3.85.1 native validator qualifies');
+  for (const changed of [currentShim.replace("'prototype'", "'changed'"), currentShim + '\n// unknown']) {
+    fs.writeFileSync(path.join(path.dirname(file), 'validate-input.js'), changed);
+    assert(!patch.preflight([file]).ok, 'changed current native validator refused');
+  }
+  fs.writeFileSync(path.join(path.dirname(file), 'validate-input.js'), currentShim);
   const installed = compose.applyComposed([patch.NAME]);
   assert.equal(installed.errors, 0, JSON.stringify(installed));
   assert.equal(installed.incomplete, 0, JSON.stringify(installed));
   assert.equal(fs.readFileSync(file, 'utf8'), result.next);
+  assert.equal(fs.readFileSync(path.join(path.dirname(file), 'validate-input.js'), 'utf8'), currentShim,
+    'native path and identifier validators remain byte-identical');
   assert.equal(compose.applyComposed([patch.NAME]).patched, 0);
   assert.equal(compose.reconcile([], [patch.NAME]).errors, 0);
   assert.equal(fs.readFileSync(file, 'utf8'), source);

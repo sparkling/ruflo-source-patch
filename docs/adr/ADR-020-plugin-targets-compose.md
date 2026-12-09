@@ -3,6 +3,13 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-09 (Ruflo identifier retirement compatibility).
+The #4887 proof accepts the exact 3.85.1 validator shim beside the older family.
+Identifier and reserved-name behavior remain unchanged; upstream #5218's path
+validation is preserved. Focused identifier/path/refusal tests and independent
+review pass. The staged 77-file composition is complete and idempotent; live
+installation and full regression remain separate.
+
 **Updated**: 2026-12-09 (Brain 5.5.6 compatibility, accepted source).
 The #528 native retirement proof now covers the exact 5.5.6 LF guard and its
 batch/anchor/query branches. The #569 publisher profile binds all twenty graph
