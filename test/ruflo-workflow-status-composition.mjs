@@ -10,6 +10,7 @@ process.env.RSP_CODEX_HOME = path.join(tmp, '.codex');
 const patch = await import('../lib/ruflo-workflow-status/patcher.mjs');
 const compose = await import('../lib/plugin-compose.mjs');
 const registry = await import('../lib/plugin-registry.mjs');
+const { nativeTargetSupersessions } = await import('../lib/native-retirements.mjs');
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/workflow-status/native.json', import.meta.url), 'utf8'));
 const roots = [path.join(process.env.RUFLO_GLOBAL_ROOT, '@claude-flow/cli'),
   path.join(process.env.RUFLO_NPX_ROOT, 'second/node_modules/@claude-flow/cli')];
@@ -32,6 +33,52 @@ let passed = 0;
 const check = (name, run) => { run(); passed++; console.log('PASS ' + name); };
 try {
   const selected = [patch.NAME], good = members(roots[0]), other = members(roots[1]);
+  const replaceNative = root => {
+    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: '@claude-flow/cli', version: '3.85.1' }));
+    for (const [relative, source] of Object.entries(fixture.nativeReplacement.sources)) fs.writeFileSync(path.join(root, relative), source);
+  };
+  check('every native 3.85.1 copy retires without source or backup writes', () => {
+    reset(); roots.forEach(replaceNative);
+    assert.equal(nativeTargetSupersessions[patch.NAME].check().state, 'superseded');
+    const before = snapshot([...good, ...other]);
+    assert.equal(nativeTargetSupersessions[patch.NAME].retire().errors, 0);
+    assert.deepEqual(snapshot([...good, ...other]), before);
+    fs.writeFileSync(good[0] + '.rsp-backup', 'historical backup is preserved');
+    const retained = snapshot([...good, ...other]);
+    assert.equal(nativeTargetSupersessions[patch.NAME].retire().errors, 0);
+    assert.deepEqual(snapshot([...good, ...other]), retained);
+  });
+  check('native copy cannot retire an older runnable copy', () => {
+    reset(); replaceNative(roots[0]);
+    assert.equal(nativeTargetSupersessions[patch.NAME].check().state, 'live');
+    const before = snapshot(good), result = compose.applyComposed(selected, { cliTargets: [] });
+    assert.equal(result.errors, 0); assert.equal(result.incomplete, 0); assert.equal(result.patched, 2);
+    // Mixed generations keep the target selected. The ordinary composer may
+    // preserve a pristine backup, but contributes no edit to native members.
+    assert.deepEqual(snapshot(good).filter((_, i) => i % 2 === 0), before.filter((_, i) => i % 2 === 0));
+    for (const file of good) assert.equal(fs.readFileSync(file + '.rsp-backup', 'utf8'), fs.readFileSync(file, 'utf8'));
+    other.forEach(file => assert(patch.hasPatch(fs.readFileSync(file, 'utf8'))));
+    assert.equal(nativeTargetSupersessions[patch.NAME].check().state, 'live');
+  });
+  check('mixed native and legacy members refuse the complete package', () => {
+    reset(); replaceNative(roots[0]);
+    fs.writeFileSync(good[1], fixture.sources['dist/src/commands/workflow.js']);
+    const before = snapshot(good), result = compose.applyComposed(selected, { files: new Set([good[0]]), cliTargets: [] });
+    assert(result.incomplete > 0); assert.equal(result.patched, 0);
+    assert.deepEqual(snapshot(good), before);
+    assert.notEqual(nativeTargetSupersessions[patch.NAME].check().state, 'superseded');
+  });
+  check('unknown native mutation and absent companion block retirement', () => {
+    for (const mutation of ['changed', 'absent']) {
+      reset(); roots.forEach(replaceNative);
+      if (mutation === 'changed') fs.appendFileSync(other[1], '\n// unqualified change');
+      else fs.unlinkSync(other[1]);
+      const before = snapshot(other);
+      assert.notEqual(nativeTargetSupersessions[patch.NAME].check().state, 'superseded');
+      const result = compose.applyComposed(selected, { files: new Set([other[0]]), cliTargets: [] });
+      assert(result.incomplete > 0); assert.equal(result.patched, 0); assert.deepEqual(snapshot(other), before);
+    }
+  });
   check('target registrations and complete source application', () => {
     reset();
     assert(registry.PLUGIN_TARGETS.includes(patch.NAME)); assert(compose.COMPOSE_TARGETS.includes(patch.NAME));

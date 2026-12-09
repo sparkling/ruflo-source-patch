@@ -982,24 +982,31 @@ The latest-client audit has updated Claude Code to 2.1.332 on both hosts, and th
 older HZ Codex/Gemini copies to 0.172.0/0.71.1. Main Codex and Gemini installations
 already matched those versions. Existing loaded author sessions are not restarted.
 
-**8 December workflow inspection candidate:** `ruflo-workflow-status` addresses
+**9 December workflow inspection retirement candidate:** `ruflo-workflow-status` addresses
 [Ruflo #5303](https://github.com/ruvnet/ruflo/issues/5303). Verbose inspection of
 a failed workflow exposes its saved diagnostic as `executionError`, preserving
 the failed status, steps and timestamps. The native status CLI reads that field;
 actual validation and missing-workflow failures retain their tool-error behavior.
 The producer and CLI display qualify together before either source is published.
-Published 3.80.12 and 3.85.0 contain the same affected source. The exact-handler
-fixture reproduces the old false MCP failure and verifies the corrected projection.
-All 53 focused behavior checks, 15 composition checks and 206 guarded code suites
-pass. Aggregate test exit 1 retains the same 206 unrelated Markdown findings;
-the changed README and ADR pass. This candidate is not installed or live-verified.
-The reported HZ package and seven laptop package pairs qualify, but HZ's configured
-3.71.4 migration copy has unqualified source. Full installation footprint and
-loaded-owner custody remain prerequisites; existing owners and failed workflows
-remain unchanged.
-Nonverbose inspection is the supported interim path. Retire only after unmodified
-upstream inspection and CLI rendering preserve historical diagnostics as data and
-still report genuine inspection errors.
+Published 3.80.12 and 3.85.0 contain the same affected source. Upstream
+[#5305](https://github.com/ruvnet/ruflo/pull/5305) supplies the correction in the
+integrity-verified **3.85.1** release. The native producer and CLI display now pass
+confined executable proofs with inert records and dependencies. The proof checks
+complete history, optional diagnostic values, genuine validation/lookup/read
+failures and diagnostic rendering; mutants that lose these guarantees fail.
+Exact complete-member identities and a consistent two-member generation are
+required. Unknown or mixed members refuse qualification.
+
+All **55 behavior checks and 19 composition checks** pass across the retained
+legacy correction and new native replacement. Every runnable copy must qualify
+before target retirement; an older copy keeps its repair even when another copy
+is native. Retirement preserves native source and historical backups. The prior
+206-suite run belongs to the earlier candidate; it is not a full regression of
+this successor. Independent source review accepts this retirement candidate; it
+is not installed or live-verified. HZ's
+configured 3.71.4 migration copy remains unqualified. Full installation footprint
+and loaded-owner custody still precede deployment. Existing failed workflows are
+never executed again or changed to obtain a successful inspection.
 
 **29 November MCP notification correction:** `ruflo-mcp-notifications` addresses
 the recurrence of [Ruflo #954](https://github.com/ruvnet/ruflo/issues/954).
@@ -5102,7 +5109,7 @@ They preserve the native store and policy owners. Actions: `install` · `uninsta
 | **`ruflo-mcp-subscriptions`** | Omits unsupported modern tools.listChanged advertisement from qualified ADR-524 discovery; preserves legacy initialization and all owner guards. Unknown protocol or caller revisions require qualification before application or retirement. | [#5145](https://github.com/ruvnet/ruflo/issues/5145) |
 | **`ruflo-swarm-lifetime`** | Preserve intentionally PID-less swarm lifetimes; guarded native preview/apply recovers only exact legacy TTL-terminated IDs while retaining agents/tasks/configuration. Loaded-owner activation and original-root recovery are separate | [#5194](https://github.com/ruvnet/ruflo/issues/5194) |
 | **`ruflo-mcp-notifications`** | Suppresses responses only for unhandled notifications without an ID in all three native stdio dispatchers; preserves unsupported-request errors and existing handlers. | [#954](https://github.com/ruvnet/ruflo/issues/954) |
-| **`ruflo-workflow-status`** | Separates saved workflow execution errors from current inspection failures in the verbose MCP projection and native status CLI; preserves failed history and real lookup/validation errors. Source candidate; no workflow replay or live activation claimed. | [#5303](https://github.com/ruvnet/ruflo/issues/5303) |
+| **`ruflo-workflow-status`** | Repairs historical-error classification on qualified older releases; retires only when every physical copy proves native 3.85.1 status/display behavior. Mixed or unknown bundles refuse. Successor source candidate; no replay or live activation claimed. | [#5303](https://github.com/ruvnet/ruflo/issues/5303) |
 | **`ruflo-hook-id-schema`** | Advertises native task/agent/parent identifier constraints on older source; accepts the behaviorally qualified 3.75.0 native schemas unchanged. | [#4887](https://github.com/ruvnet/ruflo/issues/4887) |
 | **`ruflo-atomic-write`** | Drains short writes before publication on older source; accepts the qualified 3.75.0 native loop unchanged, preserving failure cleanup and sibling safety guards. | [#4888](https://github.com/ruvnet/ruflo/issues/4888) |
 | **`ruflo-worktree-memory`** | Prepares external memory-package bindings through the native resolver before invoking the unchanged signed AutoMemory helper. Exact generated hook forms migrate during native init upgrade; custom commands remain intact. `ruflo hooks auto-memory-hook --action prepare --scope project` prepares and verifies without importing memory, so managed launchers can require success before starting an author. User helpers remain pinned to HOME and data roots remain separate. Retire on proven equivalent native startup, migration and failure behavior. | [#4851](https://github.com/ruvnet/ruflo/issues/4851) |

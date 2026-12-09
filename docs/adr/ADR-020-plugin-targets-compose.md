@@ -3,6 +3,18 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-09 (native workflow inspection retirement candidate).
+Published Ruflo 3.85.1 includes #5305's producer and CLI correction for #5303.
+The target now qualifies exact complete members with confined executable status
+and display proofs, without importing a workflow store or executor. All 55
+behavior and 19 composition checks pass, including diagnostic-loss mutants,
+history preservation, mixed-generation refusal and an older runnable claimant
+that prevents global retirement. Already-native retirement preserves source and
+historical backups; unknown revisions remain unqualified. This successor is
+independently accepted source, pending full successor regression and
+owner-coordinated installation. The earlier candidate and installation history
+below are retained.
+
 **Updated**: 2026-12-08 (workflow inspection candidate, Ruflo #5303).
 The new `ruflo-workflow-status` contribution qualifies the verbose status producer
 and native CLI display as one two-member bundle. Saved execution diagnostics use

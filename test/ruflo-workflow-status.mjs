@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { fixture, toolSource, commandSource, handler, command, decode, envelope, record, validate,
+import { fixture, toolSource, commandSource, handler, command, decode, envelope, record, validate, definition,
   wireSetup, wire, manager } from './fixtures/workflow-status/harness.mjs';
 
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-workflow-status-')));
@@ -12,11 +12,42 @@ process.env.RUFLO_GLOBAL_ROOT = path.join(tmp, 'global');
 process.env.RUFLO_NPX_ROOT = path.join(tmp, 'npx');
 process.env.RSP_CODEX_HOME = path.join(tmp, '.codex');
 const patch = await import('../lib/ruflo-workflow-status/patcher.mjs');
+const native = await import('../lib/ruflo-workflow-status/native.mjs');
 const sha = source => createHash('sha256').update(source).digest('hex');
 let passed = 0;
 const check = async (name, run) => { await run(); passed++; console.log('PASS ' + name); };
 const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
 try {
+  await check('published 3.85.1 native replacement proves status and display without a patch', () => {
+    for (const profile of native.nativeProfiles) {
+      const source = fixture.nativeReplacement.sources['dist/src/' + profile.member];
+      assert.equal(sha(source), profile.sha256);
+      assert.equal(fixture.nativeReplacement.members['dist/src/' + profile.member].sha256, profile.sha256);
+      assert.equal(native.proveNativeWorkflowMember(source, profile.member), true);
+      assert(patch.nativeSatisfied(source)); assert(patch.isPatched(source)); assert(!patch.hasPatch(source));
+      assert.deepEqual(patch.patchSource(source), { next: source, applied: [], missing: [] });
+      assert.equal(patch.reverse(source), source);
+      assert(!patch.nativeSatisfied(source + '\n// unknown'));
+    }
+  });
+  await check('native proof rejects lost diagnostics, hidden lookup failures and history mutation', () => {
+    const source = fixture.nativeReplacement.sources['dist/src/mcp-tools/workflow-tools.js'];
+    for (const [from, to] of [
+      ['{ executionError: workflow.error }', '{ error: workflow.error }'],
+      ['{ executionError: workflow.error }', '{}'],
+      ["return { workflowId, error: 'Workflow not found' };", 'return { workflowId };'],
+      ['return { success: false, error: vId.error };', 'return {};'],
+      ['const completedSteps = workflow.steps.filter', "workflow.status='completed'; const completedSteps = workflow.steps.filter"],
+    ]) {
+      const status = definition(source);
+      assert(status.includes(from));
+      assert.throws(() => native.proveNativeWorkflowMember(source.replace(status, status.replace(from, to)), native.nativeProfiles[0].member));
+    }
+    const display = fixture.nativeReplacement.sources['dist/src/commands/workflow.js'];
+    assert.throws(() => native.proveNativeWorkflowMember(display.replace('result.executionError ? [`Error: ${result.executionError}`]',
+      'result.error ? [`Error: ${result.error}`]'), native.nativeProfiles[1].member));
+    assert.throws(() => native.proveNativeWorkflowMember(display.replace('if (statusError) {', 'if (false) {'), native.nativeProfiles[1].member));
+  });
   await check('published complete source pins and exact inverse/idempotence', () => {
     for (const profile of patch.profiles) {
       const source = fixture.sources['dist/src/' + profile.member];
