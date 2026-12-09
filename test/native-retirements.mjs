@@ -9,14 +9,17 @@ process.env.RUFLO_NPX_ROOT = path.join(tmp, 'npx');
 process.env.RUFLO_GLOBAL_ROOT = path.join(tmp, 'global');
 process.env.RSP_CODEX_HOME = path.join(tmp, '.codex');
 const { checkNativeFiles, nativeTargetSupersessions, brainRetirementFiles } = await import('../lib/native-retirements.mjs');
-const { evaluate, retireSuperseded } = await import('../lib/supersede.mjs');
+const { evaluate, retireSuperseded, SUPERSEDED_BY } = await import('../lib/supersede.mjs');
+const { rufloSqliteOwnerSupersession } = await import('../lib/ruflo-sqlite-owner/supersede.mjs');
 const { readState, addPluginTargets } = await import('../lib/cwd/state.mjs');
 const { exerciseSharedSqliteSources } = await import('../lib/ruflo-sqlite-owner/native-shared.mjs');
 const { nativeFunction } = await import('../lib/cwd/native-root-contract.mjs');
 const { findVendorRootWith } = await import('./fixtures.mjs');
 const write = (file, source) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, source); };
 try {
-  assert.equal(Object.keys(nativeTargetSupersessions).length, 19, 'SQLite keeps its existing registry owner');
+  assert.equal(Object.hasOwn(nativeTargetSupersessions, 'ruflo-sqlite-owner'), false);
+  assert.equal(SUPERSEDED_BY['ruflo-sqlite-owner'], rufloSqliteOwnerSupersession,
+    'SQLite keeps its existing registry owner as other targets retire');
   const file = path.join(tmp, 'native.js'); write(file, 'native');
   const check = options => checkNativeFiles({ name: 'fixture', files: [file], native: s => s === 'native', ...options });
   assert.equal(check({}).state, 'superseded');

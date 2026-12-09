@@ -8,6 +8,46 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+**9 December upgrade audit (reviewed source pushed; fleet rollout pending):**
+Published Ruflo / `@claude-flow/cli` 3.85.1 and Brain 5.5.6 are the current
+qualification inputs. The Ruflo audit covers 238 issue/PR records, all 545 visible
+comments and 53 named target predicates. The Brain audit covers 106 public
+references, 422 comments and 58 target dispositions. Three Ruflo API advertised
+comment counts exceed the visible paginated records; those coverage limits remain
+explicit. Closed labels and maintainer plans do not retire a patch without the
+released implementation and its local behavior proof.
+
+| Reviewed source change | Exact scope and retirement boundary |
+| --- | --- |
+| [Workflow status #5303](https://github.com/ruvnet/ruflo/issues/5303) | Ruflo 3.85.1 keeps historical `executionError` separate from a failed inspection. Retire only when every physical producer/CLI pair passes; preserve older claimants and historical backups. |
+| [Native init PR #5271](https://github.com/ruvnet/ruflo/pull/5271) and [memory owner #4654](https://github.com/ruvnet/ruflo/issues/4654) | Qualify the new native install recorder and await the native asynchronous content guard before local or forwarded work. Preserve native guard failures, loader and retry behavior. |
+| [Identifier schema #4887](https://github.com/ruvnet/ruflo/issues/4887) | Admit the exact released validator shim with its new native path validation; retain older source families and unknown-source refusal. |
+| [Brain JSONL #528](https://github.com/stuinfla/ruvnet-brain/issues/528) and [publisher #569](https://github.com/stuinfla/ruvnet-brain/issues/569) | Qualify released LF/batch guard behavior and the exact 20-member publisher dependency graph, preserving all six older publisher profiles. |
+
+The first guarded broad run passed 206 of 208 code suites. Its two failures were
+test assumptions about the old retirement catalogue. Reviewed test-only corrections
+now pass both focused suites, including all 39 refusal fixtures and 12 protected
+continuation cases. This is separate focused evidence, not a second 208-suite run.
+The aggregate exit remains 1 because of 206 retained Markdown findings in archived
+and reference material across 543 files; changed documentation passes separately.
+Private macOS qualification passes 115 source claims, a 77-file composed installation
+and idempotence, native dependency loads, synthetic memory store/read/reopen, and
+native RVF ingest/query/reopen. Those fixtures do not establish live owner activation.
+
+The inventory includes 32 physical CLI claimants across the laptop, HZ host and five
+guests, plus 217 registered older official Ruflo plugin roots. The HZ 3.71.4 migration
+runtime remains an execution dependency selected by Opportunity and 27 worktree
+configurations. It stays registered until those callers actually migrate. Live
+source-patch copies remain .243 on the laptop, .248 on HZ and .243/.244 in guests.
+Linux qualification and sequential owner upgrades remain in preparation; no new
+public tag, live package replacement or client refresh is claimed by this audit.
+
+Brain's native updater separately failed because the current release supplies no
+resolvable canonical knowledge-bundle URL. The exact native error and current
+release-input proof are recorded in [Brain #77](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
+Active code 5.5.6 does not establish a current KB or loaded declarations in existing
+sessions. No manual Brain upgrade, corpus substitution or cache cleanup is used.
+
 **3 December complete lesson input .242 (#577, published and installed):**
 The selected Brain 5.5.2 parent accepts a complete event up to 1 MiB, but its
 lesson shell stops reading early and retains a 64 KiB character prefix. Nested

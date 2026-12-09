@@ -46,15 +46,18 @@ for (const file of vendorFiles) put(file, nativeBody);
 const eligible = composer.compositionDescriptors().filter(d =>
   ![forge.NAME, retention.NAME, 'brain-managed-memory-boundary', 'ruflo-codex-mod-exports'].includes(d.name)
   && !d.transactionOwner);
-const negatives = eligible.filter(d => !SUPERSEDED_BY[d.name]
-  && ![forge.NAME, retention.NAME, 'brain-managed-memory-boundary', 'ruflo-codex-mod-exports'].includes(d.name)
-  && !d.transactionOwner).slice(0, 39);
-const extra = eligible.find(d => SUPERSEDED_BY[d.name]);
-const oldRetirement = SUPERSEDED_BY[extra.name];
-if (negatives.length === 38) {
-  negatives.push(extra);
-  SUPERSEDED_BY[extra.name] = { ...oldRetirement, check: () => ({ state: 'live', evidence: 'inert negative fixture' }) };
+// Keep all 39 inert refusals even as real targets gain native retirement.
+// These fixtures exercise continuation, not the installed retirement catalogue.
+const negatives = eligible.slice(0, 39);
+const savedRetirements = new Map();
+for (const descriptor of negatives) {
+  const prior = SUPERSEDED_BY[descriptor.name];
+  if (!prior) continue;
+  savedRetirements.set(descriptor.name, prior);
+  SUPERSEDED_BY[descriptor.name] = { ...prior, check: () => ({ state: 'live', evidence: 'inert negative fixture' }) };
 }
+const extra = negatives.find(d => savedRetirements.has(d.name));
+assert.ok(extra, 'retirement refusal has a selected fixture owner');
 assert.equal(negatives.length, 39);
 const saved = negatives.map(d => [d, { ...d }]); let negativeCalls = 0;
 for (const d of negatives) Object.assign(d, { discover: () => [], prepare: undefined,
@@ -362,7 +365,7 @@ try {
     } finally { SUPERSEDED_BY[extra.name] = prior; }
   });
 } finally {
-  SUPERSEDED_BY[extra.name] = oldRetirement;
+  for (const [name, prior] of savedRetirements) SUPERSEDED_BY[name] = prior;
   for (const [descriptor, original] of saved) {
     for (const key of Object.keys(descriptor)) if (!Object.hasOwn(original, key)) delete descriptor[key];
     Object.assign(descriptor, original);
