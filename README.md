@@ -982,6 +982,20 @@ The latest-client audit has updated Claude Code to 2.1.332 on both hosts, and th
 older HZ Codex/Gemini copies to 0.172.0/0.71.1. Main Codex and Gemini installations
 already matched those versions. Existing loaded author sessions are not restarted.
 
+**9 December Brain 5.5.6 compatibility, accepted source:** exact released
+forge-guard bytes pass the expanded LF parser, batch/anchor selection and retained
+validation proof for [#528](https://github.com/stuinfla/ruvnet-brain/issues/528).
+The native batch path is tested with synthetic metadata/header fixtures; this is
+not a live corpus-health or updater-success claim. The existing
+[#569](https://github.com/stuinfla/ruvnet-brain/issues/569) contribution now binds
+the complete 5.5.6 publisher graph, including the changed hosted-routing and
+project-settings companions. Inert publication, inverse, refusal and actual
+read-only routing tests preserve all six older profiles. Four guarded suites
+pass and independent review accepts this seven-file source slice. Combined
+regression is running; native Brain upgrade, installed composition and each
+host's loaded declarations still require their own verification. No knowledge
+bundle, cache asset or native updater was manually changed.
+
 **9 December Ruflo 3.85.1 compatibility, accepted source:** the owner-forwarding
 contribution preserves upstream's asynchronous content guard on both local and
 forwarded results. It awaits native screening before recording completion or

@@ -20,9 +20,9 @@ const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mc
 const decisions = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-5.5.2.json', import.meta.url)));
 const recalls = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url))).sources;
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
-// These publishers retain the exact 5.5.3 executable graph/copy sections.
-// Bind that reuse to retained hashes, rather than copying the same native bodies.
-const successors = ['5.5.4', '5.5.5'].map(version => {
+// Reuse unchanged native bodies; successors bind every member and retain exact
+// changed companions. Version equality alone never supplies a dependency proof.
+const successors = ['5.5.4', '5.5.5', '5.5.6'].map(version => {
   const source = JSON.parse(fs.readFileSync(new URL(`./fixtures/brain-decision-mcp/native-publisher-${version}.json`, import.meta.url)));
   assert.equal(source.version, version); return source;
 });
@@ -31,7 +31,7 @@ assert.equal(successor.baseVersion, '5.5.3');
 assert.equal(sha(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-publishers.json', import.meta.url))), successor.baseFixtureSha256);
 assert.equal(sha(successor.package), successor.packageSha256);
 const previous = fixture.profiles.find(profile => profile.version === successor.baseVersion);
-const successorFiles = { ...previous.files, '.claude-plugin/plugin.json': successor.manifest };
+const successorFiles = { ...previous.files, ...successor.files, '.claude-plugin/plugin.json': successor.manifest };
 assert.deepEqual(Object.keys(successorFiles).sort(), Object.keys(successor.sha256).sort());
 for (const [relative, source] of Object.entries(successorFiles)) assert.equal(sha(source), successor.sha256[relative]);
 assert.deepEqual(Object.fromEntries(Object.entries(previous.cuts).map(([key, cut]) => [key, sha(cut.source)])), successor.cutSha256);
@@ -93,7 +93,7 @@ try {
       + '\n// The exact bytes we own.\n' + profile.cuts.wire.source + '\nconst CODEX_PLUGIN_ID = "inert";');
     return { profile, packageRoot, plugin: path.join(packageRoot, 'plugin') };
   });
-  const current = successors.find(profile => profile.version === '5.5.5');
+  const current = successors.find(profile => profile.version === '5.5.6');
   const currentProfile = packages.find(({ profile }) => profile.version === current.version).profile;
   const shell = path.join(home, '.claude/plugins/cache/ruvnet-brain/ruvnet-brain', current.version);
   for (const [relative, source] of Object.entries(currentProfile.files)) put(path.join(shell, relative), source);
@@ -121,6 +121,64 @@ try {
     assert.deepEqual(decision.discover().filter(file => file.startsWith(plugin + path.sep)).sort(),
       ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'].map(r => path.join(plugin, r)).sort());
   }
+  const currentPackage = packages.find(({ profile }) => profile.version === current.version);
+  // A changed native settings/router companion cannot borrow a previous profile's
+  // identity. Qualify the whole current graph, not just its unchanged MCP pair.
+  for (const [relative, original] of Object.entries(currentProfile.files)) {
+    if (['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'].includes(relative)) continue;
+    const file = path.join(currentPackage.plugin, relative);
+    put(file, original + '\n/* unqualified companion */');
+    assert.throws(() => publisher.qualifyPublisher(currentPackage.packageRoot), undefined, relative);
+    put(file, original);
+  }
+  // Execute the two changed native companions from the copied, pinned graph.
+  // Only routing/settings reads are exercised: no hosted request or updater runs.
+  const settings = await import(path.join(currentPackage.plugin, 'scripts/user-settings.mjs'));
+  const proxy = await import(path.join(currentPackage.plugin, 'mcp/hosted-proxy.mjs'));
+  const controls = path.join(root, 'native-dials'), project = path.join(controls, 'project');
+  const nested = path.join(project, 'nested'), sibling = project + '-other';
+  for (const dir of [nested, sibling]) fs.mkdirSync(dir, { recursive: true });
+  const options = { home: controls, cwd: project, brainHome: path.join(controls, 'cache'),
+    kbDir: path.join(controls, 'kb'), settingsFile: path.join(controls, 'settings.json'),
+    policyFile: path.join(controls, 'policy.json'), projectDialsFile: path.join(controls, 'project-dials.json'),
+    env: { RUVNET_BRAIN_STATE_DIR: path.join(controls, 'state') } };
+  put(options.settingsFile, JSON.stringify({ version: 1, settings: { corpusMode: 'local' } }));
+  put(options.policyFile, '{}');
+  const route = extra => {
+    const before = filesBelow(controls), result = proxy.resolveRoutingDecision({ ...options, ...extra });
+    assert.deepEqual(filesBelow(controls), before, 'native routing does not change these closed-circuit inputs');
+    return result;
+  };
+  assert.equal(route().action, 'local');
+  for (const raw of [{ scope: 'all' }, { corpusMode: 'unknown' }, { updatePolicy: 'latest' }, { pinnedVersion: '../x' }])
+    assert.equal(settings.validateProjectDials(raw).ok, false);
+  const dials = { projects: {
+    [project]: { scope: 'project', corpusMode: 'hosted-explicit-only', updatePolicy: 'pinned', pinnedVersion: '5.5.6' },
+    [nested]: { scope: 'off', corpusMode: 'hosted' },
+  } };
+  put(options.projectDialsFile, JSON.stringify(dials));
+  const effective = settings.loadEffectiveSettings(options.settingsFile, options);
+  assert.equal(effective.projectRoot, project); assert.equal(effective.values.updatePolicy, 'pinned');
+  assert.equal(effective.projectDials.pinnedVersion, '5.5.6');
+  const hosted = route({ args: { query: 'public fixture query' }, source: 'agent' });
+  assert.equal(hosted.action, 'hosted'); assert.equal(hosted.source, 'agent');
+  assert.equal(hosted.effective.projectRoot, project);
+  assert.equal(route({ source: 'user', env: { ...options.env, RUVNET_HOOK_SOURCE: 'session-start' } }).reason,
+    'hosted-explicit-only-blocks-hook', 'trusted hook provenance wins over caller source');
+  assert.equal(route({ args: { query: 'PRIVATE_STORES' } }).reason, 'private-store');
+  assert.equal(route({ args: { privateOnly: true } }).reason, 'private-store');
+  assert.equal(route({ cwd: sibling }).action, 'local', 'a path prefix alone cannot inherit project dials');
+  assert.equal(route({ cwd: nested }).reason, 'project-scope-off', 'nearest owner-local scope wins');
+  assert.equal(route({ env: { ...options.env, RUVNET_CORPUS_MODE: 'local' } }).action, 'local');
+  assert.equal(route({ env: { ...options.env, RUVNET_BRAIN_OFF: '1' } }).reason, 'brain-off');
+  put(options.policyFile, JSON.stringify({ airgapped: true, updatePolicy: 'manual' }));
+  assert.equal(route({ env: { ...options.env, RUVNET_CORPUS_MODE: 'hosted' } }).reason, 'airgapped');
+  assert.equal(settings.loadEffectiveSettings(options.settingsFile, options).values.updatePolicy, 'manual');
+  put(options.policyFile, '{');
+  assert.equal(route().reason, 'airgapped', 'malformed enterprise policy remains fail-closed');
+  put(options.policyFile, '{}'); put(options.projectDialsFile, '{');
+  assert.equal(settings.loadProjectDials({ file: options.projectDialsFile, ...options }).healthy, false);
+  assert.equal(route().action, 'local', 'malformed project dials do not enable hosted routing');
   const first = packages[0], sourceFile = path.join(first.plugin, 'mcp/server.mjs');
   const noSource = path.join(process.env.RUFLO_NPX_ROOT, 'console', 'node_modules/ruvnet-brain');
   put(path.join(noSource, 'package.json'), first.profile.package);

@@ -91,18 +91,29 @@ try {
   assert.equal(fs.readFileSync(guard, 'utf8'), source);
   // A native update replaces the installed guard, including when an old patch
   // backup survives. Retirement must preserve that new native guard byte-for-byte.
-  const native = fs.readFileSync(new URL('./fixtures/brain-forge-jsonl/forge-guard-native.mjs', import.meta.url), 'utf8');
+  const natives = ['forge-guard-native.mjs', 'forge-guard-native-5.5.6.mjs'].map(name =>
+    fs.readFileSync(new URL(`./fixtures/brain-forge-jsonl/${name}`, import.meta.url), 'utf8'));
   const { proveNative, probeNativeForge } = await import('../lib/brain-forge-jsonl/probe.mjs');
-  await proveNative(native);
-  fs.writeFileSync(guard, native);
-  fs.writeFileSync(guard + '.rsp-backup', source);
-  assert.equal(probeNativeForge().state, 'superseded');
   const { addPluginTargets, readState } = await import('../lib/cwd/state.mjs');
   const { retireSuperseded } = await import('../lib/supersede.mjs');
-  addPluginTargets([patcher.NAME]);
-  retireSuperseded(readState());
-  assert(readState().retired[patcher.NAME]);
-  assert.equal(fs.readFileSync(guard, 'utf8'), native);
+  for (const native of natives) {
+    await proveNative(native);
+    fs.writeFileSync(guard, native);
+    fs.writeFileSync(guard + '.rsp-backup', source);
+    assert.equal(probeNativeForge().state, 'superseded');
+    addPluginTargets([patcher.NAME]);
+    retireSuperseded(readState());
+    assert(readState().retired[patcher.NAME]);
+    assert.equal(fs.readFileSync(guard, 'utf8'), native, 'native update remains exact after retirement');
+  }
+  for (const [from, to] of [["name !== 'ruvnet-brain'", 'true'], ['st.size < 64', 'st.size < 0'],
+    ['if (idmapCount == null)', 'if (false)'], ["variant === 'big' || fs.existsSync(embedPath)", 'false']]) {
+    assert(natives[1].includes(from));
+    const mutant = natives[1].replace(from, to);
+    assert(patcher.patchSource(mutant).missing.length, 'batch validation mutations remain unqualified');
+    await assert.rejects(proveNative(mutant), /unreviewed native forge guard/);
+  }
+  const native = natives[0];
   fs.writeFileSync(guard, native.replace('emptyText++', 'emptyText += 0'));
   assert.equal(probeNativeForge().state, 'unknown', 'changed native validation cannot retire');
   assert(patcher.patchSource(fs.readFileSync(guard, 'utf8')).missing.length);
@@ -132,5 +143,5 @@ try {
   fs.unlinkSync(brain); fs.renameSync(brain + '-owned', brain);
   fs.unlinkSync(guard); fs.symlinkSync(file, guard);
   assert(!patcher.preflight().ok, 'symlink refused');
-  console.log('PASS forge JSONL: Unicode, CRLF, EOF, malformed/empty data, UTF8, I/O, callback, validation, composition and restoration');
+  console.log('PASS forge JSONL: both native families, Unicode/UTF8/EOF, live and batch refusals, source mutants, composition and exact restoration');
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }

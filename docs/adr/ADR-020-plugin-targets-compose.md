@@ -3,6 +3,15 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-09 (Brain 5.5.6 compatibility, accepted source).
+The #528 native retirement proof now covers the exact 5.5.6 LF guard and its
+batch/anchor/query branches. The #569 publisher profile binds all twenty graph
+members and exercises the changed routing/settings companions read-only, while
+preserving six earlier profiles and publication/inverse/refusal behavior. Four
+guarded focused suites and independent review pass. Synthetic fixtures do not
+establish corpus health, native updater success or host activation. Combined
+regression and installed qualification remain parent-owned.
+
 **Updated**: 2026-12-09 (Ruflo 3.85.1 compatibility, accepted source).
 The owner contribution now preserves the native asynchronous content-guard
 completion/error boundary for local and forwarded calls. Exact older inverses
