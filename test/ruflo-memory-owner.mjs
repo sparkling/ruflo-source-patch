@@ -437,12 +437,13 @@ export class Client {
     if(file==='mcp-client.js') {
       for (const version of ['4.46.116', '4.46.117', '4.46.123', '4.46.126', '4.46.128', '4.46.134', '4.46.137', '4.46.147']) {
       const previous=JSON.parse(fs.readFileSync(new URL('../lib/ruflo-memory-owner/released-'+version+'.json',import.meta.url),'utf8')).runtime;
-      const liveRuntime=result.next.slice(0,result.next.indexOf('/**\n * V3 CLI MCP Client'));
-      let prior=result.next.replace(liveRuntime,previous);
+      // Bind old runtimes to their retained native dispatch, never a hybrid of
+      // older runtime bytes and today's observations/async guardrail changes.
+      let prior=previous + previous150.slice(release150.runtime.length);
       if (!['4.46.123', '4.46.126', '4.46.128', '4.46.134', '4.46.137', '4.46.147'].includes(version)) prior=prior.replace('        context = rspMemoryOwner.policyContext(context);\n        const forwarded = await rspMemoryOwner.tryForward(toolName, input, context);\n        if (forwarded.forwarded) return applyContentBoundaryGuardrail(toolName, forwarded.result);\n', '');
-      assert.notEqual(prior,result.next,'reproduces previous multiline refusal decoder');
-      assert.equal(reverse(prior),source,'prior released source restores exactly');
-      assert.equal(patchSource(prior).next,result.next,'released decoder upgrades without overwriting unknown bytes');
+      assert.notEqual(prior,currentClient.next,'reproduces previous multiline refusal decoder');
+      assert.equal(reverse(prior),clientBase,'prior released source restores exactly');
+      assert.equal(patchSource(prior).next,currentClient.next,'released decoder upgrades without overwriting unknown bytes');
       }
       const start=result.next.indexOf('export async function callMCPTool(');
       const fn=result.next.slice(start,result.next.indexOf('\n}\n',start)+2).replace('export async function','return async function');
@@ -459,7 +460,7 @@ export class Client {
     }
     if (file === 'memory/memory-initializer.js') {
       const core = composeCliContribution(source, ENTRIES.filter(entry =>
-        ['cwd', 'memory'].includes(entry.target) && entry.suffix.slice(-2).join('/') === file));
+        ['cwd', 'memory'].includes(entry.target) && entry.suffix.slice(-2).join('/') === file), { file: path.join(native, file) });
       assert.deepEqual(core.missing, []);
       const composed = patchSource(core.next);
       assert.deepEqual(composed.missing, []);

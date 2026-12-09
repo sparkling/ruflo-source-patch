@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { nativeRootSatisfied, proveNativeRoot } from '../lib/cwd/native-root-contract.mjs';
 import { nativeInitSatisfied, proveNativeInit } from '../lib/cwd/native-init-contract.mjs';
 
@@ -11,6 +13,48 @@ const sb = path.resolve(process.argv[2]);
 process.env.RUFLO_SOURCE_PATCH_HOME = path.join(sb, 'home');
 process.env.RUFLO_NPX_ROOT = path.join(sb, 'npx');
 process.env.RUFLO_GLOBAL_ROOT = path.join(sb, 'global');
+// The latest contract is always exercised from exact published bytes, even
+// without a private staging tree. The older fixture selection below is kept.
+const published = JSON.parse(fs.readFileSync(new URL('./fixtures/native-init/3.85.1.json', import.meta.url)));
+assert.equal(published.archiveSha256, 'ab39cb27d4eeca1c474ed72d4fb1e09c81cfb3cd41d0e6835442bdd718fcf111');
+const latestRoot = path.join(sb, 'published-init-3.85.1');
+const latestFiles = {}, latest = {};
+for (const [key, member] of Object.entries(published.members)) {
+  const bytes = gunzipSync(Buffer.from(member.gzipBase64, 'base64'));
+  assert.equal(bytes.length, member.size); assert.equal(createHash('sha256').update(bytes).digest('hex'), member.sha256);
+  const file = path.join(latestRoot, member.path.replace(/^package\//, ''));
+  fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, bytes);
+  latestFiles[key] = file; latest[key] = bytes.toString('utf8');
+}
+fs.writeFileSync(path.join(latestRoot, 'package.json'), JSON.stringify({ name: published.package, version: published.version }));
+try {
+  assert.equal(proveNativeInit(latest), 15, 'native dedup, real manifest records, nested failure and merge');
+  for (const key of ['executor', 'mcp']) assert.equal(nativeInitSatisfied(latest[key], latestFiles[key]), true, key);
+  for (const key of ['dedup', 'registry', 'types', 'mcp', 'pinning', 'manifest']) {
+    fs.writeFileSync(latestFiles[key], latest[key] + '\n// dependency drift');
+    assert.equal(nativeInitSatisfied(latest.executor, latestFiles.executor), false, key + ' drift');
+    fs.writeFileSync(latestFiles[key], latest[key]);
+  }
+  fs.renameSync(latestFiles.manifest, latestFiles.manifest + '.absent');
+  assert.equal(nativeInitSatisfied(latest.executor, latestFiles.executor), false, 'missing recorder refuses');
+  fs.renameSync(latestFiles.manifest + '.absent', latestFiles.manifest);
+  for (const [from, to] of [
+    ["from './install-manifest.js'", "from './unqualified.js'"],
+    ['return withInstallManifest(options.targetDir, () => runInit(options));', 'return runInit(options);'],
+    ['recordCreatedConfigFile(mcpPath);', ';'],
+  ]) {
+    const drift = latest.executor.replace(from, to); assert.notEqual(drift, latest.executor);
+    assert.equal(nativeInitSatisfied(drift, latestFiles.executor), false, from);
+  }
+  const noRecord = latest.manifest.replace('this.files.set(rel, sha256File(absPath));', ';');
+  assert.notEqual(noRecord, latest.manifest);
+  assert.throws(() => proveNativeInit({ ...latest, manifest: noRecord }), /native install recording/);
+  const noFinally = latest.executor.replace('endInstallRecording(recorder, getInstalledCliVersion());', ';');
+  assert.throws(() => proveNativeInit({ ...latest, executor: noFinally }));
+  const noConfig = latest.executor.replace('recordCreatedConfigFile(mcpPath);', ';');
+  assert.throws(() => proveNativeInit({ ...latest, executor: noConfig }), /native install recording/);
+  console.log('Published 3.85.1 init: exact seven-member fixture, 15 native cases, dependency/wrapper/recording negatives passed.');
+} finally { fs.rmSync(latestRoot, { recursive: true, force: true }); }
 const staged = process.env.RSP_NATIVE_375_ROOT || path.join(repo, '.local/ruflo-upgrade-20261110/qualification-runtime/node_modules');
 const { findVendorRootWith, pristineBytes } = await import('./fixtures.mjs');
 const vendor = fs.existsSync(path.join(staged, '@claude-flow/cli/dist/src/services/project-root.js')) ? staged
@@ -29,6 +73,7 @@ const helper = copy('@claude-flow/cli/dist/src/services/project-root.js');
 const memoryRoot = copy('@claude-flow/cli/dist/src/memory/memory-root.js');
 const initPaths = {executor:'init/executor.js', mcp:'init/mcp-generator.js', types:'init/types.js', dedup:'init/plugin-dedup.js', registry:'mods/plugin-resolve.js'};
 if (fs.existsSync(path.join(vendor, '@claude-flow/cli/dist/src/init/pinning.js'))) initPaths.pinning = 'init/pinning.js';
+if (fs.existsSync(path.join(vendor, '@claude-flow/cli/dist/src/init/install-manifest.js'))) initPaths.manifest = 'init/install-manifest.js';
 const initFiles = Object.fromEntries(Object.entries(initPaths).map(([k, rel]) => [k, copy('@claude-flow/cli/dist/src/' + rel)]));
 const sources = Object.fromEntries(Object.entries(initFiles).map(([k, f]) => [k, fs.readFileSync(f, 'utf8')]));
 const snapshot = new Map([...rows.map(r => [r.file, r.source]), ...Object.entries(initFiles).map(([k, f]) => [f,sources[k]])]);
@@ -53,10 +98,10 @@ try {
   write(memoryRoot, memoryBytes + '\n// unknown dependency');
   assert.equal(nativeRootSatisfied(rows[0].source, rows[0].file, rows[0].id), false);
   write(memoryRoot,memoryBytes);
-  assert.equal(proveNativeInit(sources), 12);
+  assert.equal(proveNativeInit(sources), sources.manifest ? 15 : 12);
   for (const key of ['executor','mcp']) assert.equal(nativeInitSatisfied(sources[key],initFiles[key]),true);
   assert.equal(nativeInitSatisfied(sources.executor.replace("from './mcp-generator.js'","from './unqualified.js'"),initFiles.executor),false,'import routing drift');
-  for (const key of ['dedup','registry','types','mcp', ...(sources.pinning ? ['pinning'] : [])]) {
+  for (const key of ['dedup','registry','types','mcp', ...(sources.pinning ? ['pinning'] : []), ...(sources.manifest ? ['manifest'] : [])]) {
     write(initFiles[key], sources[key] + '\n// unknown dependency');
     assert.equal(nativeInitSatisfied(sources.executor,initFiles.executor), false, 'init dependency: ' + key);
     assert.equal(nativeOnlyPreflight(initFiles.executor,[ENTRIES.find(e => e.id === 'init/no-bundle')]).ok,false);

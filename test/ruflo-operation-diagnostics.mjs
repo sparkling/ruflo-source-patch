@@ -7,6 +7,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { nativeFunction } from '../lib/cwd/native-root-contract.mjs';
 import { createOperationDiagnostics } from '../lib/ruflo-memory-owner/operation-diagnostics.mjs';
 import { patchSource, reverse, isPatched } from '../lib/ruflo-memory-owner/patcher.mjs';
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -31,6 +33,87 @@ try {
   const clear = () => { if (fs.existsSync(dir)) for (const file of fs.readdirSync(dir)) fs.unlinkSync(path.join(dir, file)); };
   const tick = () => new Promise(resolve => setImmediate(resolve));
   class MCPClientError extends Error { constructor(message, tool, cause) { super(message, { cause }); this.tool = tool; } }
+  // Always exercise the exact published asynchronous dispatch/loader, without
+  // importing its real tools or connecting to an installed memory owner.
+  const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/ruflo-memory-owner/client-guardrail-3.85.1.json', import.meta.url)));
+  assert.equal(fixture.archiveSha256, 'ab39cb27d4eeca1c474ed72d4fb1e09c81cfb3cd41d0e6835442bdd718fcf111');
+  const member = fixture.members.client, publishedBytes = gunzipSync(Buffer.from(member.gzipBase64, 'base64'));
+  assert.equal(publishedBytes.length, member.size); assert.equal(sha(publishedBytes), member.sha256);
+  const published = publishedBytes.toString('utf8'), patched = patchSource(published);
+  assert.deepEqual(patched.missing, []); assert.equal(reverse(patched.next), published);
+  assert(isPatched(patched.next)); assert.equal(patchSource(patched.next).next, patched.next);
+  assert.equal(patched.next.slice(patched.next.indexOf('let _guardrailPromise = null;')),
+    published.slice(published.indexOf('let _guardrailPromise = null;')), 'native async loader/screen bytes untouched');
+  const drift = patched.next.replace('const guarded = await applyContentBoundaryGuardrail(toolName, forwarded.result);',
+    'const guarded = applyContentBoundaryGuardrail(toolName, forwarded.result);');
+  assert.notEqual(drift, patched.next); assert(patchSource(drift).missing.length); assert.equal(patchSource(drift).next, drift);
+  const unawaited = published.replace('return (await applyContentBoundaryGuardrail(toolName, result));',
+    'return applyContentBoundaryGuardrail(toolName, result);');
+  assert(patchSource(unawaited).missing.length, 'unknown async source shape refuses');
+  assert(patchSource(published + published).missing.length, 'ambiguous native source refuses');
+  const nativeBody = nativeFunction(patched.next, 'callMCPTool').replace('export async function', 'return async function');
+  let forwardedNative = false, nativeResult = { content: 'fixture-safe' }, nativeHandlers = 0, nativePolicy = 0;
+  const phases = [], nativeOwner = { configured: () => false, policyContext: c => c,
+    tryForward: async () => ({ forwarded: forwardedNative, result: nativeResult }), policyEvaluator: () => undefined };
+  const deps = { TOOL_REGISTRY: new Map([['memory_list', { handler: async () => { nativeHandlers++; return nativeResult; } }]]),
+    MCPClientError, authorizeMcpTool: async () => { nativePolicy++; return { enforcedOutcome: 'allowed' }; },
+    classifyMcpTool: () => ({}), rspMemoryOwner: nativeOwner,
+    rspOperationDiagnostics: () => phase => phases.push(phase) };
+  for (const forward of [false, true]) for (const reject of [false, true]) {
+    forwardedNative = forward; phases.length = 0;
+    let release; const gate = new Promise((resolve, rejectPromise) => { release = reject ? rejectPromise : resolve; });
+    const guardError = Error('fixture asynchronous guard failure');
+    const names = [...Object.keys(deps), 'applyContentBoundaryGuardrail'];
+    const dispatch = new Function(...names, nativeBody)(...Object.values(deps), () => gate);
+    const pending = dispatch('memory_list', {}, {});
+    let settled = false; pending.then(() => { settled = true; }, () => { settled = true; });
+    await tick(); assert.equal(settled, false); assert(!phases.includes('return')); assert(!phases.includes('error'));
+    release(reject ? guardError : nativeResult);
+    if (reject) {
+      await assert.rejects(pending, error => error instanceof MCPClientError && error.cause === guardError);
+      assert.equal(phases.at(-1), 'error'); assert(!phases.includes('return'));
+    } else { assert.equal(await pending, nativeResult); assert.equal(phases.at(-1), 'return'); }
+    assert.equal(phases.includes('handler-start'), !forward, 'forwarded calls do not run the local handler');
+  }
+  // Execute the published lazy ESM import and field-screen implementation with
+  // a disposable security package. Its scanner is an explicit test double.
+  const security = path.join(temp, 'node_modules/@claude-flow/security'); fs.mkdirSync(security, { recursive: true });
+  fs.writeFileSync(path.join(security, 'package.json'), JSON.stringify({ name: '@claude-flow/security', type: 'module', exports: './index.js' }));
+  fs.writeFileSync(path.join(security, 'index.js'), `export function createToolOutputGuardrail() {
+    return { scanAndEnforce(text) {
+      if (text === 'fixture-error') throw Error('fixture scanner failure');
+      if (text === 'fixture-reject') return { action:'reject', result:{ highest:'critical', findings:[{ severity:'critical', category:'fixture-category' }] } };
+      if (text === 'fixture-redact') return { action:'redact', content:'redacted' };
+      return { action:'allow' };
+    } };
+  }`);
+  const modulePath = path.join(temp, 'native-screen.mjs');
+  fs.writeFileSync(modulePath, 'let _guardrailPromise = null;\n'
+    + ['getContentBoundaryGuardrail', 'rejectionMarker', 'applyContentBoundaryGuardrail']
+      .map(name => nativeFunction(published, name)).join('\n')
+    + `\nexport function makeCall({ ${Object.keys(deps).join(', ')} }) {\n${nativeBody}\n}\n`);
+  const { makeCall } = await import(pathToFileURL(modulePath));
+  const nativeCall = makeCall(deps);
+  for (const forward of [false, true]) {
+    forwardedNative = forward; nativeResult = { content: 'fixture-reject', other: { intact: true } };
+    process.env.CLAUDE_FLOW_STRICT_GUARDRAIL = 'false';
+    assert.equal(await nativeCall('memory_list', {}, {}), nativeResult, 'native opt-out preserves identity');
+    process.env.CLAUDE_FLOW_STRICT_GUARDRAIL = 'true'; phases.length = 0;
+    const policyBefore = nativePolicy, handlersBefore = nativeHandlers;
+    const rejected = await nativeCall('memory_list', {}, {});
+    assert.equal(rejected.content, '<rejected-by-guardrail tool="memory_list" category=fixture-category>');
+    assert.equal(rejected.other, nativeResult.other); assert.equal(nativeResult.content, 'fixture-reject');
+    assert.equal(phases.at(-1), 'return'); assert.equal(nativePolicy - policyBefore, forward ? 0 : 1);
+    assert.equal(nativeHandlers - handlersBefore, forward ? 0 : 1);
+    nativeResult = { content: 'fixture-redact' }; assert.deepEqual(await nativeCall('memory_list', {}, {}), { content: 'redacted' });
+    nativeResult = { content: 'fixture-safe' }; assert.equal(await nativeCall('memory_list', {}, {}), nativeResult);
+    nativeResult = { content: 'fixture-error' }; phases.length = 0;
+    await assert.rejects(nativeCall('memory_list', {}, {}), error => error instanceof MCPClientError && error.cause?.message === 'fixture scanner failure');
+    assert.equal(phases.at(-1), 'error'); assert(!phases.includes('return'));
+  }
+  if (saved.CLAUDE_FLOW_STRICT_GUARDRAIL === undefined) delete process.env.CLAUDE_FLOW_STRICT_GUARDRAIL;
+  else process.env.CLAUDE_FLOW_STRICT_GUARDRAIL = saved.CLAUDE_FLOW_STRICT_GUARDRAIL;
+  console.log('Published 3.85.1 async guard: local/forwarded completion and rejection, real ESM loader with inert scanner, strict opt-out/reject/redact, exact inverse and drift refusals passed.');
   let authorizations = 0, handlers = 0, serializations = 0, evaluatorCalls = 0;
   let allowed = true, forwarded = false, failure, defaultEvaluator = false, guardFailure;
   const result = { content: 'PRIVATE_RESULT' }, input = { secret: 'PRIVATE_INPUT', toJSON() { serializations++; return { secret: this.secret }; } };

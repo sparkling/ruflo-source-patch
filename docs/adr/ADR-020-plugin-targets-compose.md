@@ -3,6 +3,15 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-09 (Ruflo 3.85.1 compatibility, accepted source).
+The owner contribution now preserves the native asynchronous content-guard
+completion/error boundary for local and forwarded calls. Exact older inverses
+remain available; policy, screening and the native ESM loader are unchanged.
+Native init retirement binds the new wrapper and real install-manifest recorder,
+with actual in-memory records, nested failure and merge checks. Four guarded
+focused suites and independent review pass. Combined regression and coordinated
+installed activation remain separate; this is not a deployed upgrade claim.
+
 **Updated**: 2026-12-09 (native workflow inspection retirement candidate).
 Published Ruflo 3.85.1 includes #5305's producer and CLI correction for #5303.
 The target now qualifies exact complete members with confined executable status

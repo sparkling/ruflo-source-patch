@@ -982,6 +982,19 @@ The latest-client audit has updated Claude Code to 2.1.332 on both hosts, and th
 older HZ Codex/Gemini copies to 0.172.0/0.71.1. Main Codex and Gemini installations
 already matched those versions. Existing loaded author sessions are not restarted.
 
+**9 December Ruflo 3.85.1 compatibility, accepted source:** the owner-forwarding
+contribution preserves upstream's asynchronous content guard on both local and
+forwarded results. It awaits native screening before recording completion or
+returning, and preserves rejection/error handling, native policy and exact older
+inverses. This extends the existing downstream [owner interface](https://github.com/ruvnet/ruflo/issues/4654);
+it does not reopen the completed daemon fix. The init retirement proof also
+qualifies the native install-manifest wrapper and recorder introduced by
+[#5271](https://github.com/ruvnet/ruflo/pull/5271), including partial failure,
+nested scopes, exact recorded content and later merges. No native init or
+security implementation is replaced. Four focused guarded suites pass and
+independent source review accepts the seven-file change. Combined regression is
+running; live packages and clients have not been upgraded by this candidate.
+
 **9 December workflow inspection retirement candidate:** `ruflo-workflow-status` addresses
 [Ruflo #5303](https://github.com/ruvnet/ruflo/issues/5303). Verbose inspection of
 a failed workflow exposes its saved diagnostic as `executionError`, preserving
