@@ -13,13 +13,15 @@ successor on HZ. Separate readback verifies 484 package members, 480 generation 
 The prior generation remains retained. Other hosts, target maintenance, author startup and timer
 activation remain separate; no public tag was published.
 
-**Release 4.46.253 preparation, 10 December 2026:** Publish the reviewed Ruflo
-3.85.6/Brain 5.5.7 compatibility implementation through the same committed
-framework command. The original 212-suite run retains one bounded-admission
+**Release 4.46.253 installed on HZ, 10 December 2026:** The reviewed Ruflo
+3.85.6/Brain 5.5.7 compatibility implementation was published through the same
+committed framework command. Separate readback verifies 484 package files, 480
+generation files, four selectors and 12 unchanged controls; both locks are absent
+and the previous generation is retained. The original 212-suite run retains one bounded-admission
 fixture refusal; that unchanged suite passed in isolation. No production timing
 or retry guard changed. The same 206 archived Markdown findings remain. Public
 tag, package-owner replacement, target maintenance and loaded-client activation
-are separate; this preparation does not claim their completion.
+are separate; framework publication does not claim their completion.
 
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update

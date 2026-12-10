@@ -24,8 +24,12 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
-**10 December release 4.46.253 prepared (framework publication only):**
+**10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
+The single release command verified 484 package files, 480 generation files and
+four selectors. A separate readback confirms 12 unchanged controls, absent locks
+and the previous generation retained. Target maintenance and client activation
+were not invoked; no public tag or timer change was made.
 The original guarded regression passed 211 of 212 code suites; the remaining
 burst fixture reported explicit admission contention. Its unchanged isolated
 rerun passed, alongside the installer tests. The original refusal remains
