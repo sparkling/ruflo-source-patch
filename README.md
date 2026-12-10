@@ -24,6 +24,11 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
+The committed 4.46.252 successor includes the reviewed protected-maintenance
+diagnostic and atomic-restoration corrections. Its direct HZ framework publication
+is pending; the existing 4.46.251 installation remains the last verified deployment.
+No public tag, target-maintenance or startup release follows from preparing this version.
+
 **9 December upgrade audit (reviewed source pushed; fleet rollout pending):**
 Published Ruflo / `@claude-flow/cli` 3.85.1 and Brain 5.5.6 are the current
 qualification inputs. The Ruflo audit covers 238 issue/PR records, all 545 visible

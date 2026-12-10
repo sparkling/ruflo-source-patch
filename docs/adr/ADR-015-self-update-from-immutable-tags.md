@@ -8,7 +8,9 @@ equal-tag adoption and partial-failure reporting from framework #14 remain requi
 committed-artifact operator release command; its ten focused fixture groups pass. HZ framework 4.46.251
 publication and independent package/generation/selector readback are verified through the preceding
 administration path. Other hosts and startup qualification remain separate; the new command has local
-fixture validation, not a live deployment result.
+fixture validation, not a live deployment result. The distinct 4.46.252 successor
+now includes the reviewed protected-maintenance fixes and is prepared for the first
+live invocation of this command; deployment remains pending.
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
 
