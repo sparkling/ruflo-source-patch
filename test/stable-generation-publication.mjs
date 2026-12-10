@@ -3,9 +3,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+assert.ok(!args.length || (args.length === 1 && path.isAbsolute(args[0]))
+  || (args.length === 2 && args[0] === '--retained-lib' && path.isAbsolute(args[1])), 'invalid fixture arguments');
+const oldLib = args[0] === '--retained-lib' ? fs.realpathSync(args[1]) : path.join(repo, 'lib');
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-generation-publication-')));
 const home = path.join(root, 'home'), control = path.join(home, '.ruflo-source-patch'), legacy = path.join(control, 'lib');
 Object.assign(process.env, { RUFLO_SOURCE_PATCH_HOME: home, RUFLO_GLOBAL_ROOT: path.join(root, 'global'),
@@ -27,6 +32,13 @@ function fixture(name = 'package', version = '1.0.0') {
   return { pkg, lib };
 }
 function reset() { fs.rmSync(control, { recursive: true, force: true }); }
+const stamp = (file, directory = false) => Object.fromEntries((directory
+  ? ['dev', 'ino', 'uid', 'gid', 'mode'] : ['dev', 'ino', 'uid', 'gid', 'mode', 'nlink', 'size', 'mtimeNs', 'ctimeNs'])
+  .map(key => [key, String(fs.lstatSync(file, { bigint: true })[key])]));
+function retainedLayout(source, libMode = 0o775, cwdMode = 0o775) {
+  fs.cpSync(source, legacy, { recursive: true });
+  fs.chmodSync(control, 0o700); fs.chmodSync(legacy, libMode); fs.chmodSync(path.join(legacy, 'cwd'), cwdMode);
+}
 function sameLegacy(before, names) { for (const name of names) assert.equal(fs.readFileSync(path.join(legacy, name), 'utf8'), before[name]); }
 function check(name, fn) { reset(); fn(); checks.push(name); console.log('✓ ' + name); }
 try {
@@ -42,6 +54,156 @@ try {
     assert.equal(fs.readFileSync(manifest, 'utf8'), record);
     assert.equal(syncLibFrom(current), 0, 'loaded graph must retain original distributor');
     assert.equal(syncedFrom(), source.lib);
+  });
+  check('full retained graph publishes four selectors beneath0700/0775 without changing legacy identities or modes', () => {
+    const pkg = path.join(root, 'full-retained'), lib = path.join(pkg, 'lib');
+    fs.cpSync(path.join(repo, 'lib'), lib, { recursive: true });
+    write(path.join(pkg, 'package.json'), JSON.stringify({ name: '@sparkleideas/ruflo-source-patch', version: '2.0.0', type: 'module' }));
+    retainedLayout(oldLib);
+    fs.chmodSync(path.join(legacy, 'codex-hooks/codex-hook-adapter.mjs'), 0o664);
+    const historical = ['dual/codex-skills', ...['ruflo-memory-search', 'ruflo-memory-store', 'ruflo-swarm-init', 'search-ruvnet']
+      .map(name => 'dual/codex-skills/' + name)];
+    for (const name of historical) fs.mkdirSync(path.join(legacy, name), { recursive: true, mode: 0o775 });
+    const directories = [control, legacy, path.join(legacy, 'cwd'), ...historical.map(n => path.join(legacy, n))];
+    const before = directories.map(d => stamp(d, true));
+    const files = fs.readdirSync(legacy, { recursive: true, withFileTypes: true }).filter(d => d.isFile())
+      .map(d => path.join(d.parentPath, d.name)).filter(f => !native.STABLE_ENTRYPOINTS.includes(path.relative(legacy, f)));
+    const retained = files.map(file => ({ file, identity: stamp(file), sha256: createHash('sha256').update(fs.readFileSync(file)).digest('hex') }));
+    syncLibFrom(lib); const published = publishedLibRoot(); assert.notEqual(published, legacy);
+    assert.deepEqual(directories.map(d => stamp(d, true)), before);
+    for (const row of retained) {
+      assert.deepEqual(stamp(row.file), row.identity);
+      assert.equal(createHash('sha256').update(fs.readFileSync(row.file)).digest('hex'), row.sha256);
+    }
+    for (const name of native.STABLE_ENTRYPOINTS) {
+      assert.ok(fs.readFileSync(path.join(legacy, name), 'utf8').includes(published));
+      assert.equal(fs.statSync(path.join(legacy, name)).mode & 0o777, 0o644);
+    }
+    assert.equal(readManifest().phase, 'complete'); assert.deepEqual(stableLibDrift(), []);
+    assert.equal(syncLibFrom(lib), 0); assert.deepEqual(pruneStaleModules(), []);
+    assert.ok(!fs.existsSync(state.PATCH_MUTATION_LOCK_PATH));
+  });
+  check('compatibility qualifies every fixed-chain component, including0775 lib above strict0755 cwd', () => {
+    for (const [libMode, cwdMode] of [[0o775, 0o755], [0o755, 0o775], [0o775, 0o775]]) {
+      reset(); const source = fixture('chain-' + libMode + '-' + cwdMode); retainedLayout(source.lib, libMode, cwdMode);
+      const before = [control, legacy, path.join(legacy, 'cwd')].map(d => stamp(d, true));
+      syncLibFrom(source.lib); assert.equal(readManifest().phase, 'complete');
+      assert.deepEqual([control, legacy, path.join(legacy, 'cwd')].map(d => stamp(d, true)), before);
+    }
+    reset(); const source = fixture('strict-chain'); retainedLayout(source.lib, 0o755, 0o755); fs.chmodSync(control, 0o755);
+    syncLibFrom(source.lib); assert.equal(readManifest().phase, 'complete', 'genuinely strict ordinary behavior remains supported');
+  });
+  check('unprotected chain, unsupported group/world modes and aliases refuse before generation or provenance writes', () => {
+    for (const [label, rootMode, libMode, cwdMode] of [
+      ['lib-above-strict-cwd', 0o755, 0o775, 0o755], ['readable-root', 0o750, 0o755, 0o775],
+      ['group-root', 0o770, 0o775, 0o775], ['world-lib', 0o700, 0o777, 0o755],
+      ['world-cwd', 0o700, 0o755, 0o777], ['other-group-mode', 0o700, 0o775, 0o770],
+    ]) {
+      reset(); const source = fixture('bad-chain-' + label); retainedLayout(source.lib, libMode, cwdMode); fs.chmodSync(control, rootMode);
+      const selector = path.join(legacy, 'cwd/session-start.mjs'), before = stamp(selector);
+      assert.throws(() => syncLibFrom(source.lib), /unsafe directory|private 0700|unsafe selector parent chain/);
+      assert.deepEqual(stamp(selector), before); assert.ok(!fs.existsSync(path.join(control, 'generations')));
+      assert.ok(!fs.existsSync(manifest)); assert.ok(!fs.existsSync(state.PATCH_MUTATION_LOCK_PATH));
+    }
+    for (const name of ['lib', 'cwd']) {
+      reset(); const source = fixture('alias-chain-' + name); retainedLayout(source.lib);
+      const original = name === 'lib' ? legacy : path.join(legacy, 'cwd'), moved = path.join(root, 'alias-moved-chain-' + name);
+      fs.renameSync(original, moved); fs.symlinkSync(moved, original);
+      assert.throws(() => syncLibFrom(source.lib), /unsafe directory/);
+      assert.ok(!fs.existsSync(path.join(control, 'generations'))); assert.ok(!fs.existsSync(manifest));
+      assert.ok(!fs.existsSync(state.PATCH_MUTATION_LOCK_PATH));
+    }
+  });
+  check('injected foreign owner/group metadata and writable selector hardlinks retain strict refusals', () => {
+    for (const field of ['uid', 'gid']) {
+      reset(); const source = fixture('foreign-' + field); retainedLayout(source.lib);
+      const cwd = path.join(legacy, 'cwd'), lstat = fs.lstatSync; let observations = 0;
+      // Exact metadata injection, not an OS chown or proof with a second account.
+      fs.lstatSync = (file, ...args) => {
+        const st = lstat(file, ...args); if (file !== cwd) return st;
+        observations++; return Object.assign(Object.create(Object.getPrototypeOf(st)), st,
+          { [field]: st[field] + (typeof st[field] === 'bigint' ? 1n : 1) });
+      };
+      try { assert.throws(() => syncLibFrom(source.lib), /unsafe directory|unsafe selector parent chain/); }
+      finally { fs.lstatSync = lstat; }
+      assert.ok(observations); assert.ok(!fs.existsSync(path.join(control, 'generations')));
+      assert.ok(!fs.existsSync(manifest)); assert.ok(!fs.existsSync(state.PATCH_MUTATION_LOCK_PATH));
+    }
+    for (const kind of ['mode', 'hardlink']) {
+      reset(); const source = fixture('selector-' + kind); retainedLayout(source.lib);
+      const file = path.join(legacy, 'cwd/session-start.mjs');
+      if (kind === 'mode') fs.chmodSync(file, 0o664); else fs.linkSync(file, path.join(root, 'selector-hardlink-alias'));
+      const before = stamp(file); assert.throws(() => syncLibFrom(source.lib), /unsafe file/);
+      assert.deepEqual(stamp(file), before); assert.ok(!fs.existsSync(path.join(control, 'generations')));
+      assert.ok(!fs.existsSync(manifest)); assert.ok(!fs.existsSync(state.PATCH_MUTATION_LOCK_PATH));
+    }
+  });
+  check('interphase root/parent replacement or mode drift cannot publish prepared provenance or selectors', () => {
+    for (const kind of ['control', 'lib', 'cwd', 'mode']) {
+      reset(); const source = fixture('interphase-' + kind); retainedLayout(source.lib);
+      const mkdtemp = fs.mkdtempSync; let injected = false;
+      const before = native.STABLE_ENTRYPOINTS.map(n => fs.readFileSync(path.join(legacy, n), 'utf8'));
+      fs.mkdtempSync = (prefix, ...args) => {
+        if (!injected && String(prefix).startsWith(path.join(control, 'generations/.stage-'))) {
+          injected = true;
+          const victim = kind === 'control' ? control : kind === 'lib' ? legacy : path.join(legacy, 'cwd');
+          if (kind === 'mode') fs.chmodSync(victim, 0o755);
+          else {
+            const moved = path.join(root, 'interphase-old-' + kind); fs.renameSync(victim, moved);
+            const oldLock = path.join(moved, path.basename(state.PATCH_MUTATION_LOCK_PATH));
+            fs.cpSync(moved, victim, { recursive: true, filter: file => kind !== 'control' || file !== oldLock });
+            // Move only this fixture's actual native claim back to its declared
+            // path; native release remains responsible for settling it.
+            if (kind === 'control') fs.renameSync(oldLock, state.PATCH_MUTATION_LOCK_PATH);
+          }
+        }
+        return mkdtemp(prefix, ...args);
+      };
+      try { assert.throws(() => syncLibFrom(source.lib), /selector parent changed/); }
+      finally { fs.mkdtempSync = mkdtemp; }
+      assert.ok(injected); assert.ok(!fs.existsSync(manifest));
+      assert.deepEqual(native.STABLE_ENTRYPOINTS.map(n => fs.readFileSync(path.join(legacy, n), 'utf8')), before);
+      assert.ok(!fs.existsSync(state.PATCH_MUTATION_LOCK_PATH));
+      // The injected change occurs after initial qualification. A complete
+      // staged generation may remain; this is not a zero-effects assertion.
+      assert.ok(fs.readdirSync(path.join(control, 'generations')).some(n => /^[a-f0-9]{64}$/.test(n)));
+    }
+  });
+  check('the first admitted selector identity and bytes survive staging without rebaselining', () => {
+    for (const kind of ['same-bytes-replacement', 'body-change']) {
+      reset(); const source = fixture('selector-preimage-' + kind); retainedLayout(source.lib);
+      const file = path.join(legacy, 'cwd/session-start.mjs'), bytes = fs.readFileSync(file), mkdtemp = fs.mkdtempSync;
+      let injected = false, afterInjection;
+      fs.mkdtempSync = (prefix, ...args) => {
+        if (!injected && String(prefix).startsWith(path.join(control, 'generations/.stage-'))) {
+          injected = true;
+          if (kind === 'same-bytes-replacement') { const replacement = path.join(root, 'new-selector'); fs.writeFileSync(replacement, bytes); fs.renameSync(replacement, file); }
+          else fs.appendFileSync(file, '\n// injected writer');
+          afterInjection = stamp(file);
+        }
+        return mkdtemp(prefix, ...args);
+      };
+      try { assert.throws(() => syncLibFrom(source.lib), /selector preimage changed before publication/); }
+      finally { fs.mkdtempSync = mkdtemp; }
+      assert.ok(injected); assert.deepEqual(stamp(file), afterInjection);
+      assert.ok(!fs.existsSync(manifest)); assert.ok(!fs.existsSync(state.PATCH_MUTATION_LOCK_PATH));
+    }
+  });
+  check('private ancestor is rechecked at every selector write; later loss remains honestly prepared', () => {
+    const source = fixture('atomic-parent'); retainedLayout(source.lib);
+    const rename = fs.renameSync; let selected = 0;
+    fs.renameSync = (from, to) => {
+      const value = rename(from, to);
+      if (native.STABLE_ENTRYPOINTS.some(n => to === path.join(legacy, n))) {
+        selected++; if (selected === 1) fs.chmodSync(control, 0o755);
+      }
+      return value;
+    };
+    try { assert.throws(() => syncLibFrom(source.lib), /private 0700|selector parent changed/); }
+    finally { fs.renameSync = rename; }
+    assert.equal(selected, 1); assert.equal(readManifest().phase, 'prepared');
+    assert.throws(publishedLibRoot, /incomplete/); assert.throws(healStableLib, /explicit exact-source reconciliation/);
+    assert.ok(!fs.existsSync(state.PATCH_MUTATION_LOCK_PATH));
   });
   check('new publication and prune retain old dependencies, removed assets and previous generation', () => {
     const a = fixture('a'), b = fixture('b', '2.0.0'); syncLibFrom(a.lib);

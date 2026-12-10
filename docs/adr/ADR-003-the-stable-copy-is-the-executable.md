@@ -76,6 +76,35 @@ replacement and canonical write-parent custody are separate boundaries. No
 successor is installed. This amendment grants no installed mutation, author
 restart, target write or automatic timer recovery.
 
+### Fixed-selector parent compatibility
+
+The retained host layout has `0775` library parents beneath a canonical,
+same-owner `0700` control directory. The original successor rejected that layout
+at selector replacement, after it could already have staged a generation and
+prepared provenance. Private administration now checks known writer refusals
+before package installation; that early refusal alone does not enable publication.
+
+The narrow source correction qualifies the complete control/library/selector-parent
+chain for only the four fixed entrypoints. Group-writable components must be
+exactly `0775`, with matching owner/group beneath the exact `0700` control root.
+Ordinary strict directory behavior remains supported. No retained modes are
+changed. Canonical, single-link selector files keep strict ownership/mode checks;
+their first admitted identities and bytes remain bound through staging. Parent
+bindings are checked before staging and at each native atomic selector write.
+Source, generation, staging, provenance and all other writer checks stay strict.
+
+Twenty publication cases, five retained-.248 import cases and seven affected
+consumer suites pass. The consumer aggregate retains only the same 206 prior
+Markdown findings; changed documentation passes separately. Tests include
+same-byte selector replacement, content mutation, parent replacement, aliases,
+world-write and foreign owner/group refusals; foreign metadata is injected in the
+fixture, not tested with another operating-system account. A later refusal may
+leave a complete staged generation or prepared/partially selected publication;
+it does not imply zero effects or authorize retry. The private administrator still
+refuses unknown legacy payload. Same-UID/privileged writers, inherited handles
+and unqualified ACL/mount behavior remain coordination limits. HZ remains on .248;
+these tests grant no installation, author restart, target write or timer action.
+
 ## Consequences
 
 ### Positive

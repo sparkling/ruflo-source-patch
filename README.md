@@ -83,6 +83,22 @@ canonical write parents and package loaders still need a fresh coordinated
 handoff. Ordinary startup, target-write grants and timer restoration retain their
 separate decisions.
 
+The subsequent selector-parent correction supports the four fixed entrypoints
+when retained `0775` library parents sit beneath the canonical, same-owner
+`0700` control directory. It preserves those modes and checks the complete
+parent chain and exact selector preimages before staging and again before
+publication. Other writers, source/staging/provenance guards and selector-file
+checks remain strict. Twenty publication cases and five retained-.248 import
+cases pass, including parent replacement, mode drift and selector changes during
+staging. Seven affected consumer suites also pass; their aggregate exit remains 1
+solely for the same 206 prior Markdown findings. Changed documentation passes.
+A failure after a selector write remains an incomplete publication;
+pathname checks do not replace same-owner writer or package-loader coordination.
+Unknown legacy payload remains refused by the private administrator preflight.
+This correction is source-only: HZ remains on .248, the refused .250 administrator
+is retired, and a compatible immutable artifact and fresh reviewed administrator
+are still required before any new installation decision.
+
 Brain's native updater separately failed because the current release supplies no
 resolvable canonical knowledge-bundle URL. The exact native error and current
 release-input proof are recorded in [Brain #77](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
