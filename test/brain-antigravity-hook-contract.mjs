@@ -227,6 +227,28 @@ assert.equal(nativeBoth552.next, gemini.patchSource(minimal552.next).next, 'both
 assert(isPatched(nativeBoth552.next)); assert(gemini.isPatched(nativeBoth552.next));
 assert.equal(reverseSource(nativeBoth552.next), nativeGemini552.next);
 assert.equal(gemini.reverseSource(nativeBoth552.next), minimal552.next);
+// The 5.5.7 parser adds a Gemini-aware exclusion/dispatch pair. The native AGY
+// normalization block and shared context remain the same owner, in either order.
+const native557 = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-lesson-input/native.json', import.meta.url)))['helper-557'];
+const agy557 = patchSource(native557), gemini557 = gemini.patchSource(native557);
+assert.deepEqual(agy557.missing, []); assert.deepEqual(gemini557.missing, []);
+assert.equal(reverseSource(agy557.next), native557); assert.equal(patchSource(agy557.next).next, agy557.next);
+assert.equal(block(agy557.next), block(native557));
+const both557 = patchSource(gemini557.next);
+assert.deepEqual(both557.missing, []); assert.equal(both557.next, gemini.patchSource(agy557.next).next);
+assert(isPatched(both557.next)); assert(gemini.isPatched(both557.next));
+assert.equal(reverseSource(both557.next), gemini557.next);
+assert.equal(gemini.reverseSource(both557.next), agy557.next);
+const lessonInput557 = await import('../lib/brain-lesson-input/patcher.mjs');
+for (const helper of [native557, agy557.next, gemini557.next, both557.next])
+  assert.equal(lessonInput557.nativeSource(helper), native557, 'shared lesson dependency proves exact helper inverses');
+assert.equal(lessonInput557.nativeSource(both557.next.replace('function normalizeGeminiEvent', 'function foreignGeminiEvent')), null);
+assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: both557.next }).status, 0);
+for (const source of [native557.replace('content: args.Content', 'content: "foreign"'),
+  both557.next.replace('isAntigravityEvent(ev) || isGeminiEvent(ev)) return false;', 'isAntigravityEvent(ev)) return false;'),
+  both557.next.replace('function normalizeGeminiEvent', 'function foreignGeminiEvent')]) {
+  assert(patchSource(source).missing.length); assert.equal(reverseSource(source), source);
+}
 const previous552 = released220(nativeGemini552.next);
 assert.equal(createHash('sha256').update(previous552).digest('hex'), '2c8ebfaa7c9c602a096a1631e94f481a3ac41a84cd5efa60af66e1a24b9e8154');
 assert.equal(reverseSource(previous552), nativeGemini552.next);

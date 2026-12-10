@@ -34,6 +34,22 @@ its identity and contents were preserved. The release includes the reviewed
 protected-maintenance diagnostic and atomic-restoration corrections. No public
 tag, target reapply, author startup or timer activation was performed.
 
+**10 December Brain 5.5.7 host and RVF reconciliation (source candidate):**
+The native Gemini parser now owns event aliases and canonical fields. The candidate
+preserves it and adds only missing compression, explicit MCP identity, absolute
+write paths and response/error details. Native Antigravity parsing stays unchanged;
+its existing context contribution composes with the new Gemini branch, including
+exact lesson-helper inversion. Older source families and unknown-source refusal
+remain. [Brain #554](https://github.com/stuinfla/ruvnet-brain/issues/554) and
+[#563](https://github.com/stuinfla/ruvnet-brain/issues/563) describe the remaining scope.
+The native RVF matcher fixes `srvfdw`, but misses `myRvfStore`, `readRVF` and `rvf2`.
+The existing identifier correction preserves native suffix aliases and adds its
+prior lexical coverage, while retaining uncertain-boundary refusal and native
+inert-code retirement ([#574](https://github.com/stuinfla/ruvnet-brain/issues/574)).
+Five focused suites pass, including old/new inverse, shared composition and
+negative cases. These are disposable source proofs; no installed Brain bytes,
+client processes, managed stores or native updater state changed.
+
 **10 December upstream refresh (compatibility candidate; no fleet upgrade):**
 Official registry and release metadata now identify Ruflo / `@claude-flow/cli`
 3.85.6 and Brain 5.5.7. Brain's native pointers already select 5.5.7 on the laptop

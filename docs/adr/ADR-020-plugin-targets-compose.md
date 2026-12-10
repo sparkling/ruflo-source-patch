@@ -3,6 +3,17 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-10 (Brain 5.5.7 host and RVF compatibility candidate).
+Reuse the exact native Gemini parser and preserve its canonical aliases and fields;
+add only missing compression, MCP identity, path and response details. Qualify the
+new combined host dispatch without changing native Antigravity parsing. Both helper
+orders invert exactly, including the lesson-input read-only dependency. Keep all
+older profiles and refuse altered native parser bodies or dispatch boundaries.
+The RVF classifier preserves every native suffix alias and the upstream `srvfdw`
+fix while retaining the existing identifier coverage and uncertain-boundary guard.
+Its exact inverse preserves native inert-code retirement. Five focused suites pass;
+installed qualification and loaded-client activation remain separate.
+
 **Updated**: 2026-12-10 (Ruflo 3.85.6 compatibility candidate).
 The native auxiliary embedding helper now accepts row metadata as its fourth
 argument. Preserve that public argument and forward the explicit database path

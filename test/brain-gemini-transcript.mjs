@@ -173,6 +173,56 @@ for (const payload of [
 }
 const bad552 = patched552.next.replace('isAntigravityEvent(ev) || isGrokEvent(ev) || isGeminiEvent(ev)', 'isGeminiEvent(ev)');
 assert(patchSource(bad552).missing.length); assert.equal(reverseSource(bad552), bad552);
+// Published 5.5.7 already owns Gemini normalization. Preserve its aliases and
+// canonical fields; extend only the missing host details, with exact inverse.
+const input557 = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-lesson-input/native.json', import.meta.url)))['helper-557'];
+const patched557 = patchSource(input557);
+assert.deepEqual(patched557.missing, []); assert(isPatched(patched557.next));
+assert.equal(reverseSource(patched557.next), input557);
+assert.equal(patchSource(patched557.next).next, patched557.next);
+assert.equal((patched557.next.match(/export function normalizeGeminiEvent\(/g) || []).length, 1);
+assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: patched557.next }).status, 0);
+const native557 = await parserOf(input557), gemini557 = await parserOf(patched557.next);
+for (const payload of [
+  { hook_event_name: 'BeforeAgent', session_id: 's', prompt: 'unchanged' },
+  { hookEventName: 'AfterAgent', sessionId: 's', prompt_response: 'final' },
+  { hook_event_name: 'BeforeTool', tool_name: 'search_file_content', tool_input: { pattern: 'exact' } },
+  { hook_event_name: 'BeforeTool', toolName: 'run_shell_command', tool_args: { cmd: 'printf exact' } },
+]) assert.deepEqual(gemini557.normalizeHostEvent(payload), native557.normalizeHostEvent(payload));
+for (const hook_event_name of ['PreCompress', 'SessionStart']) {
+  const ev = { host: 'gemini', hook_event_name, session_id: 's', opaque: 'retained' };
+  const got = gemini557.normalizeHostEvent(ev);
+  assert.equal(got.hook_event_name, hook_event_name === 'PreCompress' ? 'PreCompact' : hook_event_name);
+  assert.equal(got.opaque, ev.opaque);
+  if (hook_event_name === 'PreCompress') assert.equal(got.trigger, 'auto');
+}
+assert.equal(gemini557.normalizeHostEvent({ hookEventName: 'PreCompress' }).hook_event_name, 'PreCompact');
+for (const [tool, expected] of [['read_many_files', 'Read'], ['grep_search', 'Grep'], ['search_file_content', 'Grep']])
+  assert.equal(gemini557.normalizeHostEvent({ hook_event_name: 'BeforeTool', tool_name: tool }).tool_name, expected);
+const fileEvent = { hook_event_name: 'BeforeTool', toolName: 'write_file', tool_args: { path: 'note.md', content: 'exact' }, cwd: '/fixture/project' };
+assert.equal(gemini557.normalizeHostEvent(fileEvent).tool_input.file_path, '/fixture/project/note.md');
+assert.equal(fileEvent.tool_args.path, 'note.md');
+const mcpEvent = { hook_event_name: 'BeforeTool', tool_name: 'mcp_opaque_name', mcp_context: { server_name: 'brain-server', tool_name: 'search_ruvnet' } };
+assert.equal(gemini557.normalizeHostEvent(mcpEvent).tool_name, 'mcp__brain-server__search_ruvnet');
+assert.equal(gemini557.normalizeHostEvent({ ...mcpEvent, mcp_context: {} }).tool_name, 'mcp_opaque_name');
+for (const exit of [0, 1, -1]) {
+  const ev = { ...native, tool_response: { llmContent: '<untrusted_context>\nexact output\n</untrusted_context>', returnDisplay: 'Command exited with code: ' + exit } };
+  const got = gemini557.normalizeHostEvent(ev);
+  assert.equal(got.tool_response.exit_code, exit); assert.equal(got.tool_response.stdout, 'exact output');
+  assert.deepEqual(JSON.parse(gemini557.normalizePayloadText(JSON.stringify(ev))), got);
+}
+assert.equal(gemini557.normalizeHostEvent({ ...native, tool_response: { error: 'cancelled', interrupted: true } }).tool_response.is_error, true);
+for (const ev of [
+  { conversationId: 'agy', hookEventName: 'PreToolUse', toolCall: { name: 'run_command', args: { CommandLine: 'exact' } } },
+  { hookEventName: 'pre_tool_use', sessionId: 'grok', toolName: 'write', toolInput: { file_path: '/g' } },
+  { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'Claude' } },
+  { hook_event_name: 'Stop', session_id: 'codex' },
+]) assert.deepEqual(gemini557.normalizeHostEvent(ev), native557.normalizeHostEvent(ev));
+for (const changed of [patched557.next.replace("PreCompress: 'PreCompact'", "PreCompress: 'Stop'"),
+  patched557.next.replace('isAntigravityEvent(ev) || isGeminiEvent(ev) || isGrokEvent(ev)', 'isGeminiEvent(ev)'),
+  patched557.next.replace("out.session_id = ev.sessionId", "out.session_id = 'foreign'")]) {
+  assert(patchSource(changed).missing.length); assert.equal(reverseSource(changed), changed);
+}
 const grounding = SPECS.find(s => s.relative === 'scripts/grounding-turn-gate.mjs');
 const old = grounding.edits.map(([id, from, next]) => id === 'gemini-stop-refusal' ? from : next).join('\n');
 assert.deepEqual(patchSource(old).applied, ['gemini-stop-refusal'], 'upgrade exact v201 bytes');

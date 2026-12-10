@@ -16,17 +16,24 @@ const native = await import('../lib/brain-grounding-code/native.mjs');
 const input = await import('../lib/brain-policy-input/patcher.mjs');
 const readFixture = name => fs.readFileSync(new URL('./fixtures/brain-grounding-code/' + name, import.meta.url), 'utf8');
 const legacy = readFixture('native-4.5.9.sh'), modern = readFixture('native-5.5.2.sh');
+const current = readFixture('native-5.5.7.sh');
 const helper = readFixture('projection-native-4.7.28.mjs'), entrypoint = readFixture('entrypoint-native-4.7.28.mjs');
 const write = (file, body) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, body); };
 let assertions = 0;
 try {
   assert.equal(createHash('sha256').update(modern).digest('hex'), '53e787148a4c1e129a8e205108b4e0f92f35845601f7cd68f523cb3f1d8db6b0');
-  for (const source of [legacy, input.patchSource(legacy).next, modern]) {
+  for (const source of [legacy, input.patchSource(legacy).next, modern, current]) {
+    const edits = source === current ? patcher.NATIVE_EDITS : EDITS;
     const result = patchSource(source); assert.deepEqual(result.missing, []); assert(isPatched(result.next));
     assert.equal(reverse(result.next), source, 'every unchanged native input/evidence/substance byte is preserved');
     assert.deepEqual(patchSource(result.next), { next: result.next, applied: [], missing: [] });
     assert(native.nativeSatisfied(result.next), 'validated sibling is removed only for native replacement proof');
-    for (const bad of [source + source, source.replace(EDITS[0][0], ''), source.replace(EDITS[1][0], ''),
+    if (source === current) {
+      const changed = source.replace("RVF_RE='", "RVF_RE='.*");
+      assert(patchSource(changed).missing.length, 'native regex policy is an exact dependency');
+      assert.equal(patchSource(changed).next, changed);
+    }
+    for (const bad of [source + source, source.replace(edits[0][0], ''), source.replace(edits[1][0], ''),
       result.next.replace('rsp_matched=1', 'rsp_matched=0'), result.next + '\n' + PATCH_MARKER]) {
       assert(patchSource(bad).missing.length); assert.equal(patchSource(bad).next, bad);
       assert(!native.nativeSatisfied(bad), 'unknown or altered overlay cannot prove native retirement');
@@ -71,6 +78,29 @@ try {
     const result = spawnSync('/bin/bash', ['--noprofile', '--norc', '-c', scans, 'inert-scans', raw, projected, status], {
       env: { HOME: process.env.HOME, PATH: '/usr/bin:/bin', LC_ALL: 'C' }, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr); assert.equal(result.stdout, expected); assertions++;
+  }
+  // Keep every native 5.5.7 positive while retaining prior camel/version and
+  // escaped-boundary protection in BOTH scans. Missing projection stays conservative.
+  const currentPatched = patchSource(current).next;
+  const nativeRegex = current.split('\n').find(line => line.startsWith('RVF_RE='));
+  for (const [text, expected] of [...samples, ['rvfstore', true], ['rvfdatabase', true], ['rvfquery', true]]) {
+    const run = spawnSync('/bin/bash', ['--noprofile', '--norc', '-c',
+      nativeRegex + '\n' + patcher.NATIVE_MATCHER + '\nshopt -s nocasematch\nrsp_grounding_term_present "$1" rvf', 'native-identifiers', text],
+    { encoding: 'utf8', env: { HOME: process.env.HOME, PATH: '/usr/bin:/bin', LC_ALL: 'C' } });
+    assert.equal(run.status, expected ? 0 : 1, text); assert.equal(run.stderr, ''); assertions++;
+  }
+  const currentRaw = currentPatched.slice(currentPatched.indexOf('for t in agentdb'), currentPatched.indexOf('  SEEN="$SEEN$t "')) + '  SEEN="$SEEN$t "\ndone';
+  const currentProjected = currentPatched.slice(currentPatched.indexOf('    PROJECTED_MISSING=""'), currentPatched.indexOf('\n    MISSING="$PROJECTED_MISSING"'));
+  for (const [raw, projected, success, expected] of [
+    ['srvfdw', '', false, ''], ['myRvfStore', '', false, 'rvf '], ['readRVF', '', false, 'rvf '],
+    ['rvf2', '', false, 'rvf '], ['rvfstore', '', false, 'rvf '],
+    ['rvf', 'srvfdw', true, ''], ['rvf', 'myRvfStore', true, 'rvf '], ['rvf', 'rvfstore', true, 'rvf '],
+  ]) {
+    const body = nativeRegex + '\n' + patcher.NATIVE_MATCHER + '\nshopt -s nocasematch\nINPUT=$1; PROJECTED=$2; SEEN=""; MISSING=""\n'
+      + currentRaw + '\n' + (success ? currentProjected + '\nSEEN=$PROJECTED_SEEN\n' : '') + 'printf %s "$SEEN"';
+    const run = spawnSync('/bin/bash', ['--noprofile', '--norc', '-c', body, 'native-scans', raw, projected],
+      { encoding: 'utf8', env: { HOME: process.env.HOME, PATH: '/usr/bin:/bin', LC_ALL: 'C' } });
+    assert.equal(run.status, 0, run.stderr); assert.equal(run.stdout, expected); assertions++;
   }
   const { fixtureSources, VENDOR_SPECS } = await import('../lib/brain-managed-memory-boundary/transforms.mjs');
   const fixtures = fixtureSources();
@@ -144,7 +174,17 @@ try {
   assert.equal(removed.errors, 0, removed.log.join('\n')); assert.equal(removed.incomplete, 0, removed.log.join('\n'));
   files.forEach((file, index) => assert.equal(fs.readFileSync(file, 'utf8'), index < 2 ? modern : legacy));
   assert.equal(fs.readFileSync(path.join(unowned, RELATIVE), 'utf8'), legacy);
-  console.log(JSON.stringify({ passed: true, predicateCases: samples.length + 16, scanCases: 7, nativeFamilies: 3,
+  write(files[0], current);
+  const latest = compose.applyComposed(desired.pluginTargets, { files: [files[0]], cliTargets: desired.patchTargets });
+  assert.equal(latest.errors + latest.incomplete, 0, latest.log.join('\n'));
+  assert.equal(fs.readFileSync(files[0], 'utf8'), currentPatched);
+  assert.equal(fs.readFileSync(files[0] + '.rsp-backup', 'utf8'), current);
+  assert.equal(native.readNativeGroundingBundle(files[0]).guard, current);
+  assert.equal(compose.applyComposed(desired.pluginTargets, { files: [files[0]], cliTargets: desired.patchTargets }).unchanged, 1);
+  const latestRemoval = compose.reconcile(desired.pluginTargets.filter(name => name !== NAME), [NAME]);
+  assert.equal(latestRemoval.errors + latestRemoval.incomplete, 0, latestRemoval.log.join('\n'));
+  assert.equal(fs.readFileSync(files[0], 'utf8'), current); assertions++;
+  console.log(JSON.stringify({ passed: true, predicateCases: samples.length * 2 + 19, scanCases: 15, nativeFamilies: 4,
     assertions, selectedFiles: files.length, oldRetirementPreserved: true, productionOperations: 0,
     limit: 'ASCII token/CamelCase heuristic; arbitrary collapsed identifiers or semantic use are not proved. Escaped uncertain boundaries retain refusal.' }, null, 2));
 } finally { fs.rmSync(root, { recursive: true, force: true }); }
