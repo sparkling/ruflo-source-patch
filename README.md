@@ -35,6 +35,20 @@ No package-owner replacement, target maintenance, client restart or manual Brain
 upgrade occurred. This is framework publication; the existing HZ .253 result and
 original regression evidence below remain separate.
 
+**10 December first Ruflo package owner upgraded and verified:**
+The laptop mise Node 24.22.0 global `ruflo` / `@claude-flow/cli` pair now runs
+3.85.6. Its 622 package manifests match the qualified graph; all 15 native
+SQLite/RuVector dependency loads pass. Reapplication changed 58 source members;
+all 76 scoped inputs match the expected composition and a second apply is
+idempotent. The installed wrapper reports 3.85.6; a disposable native MCP session
+passes tool inventory, exact write/read and reopen/read checks, then exits.
+No existing client was observed using this package owner. Other package owners,
+production memory services and client sessions were preserved. The first verifier
+incorrectly required resolution metadata that npm omits when loading global
+packages; the exact refusal is retained and the install was not repeated.
+The native peer-optional mismatch remains disclosed. This owner result does not
+complete the remaining prefixes, Brain lifecycle updates or monitor restoration.
+
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
 The single release command verified 484 package files, 480 generation files and
