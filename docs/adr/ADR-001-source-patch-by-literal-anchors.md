@@ -2,7 +2,8 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-11-02. Read-only shared-file status now uses the same saved-pristine
+**Updated**: 2026-12-10. Protected restoration and helper diagnostics are reviewed source-only corrections below.
+**Earlier update**: 2026-11-02. Read-only shared-file status now uses the same saved-pristine
 composition refusal as installation; retained markers cannot hide foreign edits.
 2026-10-27. Brain 4.7.21 adopted-user-learning retirement now requires
 exact native ownership and inert capture/readback behavior proof.
@@ -62,6 +63,35 @@ from `patched`: the predicate must prove the actual replacement behavior or stru
 mutation-tested. Native bytes remain pristine and uninstallable; a marker, version, closed issue, or
 missing old anchor is not evidence. Status, monitor checks, and mutating applies all use the same
 `patched | native | not-applicable | drift` outcome model.
+
+### Protected restoration and native diagnostics
+
+The 10 December source correction addresses two downstream maintenance defects.
+Native helper permission failures must retain bounded, sanitized error code,
+operation, resource and helper identity on the failed qualification unit, including
+simultaneous fd3/native errors and actual empty native fields. Existing fd3 refusal
+records, native permissions and non-reuse remain unchanged. Raw helper
+arguments, source excerpts and complete stderr are not diagnostic fields. This
+does not establish the cause of an earlier failure whose details were lost.
+
+The legacy CLI restoration path must admit both source and backup before effects,
+use its existing atomic writer, and verify the backup's exact bytes and mode before
+removing the backup. Failed publication or readback retains the backup. Native
+preservation and no-op paths retain their existing behavior; a write grant does
+not permit a direct overwrite or an unverified replacement. Read-only opens must
+not refresh a captured write grant; source and backup are checked together again
+immediately before backup removal.
+
+Independent parent review accepts the two-file correction. All 14 focused groups
+pass on Node 24.22.0. Eight existing consumer suites pass, including 60 sequences
+of eight randomized steps. The final diagnostic-only refinement separately passes
+the diagnostic subset, 29 protection cases and 12 continuation cases, followed by
+the complete 14-group normal entrypoint. The five-suite guarded run exits 1 only
+for the exact same 206 prior Markdown findings across 543 files; earlier failing
+fixtures and their distinct corrections remain retained. No full-suite rerun is
+claimed. This is source-only work. HZ remains on 4.46.251, with original-startup admission and the ordinary timer
+separately held. Installation requires the actual selected owners and complete
+coupled effects; this correction grants no target writes.
 
 ## Consequences
 

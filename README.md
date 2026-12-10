@@ -124,6 +124,18 @@ and unqualified upstream contracts. It applied no target patches under empty
 source grants. The ordinary timer remains inactive; framework installation does
 not claim automatic capture or original-session recovery.
 
+**10 December protected maintenance correction (reviewed source only):**
+Two downstream fixes preserve native helper permission diagnostics and use atomic
+publication for legacy CLI restoration. Restoration admits source and backup
+together and verifies the backup's exact bytes and mode before deleting it.
+Read-only opens no longer refresh captured write grants. Native permissions,
+fd3 refusals, failed-unit non-reuse and vendor/store protections stay in force.
+All 14 focused groups and eight consumer suites pass; the final diagnostic delta
+has separate passing protection and continuation checks. The guarded aggregate
+retains only the same 206 prior Markdown findings. HZ remains on installed .251; these edits
+do not release startup, target writes or the timer. See
+[ADR-001](docs/adr/ADR-001-source-patch-by-literal-anchors.md).
+
 Brain's native updater separately failed because the current release supplies no
 resolvable canonical knowledge-bundle URL. The exact native error and current
 release-input proof are recorded in [Brain #77](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
