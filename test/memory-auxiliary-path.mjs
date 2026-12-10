@@ -13,15 +13,21 @@ process.env.RSP_NO_STALE_WRITER_KILL = '1';
 process.env.RSP_NO_HOST_AUTO_UPDATE = '1';
 const { findVendorRootWith, pristineBytes } = await import('./fixtures.mjs');
 const patchLib = await import('../lib/cwd/patch-library.mjs');
-const { memoryAuxiliaryPathEntry: initEntry, memoryPatternAuxiliaryPathEntry: patternEntry,
+const { memoryAuxiliaryPathEntry, memoryPatternAuxiliaryPathEntry,
+  memoryAuxiliaryRowPathEntry, memoryPatternAuxiliaryRowPathEntry,
   nativeControllerPathSatisfied } = await import('../lib/cwd/memory-mcp-path.mjs');
 const patternPatch = await import('../lib/ruflo-pattern-receipt/bridge.mjs');
-const vendor = findVendorRootWith('dist/src/memory/memory-initializer.js', [
+const explicitFixture = process.env.RSP_AUXILIARY_FIXTURE_ROOT;
+const vendor = explicitFixture ? null : findVendorRootWith('dist/src/memory/memory-initializer.js', [
   'export async function addToHNSWIndex(id, embedding, entry) {',
   '                removeHNSWEntriesByKey(options.key, ns);',
 ]);
-const read = name => pristineBytes(path.join(vendor, '@claude-flow/cli/dist/src/memory', name)).toString();
+const read = name => pristineBytes(explicitFixture ? path.join(explicitFixture, name)
+  : path.join(vendor, '@claude-flow/cli/dist/src/memory', name)).toString();
 const initSource = read('memory-initializer.js'), bridgeSource = read('memory-bridge.js');
+const nativeRows = initSource.includes(memoryAuxiliaryRowPathEntry.appliesWhen);
+const initEntry = nativeRows ? memoryAuxiliaryRowPathEntry : memoryAuxiliaryPathEntry;
+const patternEntry = nativeRows ? memoryPatternAuxiliaryRowPathEntry : memoryPatternAuxiliaryPathEntry;
 const render = (source, entry) => {
   const result = patchLib.composeCliContribution(source, [entry]);
   assert.deepEqual(result.missing, []);
@@ -104,6 +110,7 @@ function harness(initializer, bridgeText, { fail = null, raw = false } = {}) {
     },
     bridgeAddEmbedding: async (...args) => {
       events.push(['auxiliary', args[3]]);
+      events.push(['auxiliary-row', args[2]]);
       if (fail === 'throw') throw Error('fixture auxiliary unavailable');
       if (fail === 'false') return false;
       if (fail === 'null') return null;
@@ -146,7 +153,11 @@ function harness(initializer, bridgeText, { fail = null, raw = false } = {}) {
   return { api, stores, events, hnswIndex, rows, receipt: () => primaryReceipt };
 }
 
-const options = { key: 'same', namespace: 'test', value: 'B only', dbPath: B, upsert: true };
+const options = { key: 'same', namespace: 'test', value: 'B only', dbPath: B, upsert: true,
+  tags: ['retained-tag'], ttl: 60 };
+const auxiliary = (api, dbPath) => nativeRows
+  ? api.addToHNSWIndex('aux', [1, 0], options, { tags: options.tags, expiresAt: 12345 }, dbPath)
+  : api.addToHNSWIndex('aux', [1, 0], options, dbPath);
 const ambientEffects = h => h.events.filter(event => event[0].startsWith('ambient-'));
 try {
   const baseline = harness(initSource, bridgeSource);
@@ -164,6 +175,12 @@ try {
     assert.equal(h.hnswIndex.entries.has('ambient-vector'), true);
     assert.deepEqual(ambientEffects(h), []);
     assert.deepEqual(h.events.filter(e => e[0] === 'auxiliary'), [['auxiliary', B]]);
+    if (nativeRows) {
+      const row = h.events.find(e => e[0] === 'auxiliary-row')[1];
+      assert.deepEqual(row.tags, options.tags);
+      assert.equal(row.expiresAt, result.expiresAt, 'mirror retains exact committed expiry');
+      assert.equal(typeof row.expiresAt, 'number');
+    }
     assert.equal(h.events.filter(e => e[0] === 'primary').length, 1, 'never replay a committed primary write');
     assert.equal((await h.api.deleteEntry(options)).deleted, true);
     assert.equal(h.hnswIndex.entries.has('ambient-vector'), true, 'explicit delete leaves A searchable');
@@ -174,7 +191,7 @@ try {
   }
   for (const fail of ['false', 'null', 'throw', 'absent']) {
     const h = harness(patchedInit, patchedBridge, { fail });
-    assert.equal(await h.api.addToHNSWIndex('aux', [1, 0], options, B), false);
+    assert.equal(await auxiliary(h.api, B), false);
     assert.deepEqual(ambientEffects(h), []);
     assert.equal(h.rows(A).size, 0);
   }
@@ -206,6 +223,14 @@ try {
   const implicit = harness(patchedInit, patchedBridge);
   await implicit.api.storeEntry({ ...options, dbPath: undefined });
   assert.equal(implicit.hnswIndex.entries.has('ambient-vector'), false, 'implicit invalidation stays native');
+  if (nativeRows) {
+    const modern = harness(patchedInit, patchedBridge);
+    assert.equal(await auxiliary(modern.api, B), true);
+    assert.deepEqual(modern.events.find(e => e[0] === 'auxiliary-row')[1],
+      { ...options, tags: options.tags, expiresAt: 12345 });
+    assert.deepEqual(modern.events.find(e => e[0] === 'auxiliary'), ['auxiliary', B]);
+    assert.equal(modern.rows(A).size, 0);
+  }
   for (const operation of ['deleteEntry', 'purgeNamespace']) {
     const h = harness(patchedInit, patchedBridge);
     // Native purge resolves the ordinary default; implicit controller deletion

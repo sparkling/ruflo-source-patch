@@ -34,8 +34,24 @@ its identity and contents were preserved. The release includes the reviewed
 protected-maintenance diagnostic and atomic-restoration corrections. No public
 tag, target reapply, author startup or timer activation was performed.
 
-**9 December upgrade audit (reviewed source pushed; fleet rollout pending):**
-Published Ruflo / `@claude-flow/cli` 3.85.1 and Brain 5.5.6 are the current
+**10 December upstream refresh (compatibility candidate; no fleet upgrade):**
+Official registry and release metadata now identify Ruflo / `@claude-flow/cli`
+3.85.6 and Brain 5.5.7. Brain's native pointers already select 5.5.7 on the laptop
+and HZ; this does not prove that existing clients refreshed or every patch applies.
+The new Ruflo memory helper preserves tags/expiry in its fourth argument. The
+candidate keeps that argument and forwards explicit database ownership separately
+in the fifth, including all three native call sites. It preserves the primary
+receipt and refuses an ambient fallback after auxiliary failure ([#3196](https://github.com/ruvnet/ruflo/issues/3196)).
+Ruflo now prevents PID-less TTL expiry natively; the candidate leaves that function
+unchanged and retains only guarded historical-record recovery on that source
+family ([#5194](https://github.com/ruvnet/ruflo/issues/5194)). Older prevention and
+recovery profiles remain supported. Exact released-source fixtures pass isolation,
+metadata, failure, recovery and composition checks. Brain's changed hook, lesson
+and decision surfaces still require reconciliation; no patch is retired merely
+because a maintainer reports a fix. No live Ruflo owner has been replaced.
+
+**9 December upgrade audit (historical reviewed cut; fleet rollout pending):**
+Published Ruflo / `@claude-flow/cli` 3.85.1 and Brain 5.5.6 were that cut's
 qualification inputs. The Ruflo audit covers 238 issue/PR records, all 545 visible
 comments and 53 named target predicates. The Brain audit covers 106 public
 references, 422 comments and 58 target dispositions. Three Ruflo API advertised

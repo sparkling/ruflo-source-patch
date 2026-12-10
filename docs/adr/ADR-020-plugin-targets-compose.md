@@ -3,6 +3,20 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-10 (Ruflo 3.85.6 compatibility candidate).
+The native auxiliary embedding helper now accepts row metadata as its fourth
+argument. Preserve that public argument and forward the explicit database path
+as a fifth argument, including ordinary native/raw writes and pattern writes.
+The older three-argument source family retains its exact path overlay and inverse.
+Tests execute both native source families, preserve tags/expiry and primary
+receipts, refuse ambient fallback, and exercise shared composition/removal.
+The native swarm reconciler now prevents PID-less TTL expiry. Keep its exact
+function unchanged while adding only the existing guarded recovery boundary;
+retain older prevention-only and prevention/recovery families. Actual 3.85.6
+fixtures preserve native PID rechecks and lock ordering, explicit shutdown,
+unknown write outcomes and original-record recovery. This is source qualification,
+not an installed package upgrade, loaded-owner refresh or production recovery.
+
 **Updated**: 2026-12-09 (Ruflo identifier retirement compatibility).
 The #4887 proof accepts the exact 3.85.1 validator shim beside the older family.
 Identifier and reserved-name behavior remain unchanged; upstream #5218's path

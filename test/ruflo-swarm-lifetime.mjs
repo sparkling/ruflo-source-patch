@@ -27,6 +27,35 @@ const legacyFixed = patch.patchSource(legacy);
 assert.deepEqual(legacyFixed.missing, []); assert(patch.isPatched(legacyFixed.next));
 assert.equal(patch.reverse(legacyFixed.next), legacy); assert.equal(patch.patchSource(legacyFixed.next).next, legacyFixed.next);
 assert.equal(patch.nativeRecoverySupported(native), true); assert.equal(patch.nativeRecoverySupported(legacy), false);
+// Exact released 3.85.6 reconciliation, independent of our prevention overlay.
+const nativePrevention = `function reconcileOrphanSwarms(store) {
+    let reconciled = 0;
+    const nowIso = new Date().toISOString();
+    for (const swarm of Object.values(store.swarms)) {
+        if (swarm.status !== 'running')
+            continue;
+        let orphanReason = null;
+        if (typeof swarm.pid === 'number' && !isPidAlive(swarm.pid)) {
+            orphanReason = \`host process \${swarm.pid} exited\`;
+        }
+        if (orphanReason) {
+            swarm.status = 'terminated';
+            swarm.terminationReason = orphanReason;
+            swarm.updatedAt = nowIso;
+            reconciled++;
+        }
+    }
+    return reconciled;
+}`;
+const modern = process.env.RSP_SWARM_FIXTURE_SOURCE
+  ? fs.readFileSync(process.env.RSP_SWARM_FIXTURE_SOURCE, 'utf8')
+  : native.replace(/function reconcileOrphanSwarms\(store\) \{[\s\S]*?\n\}/, nativePrevention);
+const modernFixed = patch.patchSource(modern);
+assert.deepEqual(modernFixed.missing, []); assert(patch.nativeRecoverySupported(modern));
+assert(patch.isPatched(modernFixed.next)); assert.equal(patch.reverse(modernFixed.next), modern);
+assert.equal(patch.patchSource(modernFixed.next).next, modernFixed.next);
+assert(modernFixed.next.includes(nativePrevention), 'native prevention remains byte-identical');
+assert(patch.patchSource(modern.replace('typeof swarm.pid === \'number\' && !isPidAlive(swarm.pid)', 'true')).missing.length);
 assert(!legacyFixed.next.includes('swarm_recover'), 'no recovery on legacy read-error-as-empty store');
 assert(patch.patchSource(legacy.replace('return e.code === \'EPERM\';', 'return false;')).missing.length);
 for (const source of [native + native, native.replace('pid: config.trackHostProcess === true', 'pid: config.unknown === true'),
@@ -35,7 +64,7 @@ for (const source of [native + native, native.replace('pid: config.trackHostProc
 }
 const normalize = x => JSON.parse(JSON.stringify(x));
 let serial = 0;
-function context(source = fixed.next) {
+function context(source = process.env.RSP_SWARM_FIXTURE_SOURCE ? modernFixed.next : fixed.next) {
   const dir = path.join(root, String(serial++)); fs.mkdirSync(path.join(dir, '.claude-flow/swarm'), { recursive: true });
   const file = path.join(dir, '.claude-flow/swarm/swarm-state.json');
   const calls = { reads: 0, writes: 0, renames: 0, pid: [], agents: 0 }; let fault;
@@ -75,7 +104,7 @@ function context(source = fixed.next) {
   });
   const declarations = text => text.replace(/^import .*\n/gm, '').replaceAll('export ', '');
   vm.runInContext(declarations(records) + '\n' + declarations(identifier) + '\n' + declarations(source)
-    .replace("await import('./agent-tools.js')", 'fixtureAgents')
+    .replaceAll("await import('./agent-tools.js')", 'fixtureAgents')
     + '\nglobalThis.native = {loadSwarmStore,saveSwarmStore,reconcileOrphanSwarms,swarmTools};', box);
   return { file, calls, native: box.native, setFault(value) { fault = value; },
     seed(value) { fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)); },
@@ -91,6 +120,18 @@ const store = (record, other = {}) => ({ version: '3.0.0', unknownTop: { preserv
 const applyArgs = preview => ({ swarmId: preview.swarmId, dryRun: false,
   expectedUpdatedAt: preview.updatedAt, expectedRecordSha256: preview.recordSha256 });
 try {
+  for (const source of [modern, modernFixed.next]) {
+    const c = context(source); c.seed(store(running('native-untracked')));
+    assert.equal(c.native.loadSwarmStore().swarms['native-untracked'].status, 'running');
+    assert.equal(c.calls.writes, 0); assert.deepEqual(c.calls.pid, []);
+  }
+  const modernRecovery = context(modernFixed.next);
+  modernRecovery.seed(store(eligible('old-ttl')));
+  const modernPreview = modernRecovery.recover({ swarmId: 'old-ttl' });
+  assert(modernPreview.eligible && modernPreview.dryRun);
+  assert(modernRecovery.recover(applyArgs(modernPreview)).applied);
+  assert.equal(modernRecovery.read().swarms['old-ttl'].status, 'running');
+  assert.equal(modernRecovery.calls.writes, 1); assert.equal(modernRecovery.calls.agents, 0);
   const original = context(native), current = context();
   original.seed(store(running('swarm-a'))); current.seed(store(running('swarm-a')));
   assert.equal(original.native.loadSwarmStore().swarms['swarm-a'].status, 'terminated', 'native false expiry reproduced');
@@ -109,7 +150,12 @@ try {
   assert.equal(reconciled.swarms.dead.status, 'terminated');
   assert.equal(reconciled.swarms.dead.terminationReason, 'host process 44 exited');
   for (const id of ['untracked', 'live', 'permission']) assert.equal(reconciled.swarms[id].status, 'running');
-  assert.deepEqual(tracked.calls.pid, [42, 43, 44]);
+  const nativeTracked = context(process.env.RSP_SWARM_FIXTURE_SOURCE ? modern : native);
+  nativeTracked.seed(store(running('untracked'), {
+    live: { ...running('live'), pid: 42 }, permission: { ...running('permission'), pid: 43 }, dead: { ...running('dead'), pid: 44 },
+  }));
+  nativeTracked.native.loadSwarmStore();
+  assert.deepEqual(tracked.calls.pid, nativeTracked.calls.pid, 'retain native tracked-PID recheck/lock sequence');
   const initialized = context();
   const init = await initialized.native.swarmTools.find(x => x.name === 'swarm_init').handler({});
   assert(init.success); assert(!Object.hasOwn(initialized.read().swarms[init.swarmId], 'pid'));
