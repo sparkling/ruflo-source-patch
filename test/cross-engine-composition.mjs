@@ -156,7 +156,7 @@ try {
   assert(hook.stdout.includes('__OBSERVATION__{"candidates":0}'), 'actual SessionStart entry must use the observation path: ' + hook.stdout);
   // A RunAtLoad monitor must not take the next writer lease ahead of a waiting
   // SessionStart when the installer has already left exact current bytes.
-  const { syncLibFrom, stableLibDrift } = await import('../lib/cwd/stable.mjs');
+  const { syncLibFrom, stableLibDrift, publishedLibRoot } = await import('../lib/cwd/stable.mjs');
   const { STABLE_LIB, HEARTBEAT_PATH, PROBLEMS_PATH } = await import('../lib/cwd/paths.mjs');
   const immutableLib = path.join(sandbox, 'published-package/lib');
   write(path.join(immutableLib, 'probe.mjs'), 'export const current = true;');
@@ -226,9 +226,16 @@ try {
     try { assert.equal(release, null); } finally { release?.(); }
     assert.equal(observationCalls, 1);
   } finally { fs.existsSync = exists; }
-  write(path.join(STABLE_LIB, 'probe.mjs'), '// stale installed package module');
+  const previousGraph = publishedLibRoot(), retainedProbe = fs.readFileSync(path.join(STABLE_LIB, 'probe.mjs'), 'utf8');
+  // A qualified distributor change is a new publication. Legacy corruption is
+  // a refusal (covered separately), never permission to rewrite loaded graphs.
+  write(path.join(immutableLib, 'probe.mjs'), 'export const current = "next";');
   assert.notEqual(runOnce().observed, true, 'stable-source drift requires the exclusive healing path');
   assert.deepEqual(stableLibDrift(), []);
+  assert.notEqual(publishedLibRoot(), previousGraph);
+  assert.equal(fs.readFileSync(path.join(publishedLibRoot(), 'probe.mjs'), 'utf8'), 'export const current = "next";');
+  assert.equal(fs.readFileSync(path.join(STABLE_LIB, 'probe.mjs'), 'utf8'), retainedProbe);
+  assert.equal(fs.readFileSync(path.join(previousGraph, 'probe.mjs'), 'utf8'), retainedProbe);
   write(files[1], legacy);
   assert.notEqual(runOnce().observed, true, 'monitor repairs dropped vendor patches under its writer lock');
   expectFiles(combined(legacy));

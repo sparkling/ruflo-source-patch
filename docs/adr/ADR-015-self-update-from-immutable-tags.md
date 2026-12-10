@@ -3,7 +3,7 @@
 **Status**: accepted
 **Date**: 2026-07-14
 **Updated**: 2026-12-10. Correct the next-tick-only claim for deferred imports; the generation-consistent
-publisher in ADR-003 passed focused checks but needs broad-regression correction. Completed-sync identity,
+publisher in ADR-003 passed source review and all 210 code suites across two disjoint runs. Completed-sync identity,
 equal-tag adoption and partial-failure reporting from framework #14 remain required.
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
@@ -50,8 +50,9 @@ Every rule is load-bearing and tested:
   publisher can change a later deferred dependency import. Scheduling alone does not make that
   safe. The ADR-003 source successor retains complete dependency generations and refuses to
   advertise a completed release during an incomplete transition. The first broad run passed
-  185 of 210 code suites; correction and live rollout remain pending. Old publisher and
-  package-loader handoff are separate requirements
+  185 of 210 code suites; those failures remain recorded. After fixture correction, all 210
+  pass across disjoint runs of 20 and 190, with aggregate failures solely from the same 206
+  Markdown findings. Live rollout, old publisher and package-loader handoff remain pending
 - `RSP_NO_SELF_UPDATE=1` kills it
 
 ## Consequences

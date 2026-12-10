@@ -495,11 +495,9 @@ if (!action) {
 // mutating commands repair. (The monitor repairs too, on its own tick — see stable.mjs.)
 const READ_ONLY = new Set(['status', 'check']);
 let releasePatchMutationLock = null;
-const MUTATES_SHARED_PATCH_STATE = !READ_ONLY.has(action)
-  && (target === 'all'
-    || PATCH_TARGETS.includes(target)
-    || Boolean(PLUGIN_PATCH_TARGETS[target])
-    || (target === 'monitor' && ['run', 'install', 'init'].includes(action)));
+// The common refresh below can publish for every non-read-only target when
+// state is nonempty; its lock boundary must match that actual writer surface.
+const MUTATES_SHARED_PATCH_STATE = !READ_ONLY.has(action);
 if (MUTATES_SHARED_PATCH_STATE) {
   try {
     const state = await import('../lib/cwd/state.mjs');
@@ -539,7 +537,10 @@ try {
       syncStableCopy();
     }
   }
-} catch { /* never let a refresh break the command the user actually asked for */ }
+} catch (error) {
+  console.error(`[ruflo-source-patch] stable publication failed: ${error?.message || error}`);
+  process.exit(1);
+}
 
 // Exact user install intent can reconsider a proven recurrence, never force an override.
 if ((action === 'install' || action === 'init') && (target === 'all' || target === 'brain-codex-input')) {

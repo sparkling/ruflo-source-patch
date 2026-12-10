@@ -147,6 +147,13 @@ const sandboxPlist = path.join(HOME, 'Library', 'LaunchAgents', 'com.sparkleidea
 if (!fs.existsSync(sandboxPlist)) fail('MI6 the plist was not written under the SANDBOX HOME — install is not HOME-isolated');
 mon.uninstallMonitor();
 if (fs.existsSync(sandboxPlist)) fail('MI6 uninstallMonitor left the sandbox plist behind');
+// The scheduling stub is not a complete installed runtime. Remove only this
+// owned fixture before later public CLI cases publish the real native graph.
+const mi6Stub = path.join(STATE, 'lib', 'cwd', 'monitor-run.mjs');
+if (fs.readFileSync(mi6Stub, 'utf8') !== '// stub\n') fail('MI6 scheduling stub changed unexpectedly');
+fs.unlinkSync(mi6Stub);
+fs.rmdirSync(path.dirname(mi6Stub));
+fs.rmdirSync(path.join(STATE, 'lib'));
 
 console.log('✔ monitor internals (MI1 valid plist, MI2 interval honoured + clamped, MI3 cron strips ONLY our line, MI4 uninstall drops meta + heartbeat, MI5 stderr captured, ND1-4 version-stable node, RC1 recover no-ops, MI6 install/uninstall never touch real launchd)');
 

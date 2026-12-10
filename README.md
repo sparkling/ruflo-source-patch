@@ -51,7 +51,7 @@ Owner-specific package layouts, complete write footprints and sequential upgrade
 remain in preparation; no new public tag, live package replacement or client
 refresh is claimed by this audit.
 
-**10 December framework publication correction (candidate; broad regression requires correction):**
+**10 December framework publication correction (reviewed source; rollout pending):**
 The change is recorded in [ADR-003](docs/adr/ADR-003-the-stable-copy-is-the-executable.md)
 and [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 The unchanged native 4.46.249 publisher reproduces an old loaded entrypoint
@@ -66,10 +66,14 @@ The successor now connects native sync/heal/prune, command locking and common CL
 failure reporting to the complete-generation layout. Final focused checks pass:
 13 publication cases, five retained-.248 concurrent-import cases and 12
 startup/monitor cases. The first full regression passed 185 of 210 code suites;
-25 failed, with temporary-root and incomplete-entrypoint refusals among the
-observed boundaries. Their source/fixture responsibility is under investigation;
-the candidate is not accepted for release. The same 206 prior Markdown findings
-remain separate. Exact legacy
+25 failed because test roots used the macOS path alias, one fixture retained an
+incomplete scheduling stub, and another expected in-place legacy overwrites.
+All 25 have passing follow-up coverage after three fixture/runner corrections;
+production files are unchanged. The frozen successor passes all 210 registered
+code suites across two disjoint runs of 20 and 190 suites. Both aggregate exits
+remain 1 solely for the same 206 prior Markdown findings, whose full output
+matches the original run. No source drift or protected-runtime mutation was
+recorded. Exact legacy
 bytes, identities and modes, including preserved `0664` members, stay intact;
 new source and written selectors retain strict checks. The two known external
 logger/adapter roots require their reviewed bodies, with unsupported changes

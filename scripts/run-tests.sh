@@ -8,6 +8,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# Own physical fixture roots: macOS /var is an alias of /private/var. Preserve
+# production alias refusals; tests create their writable homes beneath the
+# canonical temporary base, including suites that allocate via os.tmpdir().
+test_tmp_base=$(cd "${TMPDIR:-/tmp}" && pwd -P) || exit 1
+export TMPDIR="$test_tmp_base"
+
 # NO TEST MAY SELF-UPDATE THIS MACHINE. Several suites spawn `monitor run`, whose tick now ends by
 # checking GitHub for a newer TAG and, if it finds one, really running `npx github:...#vX monitor install`.
 # Unguarded, running the test suite would reach the network and reinstall the developer's own tool from
@@ -41,6 +47,7 @@ export NODE_OPTIONS="${NODE_OPTIONS:-} --import=$PWD/test/guard-real-runtime.mjs
 SUITES=(ruflo-wrapper-guard sequence-fuzz plugin-notify reporting hooks-migration untested concurrency memory-bridge-paths cwd-current daemon-native cleanup-procs stale-writer monitor-internals dual-host mcp-prefix adr-template-retirement adr-index-retirement adr-io-safety adr-reindex-native design-wall flywheel-daily codex-hooks codex-hooks-native codex-skills ruflo-codex-hooks codex-switch plugin-hosts-discovery plugin-hosts-codex-init plugin-hosts brain-release-lockstep brain-console-lifecycle brain-console-provider-keys brain-memory-doctor-roots brain-native-retirement brain-managed-memory-boundary brain-search-safety brain-dual-host-receipt brain-dual-host-stdin metaharness-codex-hooks ruflo-instruction-contract ruflo-instruction-migration ruflo-model-contract ruflo-learning-stats ruflo-learning-counter-writer current-compatibility)
 SUITES+=(ruflo-memory-stats)
 SUITES+=(all-mode-adoption)
+SUITES+=(stable-generation-publication stable-generation-imports)
 SUITES+=(incremental-composition)
 SUITES+=(incremental-health)
 SUITES+=(composition-inputs-boundaries)
@@ -160,10 +167,17 @@ if ! [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || [ "$jobs" -gt 16 ]; then
   echo "RSP_TEST_JOBS must be an integer from 1 to 16" >&2
   exit 2
 fi
-tmp=$(mktemp -d); pids=(); fail=0
+tmp=$(mktemp -d) || exit 1
+tmp=$(cd "$tmp" && pwd -P) || exit 1
+pids=(); fail=0
 
 for s in "${SUITES[@]}"; do
-  ( node "test/$s.mjs" "$(mktemp -d)" >"$tmp/$s.out" 2>&1; echo $? >"$tmp/$s.code" ) &
+  (
+    test_sandbox=$(mktemp -d) &&
+    test_sandbox=$(cd "$test_sandbox" && pwd -P) &&
+    node "test/$s.mjs" "$test_sandbox"
+    echo $? >"$tmp/$s.code"
+  ) >"$tmp/$s.out" 2>&1 &
   pids+=($!)
   if [ "${#pids[@]}" -ge "$jobs" ]; then
     wait "${pids[0]}"

@@ -2,7 +2,7 @@
 
 **Status**: accepted
 **Date**: 2026-07-14
-**Updated**: 2026-12-10. Generation-consistent candidate passed focused review; broad regression needs correction.
+**Updated**: 2026-12-10. Generation-consistent source accepted after reviewed correction and 210 passing code suites.
 Focused native publication and import fixtures pass; installed copies still use the prior mirror.
 The completed-sync provenance correction from framework #14 remains required.
 **Deciders**: Henrik Pettersen
@@ -65,8 +65,11 @@ leaving their consumers stale. Late publication from an older retained generatio
 also refuses. There is no automatic generation garbage collection.
 
 Focused native publication, retained-.248 import and startup/monitor checks pass.
-The first broad run passed 185 of 210 code suites; 25 failures require source or
-fixture diagnosis before acceptance. Lifecycle actions are inert in the import
+The first broad run passed 185 of 210 code suites. All 25 failures now have passing
+follow-up coverage after fixture/runner corrections; production files are unchanged.
+The frozen successor passed all 210 registered suites across disjoint runs of 20
+and 190. Both aggregate exits retain only the same 206 Markdown findings; neither
+run recorded source drift or a protected-runtime mutation. Lifecycle actions are inert in the import
 fixtures and no native memory recovery is invoked. Old loaded and newly started
 old publishers still need a specific handoff; package-local imports during npm
 replacement and canonical write-parent custody are separate boundaries. No

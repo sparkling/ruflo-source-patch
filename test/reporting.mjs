@@ -109,85 +109,83 @@ for (const rel of ['cwd/monitor.mjs', 'cwd/stable.mjs', 'plugin-registry.mjs', '
   if (!fs.existsSync(path.join(STABLE_LIB, rel))) fail(`S2 stable copy is missing ${rel}`);
 }
 
-// S3 — a mutable Git checkout is not an unattended deployment source. The stable copy may differ
-// while code is being edited; a timer must neither deploy those bytes nor call ordinary checkout
-// drift a broken immutable install.
-const victim = path.join(STABLE_LIB, 'cwd', 'monitor.mjs');
-fs.appendFileSync(victim, '\n// upstream moved on without us\n');
+// S3 — a mutable checkout remains an explicit-publication source. Use an owned
+// copy: this suite must never write fixture modules into the real repository.
+const checkout = path.join(SB, 'source-checkout'), checkoutLib = path.join(checkout, 'lib');
+fs.cpSync(path.join(REPO, 'lib'), checkoutLib, { recursive: true });
+fs.copyFileSync(path.join(REPO, 'package.json'), path.join(checkout, 'package.json'));
+fs.mkdirSync(path.join(checkout, 'bin')); fs.copyFileSync(path.join(REPO, 'bin/cli.mjs'), path.join(checkout, 'bin/cli.mjs'));
+fs.mkdirSync(path.join(checkout, '.git'));
+const stableApi = operation => spawnSync(process.execPath, ['--input-type=module', '--eval',
+  'import * as stable from ' + JSON.stringify(path.join(REPO, 'lib/cwd/stable.mjs')) + ';' + operation], { env, encoding: 'utf8' });
+const publishCheckout = () => {
+  const result = stableApi('stable.syncLibFrom(' + JSON.stringify(checkoutLib) + ');');
+  if (result.status !== 0) fail('owned checkout publication failed:\n' + out(result));
+};
+const activeLib = () => path.join(JSON.parse(fs.readFileSync(manifest, 'utf8')).generation, 'lib');
+publishCheckout();
+const victim = path.join(checkoutLib, 'cwd/monitor.mjs');
+const legacyVictim = fs.readFileSync(path.join(STABLE_LIB, 'cwd/monitor.mjs'), 'utf8');
+fs.appendFileSync(victim, '\n// owned checkout moved on\n');
 const chk = cli(['monitor', 'check']);
-if (/STALE-LIB/.test(out(chk))) fail(`S3 mutable checkout drift was treated as immutable release drift:\n${out(chk)}`);
-if (chk.status !== 0) fail('S3 `monitor check` failed solely because its recorded source is a mutable checkout');
+if (/STALE-LIB/.test(out(chk))) fail('S3 mutable distributor drift was treated as an immutable release:\n' + out(chk));
+if (chk.status !== 0) fail('S3 monitor check failed solely because its distributor is a mutable checkout');
 
-// S4 — status names the manual review boundary instead of claiming the stable copy is current.
+// S4 — status names the manual review boundary rather than claiming currency.
 const manualStatus = out(cli(['monitor', 'status']));
 if (!/stable:\s+manual/.test(manualStatus) || !/mutable Git checkout/.test(manualStatus)) {
-  fail(`S4 \`monitor status\` did not disclose the mutable-checkout boundary:\n${manualStatus}`);
+  fail('S4 status did not disclose the mutable-checkout boundary:\n' + manualStatus);
 }
 
-// S5 — a MUTATING command heals it. Read-only commands observe; mutating commands repair.
-cli(['cwd', 'install']);
-if (fs.readFileSync(victim, 'utf8').includes('upstream moved on without us')) fail('S5 install did not refresh the stale stable copy');
-if (cli(['monitor', 'check']).status !== 0) fail('S5 `monitor check` still fails after the copy was healed');
+// S5/S6 — an explicit native publication selects the new complete generation;
+// an ordinary tick never publishes mutable checkout edits into it.
+const refreshedCli = spawnSync(process.execPath, [path.join(checkout, 'bin/cli.mjs'), 'cwd', 'install'], { env, encoding: 'utf8' });
+if (refreshedCli.status !== 0) fail('S5 subsequent common CLI refresh failed:\n' + out(refreshedCli));
+if (!fs.readFileSync(path.join(activeLib(), 'cwd/monitor.mjs'), 'utf8').includes('owned checkout moved on')) fail('S5 explicit publication omitted changed source');
+if (fs.readFileSync(path.join(STABLE_LIB, 'cwd/monitor.mjs'), 'utf8') !== legacyVictim) fail('S5 publication rewrote a retained dependency');
+const beforeTick = activeLib();
+fs.appendFileSync(victim, '\n// another owned edit\n');
+spawnSync(process.execPath, [path.join(REPO, 'lib/cwd/monitor-run.mjs')], { env, encoding: 'utf8' });
+if (activeLib() !== beforeTick) fail('S6 monitor deployed mutable checkout bytes');
+publishCheckout();
+if (!fs.readFileSync(path.join(activeLib(), 'cwd/monitor.mjs'), 'utf8').includes('another owned edit')) fail('S6 explicit publication failed');
 
-// S6 — the monitor never deploys new checkout bytes. An explicit install is the review boundary.
-fs.appendFileSync(victim, '\n// stale again\n');
-spawnSync(process.execPath, [path.join(REPO, 'lib', 'cwd', 'monitor-run.mjs')], { env, encoding: 'utf8' });
-if (!fs.readFileSync(victim, 'utf8').includes('stale again')) fail('S6 the monitor auto-deployed mutable checkout bytes');
-cli(['cwd', 'install']);
-if (fs.readFileSync(victim, 'utf8').includes('stale again')) fail('S6 explicit install did not refresh the stable copy');
-
-// S7 — modules the package does NOT ship are reaped: the legacy FLAT copy (lib/*.mjs, from before
-// the tree was shape-preserving) and anything upstream later deleted. Both used to linger forever,
-// importable and stale.
-const legacyFlat = path.join(STABLE_LIB, 'monitor.mjs');    // the old flat layout's copy
-const upstreamGone = path.join(STABLE_LIB, 'cwd', 'removed-upstream.mjs');
-fs.writeFileSync(legacyFlat, '// legacy flat copy\n');
-fs.writeFileSync(upstreamGone, '// deleted from the package\n');
-cli(['cwd', 'install']);
-if (fs.existsSync(legacyFlat)) fail('S7 the legacy flat-copy module was not reaped');
-if (fs.existsSync(upstreamGone)) fail('S7 a module the package no longer ships was not reaped');
-
-// S8 — a root module survives even when a file of the SAME BASENAME exists under lib/cwd/.
-//
-// This is the collision the old basename-heuristic prune would silently eat. S8 used to assert
-// pristine.mjs / plugin-registry.mjs / cwd/state.mjs survive — but NO SUCH COLLISION EXISTS in the tree
-// (there is no lib/cwd/pristine.mjs, no lib/cwd/plugin-registry.mjs), so reverting the prune to the old
-// heuristic passed it. It pinned a regression that could not occur on the files it checked.
-//
-// So plant a real one: a root module whose basename collides with an existing lib/cwd/ module. The old
-// prune deleted a root .mjs iff cwd/ held the same basename — exactly this shape.
-const collide = path.join(STABLE_LIB, 'state.mjs');           // collides with cwd/state.mjs
-fs.writeFileSync(collide, '// a module the package ships at lib/ root\n');
-const pkgCollide = path.join(REPO, 'lib', 'state.mjs');
-fs.writeFileSync(pkgCollide, '// a module the package ships at lib/ root\n');   // the package DOES ship it
-try {
-  cli(['cwd', 'install']);
-  if (!fs.existsSync(collide)) {
-    fail('S8 the prune ATE a shipped root module because lib/cwd/ has one of the same basename — the hook would fail to import it, invisibly');
-  }
-} finally {
-  fs.rmSync(pkgCollide, { force: true });
-  cli(['cwd', 'install']);   // reap it again now that the package no longer ships it
-}
-for (const rel of ['pristine.mjs', 'plugin-registry.mjs', 'cwd/state.mjs']) {
-  if (!fs.existsSync(path.join(STABLE_LIB, rel))) fail(`S8 the prune ate a module the package ships: ${rel}`);
+// S7 — removed members disappear from the new graph, while older graphs stay
+// intact for loaded readers. Membership is never a reader-retirement proof.
+for (const rel of ['monitor.mjs', 'cwd/removed-upstream.mjs']) fs.writeFileSync(path.join(checkoutLib, rel), '// retained fixture\n');
+publishCheckout();
+const previousGraph = activeLib();
+for (const rel of ['monitor.mjs', 'cwd/removed-upstream.mjs']) fs.unlinkSync(path.join(checkoutLib, rel));
+publishCheckout();
+const prune = stableApi('stable.pruneStaleModules();');
+if (prune.status !== 0) fail('S7 native prune refused valid publication:\n' + out(prune));
+for (const rel of ['monitor.mjs', 'cwd/removed-upstream.mjs']) {
+  if (fs.existsSync(path.join(activeLib(), rel))) fail('S7 deleted member entered new graph');
+  if (!fs.existsSync(path.join(previousGraph, rel))) fail('S7 prune deleted a retained reader dependency');
 }
 
-// S9 — NON-.mjs assets reach the stable copy too. The mirror used to copy only .mjs, and the
-// adr-reindex patcher reads `SKILL.md` — a data file shipped next to its code. The monitor runs FROM
-// the stable copy, so it threw ENOENT on every single tick. (Caught in the wild by the notifier, on
-// the prompt right after I shipped it.) A mirror that drops every file type it didn't think of is
-// not a mirror.
-if (!fs.existsSync(path.join(STABLE_LIB, 'adr-reindex', 'SKILL.md'))) {
-  fail('S9 SKILL.md never reached the stable copy — the monitor cannot install the /adr-reindex skill');
-}
-// And it is READABLE from there, which is the thing that actually broke.
-const stableSkill = fs.readFileSync(path.join(STABLE_LIB, 'adr-reindex', 'SKILL.md'), 'utf8');
-if (!stableSkill.includes('ruflo-source-patch')) fail('S9 the stable copy of SKILL.md is missing its ownership marker');
+// S8 — a shipped root module survives a basename collision, entirely in the fixture.
+const pkgCollide = path.join(checkoutLib, 'state.mjs');
+fs.writeFileSync(pkgCollide, '// owned root collision fixture\n'); publishCheckout();
+const collisionGraph = activeLib();
+if (!fs.existsSync(path.join(collisionGraph, 'state.mjs')) || !fs.existsSync(path.join(collisionGraph, 'cwd/state.mjs'))) fail('S8 shipped collision member was lost');
+fs.unlinkSync(pkgCollide); publishCheckout();
+if (!fs.existsSync(path.join(collisionGraph, 'state.mjs'))) fail('S8 removed collision was collected without reader custody');
 
-console.log('✔ stable copy (S1 provenance, S2 complete, S3/S4 mutable checkout is manual, S5/S6 explicit install heals without timer deployment, S7 stale modules reaped, S8 shipped modules survive)');
+// S9 — every asset type reaches the executable graph and stays readable there.
+const stableSkill = fs.readFileSync(path.join(activeLib(), 'adr-reindex/SKILL.md'), 'utf8');
+if (!stableSkill.includes('ruflo-source-patch')) fail('S9 executable SKILL.md lost its ownership marker');
 
-// ─── E: the error path ───────────────────────────────────────────────────────
+// Actual immutable-graph corruption must remain a loud failure even when the
+// distributor happens to be a checkout. No automatic overwrite masks it.
+const damaged = path.join(activeLib(), 'cwd/monitor.mjs'), pristineGraph = fs.readFileSync(damaged);
+fs.appendFileSync(damaged, '\n// injected graph drift\n');
+const damagedCheck = cli(['monitor', 'check']);
+if (damagedCheck.status === 0 || !/STALE-LIB/.test(out(damagedCheck))) fail('S10 immutable graph corruption looked healthy:\n' + out(damagedCheck));
+const refused = stableApi('stable.syncLibFrom(' + JSON.stringify(checkoutLib) + ');');
+if (refused.status === 0 || !/generation content changed/.test(out(refused))) fail('S10 publication hid unknown generation drift');
+fs.writeFileSync(damaged, pristineGraph); // only the owned corruption fixture
+console.log('✔ stable publication (provenance, complete assets, manual checkout, explicit publication, retained generations, drift refusal)');
 // A patch that THROWS. Previously: logged, counted nowhere, matched by none of the three
 // (divergent) problem regexes, and summarised as `nothing to do`.
 

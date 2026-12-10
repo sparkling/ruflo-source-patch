@@ -30,6 +30,7 @@ const incremental = await import('../lib/cwd/incremental-reapply.mjs');
 const { runOnce, checkDrift } = await import('../lib/cwd/monitor.mjs');
 const { reapply } = await import('../lib/cwd/commands.mjs');
 const { observeEnvironment, sourceBoundProbe } = await import('../lib/composition-inputs.mjs');
+const { pendingHealthRepair } = await import('../lib/incremental-health.mjs');
 
 const member = path.join(brainRoot, 'kb/forge-guard.mjs');
 const source = fs.readFileSync(new URL('./fixtures/brain-forge-jsonl/forge-guard.mjs', import.meta.url), 'utf8');
@@ -246,12 +247,30 @@ try {
     assert.deepEqual(pending.pending?.maintenance, ['stable']);
     assert.equal(observeUnchanged(() => reapply({ observe: true })).observed, true,
       'unchanged SessionStart must report the pending monitor action without replay');
+    // Existing alias/group-managed storage still supports observation/proofs.
+    // It is not a new authority to publish executable graphs through that alias.
+    assert.throws(runOnce, /unsafe directory/);
+    assert.equal(fs.lstatSync(paths.STABLE_DIR).isSymbolicLink(), true);
+    assert.equal(fs.statSync(paths.STABLE_DIR).mode & 0o777, 0o775);
+    assert.equal(fs.readFileSync(stableMember, 'utf8'), 'export const fixture = 1;');
+    assert.deepEqual(JSON.parse(fs.readFileSync(health.HEALTH_PROOF)).pending?.maintenance, ['stable']);
+    // Separate owned-fixture handoff to a canonical private publication root.
+    // Production aliases require the corresponding explicit owner decision.
+    fs.unlinkSync(paths.STABLE_DIR); fs.renameSync(physicalStable, paths.STABLE_DIR); fs.chmodSync(paths.STABLE_DIR, 0o700);
+    const rebound = qualify();
+    assert.equal(rebound.healthy, false, 'the canonical fixture still requires the pending stable publication');
+    // Preserve the ACTUAL pending action while requalifying this fixture's new
+    // physical root. Publishing only a negative verdict would consume its retry.
+    state.withPatchMutationLock(() => health.publishInstalledHealth(pendingHealthRepair(rebound.proof, pending.pending)));
     const original = Object.fromEntries(['discover', 'preflight', 'patchSource'].map(k => [k, patcher.descriptor[k]]));
     try {
       for (const k of Object.keys(original)) patcher.descriptor[k] = () => { throw Error('independent Forge reran'); };
       const healed = runOnce();
       assert.ok(healed.log.some(line => line.includes('SELF-UPDATE stable library refreshed 1')));
-      assert.equal(fs.readFileSync(stableMember, 'utf8'), 'export const fixture = 2;');
+      assert.equal(fs.readFileSync(stableMember, 'utf8'), 'export const fixture = 1;', 'retained readers must keep their dependency');
+      const publication = JSON.parse(fs.readFileSync(path.join(paths.STABLE_DIR, 'lib-source.json')));
+      assert.equal(publication.phase, 'complete');
+      assert.equal(fs.readFileSync(path.join(publication.generation, 'lib/fixture.mjs'), 'utf8'), 'export const fixture = 2;');
       const next = runOnce();
       assert.ok(!next.log.some(line => line.includes('SELF-UPDATE')));
       assert.equal(JSON.parse(fs.readFileSync(health.HEALTH_PROOF)).pending, undefined);

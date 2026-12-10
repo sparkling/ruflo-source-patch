@@ -23,6 +23,11 @@ const repo = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const source = path.join(sandbox, 'package');
 fs.mkdirSync(path.join(source, 'lib'), { recursive: true });
 fs.writeFileSync(path.join(source, 'lib', 'fixture.mjs'), 'export const version = 1;\n');
+// A named framework package must carry the complete external entrypoint set.
+for (const name of ['session-start', 'monitor-run', 'notify', 'memory-fence-recovery']) {
+  fs.mkdirSync(path.join(source, 'lib/cwd'), { recursive: true });
+  fs.writeFileSync(path.join(source, 'lib/cwd', name + '.mjs'), 'export const inert = true;\n');
+}
 const packageVersion = version => fs.writeFileSync(path.join(source, 'package.json'),
   JSON.stringify({ name: '@sparkleideas/ruflo-source-patch', version }));
 const full = { all: true, patchTargets: PATCH_TARGETS, pluginTargets: PLUGIN_TARGETS, retired: {} };
@@ -129,7 +134,7 @@ await check('failed copy cannot publish a new synced release identity', () => {
   fs.mkdirSync(path.join(broken, 'lib'), { recursive: true });
   fs.writeFileSync(path.join(broken, 'package.json'), '{"version":"4.40.8"}');
   fs.symlinkSync(path.join(broken, 'absent'), path.join(broken, 'lib', 'unreadable.mjs'));
-  assert.throws(() => syncLibFrom(path.join(broken, 'lib')), /ENOENT/);
+  assert.throws(() => syncLibFrom(path.join(broken, 'lib')), /unsafe file/);
   assert.equal(currentVersion(), '4.40.7');
   assert.throws(() => syncLibFrom(path.join(broken, 'absent')), /ENOENT/);
   assert.equal(currentVersion(), '4.40.7');
