@@ -4,7 +4,11 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-10. Correct the next-tick-only claim for deferred imports; the generation-consistent
 publisher in ADR-003 passed source review and all 210 code suites across two disjoint runs. Completed-sync identity,
-equal-tag adoption and partial-failure reporting from framework #14 remain required.
+equal-tag adoption and partial-failure reporting from framework #14 remain required. Add the reusable
+committed-artifact operator release command; its ten focused fixture groups pass. HZ framework 4.46.251
+publication and independent package/generation/selector readback are verified through the preceding
+administration path. Other hosts and startup qualification remain separate; the new command has local
+fixture validation, not a live deployment result.
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
 
@@ -52,8 +56,51 @@ Every rule is load-bearing and tested:
   advertise a completed release during an incomplete transition. The first broad run passed
   185 of 210 code suites; those failures remain recorded. After fixture correction, all 210
   pass across disjoint runs of 20 and 190, with aggregate failures solely from the same 206
-  Markdown findings. Live rollout, old publisher and package-loader handoff remain pending
+  Markdown findings. HZ 4.46.251 publication is now independently verified: 484 package members,
+  480 generation files, four selectors and 12 preserved controls, with both locks absent and the
+  administrator naturally exited. No restart was needed. Other hosts and startup qualification
+  remain separate; future old-publisher and package-loader custody still depends on the actual entry
 - `RSP_NO_SELF_UPDATE=1` kills it
+
+### One operator command
+
+`make release` now packages the committed `REF` (default `HEAD`) and publishes the framework locally.
+The same command uses native SSH for a remote host:
+
+```sh
+make release HOST=claude@gene PREFIX=/home/claude/.npm-global \
+  NODE=/home/claude/.local/share/mise/installs/node/24.22.0/bin/node
+```
+
+`make pack` stops after artifact verification. `make install-global` uses the same local release path.
+`scripts/release.mjs` replaces the old working-tree pack and duplicate `npm pack` in the Makefile; it does
+not create a controller or an approval packet for each release. It accepts an exact main-reachable commit
+or immutable semver tag, checks the committed version, runs native `git archive` and one `npm pack`, and
+compares every archive body and mode with Git. Uncommitted dependencies and unrelated work cannot ship.
+The output directory retains the archive, one immutable release manifest and one deployment outcome.
+
+Installation uses the transferred archive and manifest digests, the existing native mutation lock,
+`npm install -g --ignore-scripts --no-audit --no-fund`, `syncLibFrom` and `publishedLibRoot`.
+Known selector-parent/file refusals are checked before npm, including the exact retained 0775 chain
+beneath a canonical 0700 control root. Native publication rechecks the atomic writer boundary. Arbitrary
+empty legacy directories require only canonical owner-bound metadata; unknown payload files are refused
+before content reads. Final verification covers the package, complete native generation, provenance,
+desired state/proof preservation and native lock release. A failed install can have partial effects;
+an unsuccessful SSH transport cannot turn a reported remote success into a settled success. Neither
+case retries, rolls back or restarts processes automatically.
+
+This command publishes the framework only. It does not reapply targets, change the monitor schedule,
+publish a public tag, access managed stores or grant source writes. Public immutable tags continue to
+drive the existing automatic updater. The one-time legacy per-file publisher migration still needs its
+actual owner handoff; later generation-aware releases do not require project-by-project approval or a
+fleet pause. The writer lock does not exclude old publishers or package-local readers, so those concrete
+dependencies must be settled when they exist. The command does not invent an isolation claim.
+
+The focused tests use real disposable Git repositories, native npm packing and the native publisher.
+Installation copying and SSH are inert test boundaries, not live deployment proof. The first fixture run
+correctly failed when npm attempted its default user cache; the corrected fixture gives native npm owned
+cache, log and configuration paths while retaining the real-runtime guard. Ten groups then passed with
+empty stderr, no protected-runtime marker and no bound-source drift.
 
 ## Consequences
 

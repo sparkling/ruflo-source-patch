@@ -6,8 +6,14 @@
 REGISTRY ?= $(shell npm config get registry)
 PKG      := $(shell node -e "console.log(require('./package.json').name)")
 VERSION  := $(shell node -e "console.log(require('./package.json').version)")
+REF      ?= HEAD
+HOST     ?=
+PREFIX   ?=
+NODE     ?=
+OUT      ?=
+RELEASE_ARGS = --ref "$(REF)" $(if $(HOST),--host "$(HOST)") $(if $(PREFIX),--prefix "$(PREFIX)") $(if $(NODE),--node "$(NODE)") $(if $(OUT),--out "$(OUT)")
 
-.PHONY: help install uninstall test install-global link unlink pack publish-local unpublish-local whoami
+.PHONY: help release install uninstall test install-global link unlink pack publish-local unpublish-local whoami
 
 # One command: global-install the package, then `all install` — every patch target (the three
 # CLI ones AND the ruflo-adr plugin ones), and the monitor that keeps them applied.
@@ -37,10 +43,12 @@ help:
 	@echo "                        + adr-reindex + schedule monitor"
 	@echo "  make uninstall        revert everything and remove the package"
 	@echo "  make test             property fuzz (npm test)"
-	@echo "  make install-global   npm pack + npm i -g the tarball (real global install)"
+	@echo "  make release          pack committed REF, install and verify the framework"
+	@echo "                        remote: HOST=user@host PREFIX=/prefix NODE=/native/node"
+	@echo "  make install-global   same committed-artifact release on this host"
 	@echo "  make link             npm link (symlink into the global prefix, dev)"
 	@echo "  make unlink           undo make link"
-	@echo "  make pack             build the .tgz only"
+	@echo "  make pack             pack committed REF only; no installation"
 	@echo "  make publish-local    publish this version to \$$REGISTRY"
 	@echo "  make unpublish-local  remove this version from \$$REGISTRY"
 	@echo "  make whoami           who am I on \$$REGISTRY"
@@ -48,10 +56,13 @@ help:
 test:
 	npm test
 
-# Real install: pack to a tarball, then install THAT globally — same bytes a user gets
-# from the registry, so it catches a broken `files` list or a bad bin path. Idempotent.
-install-global: pack
-	npm install -g ./$(shell npm pack --silent)
+# One reusable path, never the dirty working tree or a second npm pack.
+# Framework publication does not reapply targets or change the monitor schedule.
+release:
+	node scripts/release.mjs $(RELEASE_ARGS)
+
+install-global:
+	node scripts/release.mjs --ref "$(REF)" $(if $(PREFIX),--prefix "$(PREFIX)") $(if $(OUT),--out "$(OUT)")
 
 # Dev install: symlink the working tree into the global prefix. `ruflo-source-patch`
 # then runs live source with no reinstall between edits.
@@ -62,7 +73,7 @@ unlink:
 	npm unlink -g $(PKG) 2>/dev/null || true
 
 pack:
-	npm pack
+	node scripts/release.mjs --pack-only --ref "$(REF)" $(if $(OUT),--out "$(OUT)")
 
 # Publish to the local Verdaccio. --registry keeps it OFF npmjs.org even if the default
 # ever changes. Fails loudly if this exact version is already published (bump first).

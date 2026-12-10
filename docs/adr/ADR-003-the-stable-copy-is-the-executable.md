@@ -105,8 +105,11 @@ and unqualified ACL/mount behavior remain coordination limits. The HZ .251
 publication completed with native npm exit 0. Independent readback verified 484
 package members, 480 generation members, four selectors, 474 retained legacy
 files and 12 controls, with complete provenance and both locks absent. No session
-restart was needed. Publication did not execute target maintenance; the fresh
-protected startup pass and ordinary timer disposition remain separate.
+restart was needed. Publication did not execute target maintenance. The later
+single protected pass completed with a valid schema 5 proof and unchanged
+framework/controls, but reported pending source effects and unqualified contracts.
+It applied no target patches under empty source grants. Startup remains unhealthy
+and the ordinary timer remains inactive.
 
 ## Consequences
 

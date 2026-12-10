@@ -8,6 +8,22 @@ dual-host plugin drift, and release/cache gaps in plugin fixes. Historical daemo
 remains available for older Ruflo builds but retires itself on current native behavior.
 Closed issue labels are never treated as proof; each retirement is gated on runnable local behavior.
 
+For a reviewed, committed release, use one command from this checkout:
+
+```bash
+make release HOST=claude@gene PREFIX=/home/claude/.npm-global \
+  NODE=/home/claude/.local/share/mise/installs/node/24.22.0/bin/node
+```
+
+`make release` packs the selected commit once, installs that exact archive under
+the native mutation lock, publishes the complete generation and verifies the
+installed result. Omit `HOST` for this machine; use `REF=<commit-or-tag>` to select
+a reviewed commit, or `make pack` to produce only the archive. Dirty working files
+are excluded. Existing CI remains `npm test`; the release command has its own
+focused regression suite. Failures retain their actual outcome without automatic
+retry or rollback. Framework publication does not reapply targets or restart
+sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
+
 **9 December upgrade audit (reviewed source pushed; fleet rollout pending):**
 Published Ruflo / `@claude-flow/cli` 3.85.1 and Brain 5.5.6 are the current
 qualification inputs. The Ruflo audit covers 238 issue/PR records, all 545 visible
@@ -102,9 +118,11 @@ The refused .250 administrator remains retired. HZ .251 was installed once from
 the exact committed artifact; native npm exited 0 and independent readback
 resolved the complete immutable generation through `publishedLibRoot`. The
 publication did not reapply patch targets, alter vendor clients or access managed
-stores. One fresh protected startup pass uses empty source/preload grants; its
-result will determine the remaining startup work. The ordinary timer remains
-inactive.
+stores. The single fresh protected startup pass completed and published a
+round-tripped schema 5 proof, but remains unhealthy with pending source changes
+and unqualified upstream contracts. It applied no target patches under empty
+source grants. The ordinary timer remains inactive; framework installation does
+not claim automatic capture or original-session recovery.
 
 Brain's native updater separately failed because the current release supplies no
 resolvable canonical knowledge-bundle URL. The exact native error and current
