@@ -2,7 +2,7 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-10. Laptop and HZ framework 4.46.253 includes the reviewed Ruflo 3.85.6/Brain 5.5.7 compatibility corrections and earlier protected restoration/diagnostics. Framework publication is verified. The first laptop mise Node 24.22.0 global Ruflo/CLI owner is upgraded to 3.85.6 with native dependencies, exact scoped composition and disposable MCP readback verified; remaining owners, Brain target installation and existing-client activation remain separate.
+**Updated**: 2026-12-10. Laptop and HZ framework 4.46.253 includes the reviewed Ruflo 3.85.6/Brain 5.5.7 compatibility corrections and earlier protected restoration/diagnostics. Framework publication is verified. The laptop mise Node 24.22.0 and 24.14.1 global Ruflo/CLI owners are upgraded to 3.85.6 with native dependencies, exact scoped composition and disposable MCP readback verified. The 24.14.1 owner also has a naturally admitted repository hook with its exact successful command receipt verified through the qualified native reader; an older connected MCP reader discrepancy remains separately reported. Remaining owners, Brain target installation and other existing-client activation remain separate.
 **Earlier update**: 2026-11-02. Read-only shared-file status now uses the same saved-pristine
 composition refusal as installation; retained markers cannot hide foreign edits.
 2026-10-27. Brain 4.7.21 adopted-user-learning retirement now requires

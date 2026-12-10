@@ -49,6 +49,17 @@ packages; the exact refusal is retained and the install was not repeated.
 The native peer-optional mismatch remains disclosed. This owner result does not
 complete the remaining prefixes, Brain lifecycle updates or monitor restoration.
 
+**10 December second Ruflo package owner and real hook verified:**
+The laptop mise Node 24.14.1 global package pair now runs 3.85.6 after one
+native install. All 622 manifests, 76 scoped source members, 58 changes,
+idempotence, 15 native dependency loads and disposable MCP readbacks pass.
+Its existing repository post-command hook ran naturally on the upgraded owner;
+the qualified native reader returned its exact successful command receipt.
+The connected older MCP reader separately returned an inconsistent missing-key
+result and a guarded WAL-read refusal. Those failures remain reported; the
+successful owner-native read does not claim that reader was repaired.
+No hook replay, client restart, other-owner upgrade or monitor restoration occurred.
+
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
 The single release command verified 484 package files, 480 generation files and
