@@ -24,6 +24,17 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
+**10 December laptop framework 4.46.253 installed and verified:**
+The initial legacy .243 publisher handoff used the same immutable .253 archive.
+Separate native readback verifies 484 package files, 480 generation files, four
+selectors and 11 unchanged controls; provenance is complete and both locks are
+absent. The idle source-patch monitor was unloaded through launchd; its exact
+plist remains unchanged. Restoration is held because RunAtLoad would immediately
+invoke ordinary maintenance whose selected targets are still being qualified.
+No package-owner replacement, target maintenance, client restart or manual Brain
+upgrade occurred. This is framework publication; the existing HZ .253 result and
+original regression evidence below remain separate.
+
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
 The single release command verified 484 package files, 480 generation files and

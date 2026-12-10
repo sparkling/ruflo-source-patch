@@ -23,6 +23,16 @@ or retry guard changed. The same 206 archived Markdown findings remain. Public
 tag, package-owner replacement, target maintenance and loaded-client activation
 are separate; framework publication does not claim their completion.
 
+**Laptop initial publication, 10 December 2026:** The same immutable .253
+artifact replaced the legacy .243 framework through the accepted initial-owner
+handoff. Separate native readback verifies 484 package files, 480 generation
+files, four selectors and 11 unchanged controls; complete provenance selects the
+immutable generation and both locks are absent. The idle launchd monitor was
+unloaded under its native scheduling interface; its plist is preserved. The
+monitor remains held because bootstrap would invoke RunAtLoad ordinary maintenance
+before its selected targets are qualified. No target reapplication, package-owner
+replacement, author/client restart, manual Brain upgrade or public tag occurred.
+
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
 
