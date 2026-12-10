@@ -2,9 +2,9 @@
 
 **Status**: accepted
 **Date**: 2026-07-14
-**Updated**: 2026-11-30. Record the copied package version with provenance only after complete source
-enumeration and successful copying, so cache eviction or package replacement cannot erase or advance
-the last completed sync identity (framework #14).
+**Updated**: 2026-12-10. Accepted generation-consistent publication amendment is being implemented.
+Private import fixtures pass; installed copies still use the prior mirror.
+The completed-sync provenance correction from framework #14 remains required.
 **Deciders**: Henrik Pettersen
 **Tags**: runtime, safety, self-update
 
@@ -39,6 +39,29 @@ Diffing against the globally-installed package is the obvious answer and it is w
 and the global install is OLDER, so the CLI would sync the clone in and the monitor would heal it BACKWARD
 to the stale release: two writers fighting on a timer. The fuzz suite caught exactly that.
 
+### Generation-consistent publication amendment
+
+The unchanged 4.46.249 writer demonstrates that an entrypoint loaded before sync can
+import its first deferred dependency afterward and combine old and new source. An
+atomic provenance manifest does not make the library copies atomic. The earlier
+claim that updates cannot affect the current tick was therefore too broad.
+
+The accepted successor direction stages and verifies a complete immutable library,
+including relative assets, before publishing fixed regular-file selectors at the
+qualified external entrypoints. Already-loaded legacy entrypoints retain their
+dependency tree; new entrants select a complete generation. Native sync, healing,
+pruning and drift/provenance readback must share this representation. Retained
+dependencies and old generations are not automatically collected without reader
+custody. Interrupted selector publication remains explicitly incomplete; rollback
+does not revoke modules already loaded or reverse their effects.
+
+Private mechanism and retained-route fixtures pass, with lifecycle actions inert
+and no native memory recovery invocation. Production durability and native writer
+integration remain under implementation. Old loaded and newly started old
+publishers still need a specific handoff; package-local imports during npm
+replacement are a separate boundary. This amendment grants no installed mutation,
+author restart, target write or automatic timer recovery.
+
 ## Consequences
 
 ### Positive
@@ -55,7 +78,9 @@ to the stale release: two writers fighting on a timer. The fuzz suite caught exa
 
 ### Neutral
 
-- Self-update writes into this directory, so new code lands on the NEXT tick, never mid-run.
+- Current per-file sync can change deferred dependencies during a running invocation.
+  The successor must preserve its complete graph; publication alone does not prove
+  which generation an existing process has loaded.
 
 ## Links
 

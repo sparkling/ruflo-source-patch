@@ -2,8 +2,9 @@
 
 **Status**: accepted
 **Date**: 2026-07-14
-**Updated**: 2026-11-30. Preserve completed-sync release identity after npx eviction, reconcile equal-tag
-adoption gaps, and report partial update failures without asserting rollback (framework #14).
+**Updated**: 2026-12-10. Correct the next-tick-only claim for deferred imports; the generation-consistent
+publisher amendment in ADR-003 is under implementation. Completed-sync identity,
+equal-tag adoption and partial-failure reporting from framework #14 remain required.
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
 
@@ -45,8 +46,10 @@ Every rule is load-bearing and tested:
   than a stale one
 - a failed install is reported to the existing problem feed. Some files may already have changed;
   neither rollback nor retained old bytes are asserted, and unrelated warnings remain visible
-- runs at the END of the tick: the child rewrites the stable copy while this process holds its modules in
-  memory, so new code lands on the NEXT tick, never mid-run
+- runs at the END of the tick. Already-loaded modules remain cached, but the current per-file
+  publisher can change a later deferred dependency import. Scheduling alone does not make that
+  safe. The ADR-003 successor must retain complete dependency generations and report an incomplete
+  transition honestly; old publisher and package-loader handoff remain separate requirements
 - `RSP_NO_SELF_UPDATE=1` kills it
 
 ## Consequences
