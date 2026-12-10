@@ -51,6 +51,28 @@ function sandbox(cfg) {
   });
   vm.runInContext(candidate.next.slice(candidate.next.indexOf('// LOAD BOUNDS'), candidate.next.indexOf('\nconst isMain ='))
     .replace(/\bexport /g, '').replace('fileURLToPath(import.meta.url)', "'/inert/capture.mjs'"), ctx);
+  if (cfg.scheduledMetadata) {
+    // Capacity proof controls metadata scheduling, not the production acquisition bound.
+    // Real children, native gate bodies, writer slots and exact writes still execute.
+    const nativeGate = ctx.withCaptureGate, schedule = path.join(cfg.home, 'fixture-metadata.lock');
+    let depth = 0, gateTime = null;
+    ctx.Date = class extends Date { static now() { return gateTime ?? Date.now(); } };
+    ctx.withCaptureGate = (...args) => {
+      if (depth) return nativeGate(...args);
+      const end = Date.now() + 6000;
+      for (;;) {
+        try { fs.mkdirSync(schedule, { mode: 0o700 }); break; }
+        catch (error) {
+          if (error.code !== 'EEXIST') throw error;
+          assert(Date.now() < end, 'fixture metadata scheduler did not settle');
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2);
+        }
+      }
+      depth++; gateTime = Date.now();
+      try { return nativeGate(...args); }
+      finally { gateTime = null; depth--; fs.rmdirSync(schedule); }
+    };
+  }
   const capture = session => ctx.captureLearning({ hook_event_name: 'PostToolUse', tool_name: 'Bash',
     tool_input: { command: 'git status never-reexecute-private-command' }, session_id: session, cwd: cfg.home }, { brainHome: cfg.home, detach: true });
   return { ctx, env, failures, capture };
@@ -96,8 +118,8 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
     }));
     return { child, result };
   }
-  function occupy(dir) {
-    const h = sandbox({ home: dir });
+  function occupy(dir, scheduledMetadata = false) {
+    const h = sandbox({ home: dir, scheduledMetadata });
     const held = [h.ctx.captureAdmit(dir, 'occupied-a'), h.ctx.captureAdmit(dir, 'occupied-b')];
     return { h, release() { for (const row of held) h.ctx.releaseObserveSlot(row.slot, process.pid, row.token, dir); } };
   }
@@ -120,8 +142,9 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
 
     // Two occupied native slots, eight distinct live callers: none is acknowledged while waiting.
     for (const duplicate of [false, true]) {
-      const dir = home(), initial = occupy(dir), count = duplicate ? 6 : 8;
-      const jobs = Array.from({ length: count }, (_, i) => parent({ home: dir, session: duplicate ? 'same-key' : 'distinct-' + i }));
+      const dir = home(), initial = occupy(dir, true), count = duplicate ? 6 : 8;
+      const jobs = Array.from({ length: count }, (_, i) => parent({ home: dir, scheduledMetadata: true,
+        session: duplicate ? 'same-key' : 'distinct-' + i }));
       try { await until(() => waiters(dir).length === count); }
       catch (error) {
         const exited = await Promise.all(jobs.map(async job => job.child.exitCode !== null || job.child.signalCode !== null ? job.result : { pending: true }));
@@ -144,6 +167,7 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
       assert(maximum <= 2); assert.equal(rows.filter(e => e.kind === 'start').length, expected);
       assert.equal(new Set(rows.filter(e => e.kind === 'end').map(e => e.key)).size, expected);
       assert.equal(waiters(dir).length, 0); assert(rows.every(e => e.kind !== 'failure'));
+      assert(!fs.existsSync(path.join(dir, 'fixture-metadata.lock')));
       const diagnosticDir = path.join(dir, '.ruflo-source-patch/capture-diagnostics');
       await until(() => {
         try { return fs.readdirSync(diagnosticDir).some(name => {
@@ -152,7 +176,32 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
         }); } catch { return false; }
       });
       proof.push({ case: duplicate ? 'coalesced-duplicate' : 'occupied-distinct-burst', callers: count, exactWrites: expected,
-        maximumAuthorizedWrites: maximum, parentResults: results });
+        maximumAuthorizedWrites: maximum, controlledMetadataSchedule: true, parentResults: results });
+    }
+
+    // Independently exercise the unchanged 100ms native acquisition bound.
+    // The synthetic live holder never yields; advancing only the clock is deterministic.
+    {
+      const dir = home(), h = sandbox({ home: dir }), gate = path.join(dir, 'learn-capture/admission.lock');
+      fs.mkdirSync(gate, { recursive: true, mode: 0o700 });
+      const holder = JSON.stringify({ pid: process.pid, start: h.ctx.captureProcessStart(process.pid), token: crypto.randomUUID() });
+      fs.writeFileSync(path.join(gate, 'owner.json'), holder, { mode: 0o600 });
+      const identity = fs.statSync(gate); let clock = 1000, waits = 0, callbacks = 0, children = 0;
+      h.ctx.Date = class extends Date { static now() { return clock; } };
+      h.ctx.Atomics = { wait() { waits++; clock += 100; return 'timed-out'; } };
+      h.ctx.captureAdmit = () => { callbacks++; throw Error('unexpected admission callback'); };
+      h.ctx.spawn = () => { children++; throw Error('unexpected child'); };
+      assert.equal(h.capture('contended'), false);
+      assert.deepEqual(h.failures.map(row => row.error), ['capture admission contended']);
+      assert.equal(waits, 1); assert.equal(clock, 1100);
+      assert.equal(callbacks, 0); assert.equal(children, 0);
+      assert.equal(fs.readFileSync(path.join(gate, 'owner.json'), 'utf8'), holder);
+      assert.equal(fs.statSync(gate).ino, identity.ino);
+      assert.deepEqual(fs.readdirSync(path.dirname(gate)).sort(), modern ? ['admission.lock'] : ['admission.lock', 'recent']);
+      if (!modern) assert.deepEqual(fs.readdirSync(path.join(dir, 'learn-capture/recent')), []);
+      assert.equal(events(dir).filter(row => row.kind === 'start').length, 0);
+      assert.equal(fs.readdirSync(dir).filter(name => name.endsWith('.exact')).length, 0);
+      proof.push({ case: 'live-held-gate', elapsedLogicalMs: clock - 1000, callbacks, children, exactWrites: 0, holderPreserved: true });
     }
 
     // Bounded refusal is explicit, and timed-out/failed writes are never retried by admission.
