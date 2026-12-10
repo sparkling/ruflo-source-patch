@@ -303,6 +303,43 @@ try {
   const empty = path.join(root, 'empty.mjs'); write(empty, '');
   const link = path.join(root, 'installer-link.mjs'); fs.symlinkSync(installers[1], link);
   for (const file of [empty, link, path.join(root, 'absent.mjs')]) assert.equal(patcher.preflight([file]).ok, false);
+
+  // Exact modern upstream Claude status remains byte-for-byte native; Codex retains its separate guard.
+  const modernStatus = fs.readFileSync(new URL('./fixtures/brain-plugin-path/native-status-5.5.7.mjs', import.meta.url), 'utf8');
+  const modernSource = modernStatus + '\n' + ownershipSource + wrapperEnd + '\n';
+  const modern = patcher.patchSource(modernSource);
+  assert.deepEqual(modern.missing, []);
+  assert.deepEqual(modern.applied, ['canonical-codex-namespace']);
+  assert.equal(modern.next.slice(modern.next.indexOf(start), modern.next.indexOf(end)),
+    modernSource.slice(modernSource.indexOf(start), modernSource.indexOf(end)));
+  assert(patcher.isPatched(modern.next));
+  assert.equal(patcher.reverseSource(modern.next), modernSource);
+  assert.deepEqual(patcher.patchSource(modern.next), { next: modern.next, applied: [], missing: [] });
+  assert.equal(patcher.recover(modern.next).candidate, modernSource);
+  assert.equal(patcher.recover(modern.next).verify(modernSource), modern.next);
+  assert(isKnownComposition(modernSource, modern.next, [patcher.descriptor], 'bin/install.mjs'));
+  for (const homeLink of [false, true]) for (const configLink of [false, true]) {
+    const value = layout({ homeLink, configLink });
+    assert.deepEqual(inspect(status(modernSource), value), inspect(status(modern.next), value));
+    assert.equal(inspect(status(modern.next), value).installed, true);
+  }
+  for (const cacheLink of [false, true]) for (const brainLink of [false, true]) {
+    const value = wrapperLayout({ cacheLink, brainLink });
+    assert.equal(inspectWrapper(modernSource, value).state, cacheLink || brainLink ? 'conflict' : 'verified');
+    assert.equal(inspectWrapper(modern.next, value).state, 'verified');
+    fs.appendFileSync(value.wrapper, ' foreign edit');
+    assert.equal(inspectWrapper(modern.next, value).state, 'conflict');
+  }
+  for (const bad of [modernSource + modernSource,
+    modernSource.replace('fs.realpathSync(rawCacheRoot)', 'path.resolve(rawCacheRoot)'),
+    modern.next.replace('canonical !== expected', 'false'),
+    modern.next.replace('fs.lstatSync(manifestPath).isSymbolicLink()', 'false')]) {
+    assert.equal(patcher.patchSource(bad).missing.length, 1);
+    assert.equal(patcher.reverseSource(bad), bad);
+    assert.equal(patcher.recover(bad), null);
+  }
+  write(installers[0], modernSource); write(installers[1], source);
+  assert(patcher.preflight(installers).ok);
   console.log('brain-plugin-path: PASS (' + cases + ' Claude and ' + wrapperCases + ' Codex disposable layouts; alias/owner/provenance guards, historical inverse and discovery)');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

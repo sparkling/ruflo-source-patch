@@ -3,6 +3,16 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-10 (Brain 5.5.7 installer compatibility candidate).
+The upstream Claude status function now canonicalizes its cache and home roots.
+Qualify the exact native body and retain it unchanged; retire only the Claude
+contribution on this family. The independently owned Codex namespace correction
+remains necessary and retains effective-user, path, link and wrapper provenance
+checks. Mixed old/new installer owners must preflight, compose idempotently and
+invert exactly. Full official installer composition also includes lease identity
+and Console lifecycle; no installer or updater execution is part of the proof.
+This is source qualification, not installed activation or a manual Brain upgrade.
+
 **Updated**: 2026-12-10 (Brain 5.5.7 decision and transcript candidate).
 The native public MCP transcript summary is weaker than the existing policy
 receipt contract. Retain its public default while making Stop debt and pre-write

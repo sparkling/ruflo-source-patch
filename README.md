@@ -34,6 +34,19 @@ its identity and contents were preserved. The release includes the reviewed
 protected-maintenance diagnostic and atomic-restoration corrections. No public
 tag, target reapply, author startup or timer activation was performed.
 
+**10 December Brain 5.5.7 installer reconciliation (source candidate):**
+The exact upstream Claude status function now resolves both the registered payload
+and cache root, closing the Claude alias part of
+[Brain #570](https://github.com/stuinfla/ruvnet-brain/issues/570). Preserve that
+function unchanged. The separate Codex wrapper namespace still refuses qualified
+relocated layouts, so `brain-plugin-path` retains only that contribution on 5.5.7;
+older source families keep their existing exact transforms and inverses. Unknown
+functions, foreign ownership, edited wrappers and unproved links still refuse.
+The 27 Claude and 32 Codex disposable layouts pass, plus the complete official
+installer's three-target composition, idempotence, exact inverse and syntax check.
+No installer, updater or installed Brain generation was executed or changed by
+these source checks; installed qualification remains separate.
+
 **10 December Brain 5.5.7 decision and transcript reconciliation (source candidate):**
 The native decision summary now accepts generic MCP success. A disposable
 reproduction shows that same-key calls against different stores/namespaces can
