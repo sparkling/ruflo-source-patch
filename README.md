@@ -45,13 +45,14 @@ source and modes. It remains unpublished and uninstalled. The inventory covers
 28 owning prefixes and 32 physical CLI claimants across the laptop, HZ host and five
 guests, plus 217 registered older official Ruflo plugin roots. The HZ 3.71.4 migration
 runtime remains an execution dependency selected by Opportunity and 27 worktree
-configurations. It stays registered until those callers actually migrate. Live
-source-patch copies remain .243 on the laptop, .248 on HZ and .243/.244 in guests.
+configurations. It stays registered until those callers actually migrate. The retained inventory had
+source-patch .243 on the laptop, .248 on HZ and .243/.244 in guests; the
+10 December framework-only deployment below advances HZ to .251.
 Owner-specific package layouts, complete write footprints and sequential upgrades
 remain in preparation; no new public tag, live package replacement or client
 refresh is claimed by this audit.
 
-**10 December framework publication correction (reviewed source; rollout pending):**
+**10 December framework publication correction (4.46.251 installed on HZ):**
 The change is recorded in [ADR-003](docs/adr/ADR-003-the-stable-copy-is-the-executable.md)
 and [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 The unchanged native 4.46.249 publisher reproduces an old loaded entrypoint
@@ -78,10 +79,12 @@ bytes, identities and modes, including preserved `0664` members, stay intact;
 new source and written selectors retain strict checks. The two known external
 logger/adapter roots require their reviewed bodies, with unsupported changes
 refused explicitly. Unchanged .249 is ineligible to publish the new layout;
-no successor is installed or released. Exact old publishers, scheduler admissions,
-canonical write parents and package loaders still need a fresh coordinated
-handoff. Ordinary startup, target-write grants and timer restoration retain their
-separate decisions.
+HZ now uses the reviewed .251 successor. The native installation and independent
+readback verified all 484 package members, 480 generation members, four selectors,
+474 retained legacy files and 12 preserved controls. Provenance is complete and
+both locks are absent. No session restart was needed. No new public tag or
+other-host upgrade is claimed. Protected startup and ordinary timer readiness
+remain separate from framework publication.
 
 The subsequent selector-parent correction supports the four fixed entrypoints
 when retained `0775` library parents sit beneath the canonical, same-owner
@@ -95,9 +98,13 @@ solely for the same 206 prior Markdown findings. Changed documentation passes.
 A failure after a selector write remains an incomplete publication;
 pathname checks do not replace same-owner writer or package-loader coordination.
 Unknown legacy payload remains refused by the private administrator preflight.
-This correction is source-only: HZ remains on .248, the refused .250 administrator
-is retired, and a compatible immutable artifact and fresh reviewed administrator
-are still required before any new installation decision.
+The refused .250 administrator remains retired. HZ .251 was installed once from
+the exact committed artifact; native npm exited 0 and independent readback
+resolved the complete immutable generation through `publishedLibRoot`. The
+publication did not reapply patch targets, alter vendor clients or access managed
+stores. One fresh protected startup pass uses empty source/preload grants; its
+result will determine the remaining startup work. The ordinary timer remains
+inactive.
 
 Brain's native updater separately failed because the current release supplies no
 resolvable canonical knowledge-bundle URL. The exact native error and current

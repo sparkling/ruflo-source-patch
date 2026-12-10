@@ -2,8 +2,8 @@
 
 **Status**: accepted
 **Date**: 2026-07-14
-**Updated**: 2026-12-10. Generation-consistent source accepted after reviewed correction and 210 passing code suites.
-Focused native publication and import fixtures pass; installed copies still use the prior mirror.
+**Updated**: 2026-12-10. Generation-consistent .251 installed and independently verified on HZ.
+The complete generation, selectors, retained legacy files and preserved controls match; startup qualification is separate.
 The completed-sync provenance correction from framework #14 remains required.
 **Deciders**: Henrik Pettersen
 **Tags**: runtime, safety, self-update
@@ -21,10 +21,9 @@ reporting surface was ALSO the old code, it never said so. Found live at nine mo
 ## Decision
 
 `~/.ruflo-source-patch/lib` is **not a cache. It is the executable entry surface.**
-Installed releases currently mirror the package there. The successor below keeps
-those entry paths while placing complete executable graphs in retained generation
-directories. Both preserve the relative directory shape required by imports and
-assets.
+HZ .251 keeps those entry paths while placing complete executable graphs in
+retained generation directories. Older installations still mirror the package
+there. Both preserve the relative directory shape required by imports and assets.
 
 The freshness invariant is **provenance, not location**: the source path is recorded at sync time, and
 drift is measured against THAT source.
@@ -73,8 +72,8 @@ run recorded source drift or a protected-runtime mutation. Lifecycle actions are
 fixtures and no native memory recovery is invoked. Old loaded and newly started
 old publishers still need a specific handoff; package-local imports during npm
 replacement and canonical write-parent custody are separate boundaries. No
-successor is installed. This amendment grants no installed mutation, author
-restart, target write or automatic timer recovery.
+framework publication grants target writes or automatic timer recovery. HZ now
+has the accepted .251 generation; other hosts remain at their retained versions.
 
 ### Fixed-selector parent compatibility
 
@@ -102,8 +101,12 @@ fixture, not tested with another operating-system account. A later refusal may
 leave a complete staged generation or prepared/partially selected publication;
 it does not imply zero effects or authorize retry. The private administrator still
 refuses unknown legacy payload. Same-UID/privileged writers, inherited handles
-and unqualified ACL/mount behavior remain coordination limits. HZ remains on .248;
-these tests grant no installation, author restart, target write or timer action.
+and unqualified ACL/mount behavior remain coordination limits. The HZ .251
+publication completed with native npm exit 0. Independent readback verified 484
+package members, 480 generation members, four selectors, 474 retained legacy
+files and 12 controls, with complete provenance and both locks absent. No session
+restart was needed. Publication did not execute target maintenance; the fresh
+protected startup pass and ordinary timer disposition remain separate.
 
 ## Consequences
 
@@ -121,8 +124,8 @@ these tests grant no installation, author restart, target write or timer action.
 
 ### Neutral
 
-- Installed per-file sync can change deferred dependencies during a running invocation.
-  The successor preserves its complete graph at the tested scope; publication alone does not prove
+- Older per-file installations can change deferred dependencies during a running invocation.
+  HZ .251 preserves complete generations; publication alone does not prove
   which generation an existing process has loaded.
 
 ## Links
