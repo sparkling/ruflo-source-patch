@@ -341,3 +341,10 @@ if (profileIndex < 0) {
   assert.equal(legacy.status, 0, legacy.stderr + legacy.stdout);
   process.stdout.write(legacy.stdout);
 }
+
+if (profileIndex < 0) {
+  const current = spawnSync(process.execPath, ['--import', guard,
+    fileURLToPath(new URL('./brain-lesson-read-native.mjs', import.meta.url))], { encoding: 'utf8' });
+  assert.equal(current.error, undefined); assert.equal(current.signal, null);
+  assert.equal(current.status, 0, current.stderr + current.stdout); process.stdout.write(current.stdout);
+}

@@ -165,8 +165,25 @@ publication above installs these edits without releasing startup, target writes 
 Brain's native updater separately failed because the current release supplies no
 resolvable canonical knowledge-bundle URL. The exact native error and current
 release-input proof are recorded in [Brain #77](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
-Active code 5.5.6 does not establish a current KB or loaded declarations in existing
-sessions. No manual Brain upgrade, corpus substitution or cache cleanup is used.
+That retained failure does not establish the current knowledge-bundle state. Fresh
+native selectors now report code 5.5.7 on the laptop and HZ; they do not prove loaded
+declarations in existing sessions. No manual Brain upgrade, corpus substitution or cache cleanup is used.
+
+**10 December Brain 5.5.7 lesson reconciliation (source candidate):**
+The released native reader now reports completeness from one read, and the native
+lesson gate is retained byte-for-byte. The diagnostic target keeps only its
+remaining privacy safeguard: fixed error text and bounded error categories,
+without copying filesystem paths or parser payloads into JSON. Native status,
+counts, valid rows, writer behavior and ordinary hook decisions remain unchanged.
+The larger native lesson-shell reader still accepts deadline/error/cap prefixes
+and passes session/command text through argv. The existing complete-input target
+now recognizes that exact family and reuses its unchanged native helper; EOF,
+byte ceiling, UTF-8, stdin transport and mixed-member refusal remain enforced.
+All five input families pass 210 cases; two older diagnostic families and the
+new native family pass 126 cases. These are isolated fixture results, not an
+installed patch or loaded-client claim. [Brain #572](https://github.com/stuinfla/ruvnet-brain/issues/572)
+and [#577](https://github.com/stuinfla/ruvnet-brain/issues/577) retain the release
+reconciliation and remaining boundaries.
 
 **3 December complete lesson input .242 (#577, published and installed):**
 The selected Brain 5.5.2 parent accepts a complete event up to 1 MiB, but its
@@ -248,7 +265,7 @@ useful originating-project operation remains the boundary for observing a real
 nested producer result; no old hook is replayed or lesson store provisioned.
 
 **2 December native lesson-read diagnostics .237 (published and installed):**
-Brain 5.5.2 and current upstream return the same successful `lesson-gate --json`
+Brain 5.5.2 and upstream at that cut returned the same successful `lesson-gate --json`
 output for valid empty data, missing files, malformed JSON, invalid containers
 and valid nonapplicable lessons. Seven isolated exact-source cases establish this
 diagnostic ambiguity, not the cause of any particular production advisory.

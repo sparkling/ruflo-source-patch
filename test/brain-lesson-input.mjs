@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const profiles = ['5.5.2', '5.4.1', '5.0.0', '4.7.14'];
+const profiles = ['5.5.2', '5.4.1', '5.0.0', '4.7.14', '5.5.7'];
 const profileAt = process.argv.indexOf('--profile');
 if (profileAt < 0) {
   for (const profile of profiles) {
@@ -83,7 +83,8 @@ try {
   const antigravity = await import('../lib/brain-antigravity-hook-contract/patcher.mjs');
   const family = profiles.indexOf(profile);
   const helperKey = family === 0 ? 'helper-modern' : family === 3 ? 'helper-legacy' : 'helper-middle';
-  const bodies = { 'lesson-hooks.sh': sourceFixtures[family < 2 ? 'shell-modern' : 'shell-legacy'],
+  const bodies = profile === '5.5.7' ? { 'lesson-hooks.sh': sourceFixtures['shell-557'],
+    'hook-input.mjs': sourceFixtures['helper-557'], 'lesson-gate.mjs': sourceFixtures['gate-557'] } : { 'lesson-hooks.sh': sourceFixtures[family < 2 ? 'shell-modern' : 'shell-legacy'],
     'hook-input.mjs': sourceFixtures[helperKey],
     'lesson-gate.mjs': read(path.join(gateFixtures, family === 3 ? '4.7.14/lesson-gate.mjs' : 'lesson-gate.mjs')) };
   for (const [name, source] of Object.entries(bodies)) {
@@ -103,7 +104,8 @@ try {
   }
   for (const name of fs.readdirSync(gateFixtures).filter(name => name.endsWith('.mjs') && name !== 'lesson-gate.mjs')) {
     const legacy = path.join(gateFixtures, '4.7.14', name);
-    const source = read(family === 3 && fs.existsSync(legacy) ? legacy : path.join(gateFixtures, name));
+    const source = profile === '5.5.7' && name === 'lesson-store.mjs' ? sourceFixtures['store-557']
+      : read(family === 3 && fs.existsSync(legacy) ? legacy : path.join(gateFixtures, name));
     for (const root of [native, patched]) fs.writeFileSync(path.join(root, name), source);
   }
   // Only the direct-invocation identity is fixture plumbing; native parser/gate/store bodies are exact.
@@ -229,9 +231,12 @@ fs.readFileSync=function(file,...args){if([process.env.RUVNET_LESSON_STORE,proce
     assert.equal(readDiagnostics.reverseSource(next), patcher.patchSource(gateSource).next);
     assert.equal(patcher.reverse(next), first);
     assert(!readDiagnostics.isPatched(next.replace('--lesson-input-v1', '--partial-input')));
-    const brokenRead = next.replace(readDiagnostics.SPECS[1].edits[1][2], readDiagnostics.SPECS[1].edits[1][1]);
-    assert(patcher.patchSource(brokenRead).missing.length, 'partial sibling is never silently stripped');
-    for (const names of [[gemini.NAME], [antigravity.NAME], [gemini.NAME, antigravity.NAME]]) {
+    if (profile === '5.5.7') assert.equal(first, gateSource, 'native same-read gate needs no diagnostic overlay');
+    else {
+      const brokenRead = next.replace(readDiagnostics.SPECS[1].edits[1][2], readDiagnostics.SPECS[1].edits[1][1]);
+      assert(patcher.patchSource(brokenRead).missing.length, 'partial sibling is never silently stripped');
+    }
+    for (const names of (profile === '5.5.7' ? [] : [[gemini.NAME], [antigravity.NAME], [gemini.NAME, antigravity.NAME]])) {
       const before = compose.composeSource(bodies['hook-input.mjs'], names);
       const after = compose.composeSource(bodies['hook-input.mjs'], [...names, patcher.NAME]);
       assert.equal(after, before, 'new target never changes the shared helper'); assert(!patcher.isPatched(after));
@@ -253,6 +258,13 @@ fs.readFileSync=function(file,...args){if([process.env.RUVNET_LESSON_STORE,proce
   const { VENDOR_SPECS } = await import('../lib/brain-managed-memory-boundary/transforms.mjs');
   for (const { relative } of VENDOR_SPECS) { const file = path.join(active, relative); if (!fs.existsSync(file)) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, '// inert native discovery identity\n'); } }
   check('complete selected owner and pair closure', () => {
+    if (profile === '5.5.7') {
+      const file = path.join(active, 'scripts/lesson-store.mjs'), current = read(file);
+      fs.writeFileSync(file, read(path.join(gateFixtures, 'lesson-store.mjs')));
+      assert(!readDiagnostics.preflight().ok, 'recognized old store cannot join the native modern gate');
+      fs.writeFileSync(file, current);
+      assert(readDiagnostics.preflight().ok);
+    }
     assert(patcher.preflight().ok); assert.deepEqual(patcher.discover(), members);
     assert.deepEqual(patcher.bundles([gateFile])[0].files, members);
     assert.deepEqual(compose.compositionBundles(patcher.descriptor, [members[1]]), [members]);
@@ -292,7 +304,7 @@ fs.readFileSync=function(file,...args){if([process.env.RUVNET_LESSON_STORE,proce
     members.forEach((file, index) => fs.writeFileSync(file, before[index]));
   });
   check('actual composer install, repeat, either removal order', () => {
-    const desired = [readDiagnostics.NAME, patcher.NAME, gemini.NAME, antigravity.NAME];
+    const desired = [readDiagnostics.NAME, patcher.NAME, ...(profile === '5.5.7' ? [] : [gemini.NAME, antigravity.NAME])];
     const helperBefore = helperIdentity();
     const storeFile = path.join(active, 'scripts/lesson-store.mjs'), storeBefore = read(storeFile);
     const before = members.map(read);
@@ -342,9 +354,9 @@ fs.readFileSync=function(file,...args){if([process.env.RUVNET_LESSON_STORE,proce
     assert.equal(sha(fs.readFileSync(helperFile)), helperBefore[0]); assert(!fs.existsSync(helperFile + '.rsp-backup')); // deletion/recreation above is fixture-owned
   });
   check('existing helper sibling overlays and pristine backup remain read-only', () => {
-    const desired = [readDiagnostics.NAME, patcher.NAME, gemini.NAME, antigravity.NAME];
+    const desired = [readDiagnostics.NAME, patcher.NAME, ...(profile === '5.5.7' ? [] : [gemini.NAME, antigravity.NAME])];
     const backup = helperFile + '.rsp-backup';
-    for (const selected of [[gemini.NAME], [antigravity.NAME], [gemini.NAME, antigravity.NAME]]) {
+    for (const selected of (profile === '5.5.7' ? [] : [[gemini.NAME], [antigravity.NAME], [gemini.NAME, antigravity.NAME]])) {
       const composed = compose.composeSource(bodies['hook-input.mjs'], selected);
       fs.writeFileSync(helperFile, composed); fs.writeFileSync(backup, bodies['hook-input.mjs']);
       assert(patcher.preflight().ok);

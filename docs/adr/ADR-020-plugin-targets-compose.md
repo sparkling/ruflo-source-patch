@@ -195,6 +195,17 @@ reports recovery through the original Claude route and leaves the stale connecti
 unused. The stored immutable record references ADR-0058, not ADR-0061; the latter's
 evidence-reference and wording correction remains origin-owned. No existing record
 is rewritten, failed operation replayed, or application/production hold released.
+**Updated**: 2026-12-10. The 5.5.7 lesson compatibility candidate preserves the
+native single-read status API and exact gate; only diagnostic error details retain
+our privacy correction. Native counts/status and all writer code are unchanged.
+The existing complete-input implementation recognizes the larger native shell,
+which still accepts incomplete prefixes and transports fields through argv.
+The exact native helper remains a read-only dependency. Old/new inverses, paired
+family refusal and transitive install/removal proofs are retained. Five input
+families pass 210 cases; the three diagnostic families pass 126. This source
+candidate has not changed installed Brain, loaded clients, lessons or lifecycle
+ownership. Brain's own native selectors independently advanced to 5.5.7.
+
 **Updated**: 2026-12-03. Published and installed .242 `brain-lesson-input` under Brain #577 keeps
 complete bounded lesson input across the native shell and lesson gate. The
 shared input helper remains an exact read-only dependency. Session and command
