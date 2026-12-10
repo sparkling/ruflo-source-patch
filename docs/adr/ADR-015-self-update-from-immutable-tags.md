@@ -12,6 +12,15 @@ successor on HZ. Separate readback verifies 484 package members, 480 generation 
 474 retained legacy files and 12 unchanged controls; provenance is complete and both locks are absent.
 The prior generation remains retained. Other hosts, target maintenance, author startup and timer
 activation remain separate; no public tag was published.
+
+**Release 4.46.253 preparation, 10 December 2026:** Publish the reviewed Ruflo
+3.85.6/Brain 5.5.7 compatibility implementation through the same committed
+framework command. The original 212-suite run retains one bounded-admission
+fixture refusal; that unchanged suite passed in isolation. No production timing
+or retry guard changed. The same 206 archived Markdown findings remain. Public
+tag, package-owner replacement, target maintenance and loaded-client activation
+are separate; this preparation does not claim their completion.
+
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
 
