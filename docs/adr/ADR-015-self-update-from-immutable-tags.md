@@ -10,7 +10,7 @@ publication and independent package/generation/selector readback are verified th
 administration path. The first live `make release` invocation now published the distinct 4.46.252
 successor on HZ. Separate readback verifies 484 package members, 480 generation files, four selectors,
 474 retained legacy files and 12 unchanged controls; provenance is complete and both locks are absent.
-The prior generation remains intact. Other hosts, target maintenance, author startup and timer
+The prior generation remains retained. Other hosts, target maintenance, author startup and timer
 activation remain separate; no public tag was published.
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update

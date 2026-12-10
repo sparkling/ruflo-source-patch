@@ -2,7 +2,7 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-10. Protected restoration and helper diagnostics are reviewed source-only corrections below.
+**Updated**: 2026-12-10. Protected restoration and helper diagnostics are installed in HZ framework 4.46.252; target holds remain.
 **Earlier update**: 2026-11-02. Read-only shared-file status now uses the same saved-pristine
 composition refusal as installation; retained markers cannot hide foreign edits.
 2026-10-27. Brain 4.7.21 adopted-user-learning retirement now requires
@@ -89,9 +89,11 @@ the diagnostic subset, 29 protection cases and 12 continuation cases, followed b
 the complete 14-group normal entrypoint. The five-suite guarded run exits 1 only
 for the exact same 206 prior Markdown findings across 543 files; earlier failing
 fixtures and their distinct corrections remain retained. No full-suite rerun is
-claimed. This is source-only work. HZ remains on 4.46.251, with original-startup admission and the ordinary timer
-separately held. Installation requires the actual selected owners and complete
-coupled effects; this correction grants no target writes.
+claimed. HZ framework 4.46.252 now includes this correction through the single
+verified `make release` publication. Original-startup admission, target writes and
+the ordinary timer remain separately held. Applying target changes still requires
+the actual selected owners and complete coupled effects; framework installation
+grants no target writes.
 
 ## Consequences
 
