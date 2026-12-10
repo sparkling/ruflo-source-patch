@@ -2,8 +2,8 @@
 
 **Status**: accepted
 **Date**: 2026-07-14
-**Updated**: 2026-12-10. Accepted generation-consistent publication amendment is being implemented.
-Private import fixtures pass; installed copies still use the prior mirror.
+**Updated**: 2026-12-10. Generation-consistent candidate passed focused review; broad regression needs correction.
+Focused native publication and import fixtures pass; installed copies still use the prior mirror.
 The completed-sync provenance correction from framework #14 remains required.
 **Deciders**: Henrik Pettersen
 **Tags**: runtime, safety, self-update
@@ -20,10 +20,11 @@ reporting surface was ALSO the old code, it never said so. Found live at nine mo
 
 ## Decision
 
-`~/.ruflo-source-patch/lib` is **not a cache. It is the executable.** The hook and the monitor run that
-copy, mirrored from the package at install time with the full directory shape preserved (a flat copy breaks
-the cross-directory imports at exactly the moment they matter: inside the hook, where the failure is
-invisible).
+`~/.ruflo-source-patch/lib` is **not a cache. It is the executable entry surface.**
+Installed releases currently mirror the package there. The successor below keeps
+those entry paths while placing complete executable graphs in retained generation
+directories. Both preserve the relative directory shape required by imports and
+assets.
 
 The freshness invariant is **provenance, not location**: the source path is recorded at sync time, and
 drift is measured against THAT source.
@@ -55,12 +56,22 @@ dependencies and old generations are not automatically collected without reader
 custody. Interrupted selector publication remains explicitly incomplete; rollback
 does not revoke modules already loaded or reverse their effects.
 
-Private mechanism and retained-route fixtures pass, with lifecycle actions inert
-and no native memory recovery invocation. Production durability and native writer
-integration remain under implementation. Old loaded and newly started old
-publishers still need a specific handoff; package-local imports during npm
-replacement are a separate boundary. This amendment grants no installed mutation,
-author restart, target write or automatic timer recovery.
+The implementation reuses the native mutation lock and atomic writer, records
+prepared/completed publication, and verifies full content, modes and provenance.
+It preserves legacy identities and modes, including existing `0664` members,
+without relaxing new-source or selector-write checks. Known external logger and
+adapter bodies remain pinned; unsupported changes refuse rather than silently
+leaving their consumers stale. Late publication from an older retained generation
+also refuses. There is no automatic generation garbage collection.
+
+Focused native publication, retained-.248 import and startup/monitor checks pass.
+The first broad run passed 185 of 210 code suites; 25 failures require source or
+fixture diagnosis before acceptance. Lifecycle actions are inert in the import
+fixtures and no native memory recovery is invoked. Old loaded and newly started
+old publishers still need a specific handoff; package-local imports during npm
+replacement and canonical write-parent custody are separate boundaries. No
+successor is installed. This amendment grants no installed mutation, author
+restart, target write or automatic timer recovery.
 
 ## Consequences
 
@@ -78,8 +89,8 @@ author restart, target write or automatic timer recovery.
 
 ### Neutral
 
-- Current per-file sync can change deferred dependencies during a running invocation.
-  The successor must preserve its complete graph; publication alone does not prove
+- Installed per-file sync can change deferred dependencies during a running invocation.
+  The successor preserves its complete graph at the tested scope; publication alone does not prove
   which generation an existing process has loaded.
 
 ## Links

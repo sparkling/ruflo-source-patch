@@ -3,7 +3,7 @@
 **Status**: accepted
 **Date**: 2026-07-14
 **Updated**: 2026-12-10. Correct the next-tick-only claim for deferred imports; the generation-consistent
-publisher amendment in ADR-003 is under implementation. Completed-sync identity,
+publisher in ADR-003 passed focused checks but needs broad-regression correction. Completed-sync identity,
 equal-tag adoption and partial-failure reporting from framework #14 remain required.
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
@@ -46,10 +46,12 @@ Every rule is load-bearing and tested:
   than a stale one
 - a failed install is reported to the existing problem feed. Some files may already have changed;
   neither rollback nor retained old bytes are asserted, and unrelated warnings remain visible
-- runs at the END of the tick. Already-loaded modules remain cached, but the current per-file
+- runs at the END of the tick. Already-loaded modules remain cached, but the installed per-file
   publisher can change a later deferred dependency import. Scheduling alone does not make that
-  safe. The ADR-003 successor must retain complete dependency generations and report an incomplete
-  transition honestly; old publisher and package-loader handoff remain separate requirements
+  safe. The ADR-003 source successor retains complete dependency generations and refuses to
+  advertise a completed release during an incomplete transition. The first broad run passed
+  185 of 210 code suites; correction and live rollout remain pending. Old publisher and
+  package-loader handoff are separate requirements
 - `RSP_NO_SELF_UPDATE=1` kills it
 
 ## Consequences

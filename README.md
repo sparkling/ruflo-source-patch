@@ -51,7 +51,7 @@ Owner-specific package layouts, complete write footprints and sequential upgrade
 remain in preparation; no new public tag, live package replacement or client
 refresh is claimed by this audit.
 
-**10 December framework publication correction (source implementation in progress):**
+**10 December framework publication correction (candidate; broad regression requires correction):**
 The change is recorded in [ADR-003](docs/adr/ADR-003-the-stable-copy-is-the-executable.md)
 and [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 The unchanged native 4.46.249 publisher reproduces an old loaded entrypoint
@@ -62,11 +62,22 @@ entrypoint selectors and retained legacy dependencies. The route checks execute
 unchanged lifecycle bodies with inert actions and the retained initializer import
 fragment; they do not execute memory recovery or the complete upstream initializer.
 Independent loader-source checks match 766 module loads with no mismatch.
-The existing sync/heal/prune, command locking and common CLI failure handling are
-being corrected together. Unchanged .249 is ineligible to publish the new layout;
-no successor is installed or released. Exact old publishers, scheduler admissions
-and package loaders still require a fresh coordinated handoff. Ordinary startup,
-target-write grants and timer restoration retain their separate decisions.
+The successor now connects native sync/heal/prune, command locking and common CLI
+failure reporting to the complete-generation layout. Final focused checks pass:
+13 publication cases, five retained-.248 concurrent-import cases and 12
+startup/monitor cases. The first full regression passed 185 of 210 code suites;
+25 failed, with temporary-root and incomplete-entrypoint refusals among the
+observed boundaries. Their source/fixture responsibility is under investigation;
+the candidate is not accepted for release. The same 206 prior Markdown findings
+remain separate. Exact legacy
+bytes, identities and modes, including preserved `0664` members, stay intact;
+new source and written selectors retain strict checks. The two known external
+logger/adapter roots require their reviewed bodies, with unsupported changes
+refused explicitly. Unchanged .249 is ineligible to publish the new layout;
+no successor is installed or released. Exact old publishers, scheduler admissions,
+canonical write parents and package loaders still need a fresh coordinated
+handoff. Ordinary startup, target-write grants and timer restoration retain their
+separate decisions.
 
 Brain's native updater separately failed because the current release supplies no
 resolvable canonical knowledge-bundle URL. The exact native error and current
