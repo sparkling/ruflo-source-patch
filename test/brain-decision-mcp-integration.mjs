@@ -361,11 +361,67 @@ export const checkpointNamespaces=root=>[path.basename(root),'default'];export c
   save();
   assert.equal(decision.decisionRecordDebt({ transcriptPath: transcript, cwd: root, sessionId: session, env }), null,
     'create A → owner/record A → create B → new owner/record B preserves both completed records');
+  const verifiedRecordRows = structuredClone(rows);
   assert(decision.decisionRecordDebt({ transcriptPath: transcript, cwd: root, sessionId: 'foreign', env }));
   save([...rows.slice(0, -1)]);
   assert(decision.decisionRecordDebt({ transcriptPath: transcript, cwd: root, sessionId: session, env }), 'pending store readback retains debt');
   save([...rows.slice(0, 3), '{broken interior', ...rows.slice(3)]);
   assert(decision.decisionRecordDebt({ transcriptPath: transcript, cwd: root, sessionId: session, env }), 'malformed interior retains debt');
+  // 5.5.7's public MCP summary is deliberately weaker than policy proof.
+  // Exercise the actual new six-member composition in a fresh module process.
+  const modern = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-5.5.7.json', import.meta.url)));
+  for (const spec of SPECS) {
+    const source = modern.files[spec.relative]; assert.equal(hash(source), modern.sha256[spec.relative]);
+    const projected = projectPreflight(source, { relative: spec.relative, selected });
+    assert.deepEqual(projected.missing, [], spec.relative);
+    assert.equal(projected.next, composeSource(source, [...selected, descriptor.name]));
+    assert.equal(projectPreflight(projected.next, { relative: spec.relative, selected }).next, projected.next);
+    const prior = reverseSource(projected.next);
+    assert.equal(patchSource(prior).next, projected.next);
+    assert(projectPreflight(source + '\n// foreign', { relative: spec.relative, selected }).missing.length);
+    const syntax = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: projected.next, encoding: 'utf8' });
+    assert.equal(syntax.status, 0, syntax.stderr);
+    fs.writeFileSync(path.join(base, spec.relative), projected.next);
+  }
+  consult(); const consultationRows = structuredClone(rows);
+  const modernRun = spawnSync(process.execPath, ['--input-type=module', '-'], { encoding: 'utf8', input: `
+import assert from 'node:assert/strict';import fs from 'node:fs';import {pathToFileURL} from 'node:url';
+const decision=await import(pathToFileURL(${JSON.stringify(path.join(scripts, 'decision-record.mjs'))}));
+const gate=await import(pathToFileURL(${JSON.stringify(path.join(scripts, 'decision-recall-gate.mjs'))}));
+const env=${JSON.stringify(env)},payload=${JSON.stringify(payload)},root=${JSON.stringify(root)},session=${JSON.stringify(session)};
+const transcript=${JSON.stringify(transcript)},brainHome=${JSON.stringify(brainHome)};
+const consultation=${JSON.stringify(consultationRows)},recorded=${JSON.stringify(verifiedRecordRows)};
+const save=rows=>fs.writeFileSync(transcript,rows.map(JSON.stringify).join('\\n')+'\\n');
+const debt=()=>decision.decisionRecordDebt({transcriptPath:transcript,cwd:root,sessionId:session,env});
+save(consultation);assert.equal((await gate.evaluate(payload,{env})).code,0);
+save(recorded);assert.equal(debt(),null,'complete exact native MCP record remains valid');
+const firstWrite=recorded.findIndex(r=>r.message?.content?.some?.(c=>c.type==='tool_use'&&c.name==='Write'));
+const prefix=recorded.slice(0,firstWrite+2);
+const generic=(name,input,result)=>{
+ const id='generic-'+name,timestamp=new Date().toISOString();return [
+ {type:'assistant',sessionId:session,cwd:root,timestamp,message:{content:[{type:'tool_use',id,name:'mcp__other__'+name,input}]}},
+ {type:'user',sessionId:session,cwd:root,timestamp,message:{content:[{type:'tool_result',tool_use_id:id,content:JSON.stringify(result)}]}}];
+};
+const weak=[...prefix,...generic('memory_store',{key:'same',dbPath:'/other',namespace:'wrong',value:'wrong'},{success:true}),
+ ...generic('memory_retrieve',{key:'same',dbPath:'/different',namespace:'different'},{success:true,found:true,entry:{content:'different'}})];
+save(weak);assert.equal(decision.auditDecisionTurn(weak).recorded,true,'public native summary preserved');
+assert(debt(),'same-key cross-store/namespace/content cannot erase policy debt');
+save([...prefix,...generic('decision_record',{}, {success:true})]);assert(debt(),'generic record success is not a native-owner receipt');
+for(const [label,change] of [
+ ['wrong store',u=>u.input.dbPath='/foreign'],['wrong namespace',u=>u.input.namespace='foreign'],
+ ['wrong value',u=>u.input.value='different'],['missing native flag',u=>delete u.input.requireNative],
+]){const copy=structuredClone(recorded);const calls=copy.flatMap(r=>r.message?.content||[]).filter(u=>u.name?.endsWith('__memory_store'));calls.forEach(change);save(copy);assert(debt(),label);}
+const altered=structuredClone(recorded);for(const r of altered)for(const v of r.message?.content||[])if(v.type==='tool_result'&&Array.isArray(v.content)&&v.content[0]?.text?.includes('entry')){const body=JSON.parse(v.content[0].text);if(body.entry)body.entry.content='different';v.content[0].text=JSON.stringify(body);}save(altered);assert(debt(),'exact readback content required');
+save([...prefix,...generic('memory_retrieve',{key:'unrelated',dbPath:'/other'},{found:true,entry:{content:'unrelated'}})]);
+assert.equal(decision.hasStructuredMcpConsult({transcriptPath:transcript}),true,'native generic helper unchanged');
+const fresh={...payload,session_id:'generic-recall-refusal'};assert.equal((await gate.evaluate(fresh,{env})).code,2);
+assert.equal((await gate.evaluate(fresh,{env})).code,0,'native one-refusal retry behavior remains');
+fs.rmSync(brainHome,{recursive:true,force:true});
+const cli=generic('cli',{command:'node decision-record.mjs --record --what fixture'}, {success:true});cli[0].message.content[0].name='Bash';save([...prefix,...cli]);assert.equal(debt(),null,'native successful CLI proof retained');
+console.log('PASS: 5.5.7 policy exactness, native public audit/CLI/retry preservation, six-member composition');
+` });
+  assert.equal(modernRun.status, 0, modernRun.stderr || modernRun.stdout);
+  process.stdout.write(modernRun.stdout);
   assert.equal(fs.readFileSync(store, 'utf8'), 'inert existence marker: never opened as a database');
   console.log('PASS: six-member exact composition, read-only MCP planning, awaited policy, no-driver recall and Stop evidence (inert)');
 } finally {

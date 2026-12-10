@@ -34,6 +34,25 @@ its identity and contents were preserved. The release includes the reviewed
 protected-maintenance diagnostic and atomic-restoration corrections. No public
 tag, target reapply, author startup or timer activation was performed.
 
+**10 December Brain 5.5.7 decision and transcript reconciliation (source candidate):**
+The native decision summary now accepts generic MCP success. A disposable
+reproduction shows that same-key calls against different stores/namespaces can
+clear recording debt, and an unrelated retrieval can satisfy consultation.
+The correction preserves that public summary API but routes policy decisions
+through the existing exact owner, inventory, session and content predicates.
+Native CLI receipts, opt-outs and the one-refusal retry remain unchanged
+([Brain #569](https://github.com/stuinfla/ruvnet-brain/issues/569)). The exact
+20-member publisher graph preserves new native manual/pinned update policy and
+project selection; all older profiles remain supported.
+The complete transcript check also found duplicate declarations from applying the
+older overlays beside newly native functions. Exact function replacement reuses
+our existing completion/privacy projection while retaining native dispatch and
+single-file Gemini JSON framing. Scheduled calls cannot become completed results;
+AGY output still requires a complete ordered public closing response. Oversized
+or incomplete evidence remains unavailable. Eight focused suites pass, including final transcript and publisher reruns.
+Native updater execution, installed source publication and loaded-client
+verification remain separate.
+
 **10 December Brain 5.5.7 host and RVF reconciliation (source candidate):**
 The native Gemini parser now owns event aliases and canonical fields. The candidate
 preserves it and adds only missing compression, explicit MCP identity, absolute

@@ -22,7 +22,7 @@ const recalls = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 // Reuse unchanged native bodies; successors bind every member and retain exact
 // changed companions. Version equality alone never supplies a dependency proof.
-const successors = ['5.5.4', '5.5.5', '5.5.6'].map(version => {
+const successors = ['5.5.4', '5.5.5', '5.5.6', '5.5.7'].map(version => {
   const source = JSON.parse(fs.readFileSync(new URL(`./fixtures/brain-decision-mcp/native-publisher-${version}.json`, import.meta.url)));
   assert.equal(source.version, version); return source;
 });
@@ -93,7 +93,7 @@ try {
       + '\n// The exact bytes we own.\n' + profile.cuts.wire.source + '\nconst CODEX_PLUGIN_ID = "inert";');
     return { profile, packageRoot, plugin: path.join(packageRoot, 'plugin') };
   });
-  const current = successors.find(profile => profile.version === '5.5.6');
+  const current = successors.find(profile => profile.version === '5.5.7');
   const currentProfile = packages.find(({ profile }) => profile.version === current.version).profile;
   const shell = path.join(home, '.claude/plugins/cache/ruvnet-brain/ruvnet-brain', current.version);
   for (const [relative, source] of Object.entries(currentProfile.files)) put(path.join(shell, relative), source);
@@ -179,6 +179,26 @@ try {
   put(options.policyFile, '{}'); put(options.projectDialsFile, '{');
   assert.equal(settings.loadProjectDials({ file: options.projectDialsFile, ...options }).healthy, false);
   assert.equal(route().action, 'local', 'malformed project dials do not enable hosted routing');
+  assert.equal(settings.validateProjectDials({ updatePolicy: 'manual' }).ok, true);
+  put(options.projectDialsFile, JSON.stringify({projects:{[project]:{updatePolicy:'manual'}}}));
+  assert.equal(settings.loadEffectiveSettings(options.settingsFile, {...options,cwd:null,projectDir:project}).values.updatePolicy,'manual');
+  // Exercise only the released timer's already-imported policy callback. No timer,
+  // module import, updater, network or actual publication is invoked.
+  const callback = currentProfile.files['mcp/server.mjs'].split('.then(([plane, health, enterpriseMod, settingsMod]) => {')[1].split('\n    })')[0];
+  assert(callback && callback.includes("updatePolicy === 'pinned'"));
+  let updates = 0, observed;
+  const policyCheck = new Function('plane','health','enterpriseMod','settingsMod','os','path','process','SCRIPTS_DIR',callback);
+  for (const [enterprisePolicy,effectivePolicy,off,expected] of [
+    ['pinned','auto',false,0],['manual','auto',false,0],['auto','pinned',false,0],
+    ['auto','manual',false,0],['auto','auto',true,0],['auto','auto',false,1],
+  ]) {
+    updates=0;observed=null;
+    policyCheck({knowledgeAutoUpdate:()=>updates++},{brainState:()=>({off})},
+      {loadEnterprisePolicy:()=>({policy:{updatePolicy:enterprisePolicy}})},
+      {loadEffectiveSettings:(_file,args)=>{observed=args;return{policy:{},values:{updatePolicy:effectivePolicy}};}},
+      {homedir:()=>controls},path,{env:{CLAUDE_PROJECT_DIR:project},cwd:()=>sibling},'/inert/scripts');
+    assert.equal(updates,expected);if(observed)assert.equal(observed.cwd,project);
+  }
   const first = packages[0], sourceFile = path.join(first.plugin, 'mcp/server.mjs');
   const noSource = path.join(process.env.RUFLO_NPX_ROOT, 'console', 'node_modules/ruvnet-brain');
   put(path.join(noSource, 'package.json'), first.profile.package);

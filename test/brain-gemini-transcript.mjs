@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import * as antigravity from '../lib/brain-antigravity-hook-contract/patcher.mjs';
 import { geminiTurnLines, isGeminiEvent, normalizeGeminiEvent, geminiContextOutput } from '../lib/brain-gemini-transcript/runtime.mjs';
 import { SPECS, patchSource, reverseSource, isPatched } from '../lib/brain-gemini-transcript/patcher.mjs';
 const user = { id: 'u', type: 'user', content: [{ text: 'check this project' }] };
@@ -245,6 +246,55 @@ if (fs.existsSync(path.join(brainHome, 'active.json'))) {
       name: 'write_file', args: { file_path: '/fixture/denied.json' }, status }] }].map(JSON.stringify));
     const value = capture(rows, 'gemini', v => v, v => typeof v === 'string' ? v : '', () => [], 200);
     assert.deepEqual(value.files, status === 'success' ? ['/fixture/denied.json'] : [], status);
+  }
+}
+// The exact new native transcript supplies both names; adding old declarations
+// is a syntax error, and its status-only results are not completed outcomes.
+const published = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-decision-mcp/native-publisher-5.5.7.json', import.meta.url)));
+const nativeTranscript = published.files['scripts/native-turn-transcript.mjs'];
+const firstGemini = patchSource(nativeTranscript), firstAgy = antigravity.patchSource(nativeTranscript);
+assert.deepEqual(firstGemini.missing, []); assert.deepEqual(firstAgy.missing, []);
+const combined = antigravity.patchSource(firstGemini.next), opposite = patchSource(firstAgy.next);
+assert.deepEqual(combined.missing, []); assert.deepEqual(opposite.missing, []); assert.equal(combined.next, opposite.next);
+assert.equal(reverseSource(antigravity.reverseSource(combined.next)), nativeTranscript);
+assert.equal(antigravity.reverseSource(reverseSource(combined.next)), nativeTranscript);
+assert.equal(patchSource(combined.next).next, combined.next); assert.equal(antigravity.patchSource(combined.next).next, combined.next);
+assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: combined.next }).status, 0);
+for (const name of ['geminiTurnLines', 'antigravityTurnLines'])
+  assert.equal((combined.next.match(new RegExp('function ' + name + '\\(', 'g')) || []).length, 1);
+const moduleOf = source => import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+const originalTranscript = await moduleOf(nativeTranscript), correctedTranscript = await moduleOf(combined.next);
+const normalizedTranscript = (mod, rows, host) => mod.nativeTurnLines(rows.map(JSON.stringify), host).map(JSON.parse);
+const results = rows => rows.flatMap(r => Array.isArray(r.message?.content) ? r.message.content : []).filter(r => r.type === 'tool_result');
+assert.equal(results(normalizedTranscript(originalTranscript, [user, initial], 'gemini')).length, 1, 'red: native scheduled status invents completion');
+assert.equal(results(normalizedTranscript(correctedTranscript, [user, initial], 'gemini')).length, 0);
+for (const status of ['scheduled', 'success', 'cancelled', 'error']) {
+  const rows = [user, { ...finished, toolCalls: [{ ...finished.toolCalls[0], status }] }];
+  assert.deepEqual(correctedTranscript.nativeTurnLines(rows.map(JSON.stringify), 'gemini'), geminiTurnLines(rows.map(JSON.stringify)));
+}
+const document = JSON.stringify({messages:[user,finished]}, null, 2);
+assert.deepEqual(correctedTranscript.nativeTurnLines(document.split('\n'), 'gemini'), geminiTurnLines([user,finished].map(JSON.stringify)), 'native single-file JSON framing retained');
+assert.deepEqual(correctedTranscript.nativeTurnLines(document, 'gemini'), geminiTurnLines([user,finished].map(JSON.stringify)), 'native string input retained');
+assert.deepEqual(correctedTranscript.nativeTurnLines([JSON.stringify({messages:[{...user,content:'x'.repeat(2*1024*1024)}]})], 'gemini'), [], 'large document cannot certify a truncated prefix');
+const agy = [
+  {step_index:1, source:'USER_EXPLICIT', type:'USER_INPUT', status:'DONE', content:'private user text'},
+  {step_index:2, source:'MODEL', type:'PLANNER_RESPONSE', status:'DONE', content:'public closing response'},
+];
+assert.equal(normalizedTranscript(originalTranscript, agy, 'antigravity').length, 2, 'red: native projection includes private user text');
+assert.deepEqual(normalizedTranscript(correctedTranscript, agy, 'antigravity'), [{type:'assistant',message:{role:'assistant',content:'public closing response'}}]);
+assert.equal(normalizedTranscript(originalTranscript, agy.slice(1), 'antigravity').length, 1, 'red: missing turn boundary accepted');
+assert.throws(() => normalizedTranscript(correctedTranscript, agy.slice(1), 'antigravity'), /qualified public closing/);
+assert.throws(() => normalizedTranscript(correctedTranscript, [agy[0], {...agy[1],step_index:1}], 'antigravity'), /order/);
+assert.throws(() => normalizedTranscript(correctedTranscript, [agy[0], {...agy[1],status:'PENDING'}], 'antigravity'), /qualified public closing/);
+for (const host of ['claude', 'codex', 'grok', 'unknown']) {
+  const lines = [JSON.stringify(user), JSON.stringify({role:'assistant',content:'retained'})];
+  assert.deepEqual(correctedTranscript.nativeTurnLines(lines,host),originalTranscript.nativeTurnLines(lines,host));
+}
+for (const owner of [antigravity, {patchSource,reverseSource}]) {
+  const term = owner === antigravity ? 'antigravity' : 'gemini';
+  for (const drift of [nativeTranscript.replace('function '+term+'TurnLines(lines) {','function '+term+'TurnLines(lines) {\n  throw Error("foreign");'),
+    nativeTranscript.replace("if (host === '"+term+"')", "if (host === 'foreign')")]) {
+    assert(owner.patchSource(drift).missing.length); assert.equal(owner.reverseSource(drift),drift);
   }
 }
 console.log('brain-gemini-transcript: native event and exact-anchor checks passed');

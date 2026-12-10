@@ -3,6 +3,22 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-10 (Brain 5.5.7 decision and transcript candidate).
+The native public MCP transcript summary is weaker than the existing policy
+receipt contract. Retain its public default while making Stop debt and pre-write
+consultation depend on the existing exact canonical-owner evidence. Same-key
+cross-store, cross-namespace and changed-content results cannot erase debt;
+generic successful retrieval does not substitute for complete consultation.
+Preserve native CLI evidence, opt-outs, retry semantics and old source inverses.
+Qualify all twenty native publisher dependencies, including the new manual/pinned
+update-policy and project-selection behavior, without executing the updater.
+The shared transcript now has native host function declarations. Replace only
+exact qualified function bodies with the existing completion/privacy projection,
+retaining native dispatch and Gemini document framing. Both contribution orders
+must link, invert exactly and refuse modified functions or dispatch. Native
+scheduled-result and private-user-text red controls remain retained. This is
+source qualification, not an installed or loaded-client upgrade.
+
 **Updated**: 2026-12-10 (Brain 5.5.7 host and RVF compatibility candidate).
 Reuse the exact native Gemini parser and preserve its canonical aliases and fields;
 add only missing compression, MCP identity, path and response details. Qualify the
