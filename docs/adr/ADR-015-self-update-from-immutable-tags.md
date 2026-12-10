@@ -7,10 +7,11 @@ publisher in ADR-003 passed source review and all 210 code suites across two dis
 equal-tag adoption and partial-failure reporting from framework #14 remain required. Add the reusable
 committed-artifact operator release command; its ten focused fixture groups pass. HZ framework 4.46.251
 publication and independent package/generation/selector readback are verified through the preceding
-administration path. Other hosts and startup qualification remain separate; the new command has local
-fixture validation, not a live deployment result. The distinct 4.46.252 successor
-now includes the reviewed protected-maintenance fixes and is prepared for the first
-live invocation of this command; deployment remains pending.
+administration path. The first live `make release` invocation now published the distinct 4.46.252
+successor on HZ. Separate readback verifies 484 package members, 480 generation files, four selectors,
+474 retained legacy files and 12 unchanged controls; provenance is complete and both locks are absent.
+The prior generation remains intact. Other hosts, target maintenance, author startup and timer
+activation remain separate; no public tag was published.
 **Deciders**: Henrik Pettersen
 **Tags**: lifecycle, security, self-update
 
@@ -90,6 +91,14 @@ before content reads. Final verification covers the package, complete native gen
 desired state/proof preservation and native lock release. A failed install can have partial effects;
 an unsuccessful SSH transport cannot turn a reported remote success into a settled success. Neither
 case retries, rolls back or restarts processes automatically.
+
+The first HZ execution required one administrative prerequisite: the canonical npm
+prefix was `0775`. Fresh owner/group checks found only the owning `claude` account
+in that group. Removing only group-write (`0755`) preserved its identity, owner and
+contents; no release guard was relaxed. The command then completed once with native
+npm exit 0. A separate readback confirmed all release bodies and modes, the complete
+generation and selectors, retained legacy graph, unchanged controls and inactive
+monitor. This proves framework publication, not later protected target operations.
 
 This command publishes the framework only. It does not reapply targets, change the monitor schedule,
 publish a public tag, access managed stores or grant source writes. Public immutable tags continue to

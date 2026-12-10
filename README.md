@@ -24,10 +24,15 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
-The committed 4.46.252 successor includes the reviewed protected-maintenance
-diagnostic and atomic-restoration corrections. Its direct HZ framework publication
-is pending; the existing 4.46.251 installation remains the last verified deployment.
-No public tag, target-maintenance or startup release follows from preparing this version.
+**10 December: HZ framework 4.46.252 deployed through `make release`.** The single
+command installed the exact committed archive and completed native publication.
+A separate readback verified all 484 package members, 480 generation files, four
+selectors, 474 retained legacy files and 12 unchanged controls. Both locks are
+absent; the prior generation is retained. The only administrative prerequisite
+removed group-write from the existing owner-only npm prefix (`0775` to `0755`);
+its identity and contents were preserved. The release includes the reviewed
+protected-maintenance diagnostic and atomic-restoration corrections. No public
+tag, target reapply, author startup or timer activation was performed.
 
 **9 December upgrade audit (reviewed source pushed; fleet rollout pending):**
 Published Ruflo / `@claude-flow/cli` 3.85.1 and Brain 5.5.6 are the current
@@ -129,7 +134,7 @@ and unqualified upstream contracts. It applied no target patches under empty
 source grants. The ordinary timer remains inactive; framework installation does
 not claim automatic capture or original-session recovery.
 
-**10 December protected maintenance correction (reviewed source only):**
+**10 December protected maintenance correction (installed in HZ framework 4.46.252):**
 Two downstream fixes preserve native helper permission diagnostics and use atomic
 publication for legacy CLI restoration. Restoration admits source and backup
 together and verifies the backup's exact bytes and mode before deleting it.
@@ -137,8 +142,8 @@ Read-only opens no longer refresh captured write grants. Native permissions,
 fd3 refusals, failed-unit non-reuse and vendor/store protections stay in force.
 All 14 focused groups and eight consumer suites pass; the final diagnostic delta
 has separate passing protection and continuation checks. The guarded aggregate
-retains only the same 206 prior Markdown findings. HZ remains on installed .251; these edits
-do not release startup, target writes or the timer. See
+retains only the same 206 prior Markdown findings. The framework-only .252
+publication above installs these edits without releasing startup, target writes or the timer. See
 [ADR-001](docs/adr/ADR-001-source-patch-by-literal-anchors.md).
 
 Brain's native updater separately failed because the current release supplies no
