@@ -3,6 +3,18 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-10 (capture backpressure fixture correction).
+The original combined run passed 211/212 code suites; the burst fixture observed
+explicit metadata-admission contention, while an unchanged isolated rerun passed.
+Keep both outcomes. The test now schedules only synthetic metadata-gate access
+for capacity cases and separately holds a valid gate across the native 100 ms
+admission bound. Both legacy and native-5.4.1 families pass exact eight-write,
+capacity-two and duplicate-coalescence checks, plus refusal with zero callback,
+child or write and preserved holder identity. Clock control is confined to the
+fixture and does not establish production timing guarantees. Production source,
+bounds and the installed 4.46.253 artifact remain unchanged; no broad rerun was
+needed for this independently reviewed test-only correction.
+
 **Updated**: 2026-12-10 (Brain 5.5.7 installer compatibility candidate).
 The upstream Claude status function now canonicalizes its cache and home roots.
 Qualify the exact native body and retain it unchanged; retire only the Claude

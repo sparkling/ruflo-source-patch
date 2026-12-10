@@ -39,6 +39,14 @@ runtime mutation or source drift occurred. Package-owner graph qualification,
 actual package replacement, target reapplication and loaded clients remain
 separate from publishing this framework. Brain updates use its native lifecycle.
 
+The subsequent test-only correction separates burst-capacity scheduling from
+bounded metadata admission. Both legacy and native-5.4.1 fixtures pass: eight
+exact writes, capacity two and duplicate coalescence remain real child-process
+checks; a separately held gate deterministically refuses at the unchanged
+100 ms bound with no callback, child or write. The original 211/212 run and its
+unchanged isolated pass remain distinct evidence. No production code or installed
+4.46.253 artifact changed, and the full suite was not repeated for this correction.
+
 Current upstream source also confirms native timestamp/report reconstruction
 ([#520](https://github.com/stuinfla/ruvnet-brain/issues/520)), live-PID preservation
 and same-key admission ([#521](https://github.com/stuinfla/ruvnet-brain/issues/521)),
