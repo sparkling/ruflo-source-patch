@@ -115,7 +115,7 @@ uptake and historical capture recovery are distinct results.
 | Mac configured npx client | 3.87.0 | Existing Codex connection refreshed through native configuration/reload; shared app server preserved. |
 | Mac separate global memory-service owner | 3.87.0 | All ten original services refreshed and exact owner identities/health verified; existing project/user connections exercised. |
 | HZ Fabric coding-harness | 3.87.0 | Exact composition, native dependencies and disposable MCP read/reopen pass; no selected resident service/client observed. |
-| HZ Query project | 3.85.6 | Native package/dependency/read/reopen checks pass; its existing HTTP/Codex clients use the separate global owner. |
+| HZ Query project | 3.87.0 | Native package/dependency/read/reopen checks pass; its existing HTTP/Codex clients use the separate global owner. |
 | HZ mixed npx and CLI-only caches | 3.86.0 | Both installed compositions and native read/reopen checks pass; existing recipes and explicit dependency requirements preserved. |
 | HZ retained migration runtime | 3.86.0 | Original Node/wrapper and native checks pass; all 27 worktree selectors and dispatcher/history controls preserved. |
 | HZ global owner | 3.85.6 | All 19 HTTP owners verified; eleven Codex helpers and Builder's original Claude connection refreshed. |

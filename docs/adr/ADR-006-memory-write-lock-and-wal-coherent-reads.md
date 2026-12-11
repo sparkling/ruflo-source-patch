@@ -179,6 +179,19 @@ production-client activation is claimed. Dormant linked trees, optional-peer
 constraints, eight blocked unrelated install scripts and historical effects
 remain preserved. Fabric consumed all three outcome receipts; its pause remains.
 
+**Query release follow-up, 2026-12-11**: the project-local CLI now runs
+3.87.0/bundled MCP 3.1.9 after one native install and seven successful stages.
+All 620 package manifests, 47 aliases, 76 source hashes, 70 pristine backups,
+16 controls and 15 native dependency loads verify. Composition is 57 patched/
+11 unchanged, then zero/68. Complete typed cache-miss reads pass in two separate
+native processes; all three disposable clients close and both locks are absent.
+Two copied-path qualification refusals were corrected privately before installed
+work. No local-package resident client/service was observed. Query's existing
+HTTP owner and stdio helper use the separate global CLI and were preserved;
+its later 3.87.0 upgrade remains distinct. Original history, goal, draft, production
+stores and optional-peer limits are unchanged; historical capture recovery is
+not claimed.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified
