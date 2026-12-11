@@ -38,8 +38,13 @@ the old helper is absent, its new child selects the verified CLI, and the UI
 reports RuFlo V3.85.6. No author history or shared Codex server was replaced.
 The completed Opus resident and its helper subsequently retired through the
 original guarded EOF control, with native/wrapper exit 0 and no pending tools or
-resumed model turn. Twelve old clients remain: eleven Codex connections and
-Fable, whose four unacknowledged directions are preserved. Builder's native
+resumed model turn. The eleven old Codex Ruflo helpers subsequently retired after
+one native release-marker update and MCP reload; eleven replacements select the
+current installed generation. Query reports 3.85.6 and returns its exact owner
+identity. Its same-history frontend, Astra/max selection and unsent draft are
+restored with the goal paused. The shared app server is unchanged; other ten
+helpers have physical uptake evidence without repeated operations. Fable's old
+helper and four unacknowledged directions remain preserved. Builder's native
 AutoMemory preparation separately repairs its missing dependency sidecar without
 changing its helper/settings/owner bindings or replaying import/sync. Historical
 captures and the remaining package-owner rollout are not declared complete.
@@ -53,7 +58,8 @@ Our private fixture's directory-derived lock name caused the original final
 guard refusal; native metadata stayed unchanged and only unexecuted stages
 continued after review. The alias-schema correction also preceded execution.
 The existing Query HTTP owner selects the previously activated global CLI;
-the original global Codex helper, draft and history remain separately preserved.
+its global Codex helper is now refreshed as described above, with the original
+draft and history preserved.
 No production-store or historical capture recovery is claimed.
 
 **Mixed npx activation, 2026-12-11**: one HZ cache owner now runs Ruflo/CLI

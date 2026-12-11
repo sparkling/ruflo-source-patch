@@ -41,6 +41,20 @@ non-directory discovery correction is installed; named capture activation and
 actual caller persistence are separate outcomes. No public tag, monitor restoration,
 manual Brain upgrade, cache pruning or vendor-client change occurred.
 
+**11 December native Codex client activation:**
+Installation is followed by native client uptake. On the existing HZ Codex
+0.177.1 server, the supported optimistic configuration update changed only
+`mcp_servers.ruflo.env.RSP_HOST_REFRESH` to the accepted installed release marker;
+the native MCP reload then completed. All ten administrative requests settled.
+Eleven old Ruflo helpers exited and eleven replacements select the verified
+3.85.6 CLI and 4.46.258 generation. Query's connected version and exact native
+owner identity pass. The shared server was not restarted, and the original
+Query frontend, model/effort and unsent draft were restored with its goal paused.
+Physical uptake of the other ten helpers does not prove their individual
+operations or recover historical captures. Fable remains separately owned.
+Changing installed bytes alone, or reloading unchanged connection settings,
+is not sufficient evidence that an old helper was replaced.
+
 **11 December framework 4.46.256 installed on both hosts:**
 Separate readback verifies the same immutable archive: 485 package files, 481
 generation files, four selectors and unchanged controls, with prior .255 retained.

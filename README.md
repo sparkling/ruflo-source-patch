@@ -237,7 +237,7 @@ our private reader collector's loss of deleted mapping paths; no installed
 operation was retried. Other package owners, connected global clients, historical
 captures and monitor restoration remain separate.
 
-**11 December HZ global Ruflo upgraded and Builder reconnected:**
+**11 December HZ global Ruflo upgraded and clients refreshed:**
 The global Ruflo/CLI pair now runs 3.85.6. All 621 package manifests, 76 selected
 source members, native dependency checks and 58 applied changes verify;
 reapplication is idempotent and disposable MCP inventory/write/read/reopen checks
@@ -249,9 +249,15 @@ its native selected-server Reconnect: its old helper exited, the new helper
 selects the verified 3.85.6 CLI, and the visible status now reads RuFlo V3.85.6.
 Its history and the shared Codex app server are preserved. The completed Opus
 resident and its old helper subsequently retired through the original guarded
-EOF control, with exit 0, no pending tools and no resumed model turn. Twelve old
-stdio clients remain: eleven Codex connections and Fable, whose four unacknowledged
-directions remain preserved. This is not fleet completion.
+EOF control, with exit 0, no pending tools and no resumed model turn. The eleven
+old Codex Ruflo helpers have now been replaced through the native configuration
+API and MCP reload, changing only the existing release marker. Their replacements
+select the current installed generation; Query reports 3.85.6 and returns its exact
+owner identity. The shared app server stayed running. Query's original frontend,
+Astra/max selection, paused goal and exact unsent draft are restored. The other ten
+helpers have physical uptake proof; their operations were not repeated. Fable's
+old helper and four unacknowledged directions remain preserved. Other package
+owners and historical captures are still separate.
 
 Builder's missing AutoMemory package binding was separately repaired by the
 existing native `prepare` action. The new sidecar resolves the installed
@@ -4262,8 +4268,11 @@ The HZ global CLI was still 3.80.12 at that cut. Its subsequent 3.85.6 upgrade
 refreshes all 19 HTTP owner services and the original Builder Claude MCP helper;
 each service reports the expected identity, healthy status and version 3.85.6.
 The completed Opus resident subsequently retired normally without a model turn.
-Twelve other old stdio clients and other package owners remain separate
-unfinished work; historical captures are not declared recovered.
+The eleven Codex helpers subsequently refreshed through native configuration
+and reload; Query's version and owner identity pass, and its original frontend
+and unsent draft are restored with the goal paused. Fable's old helper and other
+package owners remain separate unfinished work; historical captures are not
+declared recovered.
 
 The client setting does not override Ruflo's separate native HTTP server deadline
 (30,000 ms by default in 3.71.4). Unified search can exceed that deadline while
