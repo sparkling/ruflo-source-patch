@@ -218,6 +218,14 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   verify its actual clients before moving to the next owner. Never batch-replace
   live packages and leave their owner forwarding absent while later qualification
   runs. If qualification reveals a gap, resolve it before replacing more packages.
+- Owner correction, 11 December 2026: every Ruflo patch upgrade includes updating
+  and activating its affected daemon/native owner services. The upgrade is not
+  complete until those running services use the intended patched generation and
+  actual connected-client operations have been verified. Replacing files or
+  upgrading only a forwarding client is partial completion. Use the supported
+  graceful service lifecycle and affected-client reconnect when needed; preserve
+  in-flight effects and unrelated sessions. A blocked daemon update remains an
+  unfinished upgrade, not an optional follow-up.
 - Owner clarification, 30 November 2026: this repository owns repairs to Ruflo
   and Brain, including necessary supported project configuration corrections.
   Carry accepted repairs through verification, deployment and notification;
