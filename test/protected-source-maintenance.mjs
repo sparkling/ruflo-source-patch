@@ -43,6 +43,13 @@ function check(name, operation) {
   catch (error) { failures++; console.error(`FAIL ${name}: ${error.stack}`); }
 }
 try {
+  check('non-directory discovery preserves native absence, errors and source write refusal', () => {
+    const file = path.join(root, '.metadata_never_index'), alias = path.join(root, 'metadata-alias'); put(file, 'inert'); fs.symlinkSync(file, alias);
+    const before = snapshot([file, alias]);
+    run([], () => { for (const parent of [file, alias]) { const child = path.join(parent, 'node_modules'); assert.equal(fs.existsSync(child), false);
+      assert.throws(() => fs.statSync(child), { code: 'ENOTDIR' }); assert.throws(() => fs.writeFileSync(child, 'bad'), /protected maintenance refused/); } });
+    assert.deepEqual(snapshot([file, alias]), before);
+  });
   check('package-directory spelling preserves managed RVF files, sidecars and physical aliases', () => {
     const dir = path.join(root, 'node_modules/@ruvector/.rvf-node-linux-x64-gnu-fixture');
     const entry = path.join(dir, 'dist/entry.js'); put(entry, 'native source');
@@ -268,6 +275,7 @@ if(mode==='positive') {
     run([], () => {
       assert.throws(() => fs.readFileSync(file), /managed/);
       assert.throws(() => fs.readFileSync(alias), /protected physical/);
+      assert.throws(() => fs.existsSync(path.join(alias, 'child')), /protected physical/);
       assert.throws(() => fs.writeFileSync(file, 'bad'), /managed/);
     });
     assert.equal(fs.readFileSync(file, 'utf8'), 'inert fixture');

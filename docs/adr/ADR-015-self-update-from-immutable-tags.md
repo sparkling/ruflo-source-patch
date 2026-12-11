@@ -2,7 +2,7 @@
 
 **Status**: accepted
 **Date**: 2026-07-14
-**Updated**: 2026-12-10. Correct the next-tick-only claim for deferred imports; the generation-consistent
+**Updated**: 2026-12-11. Correct the next-tick-only claim for deferred imports; the generation-consistent
 publisher in ADR-003 passed source review and all 210 code suites across two disjoint runs. Completed-sync identity,
 equal-tag adoption and partial-failure reporting from framework #14 remain required. Add the reusable
 committed-artifact operator release command; its ten focused fixture groups pass. HZ framework 4.46.251
@@ -22,6 +22,17 @@ fixture refusal; that unchanged suite passed in isolation. No production timing
 or retry guard changed. The same 206 archived Markdown findings remain. Public
 tag, package-owner replacement, target maintenance and loaded-client activation
 are separate; framework publication does not claim their completion.
+
+**11 December protected discovery correction (candidate):**
+A laptop capture application stopped before source writes because protected path
+resolution raised `ENOTDIR` while checking npm's ordinary `.metadata_never_index`
+file as a directory. Resolve that nonexistent descendant through its real ancestor
+before invoking the native filesystem operation: existence remains false, native
+stat errors remain intact, and managed physical aliases and source writes still
+refuse. The exact original refusal and unchanged source/backup readback are retained.
+Focused protection and continuation checks cover the correction; deployment and
+laptop capture completion remain pending. HZ capture source and shared native
+Codex registry uptake are already verified independently.
 
 **11 December framework 4.46.256 installed on both hosts:**
 Separate readback verifies the same immutable archive: 485 package files, 481

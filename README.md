@@ -24,6 +24,17 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
+**11 December protected discovery correction (candidate):**
+A laptop capture application stopped before source writes because protected path
+resolution raised `ENOTDIR` while checking npm's ordinary `.metadata_never_index`
+file as a directory. Resolve that nonexistent descendant through its real ancestor
+before invoking the native filesystem operation: existence remains false, native
+stat errors remain intact, and managed physical aliases and source writes still
+refuse. The exact original refusal and unchanged source/backup readback are retained.
+Focused protection and continuation checks cover the correction; deployment and
+laptop capture completion remain pending. HZ capture source and shared native
+Codex registry uptake are already verified independently.
+
 **11 December reviewed Brain capture event-context correction (#600):**
 The existing `brain-capture-launch` target carries a valid absolute PostToolUse
 event cwd through native context selection, admission recheck and the existing
