@@ -118,7 +118,7 @@ uptake and historical capture recovery are distinct results.
 | HZ Query project | 3.87.0 | Native package/dependency/read/reopen checks pass; its existing HTTP/Codex clients use the separate global owner. |
 | HZ mixed npx and CLI-only caches | 3.86.0 | Both installed compositions and native read/reopen checks pass; existing recipes and explicit dependency requirements preserved. |
 | HZ retained migration runtime | 3.86.0 | Original Node/wrapper and native checks pass; all 27 worktree selectors and dispatcher/history controls preserved. |
-| HZ global owner | 3.85.6 | All 19 HTTP owners verified; eleven Codex helpers and Builder's original Claude connection refreshed. |
+| HZ global owner | 3.87.0 | All 19 HTTP owners and eleven Codex helpers refreshed. Query returned its expected identity. Builder’s Claude session and its old helper exited at the user’s request. |
 
 These are the latest verified results for the listed installations. Remaining
 prefixes, the preserved Fable helper and ordinary monitor restoration are still

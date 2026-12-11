@@ -192,6 +192,28 @@ its later 3.87.0 upgrade remains distinct. Original history, goal, draft, produc
 stores and optional-peer limits are unchanged; historical capture recovery is
 not claimed.
 
+**Hetzner global release, 11 December 2026**
+
+The global CLI advanced to 3.87.0. One npm installation and the native
+model-cache restore succeeded. The first comparison included a temporary
+build permission in the expected manifest. The installed manifest matched
+the pristine package and the private installation after that permission
+expired. The remaining checks passed without repeating npm installation.
+
+Composition changed 58 files and kept ten unchanged. A second comparison
+changed zero of 68. Checks covered 620 packages, 76 source hashes, 68 backups,
+23 controls, four aliases, eight model-cache files and 15 native dependency
+loads. Separate disposable clients verified exact typed reads after reopen.
+All 19 HTTP owners reported healthy on 3.87.0. The original 20 systemd units
+and the separate EA daemon returned to service. All eleven Codex helpers
+refreshed with the shared server still running. Query returned the expected
+owner identity through its configured connection.
+
+The user authorized closing the interactive Builder Claude session. Its old
+helper and Claude both exited. A replacement Claude connection has yet to
+be tested. Fable retains four unacknowledged directions and its original
+helper. The ordinary monitor remains inactive.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified
