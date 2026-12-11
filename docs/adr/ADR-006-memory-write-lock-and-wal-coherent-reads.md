@@ -44,6 +44,18 @@ AutoMemory preparation separately repairs its missing dependency sidecar without
 changing its helper/settings/owner bindings or replaying import/sync. Historical
 captures and the remaining package-owner rollout are not declared complete.
 
+**Query project activation, updated 2026-12-11**: the project-local CLI is now
+3.85.6 after one native installation. Its 620 dependencies, 47 aliases, 76 selected
+source hashes, 15 native dependency loads and exact disposable MCP write/read/
+different-process reopen pass. Actual composition patches 58 files; the second
+pass changes none. Sixteen controls are unchanged and both locks are absent.
+Our private fixture's directory-derived lock name caused the original final
+guard refusal; native metadata stayed unchanged and only unexecuted stages
+continued after review. The alias-schema correction also preceded execution.
+The existing Query HTTP owner selects the previously activated global CLI;
+the original global Codex helper, draft and history remain separately preserved.
+No production-store or historical capture recovery is claimed.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified

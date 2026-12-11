@@ -204,6 +204,23 @@ are absent and the monitor remains held. Two optional-peer mismatches and eight
 unrelated blocked install scripts remain disclosed. This does not verify a
 production memory client or Brain host convergence.
 
+**11 December HZ Query project package upgraded and verified:**
+The Query project-local CLI now runs 3.85.6. One native installation preserves
+the qualified 620-dependency graph and 47 aliases; four versions advance and
+three packages are added without removals or downgrades. All 76 selected source
+hashes and 15 native dependency loads pass. Reapplication patches 58 files,
+leaves 10 unchanged and then reports 68 unchanged entries with no further writes.
+Fresh installed MCP clients pass inventory, exact full-value write/read and
+different-process reopen checks, then close. Sixteen controls are unchanged,
+both locks are absent and the rollback is retained. Two optional-peer mismatches
+remain disclosed. The first final guard refused npm's directory-derived root
+lock name; only that name differed, so only unexecuted verification stages
+continued after review. A private alias-schema check was corrected before use.
+Neither correction repeated installation or rewrote native metadata. Query's
+existing HTTP owner uses the separately activated global CLI; its old global
+Codex helper and original draft remain untouched and await supported refresh.
+This package result does not establish production capture recovery.
+
 **11 December HZ global Ruflo upgraded and Builder reconnected:**
 The global Ruflo/CLI pair now runs 3.85.6. All 621 package manifests, 76 selected
 source members, native dependency checks and 58 applied changes verify;
