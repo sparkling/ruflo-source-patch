@@ -94,16 +94,20 @@ No selected resident client or service was observed; existing selectors remain
 registered. Three optional-peer constraints remain. This does not qualify
 historical captures, other loaded owners or ordinary monitor restoration.
 
-**First Mac owner release follow-up, 2026-12-11**: its original Node 24.22.0
-prefix now runs Ruflo/CLI 3.86.0 after one native offline install and explicit
-SQLite rebuild. All 622 manifests, 76 source hashes, 67 pristine backups and
-15 native loads verify. Eight stages exit successfully; actual composition is
-58 patched/nine unchanged, then zero/67 on the second pass. Complete typed
-write/read/different-process reopen passes before all three clients close.
-The stored synthetic 3.85.6 label remains test content; actual wrapper and server
-report 3.86.0. Eleven controls are unchanged, eight aliases/absences reconcile,
-locks are absent and no selected resident client was observed. The optional-peer
-constraint, other owners, historical capture and monitor limits remain.
+**Mac global-owner release follow-up, 2026-12-11**: both original Node
+24.22.0 and 24.14.1 prefixes now run Ruflo/CLI 3.86.0 after one native offline
+install and SQLite rebuild each. Each owner verifies 622 manifests, 76 source
+hashes, 67 pristine backups and 15 native loads. All eight stages pass; actual
+composition is 58 patched/nine unchanged, then zero/67. Complete typed
+write/read/different-process reopen passes before all test clients close.
+The stored synthetic 3.85.6 label is test content; actual wrappers and servers
+report 3.86.0. Eleven controls and eight aliases/absences per owner reconcile;
+locks are absent and no selected resident client was observed. The 24.14.1
+owner then ran its normal repository command hook. Connected native MCP exact
+retrieval returns the entire successful command receipt with a cache miss,
+without replay; the hook process PID/exit were not directly observed. Existing
+optional-peer constraints, other owners, historical captures and monitor limits
+remain separate.
 
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
