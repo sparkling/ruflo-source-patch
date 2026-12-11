@@ -56,6 +56,17 @@ The existing Query HTTP owner selects the previously activated global CLI;
 the original global Codex helper, draft and history remain separately preserved.
 No production-store or historical capture recovery is claimed.
 
+**Mixed npx activation, 2026-12-11**: one HZ cache owner now runs Ruflo/CLI
+3.86.0 with its native recipe and AIDefence 3.2.2 preserved. All 622 dependencies,
+45 aliases, 77 selected source hashes, 71 pristine backups and 15 native loads
+verify. Actual composition patches 58 files; the second pass changes none.
+New installed MCP clients pass exact full-value write/read and a separate-process
+reopen, then exit. Fifteen controls are unchanged and both locks are absent.
+No selected resident consumer or service existed at the observed checks. The
+private deleted-mapping collector correction passed 11 cases before the single
+installation. Two optional-peer constraints remain; this does not qualify other
+loaded clients, production captures or monitor restoration.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified

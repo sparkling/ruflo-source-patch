@@ -221,6 +221,22 @@ existing HTTP owner uses the separately activated global CLI; its old global
 Codex helper and original draft remain untouched and await supported refresh.
 This package result does not establish production capture recovery.
 
+**11 December HZ mixed npx package owner upgraded to Ruflo 3.86.0:**
+One native installation upgraded the existing Ruflo wrapper and CLI, preserving
+the native npx recipe and AIDefence 3.2.2. The qualified graph has 622 dependencies
+and 45 aliases: 28 versions advance, six locations are added and two removed,
+with no downgrades. All 77 selected source hashes, 71 pristine backups and 15
+native dependency loads match. Reapplication patches 58 files, leaves 11 unchanged
+and then reports 69 unchanged entries with no further writes. Fresh installed MCP
+clients report 3.86.0 and pass inventory, exact full-value write/read and a
+different-process reopen; all three clients exit. Fifteen controls are unchanged,
+both locks are absent and the complete rollback archive is verified locally.
+No selected resident service or client was observed at the transaction's checks.
+Two optional-peer constraints remain. Before execution, an 11-case fixture fixed
+our private reader collector's loss of deleted mapping paths; no installed
+operation was retried. Other package owners, connected global clients, historical
+captures and monitor restoration remain separate.
+
 **11 December HZ global Ruflo upgraded and Builder reconnected:**
 The global Ruflo/CLI pair now runs 3.85.6. All 621 package manifests, 76 selected
 source members, native dependency checks and 58 applied changes verify;
