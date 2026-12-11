@@ -60,6 +60,20 @@ result and a guarded WAL-read refusal. Those failures remain reported; the
 successful owner-native read does not claim that reader was repaired.
 No hook replay, client restart, other-owner upgrade or monitor restoration occurred.
 
+**11 December third Ruflo package owner upgraded and verified:**
+The laptop AI strategy project now uses `@claude-flow/cli` 3.85.6. Native npm
+updated its dependency lock without downgrading the currently installed versions;
+all 622 actual package manifests match the qualified graph. All 15 native
+loads, 76 scoped source members, 59 changes, idempotence, 44 aliases and
+disposable MCP tool-list/write/read/reopen checks pass. Our first administrative
+verifier incorrectly assumed metadata-only npm operations would preserve an
+existing hidden lock. That exact refusal is retained; a private fixture reproduced
+the native behavior, then only the unexecuted installation and verification
+stages continued. No metadata operation was replayed. Two native optional-peer
+constraints remain disclosed. The project routes and notebook pipelines were
+preserved; no existing local CLI client was observed or restarted. Other owners,
+Brain lifecycle updates and monitor restoration remain separate.
+
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
 The single release command verified 484 package files, 480 generation files and
