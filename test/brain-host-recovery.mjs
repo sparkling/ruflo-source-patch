@@ -430,3 +430,5 @@ for (const invalid of [{ version: 'unknown' }, { current: currentHash }, { curre
   { changes: { trustStatus: 'modified' } }, { changes: { enabled: false } }, { legacyHelper: true },
   { version: 'codex-cli 0.163.0' }]) assert.equal(classifyCompound(invalid).ok, false);
 console.log('Native compound trust: current/legacy formats, changed content/metadata/trust refusal, native helper reuse and unproved-version refusal PASS');
+
+await import('./brain-host-recovery-host-only.mjs');

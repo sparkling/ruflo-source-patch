@@ -226,6 +226,19 @@ content, malformed hashes and unknown versions refuse. This does not execute
 hook bodies or prove existing-session/MCP readiness, and the helper is not yet
 installed. The native convergence producer remains a separate repair boundary.
 
+**11 December native same-version host receipt correction (source candidate):**
+The same target now narrows the existing `--host-sync-only` path: verify the exact
+already-installed Claude version, retain native Codex wiring and the Console
+transaction, and let the native convergence producer write its own result.
+It checks active-version identity before and after the operation and uses native
+Spine `--doctor` metadata validation, preserving its failures. This mode does not
+update marketplaces, promote Spine, prune caches, merge catalogs or launch UI.
+Normal update behavior remains unchanged. Fifteen disposable native-body cases,
+exact full installer composition/inverse and current helper-closure checks pass.
+Doctor checks version metadata; it does not prove complete payload integrity or
+settled transactions. Installation still requires those separately bound inputs.
+No installed helper or convergence receipt has changed from this candidate.
+
 **10 December Brain 5.5.7 installer reconciliation (source candidate):**
 The exact upstream Claude status function now resolves both the registered payload
 and cache root, closing the Claude alias part of

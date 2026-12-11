@@ -16,8 +16,8 @@ its normal producer converges; do not manufacture readiness or prune caches.
 
 **Updated**: 2026-12-11 (native executable proof candidate under Brain #391).
 Extend the existing host-recovery target only to the exact native fresh-proof
-helper. Descriptor-bound 64 KiB reads preserve the native signature/hash contract
-and budget while accepting authentic executables larger than 256 MiB. Refuse
+helper. Descriptor-bound 64 KiB reads preserve the native executable-format/hash checks
+and budget while accepting executable files larger than 256 MiB. Refuse
 identity/content changes across the read; retain exact pristine restoration and
 native helper-set validation. Focused large-file, race, inverse and closure
 fixtures pass. Installation and native convergence receipt production are pending;
@@ -30,6 +30,19 @@ unchanged. Legacy declaration-only formats remain supported, while changed
 content, malformed hashes and unknown versions refuse. This does not execute
 hook bodies or prove existing-session/MCP readiness, and the helper is not yet
 installed. The native convergence producer remains a separate repair boundary.
+
+**11 December native same-version host receipt correction (source candidate):**
+The same target now narrows the existing `--host-sync-only` path: verify the exact
+already-installed Claude version, retain native Codex wiring and the Console
+transaction, and let the native convergence producer write its own result.
+It checks active-version identity before and after the operation and uses native
+Spine `--doctor` metadata validation, preserving its failures. This mode does not
+update marketplaces, promote Spine, prune caches, merge catalogs or launch UI.
+Normal update behavior remains unchanged. Fifteen disposable native-body cases,
+exact full installer composition/inverse and current helper-closure checks pass.
+Doctor checks version metadata; it does not prove complete payload integrity or
+settled transactions. Installation still requires those separately bound inputs.
+No installed helper or convergence receipt has changed from this candidate.
 
 **Updated**: 2026-12-10 (capture backpressure fixture correction).
 The original combined run passed 211/212 code suites; the burst fixture observed
