@@ -3,6 +3,17 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**Updated**: 2026-12-11 (HZ native Codex wrapper retirement and host repair).
+Restore only the exact proven old `brain-codex-input` composition before the native
+installer claims its historical upstream wrapper. The complete existing 5.5.7
+package supplies the native history omitted by the copied Console coordinator;
+no hash allowance or ownership check is weakened. Native host wiring and plugin
+repair preserve existing configuration/routes. All 13 current shared-host hook
+identities are enabled/trusted after refresh, with no manual approval write.
+The isolated installed shim/MCP proof passed; existing thread boot snapshots and
+the stale native convergence receipt remain distinct. Preserve that receipt until
+its normal producer converges; do not manufacture readiness or prune caches.
+
 **Updated**: 2026-12-10 (capture backpressure fixture correction).
 The original combined run passed 211/212 code suites; the burst fixture observed
 explicit metadata-admission contention, while an unchanged isolated rerun passed.

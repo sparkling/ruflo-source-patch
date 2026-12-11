@@ -178,6 +178,22 @@ its identity and contents were preserved. The release includes the reviewed
 protected-maintenance diagnostic and atomic-restoration corrections. No public
 tag, target reapply, author startup or timer activation was performed.
 
+**11 December HZ Brain Codex host repair (installed and host-verified):**
+The obsolete `brain-codex-input` overlay on the stable wrapper was restored through
+its exact framework inverse, then the native complete 5.5.7 installer replaced it
+with the already-fixed upstream wrapper. Native host wiring verified all 20 MCP
+shell members; the existing Codex plugin route now reports installed/enabled 5.5.7.
+The running shared host refreshed and returned all 13 exact current Brain hook
+identities as enabled and trusted. No approval was written by this repair; trust
+was already resolved when the native review ran. Config, routing and memory setup
+were preserved. An isolated installed shim and MCP boot check passed. The native
+fresh-declarations helper separately rejects the actual Codex binary because it
+exceeds its 256 MiB cap; independent native registry verification is distinct.
+The old convergence receipt still reports the prior failure, so its banner is not
+claimed cleared. No pruning, Stable Spine promotion or author restart occurred;
+five known historical/subset plugin compositions are not full selected-target health.
+See [Brain #525](https://github.com/stuinfla/ruvnet-brain/issues/525).
+
 **10 December Brain 5.5.7 installer reconciliation (source candidate):**
 The exact upstream Claude status function now resolves both the registered payload
 and cache root, closing the Claude alias part of
