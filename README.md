@@ -4189,6 +4189,19 @@ The fresh registered HOME client returns the concrete missing/ambiguous binding;
 its absent HOME mapping is preserved. Historical capture and original long-lived
 client recovery are not claimed, and no store or service configuration changed.
 
+**11 December original-client recovery:** the separate HZ npx installation now
+has both client corrections and the complete four-member native policy callback
+composition in its nested CLI. Its wrapper and selected nested CLI are 3.85.6;
+the hoisted CLI remains 3.80.7. All six changed sources and their backups passed
+exact installed readback. A normal exit and same-history resume retired the old
+client without restarting the shared Codex app server. The original registered
+`guidance_brain` request then succeeded once with its exact retained arguments,
+`isError: false`, five domains and twelve implementation steps; the prior
+`authority.root` error was absent. This verifies that operation's recovery,
+without clearing historical captures or executing the suggested migration.
+The HZ global CLI was still 3.80.12 at this cut; the remaining package upgrades
+and their daemon/client activation are separate unfinished work.
+
 The client setting does not override Ruflo's separate native HTTP server deadline
 (30,000 ms by default in 3.71.4). Unified search can exceed that deadline while
 visiting many namespaces sequentially. Use the server's supported

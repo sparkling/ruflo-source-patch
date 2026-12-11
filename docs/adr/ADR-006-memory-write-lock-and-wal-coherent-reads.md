@@ -15,6 +15,18 @@ and identity/health verification. The fresh registered HOME identity request
 returns the concrete missing/ambiguous binding because no HOME mapping exists;
 setup and historical capture effects remain unchanged. The first immediate
 post-restart connection failure and later successful reconciliation are retained.
+
+**Subsequent activation, 2026-12-11**: the affected HZ npx installation's two
+clients and nested four-member native policy callback composition are repaired.
+Exact installed source/backup checks pass. The selected nested CLI is 3.85.6;
+the hoisted CLI remains 3.80.7. Normal client exit and same-history resume left
+the shared Codex app server running. The original configured `guidance_brain`
+request then succeeded once with exact retained arguments and `isError: false`,
+returning five domains and twelve implementation steps without the prior
+`authority.root` error. This closes the original guidance operation's recovery;
+historical captures/effects, other package owners and the HZ global 3.80.12
+upgrade remain separate. No migration or goal continuation was executed.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified
