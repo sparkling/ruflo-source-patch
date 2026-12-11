@@ -117,6 +117,19 @@ packages; the exact refusal is retained and the install was not repeated.
 The native peer-optional mismatch remains disclosed. This owner result does not
 complete the remaining prefixes, Brain lifecycle updates or monitor restoration.
 
+**11 December first Mac owner advanced to Ruflo 3.86.0:**
+The same mise Node 24.22.0 prefix completed one native offline installation.
+Only the two release manifests change in the qualified 622-package graph, but
+npm reified 619 packages; the required SQLite rebuild therefore ran explicitly.
+All eight native stages, 15 dependency loads, 76 source hashes, 67 pristine
+backups and exact typed write/read/different-process reopen checks pass. Actual
+composition patches 58 files, leaves nine unchanged, then changes none on the
+second pass. All 11 controls and eight alias-or-absence records are reconciled;
+locks are absent and no selected resident client was observed. The optional-peer
+constraint remains. The older synthetic payload version label is preserved;
+installed wrapper and native server independently report 3.86.0. Other owners,
+production capture recovery and monitor restoration remain separate.
+
 **10 December second Ruflo package owner and real hook verified:**
 The laptop mise Node 24.14.1 global package pair now runs 3.85.6 after one
 native install. All 622 manifests, 76 scoped source members, 58 changes,

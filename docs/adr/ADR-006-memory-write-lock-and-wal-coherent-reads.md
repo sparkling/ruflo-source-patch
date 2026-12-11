@@ -94,6 +94,17 @@ No selected resident client or service was observed; existing selectors remain
 registered. Three optional-peer constraints remain. This does not qualify
 historical captures, other loaded owners or ordinary monitor restoration.
 
+**First Mac owner release follow-up, 2026-12-11**: its original Node 24.22.0
+prefix now runs Ruflo/CLI 3.86.0 after one native offline install and explicit
+SQLite rebuild. All 622 manifests, 76 source hashes, 67 pristine backups and
+15 native loads verify. Eight stages exit successfully; actual composition is
+58 patched/nine unchanged, then zero/67 on the second pass. Complete typed
+write/read/different-process reopen passes before all three clients close.
+The stored synthetic 3.85.6 label remains test content; actual wrapper and server
+report 3.86.0. Eleven controls are unchanged, eight aliases/absences reconcile,
+locks are absent and no selected resident client was observed. The optional-peer
+constraint, other owners, historical capture and monitor limits remain.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified
