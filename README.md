@@ -204,6 +204,29 @@ are absent and the monitor remains held. Two optional-peer mismatches and eight
 unrelated blocked install scripts remain disclosed. This does not verify a
 production memory client or Brain host convergence.
 
+**11 December HZ global Ruflo upgraded and Builder reconnected:**
+The global Ruflo/CLI pair now runs 3.85.6. All 621 package manifests, 76 selected
+source members, native dependency checks and 58 applied changes verify;
+reapplication is idempotent and disposable MCP inventory/write/read/reopen checks
+pass. All 19 HTTP memory owners were restored through their existing service
+definitions and return the expected identity, healthy status and version 3.85.6.
+The supporting Modelling service and EA daemon are restored; all 23 controls are
+unchanged and both locks are absent. The original Builder Claude session used
+its native selected-server Reconnect: its old helper exited, the new helper
+selects the verified 3.85.6 CLI, and the visible status now reads RuFlo V3.85.6.
+Its history and the shared Codex app server are preserved. Thirteen other old
+stdio readers still require their supported refresh; this is not fleet completion.
+
+Builder's missing AutoMemory package binding was separately repaired by the
+existing native `prepare` action. The new sidecar resolves the installed
+`@claude-flow/memory` 3.4.3 export; helper/settings/owner bindings are unchanged.
+No import/sync hook was replayed or historical capture credited. Retained
+administrative refusals cover EA autostart, an omitted existing entries-only
+composition in the private projection, and an outdated preparation receipt.
+Only unexecuted stages continued after each correction; npm installation ran
+once. The optional peer mismatch and seven blocked unrelated install scripts
+remain disclosed. Other package owners and monitor restoration remain separate.
+
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
 The single release command verified 484 package files, 480 generation files and
@@ -4199,8 +4222,11 @@ client without restarting the shared Codex app server. The original registered
 `isError: false`, five domains and twelve implementation steps; the prior
 `authority.root` error was absent. This verifies that operation's recovery,
 without clearing historical captures or executing the suggested migration.
-The HZ global CLI was still 3.80.12 at this cut; the remaining package upgrades
-and their daemon/client activation are separate unfinished work.
+The HZ global CLI was still 3.80.12 at that cut. Its subsequent 3.85.6 upgrade
+refreshes all 19 HTTP owner services and the original Builder Claude MCP helper;
+each service reports the expected identity, healthy status and version 3.85.6.
+Thirteen other old stdio readers and other package owners remain separate
+unfinished work; historical captures are not declared recovered.
 
 The client setting does not override Ruflo's separate native HTTP server deadline
 (30,000 ms by default in 3.71.4). Unified search can exceed that deadline while

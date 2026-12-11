@@ -27,6 +27,20 @@ returning five domains and twelve implementation steps without the prior
 historical captures/effects, other package owners and the HZ global 3.80.12
 upgrade remain separate. No migration or goal continuation was executed.
 
+**Later global activation, 2026-12-11**: HZ's global Ruflo/CLI pair now runs
+3.85.6 with 621 package manifests, 76 selected source members, native dependencies
+and disposable MCP write/read/reopen checks verified. All 19 existing HTTP owners
+were restored using unchanged service definitions; native identity, health and
+version 3.85.6 pass for each. The supporting Modelling service and EA daemon are
+restored, 23 controls are unchanged and locks are absent. Builder's original
+Claude session reconnected its selected Ruflo server through the native menu;
+the old helper is absent, its new child selects the verified CLI, and the UI
+reports RuFlo V3.85.6. No author history or shared Codex server was replaced.
+Thirteen other old stdio readers still need supported refresh. Builder's native
+AutoMemory preparation separately repairs its missing dependency sidecar without
+changing its helper/settings/owner bindings or replaying import/sync. Historical
+captures and the remaining package-owner rollout are not declared complete.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified
