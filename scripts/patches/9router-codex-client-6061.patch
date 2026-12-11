@@ -1,0 +1,41 @@
+--- a/open-sse/providers/registry/codex.js
++++ b/open-sse/providers/registry/codex.js
+@@ -2,7 +2,7 @@
+
+ // Codex CLI version seen by OpenAI's backend — single source for the Version /
+ // User-Agent identity headers. Bump when the installed codex CLI is upgraded.
+-const CODEX_CLI_VERSION = "0.167.1";
++const CODEX_CLI_VERSION = "0.177.1";
+ const GPT_6_LITE_THINKING_LEVELS = ["low", "medium", "high", "xhigh", "max"];
+
+ export default {
+--- a/tests/unit/codex-gpt6-lite.test.js
++++ b/tests/unit/codex-gpt6-lite.test.js
+@@ -224,8 +224,8 @@
+     const body = JSON.parse(options.body);
+     expect(url).toBe("https://chatgpt.com/backend-api/codex/responses");
+     expect(options.headers["x-openai-internal-codex-responses-lite"]).toBe("true");
+-    expect(options.headers.version).toBe("0.167.1");
+-    expect(options.headers["User-Agent"]).toBe("codex_cli_rs/0.167.1");
++    expect(options.headers.version).toBe("0.177.1");
++    expect(options.headers["User-Agent"]).toBe("codex_cli_rs/0.177.1");
+     expect(body.model).toBe("gpt-6-luna");
+     expect(body.instructions).toBe("");
+     expect(body.input[0].type).toBe("additional_tools");
+--- a/tests/__baseline__/providers-baseline.json
++++ b/tests/__baseline__/providers-baseline.json
+@@ -207,11 +207,11 @@
+     "baseUrl": "https://chatgpt.com/backend-api/codex/responses",
+     "format": "openai-responses",
+     "forceStream": true,
+-    "cliVersion": "0.167.1",
++    "cliVersion": "0.177.1",
+     "headers": {
+       "originator": "codex_cli_rs",
+-      "User-Agent": "codex_cli_rs/0.167.1",
+-      "version": "0.167.1"
++      "User-Agent": "codex_cli_rs/0.177.1",
++      "version": "0.177.1"
+     },
+     "usage": {
+       "url": "https://chatgpt.com/backend-api/wham/usage",

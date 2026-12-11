@@ -1847,15 +1847,26 @@ on [AGY #1420](https://github.com/google-antigravity/antigravity-cli/issues/1420
 Retire the alias after a pristine AGY release selects a supported identity and
 passes the native parsing, escalation and permission checks.
 
-The external Codex credit-reset repair is downstream code for the shared
-9router 0.5.119 installation serving the laptop and HZ. The 28 November recurrence
+**11 December 2026.** The laptop and HZ share one 9Router 0.6.1 gateway.
+`gpt-6.3-astra` maps to `cx/gpt-6.3-astra`. The
+[Codex registry patch](scripts/patches/9router-codex-client-6061.patch)
+aligns 9Router with Codex 0.177.1. Both names completed a live request through HZ.
+The streaming response identified `gpt-6.3-astra`. See
+[ADR-041](docs/adr/ADR-041-9router-codex-model-compatibility.md) and
+[upstream #6061](https://github.com/decolua/9router/issues/6061#issuecomment-7635890571).
+Avoid clearing individual cooldowns on unavailable accounts until
+[#4250](https://github.com/decolua/9router/issues/4250#issuecomment-7635891195)
+is resolved. We restored the unrelated cooldowns affected during verification.
+
+The gateway now uses 0.6.1's built-in Codex quota recovery. The following
+history describes the previous 0.5.119 deployment. The 28 November recurrence
 proved the first repair incomplete: it reconciled locks only during a usage-page
 refresh. Normal requests still returned cached quota errors until the old
 30-minute model lock expired. Both affected HZ sessions resumed at expiry,
 before our fresh usage read confirmed restored provider capacity.
 
-The request-path correction is **active**, deployed on 28 November at 16:06 UTC.
-Before rejecting an all-locked Codex request, it now performs an account-scoped
+The request-path correction went live on 28 November at 16:06 UTC.
+Before rejecting an all-locked Codex request, it performed an account-scoped
 quota check outside the selection mutex, then selects again for the same request.
 Checks share in-flight work, allow three simultaneous fetches, have an eight-second
 total deadline and throttle actual account probes for 30 seconds. Fair ordering
