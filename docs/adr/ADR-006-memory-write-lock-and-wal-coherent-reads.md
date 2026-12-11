@@ -73,6 +73,15 @@ private deleted-mapping collector correction passed 11 cases before the single
 installation. Two optional-peer constraints remain; this does not qualify other
 loaded clients, production captures or monitor restoration.
 
+**Additional npx CLI activation, 2026-12-11**: a separate CLI-only cache now
+runs 3.86.0 while preserving its explicit RuVector 0.3.29 dependency and recipe.
+One installation verifies 643 dependencies, 53 aliases, 76 selected source hashes,
+70 pristine backups and 15 native loads. Actual composition patches 57 files;
+the second pass changes none. Full typed write/read and different-process reopen
+pass with cache misses, then all three test clients close. Fifteen controls are
+unchanged and both locks are absent. No selected resident consumer or service
+was observed; two optional-peer constraints and unrelated owner work remain.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified

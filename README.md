@@ -237,6 +237,17 @@ our private reader collector's loss of deleted mapping paths; no installed
 operation was retried. Other package owners, connected global clients, historical
 captures and monitor restoration remain separate.
 
+**11 December additional HZ npx CLI upgraded and verified:**
+The separate CLI-only cache now runs 3.86.0, preserving its explicit RuVector
+0.3.29 dependency and native recipe. One installation verifies 643 dependencies,
+53 aliases, 76 source hashes, 70 pristine backups and 15 native loads. Composition
+patches 57 files and leaves 11 unchanged; the next pass changes none. Installed
+MCP clients pass exact full-value write/read and different-process reopen, then
+exit. Fifteen controls remain unchanged, locks are absent, and no selected
+resident consumer or service was observed. Two optional-peer constraints remain.
+The complete rollback copy is verified on both hosts. This owner does not change
+production stores, account for historical captures or restore the monitor.
+
 **11 December HZ global Ruflo upgraded and clients refreshed:**
 The global Ruflo/CLI pair now runs 3.85.6. All 621 package manifests, 76 selected
 source members, native dependency checks and 58 applied changes verify;
