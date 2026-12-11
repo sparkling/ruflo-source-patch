@@ -36,7 +36,10 @@ restored, 23 controls are unchanged and locks are absent. Builder's original
 Claude session reconnected its selected Ruflo server through the native menu;
 the old helper is absent, its new child selects the verified CLI, and the UI
 reports RuFlo V3.85.6. No author history or shared Codex server was replaced.
-Thirteen other old stdio readers still need supported refresh. Builder's native
+The completed Opus resident and its helper subsequently retired through the
+original guarded EOF control, with native/wrapper exit 0 and no pending tools or
+resumed model turn. Twelve old clients remain: eleven Codex connections and
+Fable, whose four unacknowledged directions are preserved. Builder's native
 AutoMemory preparation separately repairs its missing dependency sidecar without
 changing its helper/settings/owner bindings or replaying import/sync. Historical
 captures and the remaining package-owner rollout are not declared complete.

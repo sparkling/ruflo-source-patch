@@ -214,8 +214,11 @@ The supporting Modelling service and EA daemon are restored; all 23 controls are
 unchanged and both locks are absent. The original Builder Claude session used
 its native selected-server Reconnect: its old helper exited, the new helper
 selects the verified 3.85.6 CLI, and the visible status now reads RuFlo V3.85.6.
-Its history and the shared Codex app server are preserved. Thirteen other old
-stdio readers still require their supported refresh; this is not fleet completion.
+Its history and the shared Codex app server are preserved. The completed Opus
+resident and its old helper subsequently retired through the original guarded
+EOF control, with exit 0, no pending tools and no resumed model turn. Twelve old
+stdio clients remain: eleven Codex connections and Fable, whose four unacknowledged
+directions remain preserved. This is not fleet completion.
 
 Builder's missing AutoMemory package binding was separately repaired by the
 existing native `prepare` action. The new sidecar resolves the installed
@@ -4225,7 +4228,8 @@ without clearing historical captures or executing the suggested migration.
 The HZ global CLI was still 3.80.12 at that cut. Its subsequent 3.85.6 upgrade
 refreshes all 19 HTTP owner services and the original Builder Claude MCP helper;
 each service reports the expected identity, healthy status and version 3.85.6.
-Thirteen other old stdio readers and other package owners remain separate
+The completed Opus resident subsequently retired normally without a model turn.
+Twelve other old stdio clients and other package owners remain separate
 unfinished work; historical captures are not declared recovered.
 
 The client setting does not override Ruflo's separate native HTTP server deadline
