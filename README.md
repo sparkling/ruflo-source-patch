@@ -4059,6 +4059,17 @@ means unchanged native behavior. With configuration, missing or ambiguous bindin
 identity mismatch, unavailable owner and uncertain writes fail without local fallback
 or automatic replay. Server mode is process-local; child CLI invocations stay clients.
 
+**11 December reviewed correction:** owner forwarding now validates a native
+policy projection before reading its authority root. Missing or malformed
+projections keep the existing `policy-owner-projection-mismatch` refusal instead
+of an accidental `Cannot read properties of undefined (reading 'root')` error.
+Valid requests, exact store bindings and refusal without local fallback are
+unchanged. Focused schema, exact acquired HZ-source inert checks and the owner
+regression pass; exact old-client reversal, upgrade and idempotence are covered.
+The controlled reproduction does not establish the historical incident's trigger.
+This is our downstream diagnostic defect, not a new upstream failure. The source
+correction is verified; its installation and original-client recovery are pending.
+
 The client setting does not override Ruflo's separate native HTTP server deadline
 (30,000 ms by default in 3.71.4). Unified search can exceed that deadline while
 visiting many namespaces sequentially. Use the server's supported

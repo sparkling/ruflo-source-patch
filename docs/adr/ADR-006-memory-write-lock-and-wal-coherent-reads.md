@@ -2,7 +2,15 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-11-09. Owner forwarding preserves bounded native plain-text
+**Updated**: 2026-12-11. The reviewed owner-policy correction validates the native
+projection before reading its authority root. Malformed projections retain the
+existing explicit refusal instead of an accidental TypeError; valid authorization,
+store bindings and no-fallback behavior are unchanged. Exact preceding client
+compositions remain reversible and upgradeable. Focused, acquired-HZ-source inert
+and owner regression checks pass. This is a downstream diagnostic correction;
+the historical trigger and original-client recovery remain unproved. Installation
+and affected loaded-client verification are still pending for this correction.
+**Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified
 separately from source installation; historical lifecycle effects remain unclaimed.
