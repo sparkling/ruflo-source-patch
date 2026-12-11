@@ -86,6 +86,21 @@ and lock remain outside framework release commits. No existing local CLI client
 was observed or restarted; the separate global clients, Brain lifecycle and
 monitor restoration remain outstanding owner-specific work.
 
+**11 December native npx owner repaired with a retained custody refusal:**
+The next cache owner was already on Ruflo 3.85.6; its former nested CLI no
+longer existed. We preserved the native npx manifest, built the missing SQLite
+binding and changed 41 source members. All 77 selected source members match,
+reapplication is idempotent, 15 dependency loads pass under Node 24.22.0 and
+24.14.1, and disposable MCP write/read/reopen checks pass. A concurrent Codex
+MCP launch independently ran native npx reification and removed three extraneous
+peer packages during the transaction. The final lock guard correctly refused;
+that original failed result remains retained. Read-only reconciliation matches
+the already-qualified 623-package graph and 45 aliases, with two optional-peer
+constraints. No package operation was replayed or rolled back. A new cache MCP
+process is present, but the exposed connection reports an older 3.80.12 owner;
+its exact client binding remains unresolved. This is not a fifth completed owner
+activation. Other owners, managed stores and the monitor remain untouched.
+
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
 The single release command verified 484 package files, 480 generation files and
