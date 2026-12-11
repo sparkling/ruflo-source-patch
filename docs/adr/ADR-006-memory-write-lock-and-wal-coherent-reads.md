@@ -109,6 +109,22 @@ without replay; the hook process PID/exit were not directly observed. Existing
 optional-peer constraints, other owners, historical captures and monitor limits
 remain separate.
 
+**Mac project-owner release follow-up, 2026-12-11**: AI strategy and the
+source-patch repository now run CLI 3.87.0 with bundled MCP 3.1.9. Each native
+installation passes nine stages, 622 exact graph rows, 76 source hashes,
+67 pristine backups, 44 aliases and 15 native loads. Actual composition is
+57 patched/ten unchanged, then zero/67. Installed native MCP servers report
+3.87.0/408 tools; complete typed cache-miss read and different-process reopen
+pass before all six test clients close. Upstream's read-counter behavior remains
+unchanged. No selected resident client was observed. AI strategy's named controls
+and routes stay exact. The repository transaction also finished with exact
+controls, but five framework/client controls and six additional rows changed
+afterward. The original readback refusal and unknown writer attribution are
+retained; separate observation verifies installed sources without resetting
+controls or repeating installation. Both locks are absent. This accepts those
+two installed owners, not historical captures, unrelated loaded clients or
+ordinary monitor restoration.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified

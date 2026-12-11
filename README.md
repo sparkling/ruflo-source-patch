@@ -144,31 +144,32 @@ result and a guarded WAL-read refusal. Those failures remain reported; the
 successful owner-native read does not claim that reader was repaired.
 No hook replay, client restart, other-owner upgrade or monitor restoration occurred.
 
-**11 December third Ruflo package owner upgraded and verified:**
-The laptop AI strategy project now uses `@claude-flow/cli` 3.85.6. Native npm
-updated its dependency lock without downgrading the currently installed versions;
-all 622 actual package manifests match the qualified graph. All 15 native
-loads, 76 scoped source members, 59 changes, idempotence, 44 aliases and
-disposable MCP tool-list/write/read/reopen checks pass. Our first administrative
-verifier incorrectly assumed metadata-only npm operations would preserve an
-existing hidden lock. That exact refusal is retained; a private fixture reproduced
-the native behavior, then only the unexecuted installation and verification
-stages continued. No metadata operation was replayed. Two native optional-peer
-constraints remain disclosed. The project routes and notebook pipelines were
-preserved; no existing local CLI client was observed or restarted. Other owners,
-Brain lifecycle updates and monitor restoration remain separate.
+**11 December both Mac project owners advanced to Ruflo 3.87.0:**
+The AI strategy project and this repository now use `@claude-flow/cli` 3.87.0
+and bundled MCP 3.1.9. Each completed one native offline installation, explicit
+SQLite rebuild and nine successful stages. Only those two release manifests
+changed in each 622-package graph; the other 620 retain their qualified identity.
+Each owner verifies 76 source hashes, 67 pristine backups, 44 aliases and 15
+native dependency loads. Actual composition is 57 patched/ten unchanged, then
+zero/67; two already-correct dependency patches survived native installation.
+Fresh installed MCP servers report 3.87.0 and 408 tools. Complete typed write,
+cache-miss read and different-process reopen pass before all six test clients
+close. Both reads retain upstream's access count of one; the synthetic payload's
+older version label is test content. Two optional-peer constraints remain.
 
-**11 December fourth Ruflo package owner upgraded and verified:**
-This repository's local `@claude-flow/cli` owner now runs 3.85.6. Its native
-lock update preserves the existing RuVector 0.3.29 root requirement and introduces
-no dependency downgrades. All 622 package manifests, 15 native dependency loads,
-76 scoped source members, 59 changes, 44 aliases, idempotence and disposable
-MCP write/read/reopen checks pass. The expected native hidden-lock update was
-verified before package replacement. Existing helper bodies and configuration
-remain unchanged; both mutation locks are absent. The local dependency manifest
-and lock remain outside framework release commits. No existing local CLI client
-was observed or restarted; the separate global clients, Brain lifecycle and
-monitor restoration remain outstanding owner-specific work.
+AI strategy's eleven framework controls and eleven named project configuration
+rows remained exact, including its routes and notebook pipeline. This repository
+preserves its RuVector 0.3.29 requirement; local dependency metadata remains
+outside framework release commits. Its transaction finished with exact controls,
+but later readback correctly refused control drift. Reconciliation found five
+changed framework/client controls and six additional configuration/helper rows.
+Separate observation verifies the package,
+source and aliases while retaining those changes and unknown writer attribution;
+it does not claim all later configuration stayed unchanged. No installation or
+maintenance was replayed to clear the refusal. Both locks are absent; no selected
+resident client was observed for either owner. Earlier metadata-only npm and
+private lock-policy refusals remain retained. Other owners, production captures,
+Brain lifecycle and ordinary monitor restoration remain separate.
 
 **11 December native npx owner repaired with a retained custody refusal:**
 The next cache owner was already on Ruflo 3.85.6; its former nested CLI no
