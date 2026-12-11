@@ -405,3 +405,28 @@ try {
   assert(largest <= 65536); assert.equal(opened, closed, 'all verifier-owned descriptors closed');
 } finally { fs.rmSync(binaryRoot, { recursive: true, force: true }); }
 console.log('Native binary proof: large executable, bounded reads, hashes, inverse, short reads, mutation refusal and descriptor cleanup PASS');
+
+// Reuse Brain's native content-trust protocol; never treat a compound hash as a declaration.
+const currentTrust = await import('./fixtures/brain-host-recovery/native-4.7.21/scripts/codex-hook-trust.mjs');
+const bundleHash = 'sha256:' + 'b'.repeat(64);
+function classifyCompound({ version = 'codex-cli 0.177.1', current = currentHash + '/' + bundleHash,
+  observed = bundleHash, expected = bundleHash, changes = {}, legacyHelper = false } = {}) {
+  const args = { plugin, expectedVersion: '4.5.5', codexHome: '/codex', cwd: '/project',
+    nativeVersion: version, contentHash: expected, target: { manifest: nativeManifest, hooks: manifest, hashes },
+    listed: { data: [{ cwd: '/project', hooks: [{ ...nativeHook, currentHash: current, ...changes }], errors: [], warnings: [] }] } };
+  return vm.runInNewContext(stripImports(binaryPatched) + '\nclassifyFreshCodexDeclarations(args)', {
+    args, path, crypto, codexHookIdentities, codexHookHash,
+    nativeTrust: legacyHelper ? {} : { codexUsesContentTrust: currentTrust.codexUsesContentTrust, codexPluginContentHash: () => observed },
+    fs: { realpathSync: value => value, lstatSync: () => ({ isFile: () => true, isSymbolicLink: () => false, size: 100 }),
+      readFileSync: file => surface[file.endsWith('plugin.json') ? 0 : 1] },
+  });
+}
+assert.equal(classifyCompound().ok, true);
+assert.equal(classifyCompound().mcpReadiness, 'unknown');
+assert.equal(classifyCompound({ version: 'codex-cli 0.163.0', current: currentHash }).ok, true);
+assert.equal(classifyCompound({ legacyHelper: true, version: 'codex-cli 0.163.0', current: currentHash }).ok, true);
+for (const invalid of [{ version: 'unknown' }, { current: currentHash }, { current: currentHash + '/' + bundleHash + '/extra' },
+  { observed: 'sha256:' + 'c'.repeat(64) }, { expected: null }, { changes: { command: 'different command' } },
+  { changes: { trustStatus: 'modified' } }, { changes: { enabled: false } }, { legacyHelper: true },
+  { version: 'codex-cli 0.163.0' }]) assert.equal(classifyCompound(invalid).ok, false);
+console.log('Native compound trust: current/legacy formats, changed content/metadata/trust refusal, native helper reuse and unproved-version refusal PASS');

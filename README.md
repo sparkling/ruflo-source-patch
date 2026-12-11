@@ -217,6 +217,14 @@ A real 257 MiB fixture, short reads, same-byte replacement, in-place mutation,
 cleanup, exact inverse and the native dependency-closure checks pass. No Codex
 client code changes. This candidate is not installed; host convergence receipt
 production, existing-session coverage and the native banner remain separate.
+The follow-up candidate also uses Brain's existing content-trust helpers to
+compare current Codex declaration/content hashes independently. A private exact
+candidate proof against native Codex 0.177.1 now verifies all 13 current hook
+declarations; configuration, active generation and convergence receipt are
+unchanged. Legacy declaration-only formats remain supported, while changed
+content, malformed hashes and unknown versions refuse. This does not execute
+hook bodies or prove existing-session/MCP readiness, and the helper is not yet
+installed. The native convergence producer remains a separate repair boundary.
 
 **10 December Brain 5.5.7 installer reconciliation (source candidate):**
 The exact upstream Claude status function now resolves both the registered payload

@@ -22,6 +22,14 @@ identity/content changes across the read; retain exact pristine restoration and
 native helper-set validation. Focused large-file, race, inverse and closure
 fixtures pass. Installation and native convergence receipt production are pending;
 no vendor client, host setup, cache pruning or synthetic readiness is introduced.
+The follow-up candidate also uses Brain's existing content-trust helpers to
+compare current Codex declaration/content hashes independently. A private exact
+candidate proof against native Codex 0.177.1 now verifies all 13 current hook
+declarations; configuration, active generation and convergence receipt are
+unchanged. Legacy declaration-only formats remain supported, while changed
+content, malformed hashes and unknown versions refuse. This does not execute
+hook bodies or prove existing-session/MCP readiness, and the helper is not yet
+installed. The native convergence producer remains a separate repair boundary.
 
 **Updated**: 2026-12-10 (capture backpressure fixture correction).
 The original combined run passed 211/212 code suites; the burst fixture observed
