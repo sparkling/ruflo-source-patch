@@ -23,6 +23,14 @@ or retry guard changed. The same 206 archived Markdown findings remain. Public
 tag, package-owner replacement, target maintenance and loaded-client activation
 are separate; framework publication does not claim their completion.
 
+**11 December framework 4.46.255 prepared for native Brain host repair:**
+The reviewed immutable successor contains bounded executable hashing, native
+compound-hook identity verification and the same-version host-only receipt path.
+The complete current installer composition, inverse, native helper closure and
+focused refusal cases pass. Framework publication and actual installed host
+receipt verification are separate steps; neither is claimed by this source note.
+Existing monitor holds, routes, stores and normal update behavior are preserved.
+
 **11 December framework 4.46.254 installed and HZ identity correction activated:**
 Both hosts verify the same immutable archive: 484 package files, 480 generation
 files and four selectors, with prior generations and existing controls retained.

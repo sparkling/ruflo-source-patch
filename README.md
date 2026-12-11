@@ -24,6 +24,14 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
+**11 December framework 4.46.255 prepared for native Brain host repair:**
+The reviewed immutable successor contains bounded executable hashing, native
+compound-hook identity verification and the same-version host-only receipt path.
+The complete current installer composition, inverse, native helper closure and
+focused refusal cases pass. Framework publication and actual installed host
+receipt verification are separate steps; neither is claimed by this source note.
+Existing monitor holds, routes, stores and normal update behavior are preserved.
+
 **11 December framework 4.46.254 installed and HZ identity correction activated:**
 Both hosts verify the same immutable archive: 484 package files, 480 generation
 files and four selectors, with prior generations and existing controls retained.
