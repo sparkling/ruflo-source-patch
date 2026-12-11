@@ -8,8 +8,13 @@ existing explicit refusal instead of an accidental TypeError; valid authorizatio
 store bindings and no-fallback behavior are unchanged. Exact preceding client
 compositions remain reversible and upgradeable. Focused, acquired-HZ-source inert
 and owner regression checks pass. This is a downstream diagnostic correction;
-the historical trigger and original-client recovery remain unproved. Installation
-and affected loaded-client verification are still pending for this correction.
+the historical trigger and original-client recovery remain unproved. Release
+4.46.254 is installed on both framework hosts. Its exact one-file HZ global CLI
+correction is active in all 19 existing HTTP owner services after native refresh
+and identity/health verification. The fresh registered HOME identity request
+returns the concrete missing/ambiguous binding because no HOME mapping exists;
+setup and historical capture effects remain unchanged. The first immediate
+post-restart connection failure and later successful reconciliation are retained.
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified

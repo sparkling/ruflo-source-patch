@@ -24,14 +24,18 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
-**11 December framework 4.46.254 prepared:**
-This immutable successor carries the reviewed downstream identity-projection
-validation correction. Invalid native projections now fail with a concrete
-owner-identity reason before dereferencing `root`; valid existing identities,
-route selection and memory locations are unchanged. Focused schema, migration,
-exact inverse and acquired-HZ-source fixtures passed. Framework installation,
-affected source reapplication, running-service refresh and the original connected
-identity request are verified separately; a clearer error alone is not recovery.
+**11 December framework 4.46.254 installed and HZ identity correction activated:**
+Both hosts verify the same immutable archive: 484 package files, 480 generation
+files and four selectors, with prior generations and existing controls retained.
+The exact one-file identity correction is installed on the HZ global CLI 3.80.12;
+all 19 existing HTTP owner services were refreshed once through their native
+systemd definitions and passed actual identity/health checks. No route, store,
+service definition or configuration changed. A fresh registered HOME client now
+reports the concrete missing/ambiguous owner binding on `memory_owner_identity({})`;
+HOME has no implicit owner mapping. The historical TypeError/capture and original
+long-lived client state remain unproved; no capture was replayed or new owner added.
+The first service's immediate connection failure is retained separately from its
+successful readiness reconciliation. Other package-owner upgrades remain separate.
 
 **10 December laptop framework 4.46.253 installed and verified:**
 The initial legacy .243 publisher handoff used the same immutable .253 archive.
@@ -4092,8 +4096,11 @@ Valid requests, exact store bindings and refusal without local fallback are
 unchanged. Focused schema, exact acquired HZ-source inert checks and the owner
 regression pass; exact old-client reversal, upgrade and idempotence are covered.
 The controlled reproduction does not establish the historical incident's trigger.
-This is our downstream diagnostic defect, not a new upstream failure. The source
-correction is verified; its installation and original-client recovery are pending.
+This is our downstream diagnostic defect, not a new upstream failure. Release 4.46.254 installs the exact correction on HZ global CLI 3.80.12 and
+refreshes all 19 existing HTTP services, with native identity/health verified.
+The fresh registered HOME client returns the concrete missing/ambiguous binding;
+its absent HOME mapping is preserved. Historical capture and original long-lived
+client recovery are not claimed, and no store or service configuration changed.
 
 The client setting does not override Ruflo's separate native HTTP server deadline
 (30,000 ms by default in 3.71.4). Unified search can exceed that deadline while

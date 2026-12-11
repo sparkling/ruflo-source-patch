@@ -23,14 +23,18 @@ or retry guard changed. The same 206 archived Markdown findings remain. Public
 tag, package-owner replacement, target maintenance and loaded-client activation
 are separate; framework publication does not claim their completion.
 
-**11 December framework 4.46.254 prepared:**
-This immutable successor carries the reviewed downstream identity-projection
-validation correction. Invalid native projections now fail with a concrete
-owner-identity reason before dereferencing `root`; valid existing identities,
-route selection and memory locations are unchanged. Focused schema, migration,
-exact inverse and acquired-HZ-source fixtures passed. Framework installation,
-affected source reapplication, running-service refresh and the original connected
-identity request are verified separately; a clearer error alone is not recovery.
+**11 December framework 4.46.254 installed and HZ identity correction activated:**
+Both hosts verify the same immutable archive: 484 package files, 480 generation
+files and four selectors, with prior generations and existing controls retained.
+The exact one-file identity correction is installed on the HZ global CLI 3.80.12;
+all 19 existing HTTP owner services were refreshed once through their native
+systemd definitions and passed actual identity/health checks. No route, store,
+service definition or configuration changed. A fresh registered HOME client now
+reports the concrete missing/ambiguous owner binding on `memory_owner_identity({})`;
+HOME has no implicit owner mapping. The historical TypeError/capture and original
+long-lived client state remain unproved; no capture was replayed or new owner added.
+The first service's immediate connection failure is retained separately from its
+successful readiness reconciliation. Other package-owner upgrades remain separate.
 
 **Laptop initial publication, 10 December 2026:** The same immutable .253
 artifact replaced the legacy .243 framework through the accepted initial-owner
