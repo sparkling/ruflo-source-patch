@@ -34,13 +34,15 @@ archive the old proof before reactivation. Unknown source or dependency drift
 still refuses. This is our target-selection correction; native Brain receipt
 production remains pending. The focused retirement suite passes both targets.
 
-**11 December framework 4.46.255 prepared for native Brain host repair:**
-The reviewed immutable successor contains bounded executable hashing, native
-compound-hook identity verification and the same-version host-only receipt path.
-The complete current installer composition, inverse, native helper closure and
-focused refusal cases pass. Framework publication and actual installed host
-receipt verification are separate steps; neither is claimed by this source note.
-Existing monitor holds, routes, stores and normal update behavior are preserved.
+**11 December framework 4.46.255 installed; 4.46.256 prepared:**
+Both hosts independently verify the .255 archive: 485 package files, 481
+generation files, four selectors and unchanged controls. The successor adds the
+reviewed proof-gated reconsideration of the old host-recovery retirement. Its
+focused suite passes, and read-only HZ proof binds all 12 current claimants,
+with six exact installer/helper corrections required. The previous retirement
+will remain in history. Brain source application and genuine native convergence
+receipt production are separate pending steps; no synthetic readiness, cache
+pruning, route/store changes or monitor restoration is included.
 
 **11 December framework 4.46.254 installed and HZ identity correction activated:**
 Both hosts verify the same immutable archive: 484 package files, 480 generation
