@@ -3,15 +3,19 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
-**11 December host-repair target selection correction:**
-Framework 4.46.255 is installed and independently verified on both hosts. The
-Brain source precheck then refused before writes because an October native
-retirement excluded `brain-host-recovery`. Extend the existing reconsideration
-path to this exact target: qualify current source and helper closure twice under
-the native mutation lock, preserve opt-outs and newer retirement records, and
-archive the old proof before reactivation. Unknown source or dependency drift
-still refuses. This is our target-selection correction; native Brain receipt
-production remains pending. The focused retirement suite passes both targets.
+**11 December HZ native Brain host repair verified on framework 4.46.256:**
+The old host-recovery retirement is archived through the reviewed proof-gated
+transition. Six exact installer/helper compositions are installed. Brain's own
+same-version host-only producer wrote a fresh 5.5.7 convergence receipt with
+Claude and Codex ready; the active generation stays 66. Native Console and source
+digests match, configuration/routes/stores are unchanged and locks are absent.
+The installed helper independently verified all 13 current trusted Codex hook
+declarations through native Codex 0.177.1 and official release identity acquisition.
+The old unverified-host banner condition is now false. Existing windows were not
+restarted; hook-body/MCP readiness and historical captures are separate. Preserve
+the native automatic trust-repair refusal for release-byte differences in patched
+plugin code; no guard was bypassed. The native producer copied the Console runtime
+through its existing transaction; same-package pristine peers remain available.
 
 **Updated**: 2026-12-11 (HZ native Codex wrapper retirement and host repair).
 Restore only the exact proven old `brain-codex-input` composition before the native

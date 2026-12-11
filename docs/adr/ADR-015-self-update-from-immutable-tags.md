@@ -23,15 +23,13 @@ or retry guard changed. The same 206 archived Markdown findings remain. Public
 tag, package-owner replacement, target maintenance and loaded-client activation
 are separate; framework publication does not claim their completion.
 
-**11 December framework 4.46.255 installed; 4.46.256 prepared:**
-Both hosts independently verify the .255 archive: 485 package files, 481
-generation files, four selectors and unchanged controls. The successor adds the
-reviewed proof-gated reconsideration of the old host-recovery retirement. Its
-focused suite passes, and read-only HZ proof binds all 12 current claimants,
-with six exact installer/helper corrections required. The previous retirement
-will remain in history. Brain source application and genuine native convergence
-receipt production are separate pending steps; no synthetic readiness, cache
-pruning, route/store changes or monitor restoration is included.
+**11 December framework 4.46.256 installed on both hosts:**
+Separate readback verifies the same immutable archive: 485 package files, 481
+generation files, four selectors and unchanged controls, with prior .255 retained.
+The reviewed host-recovery retirement correction and focused tests are included;
+the HZ named source repair and genuine native receipt are verified separately.
+No public tag, synthetic readiness, cache pruning, route/store change or monitor
+restoration occurred. Unrelated working source and package dependencies are excluded.
 
 **11 December framework 4.46.254 installed and HZ identity correction activated:**
 Both hosts verify the same immutable archive: 484 package files, 480 generation

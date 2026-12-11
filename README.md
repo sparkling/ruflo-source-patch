@@ -24,25 +24,27 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
-**11 December host-repair target selection correction:**
-Framework 4.46.255 is installed and independently verified on both hosts. The
-Brain source precheck then refused before writes because an October native
-retirement excluded `brain-host-recovery`. Extend the existing reconsideration
-path to this exact target: qualify current source and helper closure twice under
-the native mutation lock, preserve opt-outs and newer retirement records, and
-archive the old proof before reactivation. Unknown source or dependency drift
-still refuses. This is our target-selection correction; native Brain receipt
-production remains pending. The focused retirement suite passes both targets.
+**11 December HZ native Brain host repair verified on framework 4.46.256:**
+The old host-recovery retirement is archived through the reviewed proof-gated
+transition. Six exact installer/helper compositions are installed. Brain's own
+same-version host-only producer wrote a fresh 5.5.7 convergence receipt with
+Claude and Codex ready; the active generation stays 66. Native Console and source
+digests match, configuration/routes/stores are unchanged and locks are absent.
+The installed helper independently verified all 13 current trusted Codex hook
+declarations through native Codex 0.177.1 and official release identity acquisition.
+The old unverified-host banner condition is now false. Existing windows were not
+restarted; hook-body/MCP readiness and historical captures are separate. Preserve
+the native automatic trust-repair refusal for release-byte differences in patched
+plugin code; no guard was bypassed. The native producer copied the Console runtime
+through its existing transaction; same-package pristine peers remain available.
 
-**11 December framework 4.46.255 installed; 4.46.256 prepared:**
-Both hosts independently verify the .255 archive: 485 package files, 481
-generation files, four selectors and unchanged controls. The successor adds the
-reviewed proof-gated reconsideration of the old host-recovery retirement. Its
-focused suite passes, and read-only HZ proof binds all 12 current claimants,
-with six exact installer/helper corrections required. The previous retirement
-will remain in history. Brain source application and genuine native convergence
-receipt production are separate pending steps; no synthetic readiness, cache
-pruning, route/store changes or monitor restoration is included.
+**11 December framework 4.46.256 installed on both hosts:**
+Separate readback verifies the same immutable archive: 485 package files, 481
+generation files, four selectors and unchanged controls, with prior .255 retained.
+The reviewed host-recovery retirement correction and focused tests are included;
+the HZ named source repair and genuine native receipt are verified separately.
+No public tag, synthetic readiness, cache pruning, route/store change or monitor
+restoration occurred. Unrelated working source and package dependencies are excluded.
 
 **11 December framework 4.46.254 installed and HZ identity correction activated:**
 Both hosts verify the same immutable archive: 484 package files, 480 generation
