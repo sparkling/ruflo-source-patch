@@ -14,6 +14,15 @@ The isolated installed shim/MCP proof passed; existing thread boot snapshots and
 the stale native convergence receipt remain distinct. Preserve that receipt until
 its normal producer converges; do not manufacture readiness or prune caches.
 
+**Updated**: 2026-12-11 (native executable proof candidate under Brain #391).
+Extend the existing host-recovery target only to the exact native fresh-proof
+helper. Descriptor-bound 64 KiB reads preserve the native signature/hash contract
+and budget while accepting authentic executables larger than 256 MiB. Refuse
+identity/content changes across the read; retain exact pristine restoration and
+native helper-set validation. Focused large-file, race, inverse and closure
+fixtures pass. Installation and native convergence receipt production are pending;
+no vendor client, host setup, cache pruning or synthetic readiness is introduced.
+
 **Updated**: 2026-12-10 (capture backpressure fixture correction).
 The original combined run passed 211/212 code suites; the burst fixture observed
 explicit metadata-admission contention, while an unchanged isolated rerun passed.

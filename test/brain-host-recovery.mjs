@@ -212,6 +212,13 @@ try {
   };
   for (const [name, fixture] of Object.entries(helpers)) fs.writeFileSync(path.join(modernRoot, 'scripts', name), read(fixture));
   assert.equal(preflight([file]).ok, true, 'previous native helper set remains supported');
+  const binaryHelper = path.join(modernRoot, 'scripts/codex-fresh-host-proof.mjs');
+  const beforeBinaryHelper = fs.readFileSync(binaryHelper, 'utf8');
+  fs.writeFileSync(binaryHelper, patchSource(beforeBinaryHelper).next);
+  assert.equal(preflight([file, binaryHelper]).ok, true, 'exact streamed helper keeps native dependency closure verified');
+  fs.appendFileSync(binaryHelper, '\n// unexpected drift');
+  assert.equal(preflight([file, binaryHelper]).ok, false, 'changed streamed helper is refused');
+  fs.writeFileSync(binaryHelper, beforeBinaryHelper);
   if (version === '4.7.21') {
     const entrypoint = path.join(modernRoot, 'plugin/scripts/entrypoint.mjs');
     fs.mkdirSync(path.dirname(entrypoint), { recursive: true });
@@ -347,3 +354,54 @@ try {
 } finally { fs.rmSync(modernRoot, { recursive: true, force: true }); }
 console.log('Brain ' + version + ': exact helper sets, native composite approvals, idempotence, content drift refusal and supported refresh contract PASS');
 }
+
+// Exact upstream helper remains reversible; executable size is not a trust decision.
+const binaryPristine = read('fresh-proof-native-4.5.8.mjs');
+const binaryPatched = patchSource(binaryPristine).next;
+assert(isPatched(binaryPatched));
+assert.equal(reverseSource(binaryPatched), binaryPristine);
+assert.equal(patchSource(binaryPatched).next, binaryPatched);
+for (const drift of [binaryPristine + '\n// drift', binaryPatched.replace('64 * 1024', '128 * 1024'), binaryPristine + binaryPristine]) {
+  assert(patchSource(drift).missing.length); assert.equal(patchSource(drift).next, drift);
+}
+const binaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-native-binary-'));
+try {
+  const executable = path.join(binaryRoot, 'codex'), alias = path.join(binaryRoot, 'codex-alias');
+  const bytes = Buffer.concat([Buffer.from('7f454c46', 'hex'), Buffer.alloc(70000, 17)]);
+  const reset = () => { fs.writeFileSync(executable, bytes, { mode: 0o700 }); fs.chmodSync(executable, 0o700); };
+  reset(); fs.symlinkSync(executable, alias);
+  let largest = 0, opened = 0, closed = 0;
+  const hostFs = { ...fs, readFileSync() { throw Error('whole executable read forbidden'); },
+    openSync(...args) { opened++; return fs.openSync(...args); }, closeSync(fd) { closed++; return fs.closeSync(fd); },
+    readSync(fd, buffer, offset, length, position) { largest = Math.max(largest, buffer.length); return fs.readSync(fd, buffer, offset, length, position); } };
+  const verifier = (overrides = {}) => vm.runInNewContext(stripImports(binaryPatched) + '\nnativeBinary',
+    { fs: { ...hostFs, ...overrides }, path, crypto, Buffer, codexHookIdentities, codexHookHash });
+  assert.equal(verifier()(alias, {}).sha256, crypto.createHash('sha256').update(bytes).digest('hex'));
+  assert.equal(verifier()(path.basename(alias), { PATH: binaryRoot }).path, fs.realpathSync(executable));
+  const shortRead = verifier({ readSync(fd, b, offset, length, position) { return fs.readSync(fd, b, offset, Math.min(length, 3), position); } });
+  assert.equal(shortRead(executable, {}).sha256, crypto.createHash('sha256').update(bytes).digest('hex'));
+  for (const mutation of ['truncate', 'grow', 'replace', 'same-inode-rewrite']) {
+    reset(); let changed = false;
+    const verify = verifier({ readSync(fd, b, offset, length, position) {
+      const count = fs.readSync(fd, b, offset, length, position);
+      if (!changed) { changed = true;
+        if (mutation === 'truncate') fs.truncateSync(executable, 4);
+        if (mutation === 'grow') fs.appendFileSync(executable, 'extra');
+        if (mutation === 'replace') { fs.renameSync(executable, executable + '.old'); reset(); }
+        if (mutation === 'same-inode-rewrite') fs.writeFileSync(executable, bytes);
+      } return count;
+    } });
+    assert.throws(() => verify(executable, {}), /unavailable/, mutation);
+  }
+  reset(); assert.throws(() => verifier({ readSync() { return 0; } })(executable, {}), /unavailable/);
+  assert.throws(() => verifier()(executable, {}, () => { throw Error('native proof budget'); }), /unavailable/);
+  fs.writeFileSync(executable, '#!/bin/sh\n'); assert.throws(() => verifier()(executable, {}), /unavailable/);
+  reset(); fs.chmodSync(executable, 0o600); assert.throws(() => verifier()(executable, {}), /unavailable/);
+  reset();
+  const fd = fs.openSync(executable, 'r+'); fs.ftruncateSync(fd, 257 * 1024 * 1024); fs.closeSync(fd);
+  const expectedHash = crypto.createHash('sha256');
+  for await (const chunk of fs.createReadStream(executable)) expectedHash.update(chunk);
+  assert.equal(verifier()(executable, {}).sha256, expectedHash.digest('hex'), 'native binary over former256MiB cap');
+  assert(largest <= 65536); assert.equal(opened, closed, 'all verifier-owned descriptors closed');
+} finally { fs.rmSync(binaryRoot, { recursive: true, force: true }); }
+console.log('Native binary proof: large executable, bounded reads, hashes, inverse, short reads, mutation refusal and descriptor cleanup PASS');

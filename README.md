@@ -207,6 +207,17 @@ claimed cleared. No pruning, Stable Spine promotion or author restart occurred;
 five known historical/subset plugin compositions are not full selected-target health.
 See [Brain #525](https://github.com/stuinfla/ruvnet-brain/issues/525).
 
+**11 December Brain native-binary proof correction (source candidate):**
+The existing `brain-host-recovery` target now proposes an exact correction for
+[Brain #391](https://github.com/stuinfla/ruvnet-brain/issues/391#issuecomment-7256320465):
+verify native executables with 64 KiB descriptor-bound reads instead of rejecting
+files above 256 MiB. The helper preserves executable-format checks, full hashes,
+native proof-budget checks and refusal on truncation, growth or replacement.
+A real 257 MiB fixture, short reads, same-byte replacement, in-place mutation,
+cleanup, exact inverse and the native dependency-closure checks pass. No Codex
+client code changes. This candidate is not installed; host convergence receipt
+production, existing-session coverage and the native banner remain separate.
+
 **10 December Brain 5.5.7 installer reconciliation (source candidate):**
 The exact upstream Claude status function now resolves both the registered payload
 and cache root, closing the Claude alias part of
