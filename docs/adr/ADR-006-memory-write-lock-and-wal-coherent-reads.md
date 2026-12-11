@@ -82,6 +82,18 @@ pass with cache misses, then all three test clients close. Fifteen controls are
 unchanged and both locks are absent. No selected resident consumer or service
 was observed; two optional-peer constraints and unrelated owner work remain.
 
+**Retained migration-runtime activation, 2026-12-11**: the configured 3.71.4
+runtime now runs Ruflo/CLI 3.86.0 on its original Node 24.14.1. One native
+installation verifies 602 dependencies, 42 aliases, 77 source hashes, 69 pristine
+backups and 15 native loads. Composition patches 59 files; the second pass changes
+none. The configured wrapper and installed native MCP clients report 3.86.0;
+complete typed write/read and different-process reopen pass before client closure.
+All 53 controls, including 27 worktree selectors and dispatcher/migration records,
+are unchanged. Both locks are absent and rollback archives match on both hosts.
+No selected resident client or service was observed; existing selectors remain
+registered. Three optional-peer constraints remain. This does not qualify
+historical captures, other loaded owners or ordinary monitor restoration.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified

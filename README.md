@@ -217,8 +217,9 @@ remain disclosed. The first final guard refused npm's directory-derived root
 lock name; only that name differed, so only unexecuted verification stages
 continued after review. A private alias-schema check was corrected before use.
 Neither correction repeated installation or rewrote native metadata. Query's
-existing HTTP owner uses the separately activated global CLI; its old global
-Codex helper and original draft remain untouched and await supported refresh.
+existing HTTP owner uses the separately activated global CLI; its global Codex
+helper subsequently refreshed as described below, preserving its original history
+and unsent draft.
 This package result does not establish production capture recovery.
 
 **11 December HZ mixed npx package owner upgraded to Ruflo 3.86.0:**
@@ -247,6 +248,21 @@ exit. Fifteen controls remain unchanged, locks are absent, and no selected
 resident consumer or service was observed. Two optional-peer constraints remain.
 The complete rollback copy is verified on both hosts. This owner does not change
 production stores, account for historical captures or restore the monitor.
+
+**11 December retained HZ migration runtime upgraded and verified:**
+The configured legacy runtime now runs Ruflo/CLI 3.86.0 on its original Node
+24.14.1, replacing 3.71.4 through one native installation. Its 602 dependencies,
+42 aliases, 77 selected source hashes, 69 pristine backups and 15 native loads
+verify. Composition patches 59 files and leaves 10 unchanged; the next pass
+changes none. The configured wrapper itself reports 3.86.0. Installed native
+clients pass exact full-value write/read and different-process reopen, then exit.
+All 53 controls, including 27 worktree selectors and the dispatcher/migration
+records, remain unchanged. Both locks are absent and complete rollback archives
+match on both hosts. No selected resident client or service was observed at the
+transaction checks; dormant routes remain registered for normal invocation.
+Three optional-peer constraints and a native deprecation notice remain. No
+permission change, store migration, historical capture recovery or monitor
+restoration was performed. Other package owners continue separately.
 
 **11 December HZ global Ruflo upgraded and clients refreshed:**
 The global Ruflo/CLI pair now runs 3.85.6. All 621 package manifests, 76 selected
