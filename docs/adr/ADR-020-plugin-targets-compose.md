@@ -3,6 +3,22 @@
 **Status**: Implemented
 **Date**: 2026-07-15
 
+**11 December PostToolUse event-context correction (Brain #600):**
+Retained Brain 5.5.7 source and an inert lifecycle/parent/child reproduction show
+that PostToolUse computed an event project but capture selected context without
+it, then started the observation child in process cwd. The existing capture-launch
+target uses valid absolute event cwd after an explicit Brain project override and
+before process cwd, repeats admission in the same context and passes the resolved
+project directory to the existing child. Native containment, consent, Stop and
+distillation remain authoritative. Exact inverse/replay checks preserve prior
+complete sibling compositions; altered or partial contributions refuse. Existing
+receipt verification retains readback-before-acknowledgement and failure cases.
+Two registered suites, eleven retained-function cases and three independently
+checked consumer suites pass. No new store, owner, mapping, configuration or queue
+is introduced. Native installation/current caller proof remain pending; no
+historical capture is replayed and the original hook environment remains unknown.
+Retirement requires equivalent native event-to-child behavior and negative cases.
+
 **11 December HZ native Brain host repair verified on framework 4.46.256:**
 The old host-recovery retirement is archived through the reviewed proof-gated
 transition. Six exact installer/helper compositions are installed. Brain's own

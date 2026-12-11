@@ -53,6 +53,16 @@ const { readFileSync } = await import('node:fs');
 const { nativeLearningReceipts } = await import('../lib/brain-learning-receipts/native.mjs');
 const native = readFileSync(new URL('./fixtures/brain-learning-receipts/native-4.7.28.mjs', import.meta.url), 'utf8');
 assert(nativeLearningReceipts(native), 'upstream native replacement passes');
+const launch = await import('../lib/brain-capture-launch/patcher.mjs');
+const nativeModern = JSON.parse(readFileSync(new URL('./fixtures/brain-native-5.5.2.json', import.meta.url), 'utf8')).sources['scripts/learn-capture.mjs'].source;
+for (const source of [native, nativeModern]) {
+  const candidate = launch.patchSource(source);
+  assert.deepEqual(candidate.missing, []);
+  assert(nativeLearningReceipts(candidate.next), 'event cwd preserves native verified acknowledgement');
+  assert(!nativeLearningReceipts(candidate.next.replace('    if (!context.enabled) return;', '    if (false) return;')));
+  assert(!nativeLearningReceipts(candidate.next.replace('    markCaptured(brainHome, observationKey(observation)); // acknowledged', '    void 0; // acknowledged')));
+  assert(!nativeLearningReceipts(candidate.next.replace('      return detachLearning(', '      markCaptured(brainHome, key);\n      return detachLearning(')));
+}
 assert(!nativeLearningReceipts(native.replace('markInFlight(brainHome, key); // NOT', 'markCaptured(brainHome, key); // NOT')), 'early parent acknowledgement rejected');
 assert(!nativeLearningReceipts(native.replace('    recordLearningObservation(binary, context, observation, { env: process.env', '    markCaptured(brainHome, observationKey(observation));\n    recordLearningObservation(binary, context, observation, { env: process.env')), 'early child acknowledgement rejected');
 assert(!nativeLearningReceipts(native.replace('    if (!context.enabled) return;', '    if (false) return;')), 'withdrawn consent respected');

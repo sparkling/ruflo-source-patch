@@ -8,8 +8,13 @@ import { EventEmitter } from 'node:events';
 import { spawn, spawnSync } from 'node:child_process';
 import { EDITS, PREVIOUS_EDITS, patchSource, reverseSource, isPatched } from '../lib/brain-capture-launch/legacy.mjs';
 import { patchSource as currentPatch } from '../lib/brain-capture-launch/patcher.mjs';
+import * as current from '../lib/brain-capture-launch/patcher.mjs';
+import * as stop from '../lib/brain-antigravity-hook-contract/patcher.mjs';
+import { CONTEXT_EDITS, CONTEXT_MARKER, undoContext } from '../lib/brain-capture-launch/context.mjs';
+import { preflight as diagnosticPreflight } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { patchSource as diagnose, reverseSource as undiagnose } from '../lib/brain-capture-diagnostics/patcher.mjs';
-import { composeSource, COMPOSE_TARGETS } from '../lib/plugin-compose.mjs';
+import { composeSource, COMPOSE_TARGETS, compositionDescriptors } from '../lib/plugin-compose.mjs';
+import { isKnownComposition } from '../lib/composition-proof.mjs';
 import { PLUGIN_TARGETS, PLUGIN_INFO } from '../lib/plugin-registry.mjs';
 
 const native = fs.readFileSync(new URL('./fixtures/brain-learning-receipts/native-4.7.28.mjs', import.meta.url), 'utf8');
@@ -47,6 +52,134 @@ for (const [, from, to] of EDITS) {
 }
 assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: fixed.next, encoding: 'utf8' }).status, 0);
 assert.equal(fixed.next.slice(fixed.next.indexOf('function runDetached(')), native.slice(native.indexOf('function runDetached(')), 'child consent, write, readback and cleanup remain native bytes');
+
+// Execute the existing lifecycle caller and capture bodies; only dispatch, context
+// resolution and persistence dependencies are inert. No hook or store is invoked.
+const modern = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.5.2.json', import.meta.url), 'utf8')).sources;
+const modernCapture = modern['scripts/learn-capture.mjs'];
+assert.equal(crypto.createHash('sha256').update(modernCapture.source).digest('hex'), modernCapture.sha256);
+const functionBody = (source, name) => source.match(new RegExp(`(?:export )?(?:async )?function ${name}\\([\\s\\S]*?\\n\\}`))[0];
+const home = '/fixture/home', project = `${home}/project`;
+const captureInput = cwd => ({ cwd, tool_name: 'Bash', tool_input: { command: 'inert observation' }, session_id: 'fixture' });
+function contextHarness(source, cwd, env, { enabled = true, admission = true, revoke = false } = {}) {
+  const calls = [], launches = [], records = [], failures = []; let checks = 0, marks = 0;
+  const sandbox = {
+    path, process: { env, cwd: () => cwd, pid: 101, execPath: '/fixture/node', argv: [] },
+    projectDirectory: () => cwd, effectiveBudgetMs: () => 1000,
+    learningContext(options = {}) {
+      const selectedEnv = options.env ?? sandbox.process.env;
+      let root = options.cwd ?? selectedEnv.RUVNET_BRAIN_PROJECT_DIR ?? sandbox.process.cwd();
+      const declared = selectedEnv.CLAUDE_PROJECT_DIR;
+      if (declared && (root === declared || root.startsWith(declared + '/'))) root = declared;
+      calls.push({ env: selectedEnv, cwd: options.cwd, projectDir: root });
+      return { enabled: enabled && !(revoke && checks++), projectDir: root, scope: 'project', home };
+    },
+    resolveRuflo: () => '/fixture/ruflo', defaultBrainHome: () => '/fixture/brain',
+    learningTarget: context => context.projectDir + '/.swarm/memory.db', shortHash: () => 'fixture-hash',
+    safeAction: (_tool, command) => command, observationKey: () => 'fixture-key', recentlyCaptured: () => false,
+    captureWaitAdmit: (_home, _key, options) => {
+      if (!options.allowed() || !admission) throw Error('capture admission consent changed');
+      return { slot: 'fixture-slot', token: 'fixture-token' };
+    },
+    captureHandoff: () => true, captureTimingRefusal: () => {}, captureTimingWrite: fn => fn(() => {}),
+    clearInFlight: () => {}, releaseObserveSlot: () => {},
+    markCaptured: () => marks++, recordHookFailure: row => failures.push(row),
+    recordLearningObservation: (_binary, context, observation, options) => {
+      assert.equal(options.allowed?.(), true); records.push({ context, observation });
+    },
+    spawn: (_binary, argv, options) => {
+      launches.push({ argv, options }); return Object.assign(new EventEmitter(), { pid: 102, unref() {} });
+    },
+  };
+  const context = vm.createContext(sandbox);
+  const lifecycle = functionBody(modern['scripts/session-snapshot-hook.mjs'].source, 'runLifecycleBoundary')
+    .replace("await import('./learn-capture.mjs')", '({ captureLearning: globalThis.captureLearning })');
+  const bodies = ['captureLearning', 'detachLearning', 'runDetached'].map(name => functionBody(source, name)).join('\n');
+  vm.runInContext((bodies + '\n' + lifecycle).replace(/\bexport /g, '')
+    .replaceAll('fileURLToPath(import.meta.url)', "'/fixture/learn-capture.mjs'"), context, { timeout: 1000 });
+  return { context, calls, launches, records, failures, get marks() { return marks; } };
+}
+const contextual = currentPatch(modernCapture.source);
+assert.deepEqual(contextual.missing, []);
+const matrix = [
+  [home, {}, project], [project, {}, project],
+  [home, { RUVNET_BRAIN_PROJECT_DIR: project }, project],
+  [project, { RUVNET_BRAIN_PROJECT_DIR: home }, home],
+  [home, { CLAUDE_PROJECT_DIR: project }, project],
+  [project, { CLAUDE_PROJECT_DIR: home }, home],
+  [project, { CLAUDE_PROJECT_DIR: project }, project],
+  [home, { RUVNET_BRAIN_PROJECT_DIR: project, CLAUDE_PROJECT_DIR: home }, home],
+];
+for (const [cwd, overrides, expected] of matrix) {
+  const env = { HOME: home, ...overrides }, parent = contextHarness(contextual.next, cwd, env);
+  assert.equal((await parent.context.runLifecycleBoundary('PostToolUse', captureInput(project), { env })).learning, true);
+  assert.equal(parent.calls[0].projectDir, expected, 'event cwd is the fallback before process cwd');
+  assert.equal(parent.calls[1].projectDir, expected, 'admission reuses the selected context');
+  assert.equal(parent.calls[1].env, env, 'admission preserves the explicit caller environment');
+  assert.equal(parent.launches[0].options.cwd, expected, 'resolved project is handed to the existing child');
+  const launch = parent.launches[0], child = contextHarness(contextual.next, launch.options.cwd, launch.options.env);
+  child.context.runDetached('--observe');
+  assert.equal(child.records[0].context.projectDir, expected); assert.equal(child.marks, 1);
+  assert.equal(parent.records.length, 0, 'submission is not persistence');
+}
+for (const invalid of [undefined, null, '', 'relative/project', 7, {}]) {
+  const parent = contextHarness(contextual.next, home, {});
+  assert.equal(parent.context.captureLearning(captureInput(invalid), { detach: true }), true);
+  assert.equal(parent.launches[0].options.cwd, home);
+}
+for (const invalid of [undefined, null, 'not an event']) {
+  const parent = contextHarness(contextual.next, home, {});
+  assert.equal(parent.context.captureLearning(invalid, { detach: true }), false); assert.equal(parent.launches.length, 0);
+}
+for (const options of [{ enabled: false }, { admission: false }, { revoke: true }]) {
+  const parent = contextHarness(contextual.next, home, {}, options);
+  assert.equal(parent.context.captureLearning(captureInput(project), { detach: true }), false);
+  assert.equal(parent.launches.length, 0); assert.equal(parent.records.length, 0);
+}
+const withdrawn = contextHarness(contextual.next, project, { RUVNET_LEARN_SLOT: 'slot' }, { enabled: false });
+withdrawn.context.runDetached('--observe'); assert.equal(withdrawn.records.length, 0); assert.equal(withdrawn.marks, 0);
+for (const original of [native, modernCapture.source]) {
+  const patched = currentPatch(original);
+  assert.deepEqual(patched.missing, []); assert(current.isPatched(patched.next));
+  assert.equal(currentPatch(patched.next).next, patched.next); assert.equal(current.reverseSource(patched.next), original);
+  const prior = undoContext(patched.next);
+  assert(!current.isPatched(prior)); assert.equal(currentPatch(prior).next, patched.next);
+  assert.equal(current.historicalPatchSource(original, prior).next, prior);
+  assert.equal(composeSource(prior, ['brain-capture-launch']), patched.next, 'previous complete composition migrates exactly');
+  assert.equal(diagnose(patched.next).next, currentPatch(diagnose(original).next).next);
+  assert.equal(undiagnose(current.reverseSource(diagnose(patched.next).next)), original);
+  const both = stop.patchSource(patched.next);
+  assert.deepEqual(both.missing, []);
+  assert.equal(composeSource(original, ['brain-capture-launch', 'brain-antigravity-hook-contract']), both.next);
+  assert.equal(stop.reverseSource(both.next), patched.next);
+  const selected = ['brain-capture-diagnostics', 'brain-capture-launch', 'brain-antigravity-hook-contract'];
+  const composed = composeSource(original, selected), priorComposed = undoContext(composed);
+  const claimants = compositionDescriptors().filter(descriptor => selected.includes(descriptor.name));
+  assert(isKnownComposition(original, priorComposed, claimants), 'prior full sibling composition retains its pristine');
+  assert(isKnownComposition(original, composed, claimants), 'current full sibling composition is exact');
+  const run = contextHarness(both.next, home, {});
+  run.context.detachLearning('--distill', { event: 'Stop', cwd: project });
+  assert.equal(run.launches[0].options.cwd, project); assert.equal(run.launches[0].argv.at(-1), 'Stop');
+  run.context.detachLearning('--distill', { cwd: project });
+  assert.equal(run.launches[1].options.cwd, home); assert.equal(run.launches[1].argv.at(-1), '--distill');
+}
+const contextFixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-capture-context-'));
+try {
+  const file = path.join(contextFixture, 'learn-capture.mjs');
+  fs.writeFileSync(file, contextual.next); assert.equal(diagnosticPreflight([file]).ok, true);
+  const altered = CONTEXT_EDITS.map(([, , to]) => contextual.next.replace(to, '// altered context contribution'));
+  altered.push(undoContext(contextual.next) + '\n// ' + CONTEXT_MARKER);
+  for (const source of altered) {
+    assert(!current.isPatched(source)); assert(currentPatch(source).missing.length);
+    assert.equal(current.reverseSource(source), source, 'unproved context is never removed');
+    fs.writeFileSync(file, source); assert.equal(diagnosticPreflight([file]).ok, false);
+  }
+  for (const [, from] of CONTEXT_EDITS) {
+    const source = undoContext(contextual.next) + '\n' + from;
+    assert(currentPatch(source).missing.length, 'duplicate context anchor refuses');
+  }
+} finally { fs.rmSync(contextFixture, { recursive: true, force: true }); }
+console.log('capture event cwd: parent/admission/child matrix, invalid input, consent and Stop/distill preserved');
 
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-capture-launch-'));
 let number = 0;

@@ -24,6 +24,18 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
+**11 December reviewed Brain capture event-context correction (#600):**
+The existing `brain-capture-launch` target carries a valid absolute PostToolUse
+event cwd through native context selection, admission recheck and the existing
+observation child ([Brain #600](https://github.com/stuinfla/ruvnet-brain/issues/600)).
+Explicit Brain project overrides and native containing-project/consent rules
+retain precedence. Exact inverse/replay checks preserve historical sibling
+compositions and refuse partial or altered contributions. Two focused suites,
+eleven retained native-function cases and three independent consumer suites pass.
+No memory locations, owner mappings, retries, Stop/distillation or historical
+observations change. Installed source and actual connected-hook verification
+remain separate pending steps; the original failing environment is unretained.
+
 **11 December HZ native Brain host repair verified on framework 4.46.256:**
 The old host-recovery retirement is archived through the reviewed proof-gated
 transition. Six exact installer/helper compositions are installed. Brain's own
