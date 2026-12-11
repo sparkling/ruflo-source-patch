@@ -125,6 +125,26 @@ controls or repeating installation. Both locks are absent. This accepts those
 two installed owners, not historical captures, unrelated loaded clients or
 ordinary monitor restoration.
 
+**Mac configured npx client follow-up, 2026-12-11**: the existing recipe now
+selects Ruflo/CLI 3.87.0. No reinstall was needed: the current 623-package graph
+and all 77 composed sources were already present at rollback acquisition.
+Native SQLite rebuild and seven stages pass; 45 aliases, 68 pristine backups,
+15 dependency loads and full typed cache-miss read/different-process reopen
+verify. Both composition passes report zero changed/68 unchanged. The earlier
+57-correction estimate is preserved as an earlier observation, not attributed
+writes. The intervening source writer remains unknown.
+
+One native Codex disable/reload retired the old selected helper; one restore
+reinstated the exact original registration and connected a fresh Node 24.14.1
+helper reporting 3.87.0. The shared Codex server stayed unchanged. All disposable
+clients closed and both locks are absent. Pre-write control refusals led to
+reconciliation of diagnostic timestamps and an actually reloaded five-minute
+monitor. Its exact idle job was stopped once, preserving its configuration;
+the rearming actor is unknown and the existing maintenance hold remains.
+Eight unrelated script blocks and two optional-peer constraints remain. This
+qualifies the configured client and installed sources; separate HTTP owners,
+historical captures and ordinary monitor restoration retain their own checks.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified

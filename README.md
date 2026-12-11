@@ -171,23 +171,27 @@ resident client was observed for either owner. Earlier metadata-only npm and
 private lock-policy refusals remain retained. Other owners, production captures,
 Brain lifecycle and ordinary monitor restoration remain separate.
 
-**11 December native npx owner repaired with a retained custody refusal:**
-The next cache owner was already on Ruflo 3.85.6; its former nested CLI no
-longer existed. We preserved the native npx manifest, built the missing SQLite
-binding and changed 41 source members. All 77 selected source members match,
-reapplication is idempotent, 15 dependency loads pass under Node 24.22.0 and
-24.14.1, and disposable MCP write/read/reopen checks pass. A concurrent Codex
-MCP launch independently ran native npx reification and removed three extraneous
-peer packages during the transaction. The final lock guard correctly refused;
-that original failed result remains retained. Read-only reconciliation matches
-the already-qualified 623-package graph and 45 aliases, with two optional-peer
-constraints. No package operation was replayed or rolled back. Fresh readback
-verifies the current cache graph, all 77 source members and native forwarding
-from the configured client to its separate HTTP memory owner. That receiving
-owner was still running 3.80.12, which explained the reported version. Its
-subsequent upgrade and service verification are recorded below. The cache repair
-and forwarding route are qualified; historical memory recovery is not claimed.
-Managed stores and the monitor remain untouched.
+**11 December laptop Codex Ruflo connection verified on 3.87.0:**
+The existing npx Ruflo/AIDefence recipe now selects Ruflo/CLI 3.87.0. The cache
+had already advanced before this transaction, so no package reinstall was run.
+Native SQLite rebuild and all seven stages pass; the 623-package graph, 45
+aliases, 77 source hashes and 68 pristine backups match. All 77 sources already
+matched the required composition at rollback acquisition: both patch passes
+report zero changed/68 unchanged. The earlier 57-correction estimate is not a
+write count; the intervening source writer remains unknown.
+
+Codex's native disable/reload allowed the old Ruflo helper to exit. The exact
+original registration was restored, and the replacement helper on Node 24.14.1
+reports connected Ruflo 3.87.0 without restarting the shared Codex server.
+Fifteen native dependency loads, 408-tool inventory, complete typed cache-miss
+read and different-process reopen pass in disposable contexts; all test clients
+close. Both locks are absent. Eight unrelated install scripts remain blocked,
+and two optional-peer constraints remain. Earlier reification and control-drift
+refusals are retained. The source-patch monitor had become loaded again; its
+exact idle job was stopped once, preserving its plist/configuration and existing
+maintenance hold. Its rearming actor is unknown. This accepts this installed
+client, not other package owners, production capture recovery or monitor
+restoration. The separate HTTP owner has its own activation record below.
 
 **11 December configured HTTP owner upgraded and activated:**
 The separate global Ruflo/CLI owner is now 3.85.6: 622 package manifests, 76
