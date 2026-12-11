@@ -163,6 +163,22 @@ The supplemental RVF fixture's repository-resolution mistake is retained;
 its corrected nested-owner native test passes. Ordinary monitor restoration and
 other package owners remain separate.
 
+**Fabric release follow-up, 2026-12-11**: the coding-harness owner now runs
+CLI 3.87.0/bundled MCP 3.1.9. The original administration selected the wrong native
+cache and npm returned `ENOTCACHED` after manifest/lock preparation. Complete
+107,171-entry reconciliation found unchanged package bodies/versions and aliases,
+with six directory/link timestamp-only effects; both locks released. Selecting
+the exact previously qualified native cache allowed only the eight unexecuted
+stages to complete, without repeating metadata preparation or rolling back.
+All 662 package manifests, 77 selected source hashes, 71 pristine backups,
+51 aliases, 13 controls and 13 native dependency loads verify. Composition is
+57 patched/12 unchanged, then zero/69. Exact full typed cache-miss read and
+separate-process reopen pass; all three disposable clients close. No selected
+resident service/client existed at the bounded checks, so no service restart or
+production-client activation is claimed. Dormant linked trees, optional-peer
+constraints, eight blocked unrelated install scripts and historical effects
+remain preserved. Fabric consumed all three outcome receipts; its pause remains.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified

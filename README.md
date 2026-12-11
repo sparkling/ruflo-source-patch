@@ -103,226 +103,55 @@ No package-owner replacement, target maintenance, client restart or manual Brain
 upgrade occurred. This is framework publication; the existing HZ .253 result and
 original regression evidence below remain separate.
 
-**10 December first Ruflo package owner upgraded and verified:**
-The laptop mise Node 24.22.0 global `ruflo` / `@claude-flow/cli` pair now runs
-3.85.6. Its 622 package manifests match the qualified graph; all 15 native
-SQLite/RuVector dependency loads pass. Reapplication changed 58 source members;
-all 76 scoped inputs match the expected composition and a second apply is
-idempotent. The installed wrapper reports 3.85.6; a disposable native MCP session
-passes tool inventory, exact write/read and reopen/read checks, then exits.
-No existing client was observed using this package owner. Other package owners,
-production memory services and client sessions were preserved. The first verifier
-incorrectly required resolution metadata that npm omits when loading global
-packages; the exact refusal is retained and the install was not repeated.
-The native peer-optional mismatch remains disclosed. This owner result does not
-complete the remaining prefixes, Brain lifecycle updates or monitor restoration.
+**Current package rollout, 11 December 2026:**
+Framework 4.46.258 is installed on both hosts. The current package batch is pinned
+to Ruflo/CLI 3.87.0; native Brain remains 5.5.7. Package installation, loaded-client
+uptake and historical capture recovery are distinct results.
 
-**11 December both Mac global owners advanced to Ruflo 3.86.0:**
-The mise Node 24.22.0 and 24.14.1 prefixes each completed one native offline
-installation and explicit SQLite rebuild. Each qualified graph contains 622
-packages with only two release-manifest changes, although npm reified 619.
-For each owner, all eight stages, 15 native loads, 76 source hashes, 67 pristine
-backups and exact typed write/read/different-process reopen checks pass. Actual
-composition is 58 patched/nine unchanged, then zero/67 on a second pass.
-Eleven controls and eight alias-or-absence records per owner are reconciled;
-locks are absent and no selected resident client was observed. The 24.14.1
-owner also ran its normal repository hook: connected MCP exact-key retrieval
-returned the complete successful command receipt with a cache miss. No hook
-replay occurred; that hook process PID and exit were not directly observed.
-The optional-peer constraints remain. The synthetic payload keeps its older
-label; installed wrappers and native servers independently report 3.86.0. Other
-owners, production capture recovery and monitor restoration remain separate.
+| Installation | Verified CLI | Native/client result |
+| --- | --- | --- |
+| Mac mise globals, Node 24.22.0 and 24.14.1 | 3.86.0 | Native dependencies and disposable MCP read/reopen pass; the 24.14.1 normal command hook has exact receipt readback. |
+| Mac AI strategy and source-patch projects | 3.87.0 | Exact composition, native dependencies and disposable MCP read/reopen pass; no selected resident client observed. |
+| Mac configured npx client | 3.87.0 | Existing Codex connection refreshed through native configuration/reload; shared app server preserved. |
+| Mac separate global memory-service owner | 3.87.0 | All ten original services refreshed and exact owner identities/health verified; existing project/user connections exercised. |
+| HZ Fabric coding-harness | 3.87.0 | Exact composition, native dependencies and disposable MCP read/reopen pass; no selected resident service/client observed. |
+| HZ Query project | 3.85.6 | Native package/dependency/read/reopen checks pass; its existing HTTP/Codex clients use the separate global owner. |
+| HZ mixed npx and CLI-only caches | 3.86.0 | Both installed compositions and native read/reopen checks pass; existing recipes and explicit dependency requirements preserved. |
+| HZ retained migration runtime | 3.86.0 | Original Node/wrapper and native checks pass; all 27 worktree selectors and dispatcher/history controls preserved. |
+| HZ global owner | 3.85.6 | All 19 HTTP owners verified; eleven Codex helpers and Builder's original Claude connection refreshed. |
 
-**10 December second Ruflo package owner and real hook verified:**
-The laptop mise Node 24.14.1 global package pair now runs 3.85.6 after one
-native install. All 622 manifests, 76 scoped source members, 58 changes,
-idempotence, 15 native dependency loads and disposable MCP readbacks pass.
-Its existing repository post-command hook ran naturally on the upgraded owner;
-the qualified native reader returned its exact successful command receipt.
-The connected older MCP reader separately returned an inconsistent missing-key
-result and a guarded WAL-read refusal. Those failures remain reported; the
-successful owner-native read does not claim that reader was repaired.
-No hook replay, client restart, other-owner upgrade or monitor restoration occurred.
+These are the latest verified results for the listed installations. Remaining
+prefixes, the preserved Fable helper and ordinary monitor restoration are still
+open; this table does not claim fleet completion. Detailed earlier activation
+and refusal records remain in [ADR-006](docs/adr/ADR-006-memory-write-lock-and-wal-coherent-reads.md).
 
-**11 December both Mac project owners advanced to Ruflo 3.87.0:**
-The AI strategy project and this repository now use `@claude-flow/cli` 3.87.0
-and bundled MCP 3.1.9. Each completed one native offline installation, explicit
-SQLite rebuild and nine successful stages. Only those two release manifests
-changed in each 622-package graph; the other 620 retain their qualified identity.
-Each owner verifies 76 source hashes, 67 pristine backups, 44 aliases and 15
-native dependency loads. Actual composition is 57 patched/ten unchanged, then
-zero/67; two already-correct dependency patches survived native installation.
-Fresh installed MCP servers report 3.87.0 and 408 tools. Complete typed write,
-cache-miss read and different-process reopen pass before all six test clients
-close. Both reads retain upstream's access count of one; the synthetic payload's
-older version label is test content. Two optional-peer constraints remain.
+The latest Fabric upgrade changes only the CLI/MCP release manifests in its
+662-package graph. It verifies 77 source hashes, 71 pristine backups, 51 aliases,
+13 controls and 13 native dependency loads. Composition changes 57 files with
+12 unchanged, then zero/69. Full typed cache-miss reads in separate native
+processes pass, and every disposable client closes. Its initial `ENOTCACHED`
+was our administration's wrong cache selection: complete reconciliation found
+unchanged installed package bodies and six timestamp-only effects. Correcting
+the explicit native cache allowed the eight remaining stages to finish; completed
+manifest/lock work was not replayed. Dormant linked trees and unrelated root
+requirements remain intact.
 
-AI strategy's eleven framework controls and eleven named project configuration
-rows remained exact, including its routes and notebook pipeline. This repository
-preserves its RuVector 0.3.29 requirement; local dependency metadata remains
-outside framework release commits. Its transaction finished with exact controls,
-but later readback correctly refused control drift. Reconciliation found five
-changed framework/client controls and six additional configuration/helper rows.
-Separate observation verifies the package,
-source and aliases while retaining those changes and unknown writer attribution;
-it does not claim all later configuration stayed unchanged. No installation or
-maintenance was replayed to clear the refusal. Both locks are absent; no selected
-resident client was observed for either owner. Earlier metadata-only npm and
-private lock-policy refusals remain retained. Other owners, production captures,
-Brain lifecycle and ordinary monitor restoration remain separate.
+The Mac service owner verifies 622 manifests, 76 source hashes, 67 backups and
+15 native loads. Nine services expose package version 3.87.0; the restricted
+user-memory interface retains its distinct implementation label 3.0.0, with
+uptake proved by its actual process/source binding and full lesson read. OPDA's
+aggregate unhealthy/swarm 0.4 result matches the pre-upgrade result. A supplemental
+RVF fixture initially resolved repository dependencies; the corrected nested-owner
+check passes and the original result remains qualified at its narrower scope.
 
-**11 December laptop Codex Ruflo connection verified on 3.87.0:**
-The existing npx Ruflo/AIDefence recipe now selects Ruflo/CLI 3.87.0. The cache
-had already advanced before this transaction, so no package reinstall was run.
-Native SQLite rebuild and all seven stages pass; the 623-package graph, 45
-aliases, 77 source hashes and 68 pristine backups match. All 77 sources already
-matched the required composition at rollback acquisition: both patch passes
-report zero changed/68 unchanged. The earlier 57-correction estimate is not a
-write count; the intervening source writer remains unknown.
-
-Codex's native disable/reload allowed the old Ruflo helper to exit. The exact
-original registration was restored, and the replacement helper on Node 24.14.1
-reports connected Ruflo 3.87.0 without restarting the shared Codex server.
-Fifteen native dependency loads, 408-tool inventory, complete typed cache-miss
-read and different-process reopen pass in disposable contexts; all test clients
-close. Both locks are absent. Eight unrelated install scripts remain blocked,
-and two optional-peer constraints remain. Earlier reification and control-drift
-refusals are retained. The source-patch monitor had become loaded again; its
-exact idle job was stopped once, preserving its plist/configuration and existing
-maintenance hold. Its rearming actor is unknown. This accepts this installed
-client, not other package owners, production capture recovery or monitor
-restoration. The separate HTTP owner has its own activation record below.
-
-**11 December Mac memory services upgraded and verified on 3.87.0:**
-The separate global Ruflo/CLI installation on Node 24.22.0 completed one native
-installation and all eight stages. Its 622-package graph, 76 source hashes,
-67 pristine backups, 22 controls and eight alias-or-absence records verify.
-Composition changed 58 files/nine unchanged, then zero/67. Fifteen native
-loads, 408-tool inventory and complete typed cache-miss read/different-process
-reopen pass in disposable contexts; all three test clients exited.
-
-All ten original memory-service definitions were restored with new processes.
-Each returns its exact native owner identity and healthy service status; nine
-expose a package-version tool reporting 3.87.0. The restricted user-memory
-service instead retains its implementation label 3.0.0. Its exact new process
-and source binding, plus a full cache-miss lesson read through the existing
-user MCP connection, verify uptake. The existing project MCP connection also
-returns its exact identity and version 3.87.0. OPDA's separate aggregate status
-remains unhealthy with swarm health 0.4, matching its pre-upgrade result;
-unmeasured component health and historical captures remain unqualified.
-
-The supplemental RVF fixture initially resolved repository dependencies. One
-corrected check verifies the actual nested AgentDB SDK/binding and native reopen;
-the original result is retained at its narrower scope. Earlier KeepAlive and
-projection refusals remain recorded. Both locks are absent, service definitions
-and controls are unchanged, and ordinary monitor restoration remains separate.
-
-**11 December first HZ project package owner upgraded and verified:**
-The Fabric coding-harness CLI now runs 3.85.6. Native installation preserves
-655 existing package versions and all unrelated root requirements; four existing
-packages advance and three native-required packages are added, with no downgrade
-or removal. All 662 manifests, 51 aliases, 77 selected source hashes and 13 native
-dependency loads pass. Actual reapplication patched 58 files; 60 differences from
-pristine are a separate projection count. Idempotence and disposable MCP tool
-inventory, exact write/read and fresh-process reopen checks pass. No selected
-service or process existed at the fresh, under-lock or final checks; newly loaded
-installed CLI/MCP processes were exercised without restarting unrelated authors.
-Thirteen controls and dormant linked package trees remain unchanged; both locks
-are absent and the monitor remains held. Two optional-peer mismatches and eight
-unrelated blocked install scripts remain disclosed. This does not verify a
-production memory client or Brain host convergence.
-
-**11 December HZ Query project package upgraded and verified:**
-The Query project-local CLI now runs 3.85.6. One native installation preserves
-the qualified 620-dependency graph and 47 aliases; four versions advance and
-three packages are added without removals or downgrades. All 76 selected source
-hashes and 15 native dependency loads pass. Reapplication patches 58 files,
-leaves 10 unchanged and then reports 68 unchanged entries with no further writes.
-Fresh installed MCP clients pass inventory, exact full-value write/read and
-different-process reopen checks, then close. Sixteen controls are unchanged,
-both locks are absent and the rollback is retained. Two optional-peer mismatches
-remain disclosed. The first final guard refused npm's directory-derived root
-lock name; only that name differed, so only unexecuted verification stages
-continued after review. A private alias-schema check was corrected before use.
-Neither correction repeated installation or rewrote native metadata. Query's
-existing HTTP owner uses the separately activated global CLI; its global Codex
-helper subsequently refreshed as described below, preserving its original history
-and unsent draft.
-This package result does not establish production capture recovery.
-
-**11 December HZ mixed npx package owner upgraded to Ruflo 3.86.0:**
-One native installation upgraded the existing Ruflo wrapper and CLI, preserving
-the native npx recipe and AIDefence 3.2.2. The qualified graph has 622 dependencies
-and 45 aliases: 28 versions advance, six locations are added and two removed,
-with no downgrades. All 77 selected source hashes, 71 pristine backups and 15
-native dependency loads match. Reapplication patches 58 files, leaves 11 unchanged
-and then reports 69 unchanged entries with no further writes. Fresh installed MCP
-clients report 3.86.0 and pass inventory, exact full-value write/read and a
-different-process reopen; all three clients exit. Fifteen controls are unchanged,
-both locks are absent and the complete rollback archive is verified locally.
-No selected resident service or client was observed at the transaction's checks.
-Two optional-peer constraints remain. Before execution, an 11-case fixture fixed
-our private reader collector's loss of deleted mapping paths; no installed
-operation was retried. Other package owners, connected global clients, historical
-captures and monitor restoration remain separate.
-
-**11 December additional HZ npx CLI upgraded and verified:**
-The separate CLI-only cache now runs 3.86.0, preserving its explicit RuVector
-0.3.29 dependency and native recipe. One installation verifies 643 dependencies,
-53 aliases, 76 source hashes, 70 pristine backups and 15 native loads. Composition
-patches 57 files and leaves 11 unchanged; the next pass changes none. Installed
-MCP clients pass exact full-value write/read and different-process reopen, then
-exit. Fifteen controls remain unchanged, locks are absent, and no selected
-resident consumer or service was observed. Two optional-peer constraints remain.
-The complete rollback copy is verified on both hosts. This owner does not change
-production stores, account for historical captures or restore the monitor.
-
-**11 December retained HZ migration runtime upgraded and verified:**
-The configured legacy runtime now runs Ruflo/CLI 3.86.0 on its original Node
-24.14.1, replacing 3.71.4 through one native installation. Its 602 dependencies,
-42 aliases, 77 selected source hashes, 69 pristine backups and 15 native loads
-verify. Composition patches 59 files and leaves 10 unchanged; the next pass
-changes none. The configured wrapper itself reports 3.86.0. Installed native
-clients pass exact full-value write/read and different-process reopen, then exit.
-All 53 controls, including 27 worktree selectors and the dispatcher/migration
-records, remain unchanged. Both locks are absent and complete rollback archives
-match on both hosts. No selected resident client or service was observed at the
-transaction checks; dormant routes remain registered for normal invocation.
-Three optional-peer constraints and a native deprecation notice remain. No
-permission change, store migration, historical capture recovery or monitor
-restoration was performed. Other package owners continue separately.
-
-**11 December HZ global Ruflo upgraded and clients refreshed:**
-The global Ruflo/CLI pair now runs 3.85.6. All 621 package manifests, 76 selected
-source members, native dependency checks and 58 applied changes verify;
-reapplication is idempotent and disposable MCP inventory/write/read/reopen checks
-pass. All 19 HTTP memory owners were restored through their existing service
-definitions and return the expected identity, healthy status and version 3.85.6.
-The supporting Modelling service and EA daemon are restored; all 23 controls are
-unchanged and both locks are absent. The original Builder Claude session used
-its native selected-server Reconnect: its old helper exited, the new helper
-selects the verified 3.85.6 CLI, and the visible status now reads RuFlo V3.85.6.
-Its history and the shared Codex app server are preserved. The completed Opus
-resident and its old helper subsequently retired through the original guarded
-EOF control, with exit 0, no pending tools and no resumed model turn. The eleven
-old Codex Ruflo helpers have now been replaced through the native configuration
-API and MCP reload, changing only the existing release marker. Their replacements
-select the current installed generation; Query reports 3.85.6 and returns its exact
-owner identity. The shared app server stayed running. Query's original frontend,
-Astra/max selection, paused goal and exact unsent draft are restored. The other ten
-helpers have physical uptake proof; their operations were not repeated. Fable's
-old helper and four unacknowledged directions remain preserved. Other package
-owners and historical captures are still separate.
-
-Builder's missing AutoMemory package binding was separately repaired by the
-existing native `prepare` action. The new sidecar resolves the installed
-`@claude-flow/memory` 3.4.3 export; helper/settings/owner bindings are unchanged.
-No import/sync hook was replayed or historical capture credited. Retained
-administrative refusals cover EA autostart, an omitted existing entries-only
-composition in the private projection, and an outdated preparation receipt.
-Only unexecuted stages continued after each correction; npm installation ran
-once. The optional peer mismatch and seven blocked unrelated install scripts
-remain disclosed. Other package owners and monitor restoration remain separate.
+Controls, native optional-peer constraints and unrelated blocked install scripts
+are retained. The repository installation's later control drift and the npx
+cache's intervening source writer remain unattributed; neither triggered an
+installation replay. Actual source/backup/readback evidence, both absent locks
+and native client closure are retained per completed owner. Builder's earlier
+AutoMemory `prepare` repaired its missing native sidecar without replaying capture.
+No historical capture recovery, store migration, vendor-client modification or
+manual Brain upgrade is claimed.
 
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
