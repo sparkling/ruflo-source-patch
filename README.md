@@ -121,6 +121,21 @@ installation ran once and only unexecuted checks continued. All 22 controls are
 unchanged, mutation locks are absent and the monitor remains held. Component
 health and historical capture recovery are not inferred from the version check.
 
+**11 December first HZ project package owner upgraded and verified:**
+The Fabric coding-harness CLI now runs 3.85.6. Native installation preserves
+655 existing package versions and all unrelated root requirements; four existing
+packages advance and three native-required packages are added, with no downgrade
+or removal. All 662 manifests, 51 aliases, 77 selected source hashes and 13 native
+dependency loads pass. Actual reapplication patched 58 files; 60 differences from
+pristine are a separate projection count. Idempotence and disposable MCP tool
+inventory, exact write/read and fresh-process reopen checks pass. No selected
+service or process existed at the fresh, under-lock or final checks; newly loaded
+installed CLI/MCP processes were exercised without restarting unrelated authors.
+Thirteen controls and dormant linked package trees remain unchanged; both locks
+are absent and the monitor remains held. Two optional-peer mismatches and eight
+unrelated blocked install scripts remain disclosed. This does not verify a
+production memory client or Brain host convergence.
+
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
 The single release command verified 484 package files, 480 generation files and
