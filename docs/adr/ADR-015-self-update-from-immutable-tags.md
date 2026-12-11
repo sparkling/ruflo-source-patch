@@ -23,6 +23,15 @@ or retry guard changed. The same 206 archived Markdown findings remain. Public
 tag, package-owner replacement, target maintenance and loaded-client activation
 are separate; framework publication does not claim their completion.
 
+**11 December framework 4.46.254 prepared:**
+This immutable successor carries the reviewed downstream identity-projection
+validation correction. Invalid native projections now fail with a concrete
+owner-identity reason before dereferencing `root`; valid existing identities,
+route selection and memory locations are unchanged. Focused schema, migration,
+exact inverse and acquired-HZ-source fixtures passed. Framework installation,
+affected source reapplication, running-service refresh and the original connected
+identity request are verified separately; a clearer error alone is not recovery.
+
 **Laptop initial publication, 10 December 2026:** The same immutable .253
 artifact replaced the legacy .243 framework through the accepted initial-owner
 handoff. Separate native readback verifies 484 package files, 480 generation

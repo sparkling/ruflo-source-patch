@@ -24,6 +24,15 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
+**11 December framework 4.46.254 prepared:**
+This immutable successor carries the reviewed downstream identity-projection
+validation correction. Invalid native projections now fail with a concrete
+owner-identity reason before dereferencing `root`; valid existing identities,
+route selection and memory locations are unchanged. Focused schema, migration,
+exact inverse and acquired-HZ-source fixtures passed. Framework installation,
+affected source reapplication, running-service refresh and the original connected
+identity request are verified separately; a clearer error alone is not recovery.
+
 **10 December laptop framework 4.46.253 installed and verified:**
 The initial legacy .243 publisher handoff used the same immutable .253 archive.
 Separate native readback verifies 484 package files, 480 generation files, four
