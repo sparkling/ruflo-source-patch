@@ -193,22 +193,29 @@ maintenance hold. Its rearming actor is unknown. This accepts this installed
 client, not other package owners, production capture recovery or monitor
 restoration. The separate HTTP owner has its own activation record below.
 
-**11 December configured HTTP owner upgraded and activated:**
-The separate global Ruflo/CLI owner is now 3.85.6: 622 package manifests, 76
-selected source members, 58 source changes, four aliases and 15 native dependency
-loads are verified. Idempotence and disposable MCP write/read/reopen checks pass.
-All ten original launchd services were restored with new processes and verified
-native owner identities. Nine expose a version tool and report 3.85.6; the
-user-memory service does not expose it, so its package/process binding and a
-successful search through the existing user MCP connection provide separate
-evidence. The existing project MCP connection also reports 3.85.6 and the correct
-owner identity without a client restart. Two administrative refusals remain:
-`disable` did not prevent a loaded KeepAlive service from respawning, and the
-private-path projection omitted an existing global-owner failed-read guard.
-The corrected native lifecycle and actual-path projection were verified; package
-installation ran once and only unexecuted checks continued. All 22 controls are
-unchanged, mutation locks are absent and the monitor remains held. Component
-health and historical capture recovery are not inferred from the version check.
+**11 December Mac memory services upgraded and verified on 3.87.0:**
+The separate global Ruflo/CLI installation on Node 24.22.0 completed one native
+installation and all eight stages. Its 622-package graph, 76 source hashes,
+67 pristine backups, 22 controls and eight alias-or-absence records verify.
+Composition changed 58 files/nine unchanged, then zero/67. Fifteen native
+loads, 408-tool inventory and complete typed cache-miss read/different-process
+reopen pass in disposable contexts; all three test clients exited.
+
+All ten original memory-service definitions were restored with new processes.
+Each returns its exact native owner identity and healthy service status; nine
+expose a package-version tool reporting 3.87.0. The restricted user-memory
+service instead retains its implementation label 3.0.0. Its exact new process
+and source binding, plus a full cache-miss lesson read through the existing
+user MCP connection, verify uptake. The existing project MCP connection also
+returns its exact identity and version 3.87.0. OPDA's separate aggregate status
+remains unhealthy with swarm health 0.4, matching its pre-upgrade result;
+unmeasured component health and historical captures remain unqualified.
+
+The supplemental RVF fixture initially resolved repository dependencies. One
+corrected check verifies the actual nested AgentDB SDK/binding and native reopen;
+the original result is retained at its narrower scope. Earlier KeepAlive and
+projection refusals remain recorded. Both locks are absent, service definitions
+and controls are unchanged, and ordinary monitor restoration remains separate.
 
 **11 December first HZ project package owner upgraded and verified:**
 The Fabric coding-harness CLI now runs 3.85.6. Native installation preserves

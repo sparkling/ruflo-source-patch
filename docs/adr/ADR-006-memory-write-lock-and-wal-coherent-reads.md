@@ -145,6 +145,24 @@ Eight unrelated script blocks and two optional-peer constraints remain. This
 qualifies the configured client and installed sources; separate HTTP owners,
 historical captures and ordinary monitor restoration retain their own checks.
 
+**Mac memory-service release follow-up, 2026-12-11**: the separate global
+Node 24.22.0 installation now runs Ruflo/CLI 3.87.0. One native installation
+passes eight stages, 622 graph rows, 76 source hashes, 67 pristine backups and
+15 native loads. Actual composition is 58 patched/nine unchanged, then zero/67.
+Complete typed cache-miss read and different-process reopen pass before all
+three disposable clients exit. All ten original service definitions restart
+with new processes and exact owner identities; native service health passes.
+Nine package-version interfaces report 3.87.0. The restricted user owner retains
+its distinct 3.0.0 implementation label; exact executable/source binding and a
+successful full lesson read through the existing user MCP connection establish
+uptake. The existing project connection also returns the correct identity and
+3.87.0 status. OPDA's aggregate unhealthy/swarm 0.4 result matches the retained
+pre-upgrade result; no project-state or historical capture recovery is claimed.
+All 22 controls and eight alias/absence records reconcile, with both locks absent.
+The supplemental RVF fixture's repository-resolution mistake is retained;
+its corrected nested-owner native test passes. Ordinary monitor restoration and
+other package owners remain separate.
+
 **Earlier update**: 2026-11-09. Owner forwarding preserves bounded native plain-text
 validation errors (source-patch #10), retaining refusal/no-replay semantics and
 withholding unknown object or malformed JSON-like payloads. Activation is verified
