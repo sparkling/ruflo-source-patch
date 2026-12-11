@@ -74,6 +74,18 @@ constraints remain disclosed. The project routes and notebook pipelines were
 preserved; no existing local CLI client was observed or restarted. Other owners,
 Brain lifecycle updates and monitor restoration remain separate.
 
+**11 December fourth Ruflo package owner upgraded and verified:**
+This repository's local `@claude-flow/cli` owner now runs 3.85.6. Its native
+lock update preserves the existing RuVector 0.3.29 root requirement and introduces
+no dependency downgrades. All 622 package manifests, 15 native dependency loads,
+76 scoped source members, 59 changes, 44 aliases, idempotence and disposable
+MCP write/read/reopen checks pass. The expected native hidden-lock update was
+verified before package replacement. Existing helper bodies and configuration
+remain unchanged; both mutation locks are absent. The local dependency manifest
+and lock remain outside framework release commits. No existing local CLI client
+was observed or restarted; the separate global clients, Brain lifecycle and
+monitor restoration remain outstanding owner-specific work.
+
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
 The single release command verified 484 package files, 480 generation files and
