@@ -99,10 +99,27 @@ the already-qualified 623-package graph and 45 aliases, with two optional-peer
 constraints. No package operation was replayed or rolled back. Fresh readback
 verifies the current cache graph, all 77 source members and native forwarding
 from the configured client to its separate HTTP memory owner. That receiving
-owner still runs 3.80.12, which explains the reported version; its upgrade and
-service verification are next. The cache repair and forwarding route are
-qualified, without claiming that receiving-owner upgrade or historical memory
-recovery. Managed stores and the monitor remain untouched.
+owner was still running 3.80.12, which explained the reported version. Its
+subsequent upgrade and service verification are recorded below. The cache repair
+and forwarding route are qualified; historical memory recovery is not claimed.
+Managed stores and the monitor remain untouched.
+
+**11 December configured HTTP owner upgraded and activated:**
+The separate global Ruflo/CLI owner is now 3.85.6: 622 package manifests, 76
+selected source members, 58 source changes, four aliases and 15 native dependency
+loads are verified. Idempotence and disposable MCP write/read/reopen checks pass.
+All ten original launchd services were restored with new processes and verified
+native owner identities. Nine expose a version tool and report 3.85.6; the
+user-memory service does not expose it, so its package/process binding and a
+successful search through the existing user MCP connection provide separate
+evidence. The existing project MCP connection also reports 3.85.6 and the correct
+owner identity without a client restart. Two administrative refusals remain:
+`disable` did not prevent a loaded KeepAlive service from respawning, and the
+private-path projection omitted an existing global-owner failed-read guard.
+The corrected native lifecycle and actual-path projection were verified; package
+installation ran once and only unexecuted checks continued. All 22 controls are
+unchanged, mutation locks are absent and the monitor remains held. Component
+health and historical capture recovery are not inferred from the version check.
 
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
