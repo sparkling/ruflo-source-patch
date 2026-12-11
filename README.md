@@ -24,28 +24,30 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
-**11 December protected discovery correction (candidate):**
-A laptop capture application stopped before source writes because protected path
-resolution raised `ENOTDIR` while checking npm's ordinary `.metadata_never_index`
-file as a directory. Resolve that nonexistent descendant through its real ancestor
-before invoking the native filesystem operation: existence remains false, native
-stat errors remain intact, and managed physical aliases and source writes still
-refuse. The exact original refusal and unchanged source/backup readback are retained.
-Focused protection and continuation checks cover the correction; deployment and
-laptop capture completion remain pending. HZ capture source and shared native
-Codex registry uptake are already verified independently.
+**11 December protected discovery correction installed in framework 4.46.258:**
+A laptop capture application stopped before writes because protected path resolution
+raised `ENOTDIR` while checking npm's ordinary `.metadata_never_index` file as a
+directory. Resolution now retains the real ancestor before the native operation:
+existence remains false, stat errors remain intact, and managed physical aliases
+and source writes still refuse. All 30 protection and 12 continuation checks pass.
+The original refusal and unchanged source/backup readback are retained. After the
+immutable framework update, the previously unexecuted laptop capture application
+and native shared-host uptake passed. No guard was bypassed or failed write replayed.
 
-**11 December reviewed Brain capture event-context correction (#600):**
-The existing `brain-capture-launch` target carries a valid absolute PostToolUse
-event cwd through native context selection, admission recheck and the existing
-observation child ([Brain #600](https://github.com/stuinfla/ruvnet-brain/issues/600)).
-Explicit Brain project overrides and native containing-project/consent rules
-retain precedence. Exact inverse/replay checks preserve historical sibling
-compositions and refuse partial or altered contributions. Two focused suites,
-eleven retained native-function cases and three independent consumer suites pass.
-No memory locations, owner mappings, retries, Stop/distillation or historical
-observations change. Installed source and actual connected-hook verification
-remain separate pending steps; the original failing environment is unretained.
+**11 December Brain capture event-context correction installed (#600):**
+The existing `brain-capture-launch` target carries valid absolute PostToolUse event
+cwd through context selection, admission recheck and the existing observation child
+([Brain #600](https://github.com/stuinfla/ruvnet-brain/issues/600)). Explicit overrides,
+native containment, consent, Stop/distillation and receipt semantics are preserved.
+Two focused suites, eleven retained-function cases and three independent consumer
+suites pass. HZ applied six and the laptop five source changes across ten members
+per host; all final compositions and pristine backups verify. Both shared Codex
+hosts now report all 13 exact enabled/trusted hook identities after native refresh.
+The laptop's native config API approved 26 exact declaration/content trust fields;
+unrelated semantic settings are unchanged. HZ required no approval edit. Existing
+authors were not restarted and no capture was replayed. Actual next naturally
+admitted event context/persistence remains unproved; historical effects and the
+original hook environment remain unknown. No store, owner mapping or route changed.
 
 **11 December HZ native Brain host repair verified on framework 4.46.256:**
 The old host-recovery retirement is archived through the reviewed proof-gated
@@ -60,6 +62,14 @@ restarted; hook-body/MCP readiness and historical captures are separate. Preserv
 the native automatic trust-repair refusal for release-byte differences in patched
 plugin code; no guard was bypassed. The native producer copied the Console runtime
 through its existing transaction; same-package pristine peers remain available.
+
+**11 December framework 4.46.258 installed on both hosts:**
+Separate readback verifies the same immutable archive: 486 package files, 482
+generation files and four selectors, with 12 HZ and 11 laptop controls unchanged.
+Both locks are absent and the previous .257 generation is retained. The accepted
+non-directory discovery correction is installed; named capture activation and
+actual caller persistence are separate outcomes. No public tag, monitor restoration,
+manual Brain upgrade, cache pruning or vendor-client change occurred.
 
 **11 December framework 4.46.256 installed on both hosts:**
 Separate readback verifies the same immutable archive: 485 package files, 481

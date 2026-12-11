@@ -23,16 +23,23 @@ or retry guard changed. The same 206 archived Markdown findings remain. Public
 tag, package-owner replacement, target maintenance and loaded-client activation
 are separate; framework publication does not claim their completion.
 
-**11 December protected discovery correction (candidate):**
-A laptop capture application stopped before source writes because protected path
-resolution raised `ENOTDIR` while checking npm's ordinary `.metadata_never_index`
-file as a directory. Resolve that nonexistent descendant through its real ancestor
-before invoking the native filesystem operation: existence remains false, native
-stat errors remain intact, and managed physical aliases and source writes still
-refuse. The exact original refusal and unchanged source/backup readback are retained.
-Focused protection and continuation checks cover the correction; deployment and
-laptop capture completion remain pending. HZ capture source and shared native
-Codex registry uptake are already verified independently.
+**11 December protected discovery correction installed in framework 4.46.258:**
+A laptop capture application stopped before writes because protected path resolution
+raised `ENOTDIR` while checking npm's ordinary `.metadata_never_index` file as a
+directory. Resolution now retains the real ancestor before the native operation:
+existence remains false, stat errors remain intact, and managed physical aliases
+and source writes still refuse. All 30 protection and 12 continuation checks pass.
+The original refusal and unchanged source/backup readback are retained. After the
+immutable framework update, the previously unexecuted laptop capture application
+and native shared-host uptake passed. No guard was bypassed or failed write replayed.
+
+**11 December framework 4.46.258 installed on both hosts:**
+Separate readback verifies the same immutable archive: 486 package files, 482
+generation files and four selectors, with 12 HZ and 11 laptop controls unchanged.
+Both locks are absent and the previous .257 generation is retained. The accepted
+non-directory discovery correction is installed; named capture activation and
+actual caller persistence are separate outcomes. No public tag, monitor restoration,
+manual Brain upgrade, cache pruning or vendor-client change occurred.
 
 **11 December framework 4.46.256 installed on both hosts:**
 Separate readback verifies the same immutable archive: 485 package files, 481
