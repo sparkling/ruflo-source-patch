@@ -96,10 +96,13 @@ MCP launch independently ran native npx reification and removed three extraneous
 peer packages during the transaction. The final lock guard correctly refused;
 that original failed result remains retained. Read-only reconciliation matches
 the already-qualified 623-package graph and 45 aliases, with two optional-peer
-constraints. No package operation was replayed or rolled back. A new cache MCP
-process is present, but the exposed connection reports an older 3.80.12 owner;
-its exact client binding remains unresolved. This is not a fifth completed owner
-activation. Other owners, managed stores and the monitor remain untouched.
+constraints. No package operation was replayed or rolled back. Fresh readback
+verifies the current cache graph, all 77 source members and native forwarding
+from the configured client to its separate HTTP memory owner. That receiving
+owner still runs 3.80.12, which explains the reported version; its upgrade and
+service verification are next. The cache repair and forwarding route are
+qualified, without claiming that receiving-owner upgrade or historical memory
+recovery. Managed stores and the monitor remain untouched.
 
 **10 December HZ framework 4.46.253 installed and verified:**
 The reviewed Ruflo 3.85.6 and Brain 5.5.7 compatibility slices are committed.
