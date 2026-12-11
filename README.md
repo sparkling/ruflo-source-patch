@@ -24,6 +24,16 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
+**11 December host-repair target selection correction:**
+Framework 4.46.255 is installed and independently verified on both hosts. The
+Brain source precheck then refused before writes because an October native
+retirement excluded `brain-host-recovery`. Extend the existing reconsideration
+path to this exact target: qualify current source and helper closure twice under
+the native mutation lock, preserve opt-outs and newer retirement records, and
+archive the old proof before reactivation. Unknown source or dependency drift
+still refuses. This is our target-selection correction; native Brain receipt
+production remains pending. The focused retirement suite passes both targets.
+
 **11 December framework 4.46.255 prepared for native Brain host repair:**
 The reviewed immutable successor contains bounded executable hashing, native
 compound-hook identity verification and the same-version host-only receipt path.

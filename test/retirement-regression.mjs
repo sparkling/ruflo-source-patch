@@ -110,5 +110,65 @@ try {
     assert(!result.observed, 'retired recurrence cannot take a false healthy shortcut');
     assert(state.readState().pluginTargets.includes(target));
   }
+  const host = await import('../lib/brain-host-recovery/patcher.mjs');
+  const hostTarget = host.NAME, hostReceipt = { ...receipt, issue: '#391' };
+  const hostSeed = (all = true) => state.writeState({ all, patchTargets: [], pluginTargets: [],
+    retired: { [hostTarget]: hostReceipt, 'adr-index': receipt } });
+  hostSeed(); before = bytes();
+  assert.equal(recurrence.hostRecoveryRegression().state, 'absent');
+  assert.equal(recurrence.reconsiderRetired().reactivated, 0);
+  assert.equal(bytes(), before);
+  const hostRoot = path.join(sandbox, 'npx/current/node_modules/ruvnet-brain');
+  const hostInstaller = path.join(hostRoot, 'bin/install.mjs');
+  const fixture = name => fs.readFileSync(new URL('./fixtures/brain-host-recovery/' + name, import.meta.url), 'utf8');
+  write(path.join(root, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '5.5.7' }));
+  write(path.join(brain, 'active.json'), JSON.stringify({ version: '5.5.7', codeRoot: root }));
+  write(path.join(hostRoot, 'package.json'), JSON.stringify({ name: 'ruvnet-brain', version: '5.5.7' }));
+  const hostSource = 'const FLAG_HOST_SYNC_ONLY = true;\n' + fixture('host-only-native-5.5.7.mjs')
+    + fixture('native-4.7.22/installer.mjs');
+  write(hostInstaller, hostSource);
+  const helperFixtures = {
+    'scripts/codex-fresh-host-proof.mjs': 'fresh-proof-native-4.5.8.mjs',
+    'scripts/codex-hook-trust.mjs': 'native-4.7.21/scripts/codex-hook-trust.mjs',
+    'scripts/codex-hook-trust-reconcile.mjs': 'native-4.7.21/scripts/codex-hook-trust-reconcile.mjs',
+    'scripts/codex-boot-surface-proof.mjs': 'native-4.7.22/scripts/codex-boot-surface-proof.mjs',
+    'plugin/scripts/entrypoint.mjs': 'native-4.7.21/plugin/scripts/entrypoint.mjs',
+    'plugin/scripts/host-shell-boundary.mjs': 'host-shell-native-5.5.7.mjs',
+  };
+  for (const [relative, name] of Object.entries(helperFixtures)) write(path.join(hostRoot, relative), fixture(name));
+  write(path.join(hostRoot, 'plugin/scripts/nightly-scheduler.mjs'), fixture('scheduler-native-4.5.7.mjs').trimEnd() + '\n\nfunction sameExecutable() {}');
+  const hostProof = recurrence.hostRecoveryRegression();
+  assert.equal(hostProof.state, 'regressed', JSON.stringify(hostProof));
+  assert.equal(hostProof.evidence.length, 3, 'installer, scheduler and binary helper all bound');
+  hostSeed(false); before = bytes();
+  assert.equal(recurrence.reconsiderRetired().reactivated, 0);
+  assert.equal(bytes(), before, 'host curated opt-out is preserved');
+  const shell = path.join(hostRoot, 'plugin/scripts/host-shell-boundary.mjs');
+  fs.appendFileSync(shell, '\n// unreviewed helper');
+  assert.equal(recurrence.reconsiderRetired({ requested: [hostTarget] }).errors, 1);
+  assert.equal(bytes(), before, 'unreviewed host closure cannot reactivate');
+  write(shell, fixture('host-shell-native-5.5.7.mjs'));
+  write(hostInstaller, hostSource.replace('const okApplied =', 'let okApplied ='));
+  assert.equal(recurrence.reconsiderRetired({ requested: [hostTarget] }).errors, 1);
+  assert.equal(bytes(), before, 'unreviewed producer cannot reactivate');
+  write(hostInstaller, hostSource);
+  assert.throws(() => state.reactivateTarget(hostTarget, {}), /mutation lock/);
+  state.withPatchMutationLock(() => {
+    assert.equal(state.reactivateTarget(hostTarget, { retirement: hostReceipt, requested: true,
+      evidence: hostProof, verify: () => false }), false, 'host changed proof refuses');
+    assert.equal(state.reactivateTarget(hostTarget, { retirement: { ...hostReceipt, at: 'different' }, requested: true,
+      evidence: hostProof, verify: () => true }), false, 'host changed retirement refuses');
+  });
+  assert.equal(bytes(), before);
+  assert.equal(recurrence.reconsiderRetired({ requested: [hostTarget] }).reactivated, 1);
+  assert.deepEqual(state.readState().retirementHistory[hostTarget][0].retirement, hostReceipt);
+  assert.deepEqual(state.readState().retired, { 'adr-index': receipt });
+  assert.equal(state.readState().all, false);
+  assert.equal(fs.readFileSync(hostInstaller, 'utf8'), hostSource, 'reactivation alone never patches sources');
+  before = bytes(); assert.equal(recurrence.reconsiderRetired().reactivated, 0); assert.equal(bytes(), before);
+  // Already-composed current source must still retain the target, not retire it again.
+  for (const member of host.discover()) write(member, host.patchSource(fs.readFileSync(member, 'utf8')).next);
+  assert.equal(recurrence.hostRecoveryRegression().state, 'regressed');
+  console.log('host retirement: exact current source/closure, opt-out, unknown drift, history and lock guards pass');
   console.log('retirement regression: native/unknown/recurrence, intent, history, lock and both repair paths pass');
 } finally { fs.rmSync(sandbox, { recursive: true, force: true }); }
