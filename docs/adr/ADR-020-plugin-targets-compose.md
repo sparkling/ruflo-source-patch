@@ -1,5 +1,11 @@
 # ADR-020: Plugin patch targets compose on a shared file, from one pristine
 
+**13 December 2026.** Reconsider #3688 when discovery proves a selected
+Claude-only module in Codex, including agentic-qe-fleet 3.15.17. Native Codex
+selectors take precedence. Preserve the module and its Claude registration,
+keep the original byte-for-byte inverse and record prior retirement. Unknown
+schemas refuse. The strict Codex projection supplies no Claude engine guard.
+
 **Status**: Implemented
 **Date**: 2026-07-15
 

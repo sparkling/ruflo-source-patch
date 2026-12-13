@@ -116,6 +116,9 @@ try {
   for (const file of files) assert.equal(fs.readFileSync(file, 'utf8'), native);
   const { MANIFESTS } = await import('../lib/ruflo-swarm-codex-hooks/manifests.mjs');
   const extraFiles = [];
+  assert.ok(MANIFESTS['agentic-qe-fleet'], 'include the Claude-only AQE module in Codex');
+  const { swarmHooksRegression } = await import('../lib/retirement-regression.mjs');
+  assert.equal(swarmHooksRegression().state, 'native');
   for (const [name, source] of Object.entries(MANIFESTS)) {
     const projected = mod.patchSource(source);
     assert.deepEqual(projected.missing, []);
@@ -130,6 +133,7 @@ try {
   }
   assert.equal(mod.preflight().ok, true);
   assert.equal(mod.probeNativeSwarmHooksReplacement().state, 'live', 'new affected plugins prevent premature retirement');
+  assert.equal(swarmHooksRegression().state, 'regressed');
   const expanded = compose.applyComposed([mod.NAME]);
   assert.equal(expanded.errors, 0); assert.equal(expanded.incomplete, 0);
   for (const file of extraFiles) {

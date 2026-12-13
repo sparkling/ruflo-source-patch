@@ -1,5 +1,11 @@
 # ADR-003: The stable copy is the executable; trust provenance, not location
 
+**13 December 2026.** Accept a uniform device-number change on Darwin only
+when comparing a completed retained library with the current control volume.
+All file digests, paths, inode numbers, modes, times and directory identities
+must otherwise match. Prepared transitions and live descriptor checks still
+require exact identities. Mixed-device snapshots fail closed.
+
 **Status**: accepted
 **Date**: 2026-07-14
 **Updated**: 2026-12-10. Generation-consistent .251 installed and independently verified on HZ.

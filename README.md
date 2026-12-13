@@ -1,5 +1,14 @@
 # ruflo-source-patch
 
+**13 December 2026 • Host verification**
+Brain 5.5.10 passed native Codex boot checks on both tested hosts after
+[Brain #391](https://github.com/stuinfla/ruvnet-brain/issues/391) repair.
+On macOS, [Ruflo #3688](https://github.com/ruvnet/ruflo/issues/3688)
+also recurred in agentic-qe-fleet 3.15.17. The exact Codex projection
+restored clean discovery. Claude's module remains in place. Existing windows
+can retain earlier declarations. A macOS volume renumbering no longer
+invalidates an otherwise identical completed monitor publication.
+
 Install with `npx github:sparkling/ruflo-source-patch`. Zero dependencies, no registry required.
 
 Local fixes for [ruflo](https://github.com/ruvnet/ruflo) / `@claude-flow/cli` and its plugins

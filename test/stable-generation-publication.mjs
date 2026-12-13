@@ -283,6 +283,23 @@ try {
     }
     assert.equal(syncLibFrom(source.lib), 0);
   });
+  check('only a uniform Darwin device renumbering of a complete retained graph is admissible', () => {
+    const source = fixture('remount');
+    retainedLayout(source.lib); syncLibFrom(source.lib);
+    const original = readManifest(), before = publishedLibRoot();
+    const oldDev = String(BigInt(original.legacy[0].identity.dev) + 1n);
+    const old = structuredClone(original);
+    for (const row of [...old.legacy, ...old.legacyDirectories]) row.identity.dev = oldDev;
+    write(manifest, JSON.stringify(old));
+    if (process.platform === 'darwin') assert.equal(publishedLibRoot(), before);
+    else assert.throws(publishedLibRoot, /retained legacy graph changed/);
+    for (const mutate of [r => r.legacy[0].identity.dev = original.legacy[0].identity.dev,
+      r => r.legacy[0].identity.ino = '0', r => r.legacy[0].sha256 = '0'.repeat(64),
+      r => r.legacyDirectories[0].identity.mode = '0', r => r.phase = 'prepared']) {
+      const bad = structuredClone(old); mutate(bad); write(manifest, JSON.stringify(bad));
+      assert.throws(() => syncLibFrom(source.lib), /retained legacy graph changed/);
+    }
+  });
   check('first transition preserves exact retained 0664 legacy members while staging strict new source', () => {
     const source = fixture('retained-modes'), name = 'codex-hooks/codex-hook-adapter.mjs';
     write(path.join(source.lib, name), fs.readFileSync(path.join(repo, 'lib', name)));
