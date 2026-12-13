@@ -41,8 +41,8 @@ function lifecycle(base, generation, source) {
   put(path.join(cwd, 'cleanup.mjs'), prefix + "export const strayStateDirs=()=>{emit('cleanup-inert');return []};\n");
   put(path.join(cwd, 'stale-writer.mjs'), prefix + "export const staleWriters=()=>{emit('stale-inert');return []};export const describeStaleWriters=()=>[];export const recoverStaleWriters=()=>{emit('recoverStale-inert');return {detected:[],log:[]}};\n");
   put(path.join(cwd, 'monitor.mjs'), prefix + "export const runOnce=()=>emit('runOnce-inert');export const appendLog=()=>{};\n");
-  put(path.join(cwd, 'health.mjs'), prefix + "export const monitorHealth=()=>{emit('health-inert');return {problems:[],recoverable:false}};\n");
-  put(path.join(cwd, 'package-maintenance.mjs'), prefix + "export const runPackageMaintenance=()=>{emit('maintenance-inert');return {status:'skipped'}};\n");
+  put(path.join(cwd, 'health.mjs'), prefix + "export const beat=()=>emit('beat-inert');export const monitorHealth=()=>{emit('health-inert');return {problems:[],recoverable:false}};\n");
+  put(path.join(cwd, 'package-maintenance.mjs'), prefix + "export const packageMaintenanceStatus=()=>({});export const runPackageMaintenance=()=>{emit('maintenance-inert');return {status:'skipped'}};\n");
   put(path.join(cwd, 'update-check.mjs'), prefix + "export const selfUpdate=async()=>{emit('update-inert');return {updated:false}};\n");
   put(path.join(cwd, 'memory-fence-recovery.mjs'), 'export function recoverOwnedMemoryFence(){throw Error("not a lifecycle fixture operation")}\n');
 }
@@ -114,6 +114,8 @@ try {
       const fresh = start({ kind: 'lifecycle', entry: url(path.join(legacy, 'cwd', name)) });
       await fresh.finish(); actions(fresh, 'next');
       old.release(); await old.finish(); actions(old, 'old');
+      if (name === 'monitor-run.mjs') for (const reader of [old, fresh])
+        assert.ok(reader.rows.some(row => row.operation === 'maintenance-inert'));
       assert.ok(old.rows.some(row => row.kind === 'load' && row.url === url(path.join(legacy, 'cwd', pause.slice(2)))));
       assert.ok(fresh.rows.some(row => row.kind === 'load' && row.url === url(path.join(next, 'cwd', pause.slice(2)))));
       // Selectors changed after the old entry load; join its actual loader bytes

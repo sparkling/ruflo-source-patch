@@ -1,5 +1,18 @@
 # ruflo-source-patch
 
+**4.46.260 • Shared host checks**
+
+For hosts using the patched global Ruflo under `~/.npm-global`, enable
+`runtimeMode` in the existing enabled `package-maintenance.json` configuration.
+`shared-and-normal` adds checks before normal maintenance. `shared-only` runs
+just those checks, narrowly scoped host repairs and obsolete npm extraction
+cleanup. The monitor writes `~/.ruflo-source-patch/shared-runtime.json` each
+tick. It compares npm versions hourly, checks the 3.87.0 owner and policy
+bundle and Brain host receipt, and reuses #391 and #3688 for recognized drift.
+It reports unqualified releases for review. Brain keeps its native updater
+and rollback generation. The monitor never replaces a live Ruflo service
+in response to an npm version change.
+
 **13 December 2026 • Host verification**
 Brain 5.5.10 passed native Codex boot checks on both tested hosts after
 [Brain #391](https://github.com/stuinfla/ruvnet-brain/issues/391) repair.

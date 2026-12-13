@@ -2,6 +2,16 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
+
+**13 December 2026.** Share the host's global CLI through the supported Claude
+launcher override and Codex stdio registration. Keep project and user memory
+owners separate. Inspect the resolved wrapper, same-version policy bundle,
+other configured roots and Brain proof on the existing timer. Compare npm
+hourly. Restrict automatic cleanup in shared-only mode to older, unreferenced
+Ruflo or patch framework npm extractions. Retain mixed, active, ambiguous and
+state-bearing trees. Repair recognized installer and Codex hook regressions
+through the existing composer. Require the normal qualified rollout for
+new CLI bytes and affected services. Native Brain owns runtime promotion.
 **Updated**: 2026-12-08. Hook approval and loaded-session refresh are separate from patch maintenance. The owner-authorized laptop approval job runs every 60 seconds against the shared Codex daemon; its trusted inventory does not cover a separate embedded TUI runtime. A live embedded session retained stale hook declarations despite successful approvals. A supported native UI configuration refresh restored its current inventory and subsequent tool hooks without restarting agents or bypassing trust. Other embedded sessions and future automatic refresh remain unverified; scheduler success must not be reported as their execution recovery.
 
 **Updated**: 2026-12-01. [ADR-040](ADR-040-incremental-patch-health-checks.md) accepts a corrective implementation for the expensive routine health path: exact content checks and changed-owner/dependency-only validation. The scheduled-monitor architecture remains Implemented; that performance correction is not yet implemented or deployed.

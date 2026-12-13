@@ -11,6 +11,26 @@ const npm=path.join(scratch,'bin/npm');fs.mkdirSync(path.dirname(npm),{recursive
 const now=Date.now(),root=process.env.RUFLO_NPX_ROOT,calls=[];
 function cache(key,name,version,age=0){const dir=path.join(root,key);fs.mkdirSync(path.join(dir,'node_modules',name),{recursive:true});fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({dependencies:{[name]:version}}));fs.writeFileSync(path.join(dir,'node_modules',name,'package.json'),JSON.stringify({name,version}));fs.utimesSync(dir,new Date(now-age*86400000),new Date(now-age*86400000));}
 try {
+ const {checkBoot,disposable,containsState}=await import('../lib/cwd/shared-runtime.mjs');
+ const nested=path.join(scratch,'probe/node_modules/sub');
+ fs.mkdirSync(nested,{recursive:true});
+ assert.equal(containsState(scratch),false);
+ fs.writeFileSync(path.join(nested,'example.db-wal'),'inert fixture');
+ assert.equal(containsState(scratch),true);
+ const ready={version:'5.5.10',state:'ready'};
+ const proof={desiredVersion:ready.version,hosts:{claude:ready,codex:{...ready,restartRequired:true,
+  bootSurface:{state:'boot-surface-ready',unproven:[]}}},consoleRuntime:{state:'ready',runtimeVersion:ready.version}};
+ assert(checkBoot('5.5.10',proof));
+ assert(!checkBoot('5.5.7',proof));
+ proof.hosts.codex.bootSurface.unproven.push('skills/');
+ assert(!checkBoot('5.5.10',proof));
+ const old={key:'1234567890abcdef',packages:[{name:'ruflo',version:'3.86.0'}]};
+ const versions={ruflo:'3.87.0'};
+ assert(disposable(old,versions));
+ for(const change of [{unsafe:true},{managedState:true},{key:'../escape'},
+   {packages:[...old.packages,{name:'other',version:'1.0.0'}]},
+   {packages:[{name:'ruvnet-brain',version:'5.5.7'}]},
+   {packages:[{name:'ruflo',version:'3.87.0'}]}])assert(!disposable({...old,...change},versions));
  assert.deepEqual(runPackageMaintenance(),{skipped:'not-enabled'});
  assert.throws(()=>configurePackageMaintenance({enabled:true,npm,prefixes:['relative']}),/Invalid/);
  configurePackageMaintenance({enabled:true,npm,prefixes:[scratch],npmSpec:'npm@latest'});
