@@ -11,7 +11,26 @@ const npm=path.join(scratch,'bin/npm');fs.mkdirSync(path.dirname(npm),{recursive
 const now=Date.now(),root=process.env.RUFLO_NPX_ROOT,calls=[];
 function cache(key,name,version,age=0){const dir=path.join(root,key);fs.mkdirSync(path.join(dir,'node_modules',name),{recursive:true});fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({dependencies:{[name]:version}}));fs.writeFileSync(path.join(dir,'node_modules',name,'package.json'),JSON.stringify({name,version}));fs.utimesSync(dir,new Date(now-age*86400000),new Date(now-age*86400000));}
 try {
- const {checkBoot,disposable,containsState}=await import('../lib/cwd/shared-runtime.mjs');
+ const {checkBoot,disposable,containsState,verifyBootFiles}=await import('../lib/cwd/shared-runtime.mjs');
+ const {isCodexBootHook}=await import('../lib/brain-managed-memory-boundary/discovery.mjs');
+ process.env.RSP_CODEX_HOME=path.join(scratch,'.codex-test');
+ const codex=path.join(process.env.RSP_CODEX_HOME,'plugins/cache/ruvnet-brain/ruvnet-brain/5.5.10');
+ for(const name of ['codex-hooks.json','hooks.json']){
+   const file=path.join(codex,'hooks',name);
+   assert(isCodexBootHook(file));
+   assert(!isCodexBootHook(file.replace('.codex','.claude')));
+   assert(!isCodexBootHook(file.replace('5.5.10','5.5.10/sub')));
+ }
+ assert(!isCodexBootHook(path.join(codex,'scripts/session-start-budget.mjs')));
+ fs.mkdirSync(path.join(codex,'.codex-plugin'),{recursive:true});
+ fs.writeFileSync(path.join(codex,'.codex-plugin/plugin.json'),'{"version":"5.5.10"}');
+ assert.throws(()=>verifyBootFiles('5.5.10'),/drift/);
+ assert.throws(()=>verifyBootFiles('5.5.11'),/Unqualified/);
+ const {maintenanceChecks}=await import('../lib/cwd/incremental-reapply.mjs');
+ const selection=retired=>maintenanceChecks({all:true,patchTargets:[],pluginTargets:[],retired})
+   .find(x=>x.key==='recurrence').selection;
+ for(const target of ['ruflo-swarm-codex-hooks','brain-host-recovery'])
+   assert.notDeepEqual(selection({[target]:{id:1}}),selection({}));
  const nested=path.join(scratch,'probe/node_modules/sub');
  fs.mkdirSync(nested,{recursive:true});
  assert.equal(containsState(scratch),false);

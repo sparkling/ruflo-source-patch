@@ -3,6 +3,14 @@
 **Status**: Implemented
 **Date**: 2026-07-14
 
+**13 December 2026, boot declarations.** Keep the Codex copy of Brain's
+hook declarations byte-identical to the vendor release. A normal maintenance
+pass changed a previously verified declaration and invalidated a fresh
+native probe. Exclude those manifests from the three downstream writers,
+retain executable and other host coverage, and compare installed hashes on
+every tick. The cached convergence receipt alone cannot establish this.
+Include all retirement decisions when invalidating the recurrence check.
+
 **13 December 2026.** Share the host's global CLI through the supported Claude
 launcher override and Codex stdio registration. Keep project and user memory
 owners separate. Inspect the resolved wrapper, same-version policy bundle,

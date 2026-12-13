@@ -1,6 +1,14 @@
 # ruflo-source-patch
 
-**4.46.260 • Shared host checks**
+**4.46.261 • Shared host checks**
+
+A second check after normal maintenance found that our temporary hook
+timeouts and logging changed the Codex copy after the installer had verified
+it. The patcher now preserves Brain's native Codex hook manifests. The
+runtime check also verifies both plugin manifests and the Codex hook files
+against the reviewed 5.5.10 release. Unrecognized releases need qualification.
+The extra timeout and logging edits no longer apply to those declarations.
+The check covers installed files. Existing sessions can retain older hooks.
 
 For hosts using the patched global Ruflo under `~/.npm-global`, enable
 `runtimeMode` in the existing enabled `package-maintenance.json` configuration.

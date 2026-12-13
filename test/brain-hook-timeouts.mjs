@@ -176,6 +176,8 @@ try {
   write(path.join(brain,'codex-hook.mjs'),nativeWrapper);
   const active=JSON.stringify({version:'5.5.6',codeRoot:'versions/5.5.6'});
   write(path.join(brain,'active.json'),active);
+  const bootRoot=path.join(home,'codex/plugins/cache/ruvnet-brain/ruvnet-brain/5.5.6');
+  fs.cpSync(path.join(brain,'versions/5.5.6'),bootRoot,{recursive:true});
   const capture=fileURLToPath(new URL('../lib/brain-capture-budget/patcher.mjs',import.meta.url));
   const compose=fileURLToPath(new URL('../lib/plugin-compose.mjs',import.meta.url));
   const code=`import assert from 'node:assert/strict';import fs from 'node:fs';
@@ -185,12 +187,17 @@ try {
     const native=fs.readFileSync(nativeFile,'utf8');
     const timeouts=await import(${JSON.stringify(fileURLToPath(new URL('../lib/brain-hook-timeouts/patcher.mjs',import.meta.url)))});
     const previous=timeouts.patchSource(historicalPatchSource(native,'').next).next;
+    const logger=await import(${JSON.stringify(fileURLToPath(new URL('../lib/hook-failure-log/patcher.mjs',import.meta.url)))});
+    const bootRoot=${JSON.stringify(bootRoot)};
+    assert(timeouts.discover().includes(bootRoot+'/scripts/session-start-budget.mjs'));
+    for(const file of [...files,...timeouts.discover(),...logger.discover()])assert(!file.startsWith(bootRoot+'/hooks/'));
     fs.writeFileSync(nativeFile+'.rsp-backup',native);fs.writeFileSync(nativeFile,previous);
     const targets=['brain-capture-budget','brain-hook-timeouts'];
     const first=applyComposed(targets,{cliTargets:[]});assert.equal(first.errors,0,JSON.stringify(first));assert.equal(first.incomplete,0,JSON.stringify(first));
     const current=fs.readFileSync(nativeFile,'utf8');assert(current.includes('; native capture]'));assert(nativeSatisfied(current,nativeFile));
     assert.equal(timeouts.reverseSource(current),native);assert.equal(fs.readFileSync(nativeFile+'.rsp-backup','utf8'),native);
     const second=applyComposed(targets,{cliTargets:[]});assert.equal(second.patched,0,JSON.stringify(second));assert.equal(second.incomplete,0,JSON.stringify(second));
+    assert.equal(fs.readFileSync(bootRoot+'/hooks/codex-hooks.json','utf8'),native);
     // Reproduce the recorded HZ graph without changing its native-owned stable
     // wrapper. The same manifest must retain the old explicit override.
     const stable=${JSON.stringify(path.join(brain,'codex-hook.mjs'))};
