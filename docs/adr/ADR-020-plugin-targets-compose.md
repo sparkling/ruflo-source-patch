@@ -1,5 +1,12 @@
 # ADR-020: Plugin patch targets compose on a shared file, from one pristine
 
+**13 December 2026, Brain 5.5.10.** Preserve the upstream project
+selection and child directory check. The downstream consent check after a
+wait must use the original context. Retain the exact prior inverse for older
+sources. Distillation can override the directory only for an explicit Stop.
+Reuse the prior verified publisher wiring with the new manifest identity.
+A fresh plugin can report ready with no restart flag when nothing changed.
+
 **13 December 2026.** Reconsider #3688 when discovery proves a selected
 Claude-only module in Codex, including agentic-qe-fleet 3.15.17. Native Codex
 selectors take precedence. Preserve the module and its Claude registration,

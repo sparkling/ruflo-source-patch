@@ -1,0 +1,35 @@
+{
+  "sha256": "ee1cc5181262322212160561f106599fd1103012b4d0106d7710dcb2509f9de4",
+  "edits": [
+    [
+      223,
+      224,
+      "    const eventCwd = typeof input?.cwd === 'string' && path.isAbsolute(input.cwd) ? input.cwd : undefined;\n    const cwd = (typeof env.RUVNET_BRAIN_PROJECT_DIR === 'string' && env.RUVNET_BRAIN_PROJECT_DIR.trim())\n      ? env.RUVNET_BRAIN_PROJECT_DIR\n      : (eventCwd || process.cwd());\n    const context = learningContext({ env, cwd });\n"
+    ],
+    [
+      261,
+      262,
+      "      return detachLearning('--observe', { env: { ...env, RUFLO_BIN: binary }, brainHome, observation, slot: decision.slot, key, token: decision.token, correlation: corr, cwd: context.projectDir });\n"
+    ],
+    [
+      278,
+      279,
+      "export function detachLearning(mode, { env = process.env, brainHome, observation, slot, key, token, correlation, cwd } = {}) {\n"
+    ],
+    [
+      303,
+      303,
+      "    let childCwd = process.cwd();\n    if (mode === '--observe' && typeof cwd === 'string' && path.isAbsolute(cwd)) {\n      try {\n        if (fs.statSync(cwd).isDirectory()) childCwd = cwd;\n      } catch { /* nonexistent or inaccessible path: keep process.cwd() so spawn never throws ENOENT/ENOTDIR */ }\n    }\n"
+    ],
+    [
+      304,
+      305,
+      "      cwd: childCwd,\n"
+    ],
+    [
+      388,
+      389,
+      "    if (process.env.RUVNET_BRAIN_OFF !== '1') {\n      const payload = JSON.parse((await readStdinBounded({ maxBytes: 65536, emptyMs: 150 })).toString());\n      captureLearning(payload);\n    }\n"
+    ]
+  ]
+}

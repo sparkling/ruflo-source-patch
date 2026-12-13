@@ -37,9 +37,16 @@ try {
  fs.writeFileSync(path.join(nested,'example.db-wal'),'inert fixture');
  assert.equal(containsState(scratch),true);
  const ready={version:'5.5.10',state:'ready'};
- const proof={desiredVersion:ready.version,hosts:{claude:ready,codex:{...ready,restartRequired:true,
+ const proof={desiredVersion:ready.version,hosts:{claude:ready,codex:{...ready,restartRequired:true,restartScope:'open-sessions',
   bootSurface:{state:'boot-surface-ready',unproven:[]}}},consoleRuntime:{state:'ready',runtimeVersion:ready.version}};
  assert(checkBoot('5.5.10',proof));
+ const unchanged={...proof,hosts:{claude:{...ready,restartRequired:true,restartScope:'open-sessions'},codex:ready}};
+ assert(checkBoot('5.5.10',unchanged));
+ for(const name of ['claude','codex']){
+   for(const extra of [{restartRequired:true,restartScope:'unproven'}, {restartRequired:'false'},
+      {bootSurface:{state:'unproven'}},{restartScope:'unproven'}])
+     assert(!checkBoot('5.5.10',{...unchanged,hosts:{...unchanged.hosts,[name]:{...ready,...extra}}}));
+ }
  assert(!checkBoot('5.5.7',proof));
  proof.hosts.codex.bootSurface.unproven.push('skills/');
  assert(!checkBoot('5.5.10',proof));

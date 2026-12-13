@@ -1,5 +1,18 @@
 # ruflo-source-patch
 
+**4.46.262 • Brain 5.5.10 compatibility**
+
+Native [event directory handling](https://github.com/stuinfla/ruvnet-brain/issues/600)
+now takes precedence. The downstream admission wait checks the same project.
+The [Stop handler](https://github.com/stuinfla/ruvnet-brain/issues/563)
+preserves the native observation directory fallback. The
+[decision publisher](https://github.com/stuinfla/ruvnet-brain/issues/569)
+and [failure writer](https://github.com/stuinfla/ruvnet-brain/issues/573)
+accept the reviewed 5.5.10 inputs. The monitor recognizes an unchanged
+host receipt with no restart field and still rejects unproven declarations.
+Fixture checks cover the source changes. Installation, loaded MCPs and
+successful captures require separate evidence.
+
 **4.46.261 • Shared host checks**
 
 A second check after normal maintenance found that our temporary hook

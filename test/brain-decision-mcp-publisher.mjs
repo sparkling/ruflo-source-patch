@@ -122,6 +122,16 @@ try {
       ['mcp/server.mjs', 'mcp/managed-cli-generation.mjs'].map(r => path.join(plugin, r)).sort());
   }
   const currentPackage = packages.find(({ profile }) => profile.version === current.version);
+  // 5.5.10 retained these publisher cuts. The new version alone is insufficient.
+  const nextRoot = path.join(root,'publisher-5510');
+  fs.cpSync(currentPackage.packageRoot,nextRoot,{recursive:true});
+  const meta=path.join(nextRoot,'package.json');
+  put(meta,JSON.stringify({...JSON.parse(fs.readFileSync(meta)), version:'5.5.10'}));
+  assert.throws(()=>publisher.qualifyPublisher(nextRoot),/identity/);
+  put(path.join(nextRoot,'plugin/.claude-plugin/plugin.json'),current.manifest.replaceAll('5.5.7','5.5.10'));
+  assert.equal(publisher.qualifyPublisher(nextRoot).version,'5.5.10');
+  fs.appendFileSync(path.join(nextRoot,'plugin/scripts/ruflo-bin.mjs'),'// unknown');
+  assert.throws(()=>publisher.qualifyPublisher(nextRoot),/dependency/);
   // A changed native settings/router companion cannot borrow a previous profile's
   // identity. Qualify the whole current graph, not just its unchanged MCP pair.
   for (const [relative, original] of Object.entries(currentProfile.files)) {

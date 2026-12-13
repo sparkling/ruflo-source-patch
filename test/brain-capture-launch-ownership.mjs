@@ -8,15 +8,25 @@ import { EventEmitter } from 'node:events';
 import { spawnSync } from 'node:child_process';
 import * as patch from '../lib/brain-capture-launch/patcher.mjs';
 import * as legacy from '../lib/brain-capture-launch/legacy.mjs';
-import { undoTiming } from '../lib/brain-capture-launch/diagnostics.mjs';
+import { undoTiming, undoFailureRetention } from '../lib/brain-capture-launch/diagnostics.mjs';
+import { undoContext } from '../lib/brain-capture-launch/context.mjs';
+import { undoSteps } from '../lib/brain-capture-launch/step-timing.mjs';
 import { undoWait } from '../lib/brain-capture-launch/backpressure.mjs';
 import { patchSource as diagnose, reverseSource as undiagnose } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource } from '../lib/plugin-compose.mjs';
-const newest = process.argv.includes('--native-552');
+const eventCwd = process.argv.includes('--native-5510');
+const newest = eventCwd || process.argv.includes('--native-552');
 const modern = newest || process.argv.includes('--native-541');
 const native = fs.readFileSync(new URL('./fixtures/brain-learning-receipts/native-4.7.28.mjs', import.meta.url), 'utf8');
 const published = JSON.parse(fs.readFileSync(new URL(`./fixtures/brain-native-${newest ? '5.5.2' : '5.4.1'}.json`, import.meta.url))).sources['scripts/learn-capture.mjs'];
 assert.equal(crypto.createHash('sha256').update(published.source).digest('hex'),published.sha256);
+if (eventCwd) {
+  const delta=JSON.parse(fs.readFileSync(new URL('./fixtures/brain-capture-launch-5510.json',import.meta.url)));
+  const lines=published.source.match(/[^\n]*\n|[^\n]+$/g);
+  for(const [start,end,text] of delta.edits.reverse()) lines.splice(start,end-start,text);
+  published.source=lines.join('');
+  assert.equal(crypto.createHash('sha256').update(published.source).digest('hex'),delta.sha256);
+}
 const candidate = modern ? diagnose(published.source).next : native;
 const current = patch.patchSource(candidate); assert.deepEqual(current.missing, []);
 assert(patch.isPatched(current.next));
@@ -46,7 +56,9 @@ assert.equal(diagnose(current.next).next, patch.patchSource(diagnose(native).nex
 for (const [, from, to] of patch.OWNERSHIP_EDITS) {
   const unknown = v521.replace(from, '// external mutation');
   assert(patch.patchSource(unknown).missing.length);
-  const changed = undoTiming(undoWait(current.next)).replace(to, '// external mutation');
+  const before=undoTiming(undoWait(undoSteps(undoFailureRetention(undoContext(current.next)))));
+  const changed = before.replace(to, '// external mutation');
+  assert.notEqual(changed,before);
   assert(!patch.isPatched(changed)); assert(patch.patchSource(changed).missing.length);
   assert.equal(patch.reverseSource(changed), changed);
 }
@@ -85,6 +97,25 @@ const putGate = (h, owner, claims = {}) => { fs.mkdirSync(gate(h), { recursive: 
   for (const [name, value] of Object.entries(claims)) fs.writeFileSync(path.join(gate(h), name), JSON.stringify({ ...value, gate: [stat.dev, stat.ino].join(':'), gateOwner: JSON.stringify(owner) })); };
 const owner = pid => ({ pid, start: null, token: crypto.randomUUID() });
 try {
+  if(eventCwd) {
+    const ag=await import('../lib/brain-antigravity-hook-contract/patcher.mjs');
+    for(const input of [published.source,current.next]) {
+      const patched=ag.patchSource(input);assert.deepEqual(patched.missing,[]);
+      assert.equal(ag.reverseSource(patched.next),input);
+      assert(patched.next.includes('arguments[1].cwd : childCwd'));
+    }
+    assert(patch.patchSource(candidate.replace('if (fs.statSync(cwd).isDirectory())','if (true)')).missing.length);
+    assert(patch.patchSource(candidate.replace('env.RUVNET_BRAIN_PROJECT_DIR.trim()', 'true')).missing.length);
+    const check=harness();
+    check.ctx.learningContext=({cwd})=>({enabled:true,projectDir:cwd});
+    const payload={cwd:root,tool_name:'Bash',tool_input:{command:'git status'},session_id:'event-cwd'};
+    assert(check.ctx.captureLearning(payload,{brainHome:check.home,detach:true,env:{RUVNET_BRAIN_PROJECT_DIR:'  '}}));
+    assert.equal(check.launched[0].cwd,root);
+    const gone=harness();
+    gone.ctx.learningContext=check.ctx.learningContext;
+    assert(gone.ctx.captureLearning({...payload,cwd:path.join(root,'missing')},{brainHome:gone.home,detach:true,env:{}}));
+    assert.equal(gone.launched[0].cwd,process.cwd());
+  }
   for (const source of [current.next, diagnose(current.next).next]) {
     const h = harness({ source }); assert(h.capture('success')); assert.equal(h.launched.length, 1);
     assert(h.capture('success')); assert.equal(h.launched.length, 1, 'fresh key coalesces');
@@ -216,7 +247,7 @@ try {
   console.log('Capture ownership: native/historical composition, live/dead/unknown gate, token handoff, consent, failure cleanup, two authorized slots and native persistence boundaries PASS');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }
 if (!modern) {
-  for (const profile of ['--native-541', '--native-552']) {
+  for (const profile of ['--native-541', '--native-552','--native-5510']) {
     const result=spawnSync(process.execPath,[new URL(import.meta.url).pathname,profile],{encoding:'utf8',timeout:20000});
     assert.equal(result.status,0,result.stderr || result.stdout);
   }

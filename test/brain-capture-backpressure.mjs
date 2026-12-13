@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { patchSource, reverseSource, historicalPatchSource, isPatched } from '../lib/brain-capture-launch/patcher.mjs';
 import { WAIT_EDITS, undoWait } from '../lib/brain-capture-launch/backpressure.mjs';
 import { undoSteps } from '../lib/brain-capture-launch/step-timing.mjs';
+import { undoContext } from '../lib/brain-capture-launch/context.mjs';
 import { undoFailureRetention } from '../lib/brain-capture-launch/diagnostics.mjs';
 import { patchSource as diagnose } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource } from '../lib/plugin-compose.mjs';
@@ -125,7 +126,7 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
   }
   try {
     if(!modern) {
-    const released = undoWait(undoSteps(undoFailureRetention(candidate.next)));
+    const released = undoWait(undoSteps(undoFailureRetention(undoContext(candidate.next))));
     assert.equal(sha(diagnose(released).next), '9eda5dd3e151e85e871641fba254856cf161a0ef45e46baa5b910f971c7dd863');
     assert.equal(historicalPatchSource(native, released).next, released);
     assert.equal(patchSource(released).next, candidate.next);
@@ -136,7 +137,8 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
     assert(isPatched(candidate.next));assert.equal(reverseSource(candidate.next),native);
     assert.equal(spawnSync(process.execPath, ['--input-type=module', '--check'], { input: candidate.next }).status, 0);
     for (const [, , to] of WAIT_EDITS) {
-      const changed = candidate.next.replace(to, '// unknown edit'); assert.notEqual(changed, candidate.next);
+      const before=undoSteps(undoFailureRetention(undoContext(candidate.next)));
+      const changed = before.replace(to, '// unknown edit'); assert.notEqual(changed, before);
       assert(!isPatched(changed)); assert(patchSource(changed).missing.length); assert.equal(reverseSource(changed), changed);
     }
 
