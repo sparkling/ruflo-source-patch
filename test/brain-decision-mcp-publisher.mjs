@@ -130,6 +130,16 @@ try {
   assert.throws(()=>publisher.qualifyPublisher(nextRoot),/identity/);
   put(path.join(nextRoot,'plugin/.claude-plugin/plugin.json'),current.manifest.replaceAll('5.5.7','5.5.10'));
   assert.equal(publisher.qualifyPublisher(nextRoot).version,'5.5.10');
+  const reader=path.join(nextRoot,'plugin/scripts/native-turn-transcript.mjs');
+  put(reader,composedTranscript.next);
+  assert.throws(()=>publisher.qualifyPublisher(nextRoot));
+  put(reader+'.rsp-backup',nativeTranscript+'// drift');
+  assert.throws(()=>publisher.qualifyPublisher(nextRoot));
+  put(reader+'.rsp-backup',nativeTranscript);
+  assert.equal(publisher.qualifyPublisher(nextRoot).version,'5.5.10');
+  put(reader,composedTranscript.next+'// drift');
+  assert.throws(()=>publisher.qualifyPublisher(nextRoot),/dependency/);
+  put(reader,composedTranscript.next);
   fs.appendFileSync(path.join(nextRoot,'plugin/scripts/ruflo-bin.mjs'),'// unknown');
   assert.throws(()=>publisher.qualifyPublisher(nextRoot),/dependency/);
   // A changed native settings/router companion cannot borrow a previous profile's

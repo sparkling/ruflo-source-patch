@@ -1,5 +1,10 @@
 # ADR-020: Plugin patch targets compose on a shared file, from one pristine
 
+**13 December 2026, shared publisher helper.** A marketplace can supply
+both publication inputs and active scripts. Qualify the exact 5.5.10
+transcript composition against its original backup. Tests cover absent
+and changed backups as well as a changed live helper.
+
 **13 December 2026, Brain 5.5.10.** Preserve the upstream project
 selection and child directory check. The downstream consent check after a
 wait must use the original context. Retain the exact prior inverse for older

@@ -1,6 +1,10 @@
 # ruflo-source-patch
 
-**4.46.262 • Brain 5.5.10 compatibility**
+**4.46.263 • Brain 5.5.10 compatibility**
+
+The publisher also accepts the exact combined Gemini and Antigravity
+transcript helper when the sibling backup matches the original release.
+An unknown change to either file still stops publication.
 
 Native [event directory handling](https://github.com/stuinfla/ruvnet-brain/issues/600)
 now takes precedence. The downstream admission wait checks the same project.
