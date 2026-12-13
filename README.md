@@ -1,5 +1,21 @@
 # ruflo-source-patch
 
+**4.46.264 • Nightly update checks**
+
+The shared runtime monitor checks the native Brain-only 5.5.10 scheduler
+registration, runner and six update modules on every tick. It reports drift
+without executing an update or changing scheduler settings. This profile
+expects the native latest channel. A different schedule mode or release
+requires verification. OS registration and the outcome of an actual nightly
+refresh remain separate checks.
+
+On both managed hosts, 4.46.263 installed successfully. The 30 managed
+boundary checks passed, fresh Codex declaration checks passed, and both
+Claude and Codex Ruflo launchers returned a native owner identity. Both
+nightly jobs had retained an obsolete five-module registration. The native
+scheduler now reports current modules and an enabled job on both hosts.
+The next corpus refresh is still outstanding.
+
 **4.46.263 • Brain 5.5.10 compatibility**
 
 The publisher also accepts the exact combined Gemini and Antigravity

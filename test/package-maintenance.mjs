@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'rsp-package-maintenance-'));
+const scratch=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'rsp-package-maintenance-')));
 process.env.RUFLO_SOURCE_PATCH_HOME=scratch;
 process.env.RUFLO_NPX_ROOT=path.join(scratch,'.npm/_npx');
 process.env.RUFLO_GLOBAL_ROOT=path.join(scratch,'global');
@@ -11,7 +11,7 @@ const npm=path.join(scratch,'bin/npm');fs.mkdirSync(path.dirname(npm),{recursive
 const now=Date.now(),root=process.env.RUFLO_NPX_ROOT,calls=[];
 function cache(key,name,version,age=0){const dir=path.join(root,key);fs.mkdirSync(path.join(dir,'node_modules',name),{recursive:true});fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({dependencies:{[name]:version}}));fs.writeFileSync(path.join(dir,'node_modules',name,'package.json'),JSON.stringify({name,version}));fs.utimesSync(dir,new Date(now-age*86400000),new Date(now-age*86400000));}
 try {
- const {checkBoot,disposable,containsState,verifyBootFiles}=await import('../lib/cwd/shared-runtime.mjs');
+ const {checkBoot,disposable,containsState,verifyBootFiles,verifyNightlyFiles}=await import('../lib/cwd/shared-runtime.mjs');
  const {isCodexBootHook}=await import('../lib/brain-managed-memory-boundary/discovery.mjs');
  process.env.RSP_CODEX_HOME=path.join(scratch,'.codex-test');
  const codex=path.join(process.env.RSP_CODEX_HOME,'plugins/cache/ruvnet-brain/ruvnet-brain/5.5.10');
@@ -26,6 +26,24 @@ try {
  fs.writeFileSync(path.join(codex,'.codex-plugin/plugin.json'),'{"version":"5.5.10"}');
  assert.throws(()=>verifyBootFiles('5.5.10'),/drift/);
  assert.throws(()=>verifyBootFiles('5.5.11'),/Unqualified/);
+ const registration=path.join(scratch,'.cache/ruvnet-brain/scheduler/registration.json');
+ fs.mkdirSync(path.dirname(registration),{recursive:true});
+ const updateModules={
+   'automatic-update.mjs':{sha256:'8544ceaa76e7c418ffd7e24b2f09e3aac12f240e4f1c0984b465af1e17882525'},
+   'user-settings.mjs':{sha256:'e19f7dfcaa71dfaf65f1ee535b8433f9fa3a10dc0f4b97867dc2e5caf286c498'},
+   'ruvnet-gate1-pattern.mjs':{sha256:'570cbf2bb5aab0544ba70d16788a9eab759123e754566f6aa13935db804ff4b3'},
+   'developer-update-owner.mjs':{sha256:'a901b6b2c31d85477c64d9e26e01467267561c2e3ddd00936e27176f1c7521d2'},
+   'developer-update-policy.mjs':{sha256:'d845b24d072d5c8c376cb33ba24196cea725b755714b08520b483edb0f957e30'},
+ };
+ const saveRegistration=()=>fs.writeFileSync(registration,JSON.stringify({schemaVersion:2,kind:'ruvnet-brain-nightly-scheduler',
+   identity:'com.ruvnet.brain-update',packageTarget:{spec:'ruvnet-brain@latest'},runnerPath:'/untrusted',updateModules}));
+ saveRegistration();
+ assert.throws(verifyNightlyFiles,/module set/);
+ updateModules['enterprise-policy.mjs']={sha256:'789e8f5e4294d341848fad93412b6e34801c3dc8b493c9385579d612333f3a2c'};
+ saveRegistration();
+ assert.throws(verifyNightlyFiles,/runner drift/);
+ fs.unlinkSync(registration);fs.symlinkSync(npm,registration);
+ assert.throws(verifyNightlyFiles,/Unsafe Brain file/);fs.unlinkSync(registration);
  const {maintenanceChecks}=await import('../lib/cwd/incremental-reapply.mjs');
  const selection=retired=>maintenanceChecks({all:true,patchTargets:[],pluginTargets:[],retired})
    .find(x=>x.key==='recurrence').selection;

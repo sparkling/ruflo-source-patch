@@ -1,5 +1,12 @@
 # ADR-020: Plugin patch targets compose on a shared file, from one pristine
 
+**13 December 2026, native nightly scheduler.** Both hosts rejected the
+previous five-module registration because the new updater requires
+enterprise-policy.mjs. Re-register through the native scheduler with the
+existing Brain-only scope and latest channel. Check the pinned registration
+and files independently of host boot readiness. The patch monitor never
+starts a replacement updater or executes the registered scripts.
+
 **13 December 2026, shared publisher helper.** A marketplace can supply
 both publication inputs and active scripts. Qualify the exact 5.5.10
 transcript composition against its original backup. Tests cover absent
