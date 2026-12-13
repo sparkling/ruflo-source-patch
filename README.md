@@ -24,6 +24,15 @@ focused regression suite. Failures retain their actual outcome without automatic
 retry or rollback. Framework publication does not reapply targets or restart
 sessions or the monitor. See [ADR-015](docs/adr/ADR-015-self-update-from-immutable-tags.md).
 
+**13 December resolved npx client check in 4.46.259.** A 3.87.0 client
+could still report the correct version after four adjacent policy files reverted
+to upstream bytes. The [owner target](https://github.com/ruvnet/ruflo/issues/4654)
+now checks the client and four policy files together at stdio startup in patched
+3.87.0 npx entries. Mixed files fail before client import. Reapply the target if
+npm replaces the entry itself. See [ADR-006](docs/adr/ADR-006-memory-write-lock-and-wal-coherent-reads.md).
+The affected Hetzner cache has its four policy files restored. Existing processes
+retain their loaded code until a fresh connection.
+
 **11 December protected discovery correction installed in framework 4.46.258:**
 A laptop capture application stopped before writes because protected path resolution
 raised `ENOTDIR` while checking npm's ordinary `.metadata_never_index` file as a

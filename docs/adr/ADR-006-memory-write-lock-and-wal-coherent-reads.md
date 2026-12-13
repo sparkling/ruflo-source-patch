@@ -2,6 +2,18 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
+**Updated**: 2026-12-13. A nested npx CLI retained the patched 3.87.0 MCP
+client while its policy runtime lost the projection callback. The same version
+and a healthy hoisted sibling both missed the failure. The writer is unknown.
+Verify the five files relative to the executing entry before importing the
+stdio client. The runtime digest selects one complete profile, either owner
+forwarding alone or forwarding with the anchor patch. This lets normal anchor
+removal keep working without consulting stale desired state. Reject unknown,
+aliased and mixed members. Keep pristine backup verification at repair time.
+The check applies only to patched npx 3.87.0 entries. It cannot protect a
+replaced entry or refresh a running client. Retire it when native resolution
+verifies this contract or removes the downstream projection dependency.
+
 **Updated**: 2026-12-11. The reviewed owner-policy correction validates the native
 projection before reading its authority root. Malformed projections retain the
 existing explicit refusal instead of an accidental TypeError; valid authorization,
