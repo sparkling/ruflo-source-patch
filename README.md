@@ -1,5 +1,21 @@
 # ruflo-source-patch
 
+**4.46.265 • Claude Console routing in RuPro**
+
+On a shared-runtime host, set `manageClaudeRoutes` to `true` in the existing
+`~/.ruflo-source-patch/package-maintenance.json` to maintain the user's
+Claude settings and RuPro's per-account Claude settings. Each tick checks
+the installed global launchers and five owner policy files before it sets
+Console's `cli` to `ruflo`, pins Core's `RUFLO_MCP_CLI_OVERRIDE` and sets
+`RUFLO_MCP_SKIP_NPX=1`. Keep the managed Ruflo first on the terminal PATH.
+The check leaves plugin enablement and credentials alone.
+
+See `claudeRoutes` and `alternateBundleDrift` in `shared-runtime.json`.
+Retained npm caches can contain incompatible files at the same version.
+A new profile needs its first tick. Existing processes can retain old
+options until a plugin reload or a fresh start. The host check cannot
+verify every project's overrides or already loaded code.
+
 **4.46.264 • Nightly update checks**
 
 The shared runtime monitor checks the native Brain-only 5.5.10 scheduler

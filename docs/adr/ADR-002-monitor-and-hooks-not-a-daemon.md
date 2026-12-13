@@ -2,6 +2,18 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
+**Updated**: 2026-12-13
+
+**RuPro Claude profiles.** Console and Core have independent launchers.
+Console's offline npm default selected a cached CLI with an incompatible
+policy helper even though its version matched the global installation.
+On explicitly managed hosts, verify the global launchers and policy files
+before setting Console's `cli` option and Core's two environment selectors.
+Apply this to the user and existing RuPro profile settings on each tick.
+Report unsafe or concurrently changed files and continue with other profiles.
+Record alternate npm bundle drift even for retained caches. Preserve profile
+isolation and leave account selection, plugin enablement and live sessions
+alone. New profiles can precede their first tick.
 
 **13 December 2026, boot declarations.** Keep the Codex copy of Brain's
 hook declarations byte-identical to the vendor release. A normal maintenance
