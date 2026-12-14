@@ -9,6 +9,8 @@ Core 0.3.0 after another console had selected and approved 0.3.1. The old
 directory disappeared. Native version changes and explicit reinstalls both
 reproduced eviction in disposable homes on Linux and macOS. A stable local
 source kept both paths through ordinary marketplace refresh.
+Stage the two selected Git trees directly. A path-filtered archive of the
+whole revision still requested an unrelated documentation blob on Linux.
 
 Use the existing monitor to check an opt-in local Ruflo catalog per host.
 Stage the official Git files under a full revision, verify each blob, and

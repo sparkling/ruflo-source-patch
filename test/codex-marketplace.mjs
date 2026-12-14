@@ -72,13 +72,29 @@ try {
   put(path.join(repo,'.claude-plugin/marketplace.json'),read(manifest));
   const file = path.join(repo,'plugins/ruflo-core/.claude-plugin/plugin.json');
   put(file,read(plugin));
+  put(path.join(repo,'docs/unrelated.svg'),'absent in the sparse checkout');
   git('init','-q');
   git('remote','add','origin','https://github.com/ruvnet/ruflo.git');
   git('add','.');
   const commit = () => git('-c','user.name=fixture','-c','user.email=fixture@example.invalid',
     '-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null','commit','-am','fixture');
   commit();
-  const wrong = stage(repo,git('rev-parse','HEAD'));
+  const oid = git('rev-parse','HEAD:docs/unrelated.svg');
+  const blob = path.join(repo,'.git/objects',oid.slice(0,2),oid.slice(2));
+  const parked = path.join(home,'outside-sparse-checkout');
+  fs.renameSync(blob,parked);
+  const trace = path.join(home,'archive.trace');
+  const oldTrace = process.env.GIT_TRACE;
+  process.env.GIT_TRACE = trace;
+  let wrong;
+  try { wrong = stage(repo,git('rev-parse','HEAD')); }
+  finally {
+    fs.renameSync(parked,blob);
+    if (oldTrace === undefined) delete process.env.GIT_TRACE;
+    else process.env.GIT_TRACE = oldTrace;
+  }
+  assert.match(read(trace),/archive .*:plugins\b/);
+  assert.match(read(trace),/archive .*:\.claude-plugin\b/);
   const settings = path.join(home,'.ruflo-source-patch/package-maintenance.json');
   put(settings,JSON.stringify({enabled:true,runtimeMode:'shared-only',other:true}));
   assert.throws(()=>activate(wrong,'--enroll'),/would change/);

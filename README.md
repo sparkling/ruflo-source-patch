@@ -1,6 +1,9 @@
 # ruflo-source-patch
 
-**4.46.266 • Keep Codex hook paths valid during Ruflo upgrades**
+**4.46.267 • Keep Codex hook paths valid during Ruflo upgrades**
+
+The 4.46.266 policy is active on macOS and Linux. Version 4.46.267 stages
+only the two marketplace trees so sparse checkouts need no unrelated files.
 
 A new console could replace the shared plugin cache while another workflow
 still needed its old hook files. [Codex #31383](https://github.com/openai/codex/issues/31383#issuecomment-7695852642)
