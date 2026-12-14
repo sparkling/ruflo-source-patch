@@ -2,6 +2,12 @@
 
 **4.46.268 • Protect installed Ruflo hooks during active Codex workflows**
 
+The same committed build is installed on macOS and Linux. Both installations
+passed package verification and refused proposed edits with live readers.
+The scheduled checks matched all 17 managed profiles and 30 bundle directories
+on Linux, and one profile and 31 bundle directories on macOS.
+Existing workers still need their own hook execution check after refresh.
+
 On hosts enrolled in the fixed Ruflo marketplace, patch and restore operations
 defer bundle changes while Codex is running or the process check fails. This
 includes backups, generated skills and hook exports. The monitor compares
