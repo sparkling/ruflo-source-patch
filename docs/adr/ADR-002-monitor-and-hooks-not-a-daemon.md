@@ -2,7 +2,23 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-13
+**Updated**: 2026-12-14
+
+**14 December 2026, Codex plugin generations.** A running workflow referenced
+Core 0.3.0 after another console had selected and approved 0.3.1. The old
+directory disappeared. Native version changes and explicit reinstalls both
+reproduced eviction in disposable homes on Linux and macOS. A stable local
+source kept both paths through ordinary marketplace refresh.
+
+Use the existing monitor to check an opt-in local Ruflo catalog per host.
+Stage the official Git files under a full revision, verify each blob, and
+bind the tree digest in package maintenance settings. Keep session startup
+independent of remote HEAD. Check every managed account without modifying
+hook trust or project settings. Stage new revisions separately and promote
+only after workflows drain. Partial profile updates require readback before
+resuming. Preserve old paths needed by existing sessions. Retire this policy
+after native Codex keeps approved hook generations available across refresh
+and concurrent-client regression tests pass. See [upstream evidence](https://github.com/openai/codex/issues/31383#issuecomment-7695852642).
 
 **RuPro Claude profiles.** Console and Core have independent launchers.
 Console's offline npm default selected a cached CLI with an incompatible

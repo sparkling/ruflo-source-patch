@@ -1,5 +1,35 @@
 # ruflo-source-patch
 
+**4.46.266 • Keep Codex hook paths valid during Ruflo upgrades**
+
+A new console could replace the shared plugin cache while another workflow
+still needed its old hook files. [Codex #31383](https://github.com/openai/codex/issues/31383#issuecomment-7695852642)
+includes the macOS and Linux reproduction. Hook approval cannot restore a missing file.
+
+On hosts with shared monitoring enabled, run the following from the installed
+package root. Use a verified full Git commit from the official Ruflo repository.
+
+```sh
+node lib/cwd/codex-catalog-release.mjs --enroll "$CURRENT_SHA"
+node lib/cwd/codex-catalog-release.mjs --stage "$NEXT_SHA" "$CHECKOUT"
+# Only after closing affected workflows and withholding new starts
+node lib/cwd/codex-catalog-release.mjs --promote "$NEXT_SHA" "$CHECKOUT"
+```
+
+Enrollment uses the existing Codex checkout and refuses a plugin version switch.
+Each host serves a fixed local marketplace to its user and RuPro accounts.
+The monitor checks the catalog digest, enrolls recognized new profiles and
+reports upstream HEAD hourly in `shared-runtime.json`. A new profile can start
+before its first check. A source mismatch is reported for operator review.
+
+Promotion checks for running Codex processes. Keep new starts paused through
+native cache refresh, patch verification, hook approval and a fresh hook check.
+The process check cannot prevent a concurrent launch. Registration alone
+does not reinstall same-version changes or refresh loaded sessions. Avoid
+explicit reinstall, marketplace replacement or a dual-host update during
+live work. The Git-only host updater rejects this local registration.
+Existing project overrides and other marketplaces are outside this policy.
+
 **4.46.265 • Claude Console routing in RuPro**
 
 On a shared-runtime host, set `manageClaudeRoutes` to `true` in the existing
