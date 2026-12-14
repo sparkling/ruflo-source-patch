@@ -1,5 +1,21 @@
 # ruflo-source-patch
 
+**4.46.268 • Protect installed Ruflo hooks during active Codex workflows**
+
+On hosts enrolled in the fixed Ruflo marketplace, patch and restore operations
+defer bundle changes while Codex is running or the process check fails. This
+includes backups, generated skills and hook exports. The monitor compares
+installed and retained version directories with the previous observation in
+`shared-runtime.json`. It reports changes within a version and missing bundles
+while readers are present, retaining the prior digest until the host is idle.
+The first observation establishes a baseline. It grants no hook approvals.
+
+A fresh hook listing can pass while older workers still reject a changed
+bundle. At a safe point refresh configuration on the owning server if supported,
+or continue the same history on a fresh host after the work settles. Check the
+next ordinary hook result there. External installs and a new process starting
+after the check can still change the outcome. See [Codex #31383](https://github.com/openai/codex/issues/31383#issuecomment-7695852642).
+
 **4.46.267 • Keep Codex hook paths valid during Ruflo upgrades**
 
 The 4.46.266 policy is active on macOS and Linux. Version 4.46.267 stages

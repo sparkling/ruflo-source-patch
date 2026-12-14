@@ -66,6 +66,7 @@ try {
   assert.throws(()=>manageCodexMarketplace({...pin,revision:'../etc'},[],profiles),/pin/);
   assert.throws(()=>requireIdle('node\n/usr/local/bin/codex\n'),/still running/);
   assert.throws(()=>requireIdle('codex\n'),/still running/);
+  assert.throws(()=>requireIdle('codex-app-serve\n'),/still running/);
   requireIdle('node\nsshd\n');
   const repo = path.join(home,'.codex/.tmp/marketplaces/ruflo');
   const git = (...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
@@ -108,5 +109,84 @@ try {
   assert.equal(manageCodexMarketplace(wrong,[]).failed,1);
   assert.equal(activate(correct,'--enroll').verified,1);
   assert.deepEqual([old,now].map(snapshot),prior);
+  const { observeBundles } = await import('../lib/cwd/codex-marketplace.mjs');
+  const { writeIfChanged, restoreFromBackup, resolvePristine } = await import('../lib/pristine.mjs');
+  // Hold the process cut deterministic, including on CI with no real Codex.
+  const { default: child } = await import('node:child_process');
+  const { syncBuiltinESMExports } = await import('node:module');
+  const original = child.execFileSync;
+  let processes = 'node\ncodex\n';
+  child.execFileSync = (exe,...args) => exe === '/bin/ps' ? processes : original(exe,...args);
+  syncBuiltinESMExports();
+  try {
+    const before = observeBundles([path.join(home,'.codex')], {}, []);
+    assert.equal(Object.keys(before).length,2);
+    const alias=path.join(home,'alias'), aliasCache=path.join(alias,'plugins/cache');
+    fs.mkdirSync(aliasCache,{recursive:true});
+    fs.symlinkSync(path.join(home,'.codex/plugins/cache/ruflo'),path.join(aliasCache,'ruflo'));
+    assert.deepEqual(observeBundles([alias,path.join(home,'.codex')],{},[]),before);
+    assert.throws(()=>writeIfChanged(now.replace('/.codex/','/alias/'),'edit'),/Codex still running/);
+    fs.symlinkSync(plugin,now+'.link');
+    assert.throws(()=>observeBundles([alias],before,[]),/Unsafe/);
+    fs.unlinkSync(now+'.link');
+    assert.equal(writeIfChanged(now,'current'),false);
+    assert.throws(()=>writeIfChanged(now,'edit'),/Codex still running/);
+    assert.throws(()=>resolvePristine(old,s=>s+'-edit'),/Codex still running/);
+    assert.equal(fs.existsSync(old+'.rsp-backup'),false);
+    put(old+'.rsp-backup',read(old));
+    assert.throws(()=>restoreFromBackup(old),/Codex still running/);
+    assert.ok(fs.existsSync(old+'.rsp-backup'));
+    const changes=[];
+    const sample = () => observeBundles([path.join(home,'.codex')],before,changes);
+    assert.deepEqual(sample(),before);
+    assert.match(changes.pop(),/changed.*0\.3\.0/);
+    fs.unlinkSync(old+'.rsp-backup');
+    put(now,'external edit');
+    assert.deepEqual(sample(),before);
+    assert.match(changes.pop(),/changed.*0\.3\.1/);
+    fs.unlinkSync(now);
+    fs.rmSync(path.dirname(path.dirname(now)),{recursive:true});
+    assert.deepEqual(sample(),before);
+    assert.match(changes.pop(),/missing.*0\.3\.1/);
+    put(now,'current');
+    assert.deepEqual(sample(),before);
+    assert.deepEqual(changes,[]);
+    const emptyDir = path.join(path.dirname(now),'new');
+    fs.mkdirSync(emptyDir);
+    assert.deepEqual(sample(),before);
+    assert.match(changes.pop(),/changed.*0\.3\.1/);
+    fs.rmdirSync(emptyDir);
+    const otherCache=now.replace('/.codex/','/.claude/');
+    put(otherCache,'old'); assert.equal(writeIfChanged(otherCache,'new'),true);
+    processes = 'node\n';
+    assert.equal(writeIfChanged(now,'edit'),true);
+    assert.notDeepEqual(sample(),before);
+    assert.deepEqual(changes,[]);
+    const root=path.dirname(path.dirname(now));
+    put(path.join(root,'.claude-plugin/plugin.json'),read(file));
+    put(path.join(root,'commands/ruflo-status.md'),'---\ndescription: Status\n---\n$ARGUMENTS\ndoctor status doctor --fix');
+    process.env.RSP_CODEX_HOME=path.join(home,'.codex');
+    const skills=await import('../lib/codex-skills/patcher.mjs');
+    const spawn=child.spawnSync;
+    child.spawnSync=()=>({status:0,stdout:JSON.stringify({installed:[{
+      pluginId:'ruflo-core@ruflo',installed:true,enabled:true,name:'ruflo-core',
+      marketplaceName:'ruflo',version:'0.3.1',source:{path:root},
+    }]})});
+    syncBuiltinESMExports();
+    try {
+      processes='codex\n';
+      const frozen=observeBundles([alias],{},[]);
+      assert.match(skills.apply('ruflo-codex-skills').log.join(' '),/Codex still running/);
+      assert.equal(fs.existsSync(path.join(root,'skills')),false);
+      assert.deepEqual(observeBundles([alias],{},[]),frozen);
+      processes='node\n';
+      assert.equal(skills.apply('ruflo-codex-skills').patched,1);
+      const added=observeBundles([alias],{},[]);
+      processes='codex\n';
+      assert.match(skills.restore('ruflo-codex-skills').log.join(' '),/Codex still running/);
+      assert.deepEqual(observeBundles([alias],{},[]),added);
+      assert.equal(skills.status('ruflo-codex-skills').patched,1);
+    } finally { child.spawnSync=spawn; syncBuiltinESMExports(); }
+  } finally { child.execFileSync=original; syncBuiltinESMExports(); }
   console.log('PASS Codex marketplace default, profiles, no cache eviction, idempotence, unsafe sources and drift');
 } finally { fs.rmSync(home,{recursive:true,force:true}); }

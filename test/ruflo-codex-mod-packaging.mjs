@@ -26,6 +26,26 @@ try {
   const logger = await import('../lib/hook-failure-log/patcher.mjs');
   const { applyComposed, statusComposed } = await import('../lib/plugin-compose.mjs');
   const surfaces = target.discover(); assert.equal(surfaces.length, 23);
+  const settings = path.join(temp,'.ruflo-source-patch/package-maintenance.json');
+  const { default: child } = await import('node:child_process');
+  const { syncBuiltinESMExports } = await import('node:module');
+  const originalExec = child.execFileSync;
+  const { observeBundles } = await import('../lib/cwd/codex-marketplace.mjs');
+  const snapshot = () => observeBundles([process.env.RSP_CODEX_HOME],{},[]);
+  function withReader(fn) {
+    const prior = snapshot();
+    put(settings,JSON.stringify({enabled:true,codexMarketplace:{revision:'a'.repeat(40)}}));
+    child.execFileSync = (exe,...args) => exe === '/bin/ps' ? 'codex\n' : originalExec(exe,...args);
+    syncBuiltinESMExports();
+    try { fn(); assert.deepEqual(snapshot(),prior); } finally {
+      child.execFileSync=originalExec; syncBuiltinESMExports(); fs.unlinkSync(settings);
+    }
+  }
+  withReader(() => {
+    const frozen = target.apply([surfaces[0]]);
+    assert.equal(frozen.errors,1); assert.equal(frozen.patched,0); assert.equal(frozen.backups,0);
+    assert.match(frozen.log.join(' '),/Codex still running/);
+  });
   const first = target.apply(); assert.equal(first.errors, 0, first.log.join('\n'));
   assert.equal(first.patched, 69); assert.equal(first.incomplete, 0);
   assert.equal(target.status().patched, 69); assert.equal(target.status().files, 69);
@@ -40,6 +60,11 @@ try {
     assert.ok(legacy.isPatched(fs.readFileSync(path.join(s.root, 'hooks/hooks.json'), 'utf8'), path.join(s.root, 'hooks/hooks.json')));
   }
   const repeat = target.apply(); assert.equal(repeat.patched, 0); assert.equal(repeat.unchanged, 69);
+  withReader(() => {
+    assert.equal(target.apply().unchanged,69);
+    assert.equal(target.restore([surfaces[0]]).incomplete,1);
+    assert.equal(target.status().patched,69);
+  });
 
   // Reconstruct exact released .223 bundles, verified by their immutable per-plugin digests.
   // This is executable upgrade proof, not a marker-based historical approximation.

@@ -4,6 +4,20 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-14
 
+**14 December 2026, same-version changes.** A fixed catalog protects version
+selection. Workers can still reject a change anywhere in a loaded plugin
+directory, even when a new server lists trusted hooks. Historical approvals
+showed multiple hashes for the same versions. The writer remains unknown.
+
+Use the same account process check for promotion and framework edits in
+managed Codex Ruflo bundles, including backup, mode and additive operations.
+Allow unchanged content. Compare physical version directories on each shared
+monitor pass, including retained versions and shared profile aliases. Preserve
+the previous digest during live drift. A baseline has no authority to approve
+code. A process snapshot cannot exclude concurrent starts or external updates.
+Keep admissions paused during a planned promotion. Leave refresh of loaded
+workers to the owning host and verify the next ordinary hook outcome there.
+
 **14 December 2026, Codex plugin generations.** A running workflow referenced
 Core 0.3.0 after another console had selected and approved 0.3.1. The old
 directory disappeared. Native version changes and explicit reinstalls both
