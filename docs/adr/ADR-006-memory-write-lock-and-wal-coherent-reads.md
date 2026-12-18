@@ -18,6 +18,20 @@ The 4.46.270 follow-up applies the same rule inside a CLI descriptor. A
 linked project can contribute the same edit as its global package. Compare
 entry identities to preserve distinct edits that share the same target file.
 
+**Activation on 18 December 2026.** The published 4.46.270 release at
+`3ded423` produced archive SHA-256
+`81505314fc4c1b5e28f7d0c4725142a4aa69ce12e335c5d2959e5ec9ecbed04c`.
+All three scheduled checks verified the same owner bundle. The global
+packages and five project installations passed 610 per-file composition
+checks and 120 native dependency loads. Beast's Fabric harness now appears
+in the recorded installation roots. The 13 Mac, 19 Gene and two Beast
+services retained their bindings after graceful refresh. Fresh 3.88.0 clients
+verified a scoped read on each. The restricted Mac user service exposes
+no package status command. Its launcher, process change, binding and existing
+client read were verified separately. No claim of universal session reload.
+The broader checks retained two, twelve and 42 warnings respectively.
+Active plugin caches and Brain upgrades remain under native lifecycle control.
+
 **Updated**: 2026-12-13. A nested npx CLI retained the patched 3.87.0 MCP
 client while its policy runtime lost the projection callback. The same version
 and a healthy hoisted sibling both missed the failure. The writer is unknown.

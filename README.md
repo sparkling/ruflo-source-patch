@@ -7,6 +7,15 @@ still contribute the same edit twice. The CLI now counts each edit once
 per physical file and retains distinct edits to the same file. Qualification
 on the linked installation verified all 30 owner files.
 
+On 18 December the same 4.46.270 archive was installed on the Mac, Gene
+and Beast. The three Ruflo launchers and eight CLI installations verified
+at 3.88.0. All 34 native memory services changed process and passed a
+connected read. The Mac user store has a restricted tool list. The running
+chat verified both user and project reads. Existing author sessions stayed
+open. The wider monitor still reports plugin and Brain findings on each
+host, including missing evidence of Brain startup on both Linux hosts.
+See [ADR-006](docs/adr/ADR-006-memory-write-lock-and-wal-coherent-reads.md).
+
 **4.46.269 • Verify Ruflo 3.88.0 before loading the memory client**
 
 The previous monitor rejected a matched 3.88.0 wrapper and CLI, and the npx
