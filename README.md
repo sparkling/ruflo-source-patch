@@ -1,5 +1,19 @@
 # ruflo-source-patch
 
+**4.46.269 • Verify Ruflo 3.88.0 before loading the memory client**
+
+The previous monitor rejected a matched 3.88.0 wrapper and CLI, and the npx
+entry missed the five-file check. ADR-006 now covers both 3.87.0 and 3.88.0.
+The executable and owner files match across these releases. The monitor still
+rejects mismatched versions, unknown releases and mixed file contents.
+Owner status now checks the exact inverse of the policy layout before verifying
+forwarding. This resolves one false drift report per fully patched CLI while
+still detecting a missing or damaged owner contribution.
+When two installation paths resolve to one file, the composer counts each
+owner once. Distinct files and distinct owners still qualify separately.
+Qualification covered eight isolated installations, including the CLI chosen
+by each active Brain resolver. Service activation is verified separately.
+
 **4.46.268 • Protect installed Ruflo hooks during active Codex workflows**
 
 The same committed build is installed on macOS and Linux. Both installations

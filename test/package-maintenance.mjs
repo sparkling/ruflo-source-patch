@@ -49,10 +49,12 @@ try {
  fs.unlinkSync(profile);fs.rmSync(profileBase,{recursive:true});
  const cliCache=path.join(root,'85fb20e3e7e3a233','node_modules/@claude-flow/cli');
  fs.mkdirSync(path.join(cliCache,'dist/src/services'),{recursive:true});
- fs.writeFileSync(path.join(cliCache,'package.json'),JSON.stringify({version:'3.87.0'}));
  fs.writeFileSync(path.join(cliCache,'dist/src/mcp-client.js'),'matched');
  fs.writeFileSync(path.join(cliCache,'dist/src/services/policy-runtime.js'),'wrong helper');
- assert.deepEqual(checkAlternateBundles(),['85fb20e3e7e3a233/node_modules/@claude-flow/cli']);
+ for(const version of ['3.87.0','3.88.0']){
+   fs.writeFileSync(path.join(cliCache,'package.json'),JSON.stringify({version}));
+   assert.deepEqual(checkAlternateBundles(),['85fb20e3e7e3a233/node_modules/@claude-flow/cli']);
+ }
  fs.rmSync(root,{recursive:true});
  console.log('PASS Claude user and fresh RuPro profile routing, idempotence, unsafe settings, same-version cache drift');
  const {isCodexBootHook}=await import('../lib/brain-managed-memory-boundary/discovery.mjs');

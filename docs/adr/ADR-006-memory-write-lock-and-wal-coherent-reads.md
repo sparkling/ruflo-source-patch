@@ -2,6 +2,19 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
+**Updated**: 2026-12-18. The 3.88.0 CLI entry missed the npx check because the
+selector and the monitor each required 3.87.0. Both use one explicit release
+list now. The two published entries and five owner files are byte identical.
+Keep all existing digest checks, verify each wrapper against its own CLI and
+reject unqualified releases in maintenance. A later release still requires
+independent qualification. The retirement condition below remains in force.
+Status now follows preflight when verifying owner forwarding. It removes a
+sibling policy layout in memory only after reproducing the combined source
+exactly. This avoids reporting every paired runtime as modified. The failure
+case still counts a pristine or damaged owner contribution as unsatisfied.
+Two roots can resolve to the same physical CLI. Preserve alias discovery
+while applying each descriptor once per physical file in checks and writes.
+
 **Updated**: 2026-12-13. A nested npx CLI retained the patched 3.87.0 MCP
 client while its policy runtime lost the projection callback. The same version
 and a healthy hoisted sibling both missed the failure. The writer is unknown.

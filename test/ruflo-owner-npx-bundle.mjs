@@ -33,9 +33,15 @@ const put = (file, body) => {
 try {
   const both = [owner.NAME, anchor.NAME];
   state.addPluginTargets(both);
-  const manifest = JSON.stringify({ name: '@claude-flow/cli', version: '3.87.0', type: 'module' });
-  put(path.join(root, 'package.json'), manifest);
+  const manifestFor = version => JSON.stringify({ name: '@claude-flow/cli', version, type: 'module' });
   const prior = owner.patchSource(entry).next;
+  for (const version of ['3.87.0', '3.88.0', '3.88.1', '3.88.0-rc.1', '3.89.0']) {
+    put(path.join(root, 'package.json'), manifestFor(version));
+    assert.equal(owner.patchSource(entry, bin).next.includes(bundleGuard + clientImport),
+      version === '3.87.0' || version === '3.88.0', version);
+  }
+  const manifest = manifestFor('3.88.0');
+  put(path.join(root, 'package.json'), manifest);
   const guarded = owner.patchSource(entry, bin).next;
   assert.ok(guarded.includes(bundleGuard + clientImport));
   assert.equal(owner.patchSource(prior, bin).next, guarded);
@@ -86,6 +92,22 @@ try {
   const scope = { files: new Set([bin, runtime, path.join(root, 'dist/src/mcp-client.js')]) };
   clean(compose.applyComposed(both, scope));
   assert.equal(fs.readFileSync(bin, 'utf8'), guarded);
+  const combined = fs.readFileSync(runtime, 'utf8');
+  assert.equal(owner.isPatched(combined, runtime), true, 'owner combined with anchor layout');
+  assert.equal(owner.isPatched(combined.replace(owner.PATCH_MARKER, 'changed'), runtime), false);
+  assert.equal(owner.isPatched(combined.replace('runtime begin', 'broken start'), runtime), false);
+  assert.equal(owner.isPatched(raw['services/policy-runtime.js'], runtime), false);
+  // The scope patches entry, client, runtime and the dependent anchor reader.
+  const status = () => compose.statusComposed(both)[owner.NAME];
+  assert.deepEqual(status(), { files: 10, patched: 4 });
+  const alias = path.join(cache, 'alias/node_modules/@claude-flow/cli');
+  fs.mkdirSync(path.dirname(alias), { recursive: true });
+  fs.symlinkSync(root, alias);
+  assert.deepEqual(status(), { files: 10, patched: 4 }, 'one physical claim per owner');
+  put(runtime, raw['services/policy-runtime.js']);
+  assert.deepEqual(status(), { files: 10, patched: 3 });
+  put(runtime, combined);
+  fs.unlinkSync(alias);
   assert.equal(compose.applyComposed(both, scope).patched, 0);
   const probe = path.join(root, 'bin/check.mjs');
   put(probe, guarded.slice(0, guarded.indexOf(clientImport)) + "console.log('verified');");
