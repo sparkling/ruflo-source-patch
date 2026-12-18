@@ -101,8 +101,15 @@ try {
   const status = () => compose.statusComposed(both)[owner.NAME];
   assert.deepEqual(status(), { files: 10, patched: 4 });
   const alias = path.join(cache, 'alias/node_modules/@claude-flow/cli');
+  const { cliDescriptors } = await import('../lib/cwd/composition-adapter.mjs');
+  const initializer = path.join(root, 'dist/src/memory/memory-initializer.js');
+  const original = fs.readFileSync(initializer, 'utf8');
+  const project = () => cliDescriptors([initializer], ['memory', 'cwd'])[0].patchSource(original);
+  const single = project();
+  assert.ok(single.applied.length);
   fs.mkdirSync(path.dirname(alias), { recursive: true });
   fs.symlinkSync(root, alias);
+  assert.deepEqual(project(), single, 'one CLI contribution per physical file');
   assert.deepEqual(status(), { files: 10, patched: 4 }, 'one physical claim per owner');
   put(runtime, raw['services/policy-runtime.js']);
   assert.deepEqual(status(), { files: 10, patched: 3 });

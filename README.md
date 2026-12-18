@@ -1,5 +1,12 @@
 # ruflo-source-patch
 
+**4.46.270 • Apply each CLI change once through linked installations**
+
+The 4.46.269 check counted plugin owners correctly but a linked CLI could
+still contribute the same edit twice. The CLI now counts each edit once
+per physical file and retains distinct edits to the same file. Qualification
+on the linked installation verified all 30 owner files.
+
 **4.46.269 • Verify Ruflo 3.88.0 before loading the memory client**
 
 The previous monitor rejected a matched 3.88.0 wrapper and CLI, and the npx

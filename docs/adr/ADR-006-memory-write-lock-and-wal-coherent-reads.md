@@ -14,6 +14,9 @@ exactly. This avoids reporting every paired runtime as modified. The failure
 case still counts a pristine or damaged owner contribution as unsatisfied.
 Two roots can resolve to the same physical CLI. Preserve alias discovery
 while applying each descriptor once per physical file in checks and writes.
+The 4.46.270 follow-up applies the same rule inside a CLI descriptor. A
+linked project can contribute the same edit as its global package. Compare
+entry identities to preserve distinct edits that share the same target file.
 
 **Updated**: 2026-12-13. A nested npx CLI retained the patched 3.87.0 MCP
 client while its policy runtime lost the projection callback. The same version
