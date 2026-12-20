@@ -351,6 +351,42 @@ try {
     const result = observeUnchanged(checkDrift);
     assert.ok(result.notApplicable.some(row => row.target === patcher.NAME && row.reason));
   });
+  const { default: child } = await import('node:child_process');
+  const { syncBuiltinESMExports } = await import('node:module');
+  check('live Codex holds one qualified bundle, reuses the refusal and repairs on idle', () => {
+    const name = 'ruflo-metaharness', version = '0.5.6';
+    const sample = JSON.parse(fs.readFileSync(new URL('./fixtures/ruflo-codex-mod-exports/source-profiles.json', import.meta.url)))[name];
+    const profile = JSON.parse(fs.readFileSync(new URL('../lib/ruflo-codex-mod-exports/native-profiles.json', import.meta.url)))[name]
+      .alternatives.find(row => row.version === version);
+    const root = path.join(process.env.RSP_CODEX_HOME, 'plugins/cache/ruflo', name, version);
+    for (const [file, source] of Object.entries({ ...sample.files, ...profile.artifacts })) {
+      const target = path.join(root, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, file === '.claude-plugin/plugin.json' ? source.replace(sample.version, version) : source);
+    }
+    const executable = path.join(root, 'hooks/codex-hook.cjs');
+    fs.writeFileSync(path.join(paths.STABLE_DIR, 'package-maintenance.json'),
+      JSON.stringify({ enabled: true, codexMarketplace: { revision: 'a'.repeat(40) } }));
+    state.writeState({ patchTargets: [], pluginTargets: ['ruflo-codex-mod-exports'], all: false });
+    const original = child.execFileSync;
+    let running = true;
+    try {
+      child.execFileSync = (exe, ...args) => exe === '/bin/ps' ? (running ? 'codex\n' : 'node\n') : original(exe, ...args);
+      syncBuiltinESMExports();
+      const initial = reapply({ observe: true });
+      assert.equal(initial.errors, 1, initial.log.join('\n'));
+      assert.match(initial.log.join(' '), /Codex still running/);
+      assert.equal(fs.existsSync(executable), false);
+      const held = observeUnchanged(() => reapply({ observe: true }));
+      assert(held.observed && held.incomplete > 0 && !held.healthy);
+      assert.equal(health.inspectInstalledHealth(state.readState()).proof.pending, undefined);
+      running = false;
+      const resumed = reapply({ observe: true });
+      assert.equal(resumed.errors, 0, resumed.log.join('\n'));
+      assert(fs.existsSync(executable));
+      assert.equal(observeUnchanged(() => reapply({ observe: true })).healthy, true);
+    } finally { child.execFileSync = original; syncBuiltinESMExports(); }
+  });
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
 }

@@ -252,6 +252,34 @@ try {
   }
   assert.equal(target.apply(current).patched, 0); assert.equal(target.status(current).patched, 147);
 
+  // A delayed cache update cannot hold every independent, installed plugin.
+  const held = current.find(s => s.plugin === 'ruflo-metaharness' && s.version === '0.5.6');
+  const members = target.prepare(held).artifacts;
+  const executable = members.find(item => item.relative === 'hooks/codex-hook.cjs');
+  assert.equal(target.restore([held]).restored, 3);
+  const scope = target.descriptor.preflight();
+  assert.equal(scope.ok, false);
+  assert.deepEqual(scope.blockedFiles?.sort(), members.filter(a => a.pristine).map(a => a.file).sort());
+  const subset = applyComposed(selectedTargets);
+  assert.equal(subset.log.filter(s => s.startsWith('skip:bundle-preflight')).length, 2,
+    subset.log.filter(s => s.startsWith('INCOMPLETE')).slice(0, 3).join('\n'));
+  assert.equal(subset.patched, 0);
+  const { retryableCodexExports } = await import('../lib/cwd/incremental-reapply.mjs');
+  const { applyPlugins } = await import('../lib/plugin-registry.mjs');
+  const units = { ['custom:exports:' + held.root]: { value: { ok: false, installable: true } } };
+  assert.equal(target.status([held]).installable, true);
+  withReader(() => {
+    const blocked = applyPlugins(selectedTargets, { files: new Set(members.map(a => a.file)) });
+    assert.deepEqual(blocked.busyCodex, [held.root]);
+    assert.equal(blocked.errors, 1);
+    assert.equal(retryableCodexExports(units), false);
+    assert(!fs.existsSync(executable.file));
+  });
+  assert.equal(retryableCodexExports(units), true);
+  assert.equal(target.apply([held]).patched, 3);
+  assert.equal(applyComposed(selectedTargets).incomplete, 0);
+  assert.equal(target.status([held]).installable, undefined);
+
   const fresh = current.find(s => s.plugin === 'ruflo-agent'), freshPlan = target.prepare(fresh);
   const pristineFiles = new Map(freshPlan.artifacts.map(a => [a.file, fs.readFileSync(a.file)]));
   const freshHook = freshPlan.artifacts.find(a => a.relative === 'hooks/codex-hooks.json');

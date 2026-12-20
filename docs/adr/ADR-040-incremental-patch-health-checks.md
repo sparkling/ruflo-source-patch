@@ -2,10 +2,10 @@
 
 **Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-20. Laptop 4.46.272 retains exact npm search orders and
-environments in schema 6. Pending repairs discard alternatives. Claude startup
-took 58.127 s then 2.844, 3.584 and 5.435 s across launchd checks. The proof
-and five warnings persisted. The original dispatch lacks a hook process trace.
+**Updated**: 2026-12-20. Laptop 4.46.272 retains exact npm search contexts until
+repair. Claude startup took 58.127 s then 2.844, 3.584 and 5.435 s across launchd
+checks. The original dispatch lacks a hook trace. In 4.46.274 only qualified
+Codex bundles wait for readers to exit. See ADR-002 for the retry conditions.
 
 On 8 December HZ verified 4.46.247. Its separately authorized protected pass refused
 an oversized proof before source repair or proof publication; current recovery is

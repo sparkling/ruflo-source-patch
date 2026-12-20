@@ -40,6 +40,17 @@ verification against matching package bytes before host convergence. A lone
 `--host-sync-only` flag enters the generic installer in 5.5.10. Avoid it.
 A fresh native MCP read proves search readiness separately from hook trust.
 
+**20 December 2026, active Codex readers.** The laptop recognised two more
+installed manifests. Neither had its executable bundle. A refusal to touch
+loaded code triggered preflight failures across unrelated packages and
+requeued 673 files belonging to 182 owners. In 4.46.274 a recognised bundle
+with both original declarations can hold just its own files. Record that
+it still needs installation. Only an explicit busy refusal before any
+write can avoid the broader retry. Preserve the failure in status, recheck
+processes on every observation and guard the actual write again. A fixture
+verified the refusal, repeat observation, installation after exit and clean
+subsequent check. Unknown ownership still blocks composition.
+
 **14 December 2026, same-version changes.** A fixed catalog protects version
 selection. Workers can still reject a change anywhere in a loaded plugin
 directory, even when a new server lists trusted hooks. Historical approvals

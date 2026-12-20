@@ -1,5 +1,15 @@
 # ruflo-source-patch
 
+**4.46.274 • Limit Codex retries to the affected plugins**
+
+Our patcher requeued unrelated work when an active Codex session prevented
+installation of a recognised hook bundle. On the laptop two missing bundles
+held up checks for 92 other files. The monitor now reports each affected
+plugin, checks for live readers on every pass and retries the installation
+when Codex exits. Unknown ownership and partial edits still block the
+transaction. See [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md).
+The idle retry passed in isolation. Deployment checks are pending.
+
 **4.46.273 • Keep Brain's scheduled updater aligned with its source**
 
 Always deploy and verify the same patch release on the Mac laptop, Gene
@@ -23,7 +33,10 @@ The patcher also checks the required server companion for retained Brain
 decision dispatchers. It recognises Ruflo 3.88.0's MetaHarness 0.5.6 and
 RuVLLM 0.4.2 plugin manifests. Existing Codex sessions retain their
 loaded bundles. [ADR-020](docs/adr/ADR-020-plugin-targets-compose.md)
-records the ownership rules. Live activation remains pending verification.
+records the ownership rules. All three hosts passed boot and scheduled
+module checks on 20 December. The registered updater selected 5.5.10 on
+the laptop and deferred 5.5.9 on both Linux hosts before installer launch.
+These checks exercised selection only. The next overnight run is unobserved.
 
 **4.46.272 • Reuse verified startup checks across package search orders**
 
