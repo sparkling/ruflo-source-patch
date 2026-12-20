@@ -11,10 +11,19 @@ newer releases continue through the native updater. The channel stays on
 `latest`. The monitor reports an ahead generation separately only after
 verifying 5.5.10 boot files, host convergence and the guarded scheduler.
 
-Beast's retained 5.5.10 generation passed native host convergence and exact
-boot checks. Codex still needs user trust for 13 hooks. The scoped guard
-passed fixtures. Its installation and native scheduler activation are separate
-steps. See [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
+On 20 December, Beast received the scoped 4.46.271 build from commit
+`b9ebf16`. The shared release tag remains unpublished. Native rollback restored
+the retained 5.5.10 generation. The native validator confirmed unchanged
+executable bytes and renewed the runtime identity. Host convergence and
+exact boot checks passed after restoring the two Codex manifests. Fresh
+MCP search succeeded. Codex still needs user trust for 13 hooks.
+
+The registered scheduler module refused npm 5.5.9 before installer launch.
+All six module hashes and the original runner verified. The 12:49 UTC
+monitor tick showed zero findings and recorded a deferred update. The
+compatible 5.5.9 corpus remains in place. Equal and newer releases passed
+selection fixtures only. The next scheduled run and an actual later upgrade
+remain unverified. See [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
 
 **4.46.270 • Apply each CLI change once through linked installations**
 
