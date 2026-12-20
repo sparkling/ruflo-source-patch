@@ -184,9 +184,11 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   then notify the sender subject to explicit communication restrictions. If the
   cause belongs elsewhere or deployment is blocked, state the exact evidence and
   limitation without claiming recovery or restarting the sender's authors.
-- Owner correction, 10 December 2026: use ADRs to capture changes in this repository.
-  Fix our own defects directly; do not create issues in `ruflo-source-patch` for them.
-  File upstream bugs only when evidence establishes a defect in the upstream project.
+- Owner correction, 20 December 2026. Fix defects in `ruflo-source-patch` directly.
+  Reproduce the defect, add a regression test, fix it and verify the result.
+  Record the change and verification in the relevant ADR. Do not open, update
+  or comment on issues in this repository for our own defects.
+  The upstream reporting rules below apply only to proven defects in another project.
 - For patches addressing upstream defects, search existing upstream issues first;
   update the relevant issue or file a new one. Record reproduction, scope, fix, validation,
   release and retirement condition. Update README in the same verified slice,

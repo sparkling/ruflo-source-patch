@@ -18,8 +18,8 @@ took 2.844 and 3.584 seconds. A third start after the regular five-minute
 tick took 5.435 seconds. All nine startup hooks in the test checkout passed.
 The proof stayed byte-identical and the same five warnings remained.
 These initialization tests sent no prompt and dispatched no worker. The
-shared update tag remains unpublished. See [issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
-and [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md).
+shared update tag remains unpublished. [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md)
+records the fix and verification results.
 
 **4.46.271 • Keep automatic Brain updates from installing an older npm release**
 
