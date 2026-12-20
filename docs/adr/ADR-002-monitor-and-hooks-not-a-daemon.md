@@ -51,6 +51,23 @@ processes on every observation and guard the actual write again. A fixture
 verified the refusal, repeat observation, installation after exit and clean
 subsequent check. Unknown ownership still blocks composition.
 
+**Deployment on 20 December.** All three hosts ran the same 4.46.274
+generation. Gene and Beast used their existing shared runtime checks.
+The laptop also ran full maintenance. Its 104 diagnostics fell to eight
+for the two outstanding bundles on repeat observation. The first direct
+SessionStart in a different npm environment took 55.636 s and retained
+both search orders. The next took 1.593 s. Two Claude Fable Max initialisations
+with no prompt returned ready in 2.967 s and 2.563 s across a launchd
+monitor check. Each reported nine successful hook responses. The schema 6
+proof stayed identical. A new context can still incur the first check.
+
+Hook approval is local to each machine. The laptop checks Ruflo and Brain
+plugins every minute with launchd. Gene checks enabled user and plugin hooks
+each minute with cron. Beast runs the same type of check every two minutes
+for Fabric and Oxigraph. Both Linux jobs exclude managed and project hooks.
+These checks use the native Codex inventory and versioned settings writes.
+Approvals do not establish that already running clients loaded changed code.
+
 **14 December 2026, same-version changes.** A fixed catalog protects version
 selection. Workers can still reject a change anywhere in a loaded plugin
 directory, even when a new server lists trusted hooks. Historical approvals

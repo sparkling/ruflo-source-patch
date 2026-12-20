@@ -8,7 +8,14 @@ held up checks for 92 other files. The monitor now reports each affected
 plugin, checks for live readers on every pass and retries the installation
 when Codex exits. Unknown ownership and partial edits still block the
 transaction. See [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md).
-The idle retry passed in isolation. Deployment checks are pending.
+
+On 20 December the laptop, Gene and Beast each verified 492 installed files,
+488 runtime files and four active entry points. All three passed the Brain
+boot and scheduler checks. The Mac monitor now limits the outstanding work
+to MetaHarness 0.5.6 and RuVLLM 0.4.2. Their idle retry passed in isolation.
+The live laptop still has active Codex readers. Initial validation of a new
+environment took 55.636 s. Claude was ready in 2.967 s and 2.563 s on either
+side of a repeat monitor run.
 
 **4.46.273 • Keep Brain's scheduled updater aligned with its source**
 
