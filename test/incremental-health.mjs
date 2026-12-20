@@ -306,6 +306,52 @@ try {
     malformed(p => { p.units.independent.environment.PATH = p.contexts[keyA].units.dependent.environment.PATH; });
     console.log('✓ coherent context collection: four-context reuse, refusals, sparse keys, invalidation, pruning, legacy and pending');
   } finally { if (originalPath === undefined) delete process.env.PATH; else process.env.PATH = originalPath; }
+  {
+    const desired = ['resolver'], roots = ['node', 'user', 'system'].map(dir => path.join(root, dir));
+    const select = globalRoots => ({ desired, context: { globalRoots, recordedRoots: roots } });
+    const cli = select(roots), timer = select([roots[0], roots[2], roots[1]]);
+    const third = select([...roots].reverse()), proofPath = path.join(root, 'orders.json');
+    let calls = 0;
+    const qualify = (previous, selection) => {
+      const pass = healthPass({ previous, selection });
+      pass.qualify('resolver', { selection: selection.context }, () => {
+        calls++;
+        return { first: selection.context.globalRoots[1], ok: selection === cli, source: fs.readFileSync(b, 'utf8') };
+      });
+      return pass.finish();
+    };
+    const first = qualify(null, cli);
+    assert.equal(inspectHealthProof(first, timer).settled, false, 'an unseen order must qualify even under identical PATH');
+    const second = qualify(first, timer);
+    writeHealthProof(proofPath, second);
+    const admitted = readHealthProof(proofPath);
+    for (const selection of [cli, timer, cli, timer]) {
+      const result = inspectHealthProof(admitted, selection);
+      assert.equal(result.settled, true, 'both independently qualified root orders must survive');
+      assert.equal(result.units.resolver.value.ok, selection === cli);
+      assert.equal(result.units.resolver.value.first, selection.context.globalRoots[1]);
+    }
+    assert.equal(inspectHealthProof(admitted, third).settled, false);
+    const back = qualify(admitted, cli);
+    assert.equal(calls, 2, 'switching to the admitted order never invokes the resolver');
+    assert.equal(inspectHealthProof(back, timer).units.resolver.value.ok, false);
+    for (const selection of [select(roots.slice(1)), select([...roots, root]), { ...timer, desired: [] },
+      { ...cli, context: { ...cli.context, recordedRoots: [] } }]) {
+      assert.equal(inspectHealthProof(admitted, selection).settled, false);
+      assert.equal(qualify(admitted, selection).contexts, undefined, 'only permutations can retain earlier scope');
+    }
+    const pending = pendingHealthRepair(admitted, { files: [b], owners: [], errors: ['retry'], maintenance: [] });
+    assert.equal(inspectHealthProof(pending, cli).settled, false);
+    assert.equal(qualify(pending, timer).contexts, undefined);
+    const bad = structuredClone(admitted);
+    Object.values(bad.contexts)[0].globalRoots = [...roots].reverse();
+    bad.sha256 = encodeHealthProof(bad).hash;
+    assert.equal(inspectHealthProof(bad, timer).settled, false, 'an order must match its context key');
+    fs.writeFileSync(b, 'altered');
+    for (const selection of [cli, timer]) assert.deepEqual(inspectHealthProof(admitted, selection).changed, ['resolver']);
+    fs.writeFileSync(b, 'other');
+    console.log('✓ exact ordered root views, negative verdicts, scope boundaries, pending, invalidation and wire binding');
+  }
   const tablePass = healthPass({ selection: { desired: ['one', 'two'] } });
   for (const name of ['one', 'two']) tablePass.qualify(name, {}, () => ({
     ok: false, error: { optional: null, nested: [false, 0, 'historical diagnostic'] },

@@ -2,7 +2,11 @@
 
 **Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-08. Private 4.46.247 protected-source maintenance is installed
+**Updated**: 2026-12-20. Candidate 4.46.272 retains exact npm search orders and
+environments in schema 6. Pending repairs discard alternatives. The original
+dispatch lacks a hook PID. Live verification is pending.
+
+On 8 December, private 4.46.247 protected-source maintenance was installed
 and independently verified on HZ. Its separately authorized protected pass refused
 an oversized proof before source repair or proof publication; current recovery is
 not established. The schema-5 lossless serialization candidate below has parent
@@ -32,8 +36,7 @@ require narrow framework compatibility work, currently proposed only. All 14
 recorded vendor bundle units pass. Pending paths are conservative candidates,
 not required writes. The actual startup edge is ordinary unprotected maintenance
 while pending; unrelated unchanged negatives do not create a fleet-wide gate.
-The earlier
-2026-12-02 history remains: common 4.46.235 deployment verified. A three-context
+Earlier history from 2026-12-02 includes common 4.46.235 deployment. A three-context
 retention correction is implemented and independently reviewed in source, with
 seven focused and all 190 guarded code suites passing. Version 4.46.236 is
 published and installed on all seven owners. Laptop normal checks pass in
@@ -484,16 +487,13 @@ identity. A separately authorized installed maintenance boundary and current
 loader/writer custody remain outstanding. No historical hook effects, managed
 persistence or same-history author continuation are cleared.
 
-The helper compatibility correction passed independent parent review and all 208 code suites; the aggregate exit 1 retains the same 206 Markdown findings.
+The helper correction passed review and all 208 code suites. The aggregate exit 1 retains 206 Markdown findings.
 Opened descriptor reads preserve native offsets, consumed stat fields and exact identity/digest custody through existing proof facts.
 Read-only Node hardlinks, owned fixture append/internal aliases and parent-staged bridge aliases are qualified without broader child permissions or preload loss.
 The final 29 helper, 32 descriptor, 11 native-probe and 12 continuation cases include actual coupled source/backup/additive refusal, publication and reversal.
 Writable hardlinks, foreign descriptors, managed artifacts, vendor mutations and shell helpers remain refused. This source is uninstalled; no host retry, timer action or author admission follows.
 
-## Links
+See [ADR-002](ADR-002-monitor-and-hooks-not-a-daemon.md) and [ADR-016](ADR-016-tests-are-behavioural-and-mutation-tested.md).
 
-- [ADR-002: Scheduled monitor and session hooks](ADR-002-monitor-and-hooks-not-a-daemon.md)
-- [ADR-016: Behavioral and mutation tests](ADR-016-tests-are-behavioural-and-mutation-tested.md)
 - [Framework performance issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
-- `lib/plugin-compose.mjs`, `lib/composition-proof.mjs`
-- `lib/cwd/monitor.mjs`, `lib/cwd/state.mjs`, `lib/cwd/session-start.mjs`
+- `lib/incremental-health.mjs`, `lib/installed-source-health.mjs`, `lib/cwd/session-start.mjs`

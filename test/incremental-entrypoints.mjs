@@ -127,8 +127,59 @@ try {
     } finally { process.env.PATH = before; }
   });
 
+  check('fresh shim and direct processes keep distinct npm discovery orders without rotating the proof', () => {
+    const dirs = ['system', 'user'].map(prefix => path.join(temporary, prefix, 'bin'));
+    for (const dir of dirs) {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'npm'), '#!/bin/sh\nexit 1\n', { mode: 0o700 });
+    }
+    const shim = path.join(temporary, 'node-shim'), proof = path.join(temporary, 'orders.json');
+    fs.writeFileSync(shim, '#!/bin/sh\nexec "$NODE_EXECUTABLE" "$@"\n', { mode: 0o700 });
+    const child = `
+      import { healthSelection } from './lib/installed-source-health.mjs';
+      import { observeEnvironment } from './lib/composition-inputs.mjs';
+      import { healthPass, inspectHealthProof, readHealthProof, writeHealthProof } from './lib/incremental-health.mjs';
+      const selection = healthSelection({ patchTargets: [], pluginTargets: [] });
+      const file = process.argv[1], previous = readHealthProof(file), roots = selection.context.globalRoots;
+      const check = inspectHealthProof(previous, selection);
+      if (!check.settled) {
+        const pass = healthPass({ previous, selection });
+        pass.qualify('discovery', { selection: selection.context }, () => {
+          observeEnvironment('PATH');
+          return { roots };
+        });
+        writeHealthProof(file, pass.finish());
+      }
+      console.log(JSON.stringify({ roots, hit: check.settled, selected: check.units?.discovery.value.roots }));
+    `;
+    let stamp;
+    for (let i = 0; i < 6; i++) {
+      const order = i % 2 ? [...dirs].reverse() : dirs;
+      const env = { ...process.env, PATH: order.join(path.delimiter), NODE_EXECUTABLE: process.execPath };
+      delete env.RUFLO_GLOBAL_ROOT;
+      const result = spawnSync(i % 2 ? process.execPath : shim, ['--input-type=module', '-e', child, proof],
+        { cwd: new URL('../', import.meta.url), encoding: 'utf8', env });
+      assert.equal(result.status, 0, result.stderr);
+      const { roots, hit, selected } = JSON.parse(result.stdout);
+      assert.deepEqual(roots.slice(1, 3), order.map(dir => path.join(dir, '../lib/node_modules')));
+      assert.equal(hit, i >= 2);
+      if (i === 1) stamp = fs.statSync(proof, { bigint: true });
+      if (hit) {
+        assert.deepEqual(selected, roots);
+        assert.equal(fs.statSync(proof, { bigint: true }).ctimeNs, stamp.ctimeNs);
+      }
+    }
+  });
+
   check('alternating actual entrypoints retain each exact selector qualification and refusal', () => {
     const originalPath = process.env.PATH, preflight = patcher.descriptor.preflight;
+    const originalRoots = paths.GLOBAL_ROOTS.slice();
+    const user = path.join(temporary, 'user-prefix'), system = path.join(temporary, 'system-prefix');
+    const visit = index => {
+      process.env.PATH = bins[index];
+      const order = index === 1 ? [system, user] : [user, system];
+      paths.GLOBAL_ROOTS.splice(0, paths.GLOBAL_ROOTS.length, ...originalRoots, ...order);
+    };
     const bins = ['context-a', 'context-b', 'context-c'].map(name => path.join(temporary, name));
     const children = [];
     for (const [i, bin] of bins.entries()) {
@@ -149,35 +200,36 @@ try {
     };
     try {
       fs.unlinkSync(health.HEALTH_PROOF);
-      process.env.PATH = bins[0]; assert.equal(qualify().healthy, true);
-      process.env.PATH = bins[1]; assert.ok(runOnce().incomplete > 0);
-      process.env.PATH = bins[2]; assert.equal(reapply({ observe: true }).errors, 0);
+      visit(0); assert.equal(qualify().healthy, true);
+      visit(1); assert.ok(runOnce().incomplete > 0);
+      visit(2); assert.equal(reapply({ observe: true }).errors, 0);
       assert.equal(health.inspectInstalledHealth(state.readState()).healthy, true);
       assert.ok(bins.every(bin => children.some(file => file.startsWith(bin))));
       const qualifiedChildren = children.length;
       const qualifiedProof = fs.readFileSync(health.HEALTH_PROOF, 'utf8');
       for (let i = 0; i < 2; i++) {
-        process.env.PATH = bins[0];
+        visit(0);
         const start = observeUnchanged(() => reapply({ observe: true }));
         assert.equal(start.observed, true); assert.equal(start.healthy, true);
-        process.env.PATH = bins[1];
+        visit(1);
         const monitor = observeUnchanged(runOnce);
         assert.equal(monitor.observed, true); assert.equal(monitor.healthy, false);
         assert.ok(monitor.log.some(line => line.includes('context fixture refused')));
         assert.ok(observeUnchanged(checkDrift).drifting.some(line => line.includes('context fixture refused')));
-        process.env.PATH = bins[2];
+        visit(2);
         assert.equal(observeUnchanged(() => reapply({ observe: true })).healthy, true);
         assert.equal(observeUnchanged(runOnce).healthy, true);
       }
       assert.equal(children.length, qualifiedChildren, 'alternation must not replay either qualified child');
       assert.equal(fs.readFileSync(health.HEALTH_PROOF, 'utf8'), qualifiedProof,
         'matching contexts do not rotate or rewrite the shared proof');
-      process.env.PATH = bins[0];
+      visit(0);
       fs.appendFileSync(path.join(bins[0], 'probe.mjs'), '\n// actual source replacement\n');
       assert.equal(reapply({ observe: true }).errors, 0);
       assert.equal(children.length, qualifiedChildren + 1, 'the changed selected executable still requires qualification');
-      process.env.PATH = bins[1]; assert.equal(observeUnchanged(runOnce).healthy, false);
+      visit(1); assert.equal(observeUnchanged(runOnce).healthy, false);
     } finally {
+      paths.GLOBAL_ROOTS.splice(0, paths.GLOBAL_ROOTS.length, ...originalRoots);
       process.env.PATH = originalPath; patcher.descriptor.preflight = preflight;
       fs.rmSync(health.HEALTH_PROOF, { force: true }); qualify();
     }

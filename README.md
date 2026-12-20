@@ -1,5 +1,17 @@
 # ruflo-source-patch
 
+**4.46.272 • Reuse verified startup checks across package search orders**
+
+Claude and the scheduled monitor can resolve the same npm directories in
+different orders. In two laptop tests this forced repeat qualification and
+delayed Claude initialization to 67.096 and 62.816 seconds. One test had MCP
+discovery disabled. The original managed timeout has no hook process trace.
+The candidate preserves each order and its own verified results. Startup
+remains synchronous. An unseen order, changed input or pending repair can
+still require an expensive check. All hooks and warnings remain active.
+The two alternating-order regressions pass. Installation is pending.
+See [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md).
+
 **4.46.271 • Keep automatic Brain updates from installing an older npm release**
 
 On 18 December the Brain-only nightly job selected npm 5.5.9 over an active
@@ -7080,11 +7092,12 @@ Hashed PATH/RUFLO_BIN dependencies are captured at actual resolver/probe executi
 indirect callers and cached probes. A changed SessionStart revalidates retained monitor checks;
 stable-library repair stays pending for the monitor without granting SessionStart that authority.
 
-The proof retains at most one coherent prior native context as sparse unit overrides sharing its
-interned facts. Returning between the supported monitor and project contexts no longer evicts a
-still-current qualification. Pending repairs veto history, false verdicts retain their diagnostics,
-and a changed source, selector or dependency still invalidates its owning scope. The observed Linux
-proof uses 32 prior overrides and 18,685 facts in 8.62 MB, below its 32 MiB admission bound.
+The proof shares unchanged inputs across independently qualified contexts. Schema 6 stores
+an alternate npm search order only when the root inventory and every other selection field
+match. Each lookup requires the exact ordered roots, environment and live inputs. A pending
+repair drops the alternatives. Negative verdicts keep their diagnostics. The limits remain
+50,000 facts and 32 MiB. Single-order proofs still use schema 5. Readers accept schemas 3 through 6.
+An older reader will need fresh qualification if it encounters a schema 6 proof.
 
 Fresh processes using the actual installed stable library verified the normal `runOnce`,
 `reapply({observe:true})` and `checkDrift` functions. Nine laptop calls took 0.391 to 0.410 seconds.
