@@ -257,6 +257,7 @@ try {
   const members = target.prepare(held).artifacts;
   const executable = members.find(item => item.relative === 'hooks/codex-hook.cjs');
   assert.equal(target.restore([held]).restored, 3);
+  const emptyHooks = snapshot();
   const scope = target.descriptor.preflight();
   assert.equal(scope.ok, false);
   assert.deepEqual(scope.blockedFiles?.sort(), members.filter(a => a.pristine).map(a => a.file).sort());
@@ -279,6 +280,31 @@ try {
   assert.equal(target.apply([held]).patched, 3);
   assert.equal(applyComposed(selectedTargets).incomplete, 0);
   assert.equal(target.status([held]).installable, undefined);
+
+  // An operator can reconcile a native first install with the observed
+  // empty declaration. Never accept changes on an ordinary monitor tick.
+  const installedHooks = snapshot();
+  withReader(() => {
+    function checkInstall(prior, to) {
+      const warnings = [];
+      const receipt = to && new Map([[held.root, { from: prior[held.root], to }]]);
+      const digests = observeBundles([process.env.RSP_CODEX_HOME], prior, warnings, receipt);
+      assert.equal(digests[held.root], warnings.length ? prior[held.root] : installedHooks[held.root]);
+      return warnings.length;
+    }
+    assert.equal(checkInstall(emptyHooks), 1);
+    assert.equal(checkInstall(emptyHooks, installedHooks[held.root]), 0);
+    assert.equal(checkInstall(emptyHooks, '0'.repeat(64)), 1);
+    assert.equal(checkInstall({ ...emptyHooks, [held.root]: 'a'.repeat(64) }, installedHooks[held.root]), 1);
+    const unexpected = path.join(held.root, 'unrelated');
+    put(unexpected, 'foreign');
+    assert.equal(checkInstall(emptyHooks, snapshot()[held.root]), 1);
+    fs.unlinkSync(unexpected);
+    const saved = fs.readFileSync(executable.file);
+    put(executable.file, 'foreign');
+    assert.equal(checkInstall(emptyHooks, snapshot()[held.root]), 1);
+    put(executable.file, saved);
+  });
 
   const fresh = current.find(s => s.plugin === 'ruflo-agent'), freshPlan = target.prepare(fresh);
   const pristineFiles = new Map(freshPlan.artifacts.map(a => [a.file, fs.readFileSync(a.file)]));

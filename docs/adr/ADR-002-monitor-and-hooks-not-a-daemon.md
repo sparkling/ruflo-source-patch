@@ -4,6 +4,30 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-20
 
+**20 December 2026, first native hook installation.** An always-running
+Codex service can prevent the patcher's ordinary idle retry indefinitely.
+MetaHarness 0.5.6 and RuVLLM 0.4.2 selected empty native hook lists. Their
+historical approvals belonged to earlier versions. Five laptop workspaces
+had no bindings for either installed version. The deployment can use a
+native first installation after a separate rehearsal of the exact change.
+
+Keep the pinned catalog, plugin identity, version and selector unchanged.
+Check for a single physical version, no registered hooks for that plugin,
+no pending approvals and a matching baseline. Retain the original tree.
+Stage the named export and logging targets outside the active cache.
+Test native `plugin/install` from that local source in a disposable profile
+with an existing trusted plugin. Check the complete files, settings, new
+hook trust and preservation of previous bindings, allowing display order
+to change. Stop on ambiguity. Never reinstall a loaded guard this way.
+
+For an operator readback only, supply the measured before and expected
+after hashes in a `firstInstalls` Map to `checkSharedRuntime`, keyed by
+absolute bundle root. Require the exact native profile, executable, logged
+declarations and pristine backups. Recompute the prior directory hash by
+reversing just those five files in memory. Confirm the full installed hash
+again. Keep an unexpected change visible. Scheduled checks have no such
+input. The patch writer, idle guard and native trust checks remain intact.
+
 **20 December 2026, Brain automatic downgrade.** An older nightly package
 can replace the runtime identity and host declarations before Stable Spine
 compares the staged payload. The exact-match branch then permits a downgrade.

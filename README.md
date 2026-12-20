@@ -1,5 +1,15 @@
 # ruflo-source-patch
 
+**4.46.275 • Verify the first Codex hooks on an existing plugin**
+
+The normal writer still waits for Codex to exit. An operator can install
+the first hooks through native Codex on an enabled, unchanged version
+whose original hook list is empty. Verify the original directory, exact
+new bundle, hook approvals and other bindings separately. Reconciliation
+accepts only the reviewed transition described in
+[ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
+The laptop rehearsal passed with Codex 0.179.0. Live verification is pending.
+
 **4.46.274 • Limit Codex retries to the affected plugins**
 
 Our patcher requeued unrelated work when an active Codex session prevented
@@ -11,9 +21,9 @@ transaction. See [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md).
 
 On 20 December the laptop, Gene and Beast each verified 492 installed files,
 488 runtime files and four active entry points. All three passed the Brain
-boot and scheduler checks. The Mac monitor now limits the outstanding work
+boot and scheduler checks. The Mac monitor limited the outstanding work
 to MetaHarness 0.5.6 and RuVLLM 0.4.2. Their idle retry passed in isolation.
-The live laptop still has active Codex readers. Initial validation of a new
+The laptop had active Codex readers. Initial validation of a new
 environment took 55.636 s. Claude was ready in 2.967 s and 2.563 s on either
 side of a repeat monitor run.
 
