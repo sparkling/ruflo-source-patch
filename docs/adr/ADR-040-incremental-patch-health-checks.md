@@ -2,12 +2,12 @@
 
 **Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-20. Candidate 4.46.272 retains exact npm search orders and
-environments in schema 6. Pending repairs discard alternatives. The original
-dispatch lacks a hook PID. Live verification is pending.
+**Updated**: 2026-12-20. Laptop 4.46.272 retains exact npm search orders and
+environments in schema 6. Pending repairs discard alternatives. Claude startup
+took 58.127 s then 2.844, 3.584 and 5.435 s across launchd checks. The proof
+and five warnings persisted. The original dispatch lacks a hook process trace.
 
-On 8 December, private 4.46.247 protected-source maintenance was installed
-and independently verified on HZ. Its separately authorized protected pass refused
+On 8 December HZ verified 4.46.247. Its separately authorized protected pass refused
 an oversized proof before source repair or proof publication; current recovery is
 not established. The schema-5 lossless serialization candidate below has parent
 source review and six focused suites passing. The full guarded run passed 207 of

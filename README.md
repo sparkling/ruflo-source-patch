@@ -6,11 +6,20 @@ Claude and the scheduled monitor can resolve the same npm directories in
 different orders. In two laptop tests this forced repeat qualification and
 delayed Claude initialization to 67.096 and 62.816 seconds. One test had MCP
 discovery disabled. The original managed timeout has no hook process trace.
-The candidate preserves each order and its own verified results. Startup
+The check now retains each order and its own verified results. Startup
 remains synchronous. An unseen order, changed input or pending repair can
-still require an expensive check. All hooks and warnings remain active.
-The two alternating-order regressions pass. Installation is pending.
-See [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md).
+still require an expensive check.
+
+On 20 December the scoped laptop release from `d77763f` passed independent
+readback of 492 package files, 488 generation files and four selectors.
+Claude Code 2.1.346 with Fable Max took 58.127 seconds to initialize on the
+first qualification. After alternating with two launchd monitor checks it
+took 2.844 and 3.584 seconds. A third start after the regular five-minute
+tick took 5.435 seconds. All nine startup hooks in the test checkout passed.
+The proof stayed byte-identical and the same five warnings remained.
+These initialization tests sent no prompt and dispatched no worker. The
+shared update tag remains unpublished. See [issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
+and [ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md).
 
 **4.46.271 • Keep automatic Brain updates from installing an older npm release**
 
@@ -36,6 +45,10 @@ monitor tick showed zero findings and recorded a deferred update. The
 compatible 5.5.9 corpus remains in place. Equal and newer releases passed
 selection fixtures only. The next scheduled run and an actual later upgrade
 remain unverified. See [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
+
+The laptop's first 4.46.272 monitor run also applied this guard to both
+5.5.10 updater modules. Native preflight and patch readback passed. No
+manual Brain update was run.
 
 **4.46.270 • Apply each CLI change once through linked installations**
 
