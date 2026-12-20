@@ -107,6 +107,23 @@ try {
  for(const changes of [{brain:'5.5.11'},{boot:undefined},{nightlyFiles:undefined},{brainUpdatePolicy:'native'}])
    assert.equal(registryCheck('5.5.9',changes).problems.length,1);
  for(const latest of ['5.5.11','5.5.x','5.5.10-rc.2'])assert.equal(registryCheck(latest).problems.length,1);
+ // A same-version native install can restore the unguarded snapshot while the
+ // registry still matches. Repair it before the tag ever moves backwards.
+ const { reconcileNightly }=await import('../lib/cwd/shared-runtime.mjs');
+ let registered='native', refreshes=0;
+ const read=()=>registered, renew=()=>{ refreshes++; registered='forward-only'; };
+ const reconcile=(active='5.5.10',enabled=true)=>reconcileNightly(active,enabled,read,renew);
+ assert.equal(reconcile('5.5.11'),'native');
+ assert.equal(reconcile('5.5.10',false),'native');
+ assert.equal(refreshes,0);
+ assert.equal(reconcile(),'forward-only');
+ assert.equal(reconcile(),'forward-only');
+ assert.equal(refreshes,1);
+ registered='native';
+ assert.throws(()=>reconcileNightly('5.5.10',true,read,()=>{}),/guard.*readback/);
+ assert.throws(()=>reconcileNightly('5.5.10',true,read,()=>{throw Error('busy');}),/busy/);
+ assert.throws(()=>reconcileNightly('5.5.10',true,verifyNightlyFiles,renew),/module set/);
+ assert.equal(refreshes,1);
  fs.unlinkSync(registration);fs.symlinkSync(npm,registration);
  assert.throws(verifyNightlyFiles,/Unsafe Brain file/);fs.unlinkSync(registration);
  const {maintenanceChecks}=await import('../lib/cwd/incremental-reapply.mjs');

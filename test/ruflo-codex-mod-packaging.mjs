@@ -163,7 +163,7 @@ try {
   }
   const current = target.discover().filter(s => s.version !== profiles[s.plugin].version);
   const qualifiedNative = new Map(current.map(s => [s.root, profileFor(s.root, s.plugin, s.version)]));
-  assert.equal(current.length, 47); assert.equal(target.discover().length, 70);
+  assert.equal(current.length, 49); assert.equal(target.discover().length, 72);
   // Public c2949a38 changes only intelligence's two manifest versions; all eight
   // reviewed hook sources and its generated executable remain byte-identical.
   const intelligence = current.filter(s => s.plugin === 'ruflo-intelligence');
@@ -198,8 +198,8 @@ try {
     put(file, bytes);
   }
   const initial = target.preflight(current); assert.equal(initial.ok, true, initial.errors.join('\n'));
-  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.upgrade).length, 94);
-  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.absent).length, 47);
+  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.upgrade).length, 98);
+  assert.equal(initial.plans.flatMap(p => p.artifacts).filter(a => a.absent).length, 49);
   for (const plan of initial.plans) for (const item of plan.artifacts.filter(a => a.pristine)) {
     const forward = target.descriptor.patchSource(item.pristine, item.file);
     assert.deepEqual(forward.missing, []); assert.equal(forward.next, item.body);
@@ -222,11 +222,11 @@ try {
   }
   const nativeFirst = target.apply(current);
   assert.equal(nativeFirst.errors, 0, nativeFirst.log.join('\n')); assert.equal(nativeFirst.incomplete, 0);
-  assert.equal(nativeFirst.patched, 141); assert.equal(nativeFirst.backups, 94);
+  assert.equal(nativeFirst.patched, 147); assert.equal(nativeFirst.backups, 98);
   assert.equal(target.descriptor.preflight().ok, true);
-  assert.equal(target.status(current).patched, 141);
+  assert.equal(target.status(current).patched, 147);
   const nativeRepeat = target.apply(current);
-  assert.equal(nativeRepeat.patched, 0); assert.equal(nativeRepeat.backups, 0); assert.equal(nativeRepeat.unchanged, 141);
+  assert.equal(nativeRepeat.patched, 0); assert.equal(nativeRepeat.backups, 0); assert.equal(nativeRepeat.unchanged, 147);
   for (const s of current) {
     const entries = desired(s.root, s.plugin), native = qualifiedNative.get(s.root);
     assert.equal(hash(fs.readFileSync(path.join(s.root, entries[0].relative))),
@@ -244,13 +244,13 @@ try {
   assert.equal(nativeCompose.errors, 0, nativeCompose.log.join('\n'));
   assert.equal(nativeCompose.incomplete, 0, nativeCompose.log.join('\n'));
   const { inspectPlugins } = await import('../lib/plugin-registry.mjs');
-  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].files, 210);
-  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].patched, 210);
+  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].files, 216);
+  assert.equal(inspectPlugins(['ruflo-codex-mod-exports'])['ruflo-codex-mod-exports'].patched, 216);
   for (const s of current) for (const item of desired(s.root, s.plugin).filter(a => a.pristine)) {
     assert.equal(fs.readFileSync(path.join(s.root, item.relative), 'utf8'), logger.patchSource(item.body).next);
     assert.equal(fs.readFileSync(path.join(s.root, item.relative + '.rsp-backup'), 'utf8'), item.pristine);
   }
-  assert.equal(target.apply(current).patched, 0); assert.equal(target.status(current).patched, 141);
+  assert.equal(target.apply(current).patched, 0); assert.equal(target.status(current).patched, 147);
 
   const fresh = current.find(s => s.plugin === 'ruflo-agent'), freshPlan = target.prepare(fresh);
   const pristineFiles = new Map(freshPlan.artifacts.map(a => [a.file, fs.readFileSync(a.file)]));
@@ -277,7 +277,7 @@ try {
     assert.equal(hash(file.endsWith('/hooks/hooks.json') ? logger.reverseSource(legacy.reverseSource(bytes)) : bytes), digest, file);
   }
   const nativeRestore = target.restore(current);
-  assert.equal(nativeRestore.incomplete, 0, nativeRestore.log.join('\n')); assert.equal(nativeRestore.restored, 141);
+  assert.equal(nativeRestore.incomplete, 0, nativeRestore.log.join('\n')); assert.equal(nativeRestore.restored, 147);
   const withoutNativeExports = applyComposed(['ruflo-swarm-codex-hooks', 'hook-failure-log']);
   assert.equal(withoutNativeExports.errors, 0, withoutNativeExports.log.join('\n'));
   assert.equal(withoutNativeExports.incomplete, 0, withoutNativeExports.log.join('\n'));

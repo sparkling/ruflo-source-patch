@@ -1,5 +1,16 @@
 # ADR-020: Plugin patch targets compose on a shared file, from one pristine
 
+**Updated**: 2026-12-20. A retained 5.5.7 generation had the decision
+dispatcher and a pristine server. Its required memory boundary missed that
+root because only a sibling still carried its marker. Include that MCP pair
+when the decision target is selected. Keep exact prerequisite and companion
+checks. This grants no ownership of previously unclaimed lifecycle scripts.
+
+Qualify MetaHarness 0.5.6 and RuVLLM 0.4.2 from Ruflo 3.88.0 revision
+`9c032d260830b225d9c75e995d664b1a8cdfe625`. The Claude and Codex manifests
+changed version only. Keep the same bundled guards, verify source hashes
+and retain old profiles. Loaded Codex caches must still wait for idle.
+
 **13 December 2026, native nightly scheduler.** Both hosts rejected the
 previous five-module registration because the new updater requires
 enterprise-policy.mjs. Re-register through the native scheduler with the

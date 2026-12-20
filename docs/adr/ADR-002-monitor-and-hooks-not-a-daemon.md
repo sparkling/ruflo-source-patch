@@ -23,9 +23,15 @@ and use its own `refreshNightlyModules` to re-register the changed source.
 Preserve the runner, registration identity, command, environment, channel
 and schedule. Monitor both the source and the registered bytes. A newer
 qualified installation may record a deferral only after exact boot and
-guarded scheduler checks. An unguarded registration still reports drift
-while the installed version is ahead. An update can replace the snapshot,
-so recheck after any release. No monitor action installs a Brain release.
+guarded scheduler checks. A successful installer can republish the original
+snapshot even while the registry version matches. The monitor now detects
+that case independently of registry freshness. When the target is selected,
+verify the six module inputs, native scheduler, lock helper, runner and
+destination. Acquire the native developer lock and recheck for another
+updater. Use the native refresh operation only on the exact 5.5.10
+registration. Re-read the registered hashes, currency and visible fields.
+Unknown versions, changed files and failed readback remain visible.
+No monitor action installs a Brain release.
 Retire after upstream demonstrates forward-only automatic selection before
 host writes and under the Spine lock, including an exact older staged match.
 

@@ -74,6 +74,18 @@ try {
   put(path.join(active, 'scripts/hijack-ruvnet.sh'), peripheral.nativeHijack);
   put(path.join(active, 'scripts/hook-input.mjs'), '// inert fixture; never executed');
   state.writeState({ patchTargets: [], pluginTargets: selected });
+  const retained = path.join(path.dirname(active), '5.5.1');
+  fs.cpSync(active, retained, { recursive: true });
+  put(path.join(retained, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version: '5.5.1' }));
+  const retainedKind = () => boundary.discover().find(s => s.root === retained)?.kind;
+  assert.equal(retainedKind(), undefined);
+  const companion = path.join(retained, 'mcp/managed-cli-generation.mjs');
+  put(companion, decision.patchSource(fs.readFileSync(companion, 'utf8')).next);
+  assert.equal(retainedKind(), 'mcp', 'retained decision dispatcher needs its MCP predecessor only');
+  state.writeState({ patchTargets: [], pluginTargets: selected.filter(n => n !== decision.NAME) });
+  assert.equal(retainedKind(), undefined);
+  state.writeState({ patchTargets: [], pluginTargets: selected });
+  fs.rmSync(retained, { recursive: true });
   // Install the complete existing prerequisite owner, never only its shared caller.
   const predecessor = compose.applyComposed([recall.NAME]);
   assert.equal(predecessor.errors, 0, JSON.stringify(predecessor));

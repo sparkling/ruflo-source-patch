@@ -1,5 +1,30 @@
 # ruflo-source-patch
 
+**4.46.273 • Keep Brain's scheduled updater aligned with its source**
+
+Always deploy and verify the same patch release on the Mac laptop, Gene
+and Beast. Check the monitor, active entry points and changed behaviour
+on each host. Keep their existing permissions and scope.
+
+The 5.5.10 nightly runner uses a snapshot. An installer can replace that
+snapshot after the source was patched. The monitor now checks for the
+original module set even when npm reports the installed version. It
+uses Brain's native lock and module refresh, then verifies all six hashes
+and the original schedule inputs. Unrecognised inputs and concurrent
+updates stop the repair. See [Brain #610](https://github.com/stuinfla/ruvnet-brain/issues/610)
+and [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
+
+Gene's nightly installer wrote 5.5.9 runtime and Console receipts while
+generation 67 stayed on 5.5.10. Native verification and same-version host
+sync restored the identity. The active generation, both knowledge manifests
+and all 13 existing hook approvals were unchanged.
+
+The patcher also checks the required server companion for retained Brain
+decision dispatchers. It recognises Ruflo 3.88.0's MetaHarness 0.5.6 and
+RuVLLM 0.4.2 plugin manifests. Existing Codex sessions retain their
+loaded bundles. [ADR-020](docs/adr/ADR-020-plugin-targets-compose.md)
+records the ownership rules. Live activation remains pending verification.
+
 **4.46.272 • Reuse verified startup checks across package search orders**
 
 Claude and the scheduled monitor can resolve the same npm directories in

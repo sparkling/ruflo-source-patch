@@ -189,6 +189,11 @@ npx github:sparkling/ruflo-source-patch cleanup . --dry-run   # kill stray daemo
   Record the change and verification in the relevant ADR. Do not open, update
   or comment on issues in this repository for our own defects.
   The upstream reporting rules below apply only to proven defects in another project.
+- Owner correction, 20 December 2026. Always patch the Mac laptop, Gene (HZ)
+  and Beast. Deploy the same reviewed release to all three. Verify installed
+  bytes, the running monitor, affected entry points and actual behaviour on
+  each machine. Preserve each host's scope, permissions and live work. Any
+  missing, blocked or unverified host leaves the rollout incomplete.
 - For patches addressing upstream defects, search existing upstream issues first;
   update the relevant issue or file a new one. Record reproduction, scope, fix, validation,
   release and retirement condition. Update README in the same verified slice,
