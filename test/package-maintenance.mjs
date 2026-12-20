@@ -11,7 +11,7 @@ const npm=path.join(scratch,'bin/npm');fs.mkdirSync(path.dirname(npm),{recursive
 const now=Date.now(),root=process.env.RUFLO_NPX_ROOT,calls=[];
 function cache(key,name,version,age=0){const dir=path.join(root,key);fs.mkdirSync(path.join(dir,'node_modules',name),{recursive:true});fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({dependencies:{[name]:version}}));fs.writeFileSync(path.join(dir,'node_modules',name,'package.json'),JSON.stringify({name,version}));fs.utimesSync(dir,new Date(now-age*86400000),new Date(now-age*86400000));}
 try {
- const {checkBoot,disposable,containsState,verifyBootFiles,verifyNightlyFiles}=await import('../lib/cwd/shared-runtime.mjs');
+ const {checkBrainRegistry,checkBoot,disposable,containsState,verifyBootFiles,verifyNightlyFiles}=await import('../lib/cwd/shared-runtime.mjs');
  const {manageClaudeRoutes,checkAlternateBundles}=await import('../lib/cwd/shared-runtime.mjs');
  const profileBase=path.join(scratch,'profiles');
  const user=path.join(scratch,'.claude/settings.json');
@@ -80,13 +80,33 @@ try {
    'developer-update-owner.mjs':{sha256:'a901b6b2c31d85477c64d9e26e01467267561c2e3ddd00936e27176f1c7521d2'},
    'developer-update-policy.mjs':{sha256:'d845b24d072d5c8c376cb33ba24196cea725b755714b08520b483edb0f957e30'},
  };
- const saveRegistration=()=>fs.writeFileSync(registration,JSON.stringify({schemaVersion:2,kind:'ruvnet-brain-nightly-scheduler',
-   identity:'com.ruvnet.brain-update',packageTarget:{spec:'ruvnet-brain@latest'},runnerPath:'/untrusted',updateModules}));
+ const saveRegistration=(sha256=null)=>fs.writeFileSync(registration,JSON.stringify({schemaVersion:2,kind:'ruvnet-brain-nightly-scheduler',
+   identity:'com.ruvnet.brain-update',packageTarget:{spec:'ruvnet-brain@latest',sha256},runnerPath:'/untrusted',updateModules}));
  saveRegistration();
  assert.throws(verifyNightlyFiles,/module set/);
  updateModules['enterprise-policy.mjs']={sha256:'789e8f5e4294d341848fad93412b6e34801c3dc8b493c9385579d612333f3a2c'};
  saveRegistration();
  assert.throws(verifyNightlyFiles,/runner drift/);
+ updateModules['automatic-update.mjs'].sha256='01e0999e095c1b0a8bb597515da3e546d3027c7c057ae2a45b831fca291ce820';
+ saveRegistration();
+ assert.throws(verifyNightlyFiles,/runner drift/);
+ saveRegistration('0'.repeat(64));
+ assert.throws(verifyNightlyFiles,/module set/);
+ updateModules['automatic-update.mjs'].sha256='0'.repeat(64);
+ saveRegistration();
+ assert.throws(verifyNightlyFiles,/module set/);
+ const registryCheck=(latest,changes={})=>{
+   const report={registry:{'ruvnet-brain':latest},brain:'5.5.10',boot:'verified',nightlyFiles:'verified',
+     brainUpdatePolicy:'forward-only',problems:[],...changes};
+   checkBrainRegistry(report);
+   return report;
+ };
+ assert.equal(registryCheck('5.5.9').brainUpdate.state,'deferred');
+ assert.deepEqual(registryCheck('5.5.9').problems,[]);
+ assert.deepEqual(registryCheck('5.5.10').problems,[]);
+ for(const changes of [{brain:'5.5.11'},{boot:undefined},{nightlyFiles:undefined},{brainUpdatePolicy:'native'}])
+   assert.equal(registryCheck('5.5.9',changes).problems.length,1);
+ for(const latest of ['5.5.11','5.5.x','5.5.10-rc.2'])assert.equal(registryCheck(latest).problems.length,1);
  fs.unlinkSync(registration);fs.symlinkSync(npm,registration);
  assert.throws(verifyNightlyFiles,/Unsafe Brain file/);fs.unlinkSync(registration);
  const {maintenanceChecks}=await import('../lib/cwd/incremental-reapply.mjs');

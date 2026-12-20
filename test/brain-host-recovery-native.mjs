@@ -169,3 +169,60 @@ console.log('Brain 4.7.22 native host recovery: exact installer/helper closure, 
 const registrySource = fs.readFileSync(new URL('../lib/brain-native/supersede.mjs', import.meta.url), 'utf8');
 assert.equal(registrySource.split("'brain-host-recovery':").length - 1, 1);
 assert(registrySource.includes("'brain-host-recovery': { ...brainHostRecoverySupersession"));
+
+// #610. Exercise the shipped invocation builder without running an installer or contacting npm.
+const automatic = read('native-5.5.10/automatic-update.mjs');
+const { cmpVersion } = await import('./fixtures/brain-host-recovery/native-5.5.10/developer-update-policy.mjs');
+const guarded = patchSource(automatic);
+const invoke = (body, version, active = '5.5.10', options = {}) => {
+  const calls = [], args = ['--update', '--no-nightly-prompt'];
+  const ctx = {
+    os, path, cmpVersion, process: { platform: 'linux', env: {} }, developerCoordinatorOwner: () => ({ active: false }),
+    fs: { existsSync: p => p === '/node/npx', readFileSync(file) {
+      assert.equal(file, '/owner/.cache/ruvnet-brain/active.json');
+      return JSON.stringify({ version: active });
+    } },
+    spawnSync(exe, argv) {
+      calls.push([exe, ...argv]);
+      return { status: options.status ?? 0, stdout: JSON.stringify(version) };
+    },
+  };
+  const build = vm.runInNewContext(body.replace(/^import .*;$/gm, '').replace(/^export /gm,'')
+    + '\nautomaticInvocation', ctx);
+  const result = build(args, { nodePath: '/node/node', home: '/owner', source: 'latest', ...options });
+  return { calls, argv: Array.from(result.args) };
+};
+assert.equal(invoke(automatic,'5.5.9').argv[1], 'ruvnet-brain@latest');
+assert.throws(() => invoke(guarded.next,'5.5.9'), /deferred.*5\.5\.9.*5\.5\.10/);
+assert.deepEqual(guarded.missing, []);
+assert.equal(reverseSource(guarded.next), automatic);
+assert.equal(patchSource(guarded.next).next, guarded.next);
+for (const input of [automatic + ' ',guarded.next + ' ']) assert.ok(patchSource(input).missing.length);
+for (const version of ['5.5.10','5.5.11',['5.6.0']]) {
+  const {calls,argv} = invoke(guarded.next, version);
+  assert.deepEqual(calls, [['/node/npm','view','ruvnet-brain@latest','version','--json','--prefer-online']]);
+  assert.deepEqual(argv, ['--yes','ruvnet-brain@' + version,'--update','--no-nightly-prompt']);
+}
+for (const bad of [null,'',[],['5.5.10','5.5.9'],'5.5.10-rc.9','5.5.11 --flag','5.05.10','5.6.0.1'])
+  assert.throws(() => invoke(guarded.next,bad), /deferred/);
+assert.throws(() => invoke(guarded.next,'5.5.11','bogus'), /deferred/);
+assert.throws(() => invoke(guarded.next,'5.5.11','5.5.10',{status:1}), /deferred/);
+assert.equal(invoke(guarded.next,'5.5.10','5.5.10-rc.1').argv[1],'ruvnet-brain@5.5.10');
+assert.throws(() => invoke(guarded.next,'5.5.10-rc.2','5.5.10-rc.10'),/deferred/);
+for (const packageTarget of ['github:stuinfla/ruvnet-brain','/proof.tgz'])
+  assert.deepEqual(invoke(guarded.next,'5.5.9',undefined,{packageTarget}).calls,[]);
+console.log('PASS #610 automatic downgrade, exact resolution, prerelease order, unverified targets and inverse');
+const autoRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'brain-auto-')));
+try {
+  const scripts = path.join(autoRoot, 'scripts');
+  fs.mkdirSync(scripts);
+  const file = path.join(scripts, 'automatic-update.mjs');
+  const comparator = path.join(scripts, 'developer-update-policy.mjs');
+  fs.writeFileSync(file, automatic);
+  fs.writeFileSync(comparator, read('native-5.5.10/developer-update-policy.mjs'));
+  assert.ok(preflight([file]).ok);
+  fs.writeFileSync(file, guarded.next);
+  assert.ok(preflight([file]).ok);
+  fs.appendFileSync(comparator, '\n// drift');
+  assert.equal(preflight([file]).ok, false);
+} finally { fs.rmSync(autoRoot, {recursive:true, force:true}); }

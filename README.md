@@ -1,5 +1,21 @@
 # ruflo-source-patch
 
+**4.46.271 • Keep automatic Brain updates from installing an older npm release**
+
+On 18 December the Brain-only nightly job selected npm 5.5.9 over an active
+5.5.10 generation. [Brain #610](https://github.com/stuinfla/ruvnet-brain/issues/610)
+records the reproduction. The `brain-host-recovery` target checks the current
+npm version before starting the installer and binds that resolution for one
+invocation. Older or unverified targets defer with an error. Matching and
+newer releases continue through the native updater. The channel stays on
+`latest`. The monitor reports an ahead generation separately only after
+verifying 5.5.10 boot files, host convergence and the guarded scheduler.
+
+Beast's retained 5.5.10 generation passed native host convergence and exact
+boot checks. Codex still needs user trust for 13 hooks. The scoped guard
+passed fixtures. Its installation and native scheduler activation are separate
+steps. See [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
+
 **4.46.270 • Apply each CLI change once through linked installations**
 
 The 4.46.269 check counted plugin owners correctly but a linked CLI could

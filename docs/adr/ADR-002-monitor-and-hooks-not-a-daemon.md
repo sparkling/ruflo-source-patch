@@ -2,7 +2,37 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-14
+**Updated**: 2026-12-20
+
+**20 December 2026, Brain automatic downgrade.** An older nightly package
+can replace the runtime identity and host declarations before Stable Spine
+compares the staged payload. The exact-match branch then permits a downgrade.
+See [Brain #610](https://github.com/stuinfla/ruvnet-brain/issues/610).
+
+Extend `brain-host-recovery` on the reviewed 5.5.10 active and marketplace
+sources. For automatic npm updates on POSIX, resolve the configured latest
+version with npm next to the selected npx. Use the shipped semver comparator.
+Bind the resolved version for one invocation to avoid a second tag lookup.
+An older target, malformed result or unverifiable active identity defers the
+update with a visible failure. The guard applies only to automatic updates of
+an existing installation. Initial installation, developer coordination,
+explicit rollback, GitHub targets and proof packages keep their native paths.
+
+The native scheduler runs an immutable snapshot. Verify all six modules
+and use its own `refreshNightlyModules` to re-register the changed source.
+Preserve the runner, registration identity, command, environment, channel
+and schedule. Monitor both the source and the registered bytes. A newer
+qualified installation may record a deferral only after exact boot and
+guarded scheduler checks. An unguarded registration still reports drift
+while the installed version is ahead. An update can replace the snapshot,
+so recheck after any release. No monitor action installs a Brain release.
+Retire after upstream demonstrates forward-only automatic selection before
+host writes and under the Spine lock, including an exact older staged match.
+
+A rollback to retained code left the runtime pin behind. Use native executable
+verification against matching package bytes before host convergence. A lone
+`--host-sync-only` flag enters the generic installer in 5.5.10. Avoid it.
+A fresh native MCP read proves search readiness separately from hook trust.
 
 **14 December 2026, same-version changes.** A fixed catalog protects version
 selection. Workers can still reject a change anywhere in a loaded plugin
