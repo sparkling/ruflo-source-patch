@@ -28,6 +28,17 @@ reversing just those five files in memory. Confirm the full installed hash
 again. Keep an unexpected change visible. Scheduled checks have no such
 input. The patch writer, idle guard and native trust checks remain intact.
 
+The 20 December laptop installation preserved the pinned source, enabled
+versions and settings. Its launchd review approved four new hashes.
+Codex 0.179.0 reported all four trusted in five workspaces in the original
+and a fresh server. Existing bindings matched apart from display order.
+Both installed handlers passed isolated startup, allow and deny cases.
+The monitor verified 138 of 138 export files with no pending repair.
+Cold validation took 54.345 s. Claude Fable Max subsequently initialised
+in 2.663 s with nine successful hook responses. Existing directory and
+bundled memory writer notices are separate. Gene and Beast received the
+same framework release without changing plugin enablement or approvals.
+
 **20 December 2026, Brain automatic downgrade.** An older nightly package
 can replace the runtime identity and host declarations before Stable Spine
 compares the staged payload. The exact-match branch then permits a downgrade.

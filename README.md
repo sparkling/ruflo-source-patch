@@ -8,7 +8,14 @@ whose original hook list is empty. Verify the original directory, exact
 new bundle, hook approvals and other bindings separately. Reconciliation
 accepts only the reviewed transition described in
 [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
-The laptop rehearsal passed with Codex 0.179.0. Live verification is pending.
+
+The laptop, Gene and Beast verified the same 4.46.275 release and Brain
+5.5.10 on 20 December. The plugin installation was laptop-only. Codex
+0.179.0 installed MetaHarness 0.5.6 and RuVLLM 0.4.2 with two hooks each.
+Both the existing and a fresh app server reported 74 trusted plugin hooks
+in each of five workspaces. All 70 previous bindings were preserved.
+The monitor and startup checks cleared the outstanding export warnings.
+Previously started sessions may retain their original hook lists.
 
 **4.46.274 • Limit Codex retries to the affected plugins**
 
