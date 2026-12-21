@@ -1,10 +1,12 @@
-# ADR-042. Preserve Ruflo execution in Codex while reducing hook overhead
+# ADR-042 Preserve Ruflo execution in Codex while reducing hook overhead
 
-- **Status** Proposed for review
-- **Date** 21 December 2026
+- **Status** Proposed
+- **Date**: 2026-12-21
 - **Updated** 21 December 2026. The [shared Codex configuration](ADR-002-monitor-and-hooks-not-a-daemon.md)
-  now includes the existing 23 exports on all three hosts. The learning and
-  performance changes in this proposal remain under review.
+  now includes the existing 23 exports on all three hosts. The
+  [clean comparison and headless checks](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
+  cover both clients. The learning and performance changes in this proposal
+  remain under review.
 - **Decision owner** Henrik Pettersen
 - **Implementation owner** ruflo-source-patch
 - **Scope** Ruflo 3.88.0, Codex CLI 0.179.0, Claude Code 2.1.346 and patch release 4.46.275
@@ -24,7 +26,7 @@ Use supported plugin hooks or configuration for any remaining gap. Keep the
 vendor clients unchanged. Treat a missing optional feature as an integration
 request unless a published contract and a failing reproduction establish a defect.
 
-## Why this matters
+## Context
 
 A clean Codex installation can discover tools and skills without running a
 single automatic action. Conversely, a large hook count proves little about
@@ -67,7 +69,9 @@ and the [Codex initializer](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/@cla
   [October Swarm change](https://github.com/ruvnet/ruflo/pull/4050)
   described a UI pane without a guard to port. That assessment dates from
   the original fix. The [3.88.0 Swarm code](https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-swarm/hooks/register.ts)
-  can now append an active mission's accepted decisions to a subagent prompt.
+  can now append a mission's decisions to a subagent prompt. The
+  [decision digest](https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-console/hooks/data/adr-scope.ts)
+  can include drafts and historical decisions. Only accepted decisions are in force.
 - [The November fix](https://github.com/ruvnet/ruflo/pull/5206) supplied empty
   Codex hook lists for 39 additional plugins to eliminate loader failures.
   MetaHarness's startup step depended on a Claude-only environment file.
@@ -75,7 +79,8 @@ and the [Codex initializer](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/@cla
   serve no purpose. The published test addressed loading. It did not assess
   equivalent execution. The 39 count covers a different population from our 23.
 - [The ADR, DDD and SPARC port](https://github.com/ruvnet/ruflo/pull/3755)
-  shows that individual checks can use Codex command hooks. No reviewed
+  shipped through [PR 3917](https://github.com/ruvnet/ruflo/pull/3917).
+  It shows that individual checks can use Codex command hooks. No reviewed
   maintainer statement explains every remaining omission or sets a delivery date.
 
 We also selected the exact 39 paths changed by PR 5206 in a separate clean

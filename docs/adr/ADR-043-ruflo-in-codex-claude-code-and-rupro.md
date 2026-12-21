@@ -1,0 +1,160 @@
+# ADR-043 Choosing how to run Ruflo in Codex CLI, Claude Code and RuPro
+
+- **Status** Proposed
+- **Date**: 2026-12-21
+- **Updated**: 2026-12-21
+- **Decision owner** Henrik Pettersen
+- **Tags**: ruflo, codex, claude-code, rupro, plugins, headless, learning
+- **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) for the local patch boundary and learning controls.
+
+## Context
+
+Henrik prefers Codex for everyday work. Would a Claude Code lead give Codex
+workers the same automatic Ruflo checks as Claude workers? The decisive
+question is which client sees each prompt, tool call, edit and test result.
+Selecting a model or enabling a plugin alone cannot establish that a check ran.
+
+Henrik accepted the corrected research report on 21 December. The operating
+choice below remains a proposal. This record authorises no change to tools,
+permissions, client software, worker assignments or production settings.
+
+## Decision
+
+Keep Codex as the usual RuPro lead and primary worker. Assign work to Claude
+Code when it depends on a specific Claude function hook and the worker can
+demonstrate that the hook runs. Give an independent reviewer the evidence
+needed to check the outcome. Credit automation to the client or service
+that actually performs the check.
+
+Keep one connected lead. The approved Workflow describes the plan. The Run
+coordinates execution. The lead passes current decisions, scope, prerequisites
+and acceptance criteria to each worker and reconciles delivery with Kanban.
+Require an actual approval for a protected action. A ready flag alone is
+insufficient.
+
+| Execution path | Practical effect | What to verify |
+| --- | --- | --- |
+| Direct CLI without a RuPro harness | Claude Mods can supply context, filter eligible messages and record qualifying checks. Codex has skills, MCP tools, native command hooks and explicit retrieval. | Check what reached the prompt and what the client recorded after the final edit. |
+| Non-interactive CLI | Headless describes the interface. Claude print mode can still load Mods. Codex workers use their own client configuration. | Check the actual launch flags, working directory, plugin version, trust and a harmless matching event. |
+| Nested research agent | A child has its own context. Some Claude learning and compaction paths exclude nested events. A Codex subagent request alone does not prove a separate CLI process. | Give the child its source boundaries. Check citations, conflicting evidence and unresolved questions independently. |
+| Separate RuPro worker | The lead can require evidence and review it. We have no demonstration that a Claude parent's hooks intercept operations inside a separate Codex process. | Match the worker's tool results, decisions, revision and tests to the dispatch. Confirm any required guard at the point of use. |
+
+## Clean comparison
+
+The study used macOS, Codex CLI 0.179.0, Claude Code 2.1.346 and the
+[Ruflo 3.88.0 catalogue](https://github.com/ruvnet/ruflo/blob/v3.88.0/.claude-plugin/marketplace.json)
+at `9c032d260830b225d9c75e995d664b1a8cdfe625`. Fresh profiles enabled all
+49 entries on both clients. We considered every compatible feature, checked
+97 Claude plugin options across 40 packages and kept permissions and trust
+checks intact.
+The report separately examined 34 other integrations and 31 effects on work.
+The local extensions and production defaults in ADR-042 are outside this baseline.
+
+| Observation | Result | Interpretation |
+| --- | --- | --- |
+| Claude declarations | 45 function modules and 12 command hooks | One module can register several callbacks. Declarations alone cannot measure coverage. |
+| Codex discovery | 195 catalogue skills and 15 trusted plugin command bindings | Core supplied seven. ADR, DDD, SPARC and Cost Tracker supplied two each. |
+| Lesson retrieval | A matching synthetic prompt received a citation and path from the classic route helper. Unrelated, low-confidence and wrong-origin controls received neither. | This proves context emission. Whether a model used it needs a separate check. |
+| Edit capture | Core returned success on command-only `apply_patch` input but the recorder saw nothing. Either path field reached it in fresh fixtures. | A successful handler exit can conceal missing telemetry. File editing itself was outside this test. |
+| Verified outcomes | The classic reader classified Claude-shaped edit and test records as success or failure. A non-verifying command and a read-only case were unknown. All four Codex-shaped fixtures produced zero rows. | This isolates a reader mismatch. It leaves other collectors, explicit feedback and live end-to-end learning unverified. |
+
+The [Core handler](https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-core/scripts/ruflo-hook.cjs#L677-L684)
+and [classic learning design](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-512-learning-loop-on-classic-hooks.md)
+explain the two different capture paths. Brain 5.5.10 separately declares
+13 commands per host. Its grounding and snapshot functions cannot certify
+that another plugin recorded an outcome.
+
+In a second Codex configuration we registered the published harness startup
+hook and explicitly configured the unmodified route helper. That brought
+this example to 17 trusted bindings. The lesson test used that route helper.
+
+The Claude suites had 1,219 passes and six failures, five in Console and
+one in a Plugin Creator fixture. Claude's non-strict validator separately
+reported 1,087 TypeScript warnings across 20 packages. All 27 selected Codex
+guard and packaging tests passed. Codex reported loader warnings for
+`agentdb`, `agentic-flow` and `agentic-qe-fleet`. These diagnostics cover
+different things. They provide no comparison of model quality, cost or
+time to delivery.
+
+## Why the upstream clients differ
+
+Ruflo's Claude Mods register functions inside Claude Code. The tested Codex
+plugin loader accepts command hooks and rejects Claude's `modules` field.
+The public record separates three decisions.
+
+1. **Port individual checks.** In [PR 3917](https://github.com/ruvnet/ruflo/pull/3917)
+   the maintainer incorporated Codex guards for ADR, DDD and SPARC. The
+   original [contribution](https://github.com/ruvnet/ruflo/pull/3755)
+   reused existing guard logic.
+2. **Restore plugin loading.** In [PR 4050](https://github.com/ruvnet/ruflo/pull/4050)
+   the maintainer described Swarm at the time as a display pane with no guard
+   to port. By 3.88.0 its [Claude implementation](https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-swarm/hooks/register.ts#L425-L440)
+   could also pass mission decisions to a child. On 30 November,
+   [PR 5206](https://github.com/ruvnet/ruflo/pull/5206) gave 39 more plugins
+   valid empty Codex hook lists. The MetaHarness startup command required
+   `CLAUDE_ENV_FILE`, which Codex did not provide. The maintainer explained
+   that asking users to review an ineffective hook would add friction.
+3. **Design a broader port.** [Upstream ADR 491](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-491-ruflo-mods-host-integration-claude-and-codex.md)
+   is proposed. Its October tests on Codex 0.162.0 demonstrated prompt
+   context injection and denial of a shell call. It proposed sharing the
+   policy code and translating each verified event for Codex. The authors
+   identified process startup cost, duplicate handling, trust differences
+   and unverified behaviour for subagent limits and compaction. The
+   [3.88.0 Mods manifest](https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-mods/hooks/codex-hooks.json)
+   still registers zero commands. The reviewed sources give no delivery
+   date or explanation for deferring each feasible feature.
+
+## Headless validation
+
+We installed the unmodified `ruflo-mods` 0.19.1 plugin via a local release
+marketplace in three fresh profiles. All 110 plugin files matched the tag.
+Each scratch project had a `.claude-flow` directory and a harmless
+`SessionStart` command that wrote a marker. We denied network access,
+sent only the stream-JSON initialization request and closed input.
+No run used `--plugin-dir`, a model prompt or a live workspace.
+
+| Claude Code 2.1.346 | Project marker | Ruflo session callback and heartbeat |
+| --- | --- | --- |
+| `claude -p` | Present | Present |
+| `claude -p --bare` | Absent | Absent |
+| `claude -p` in a new profile | Present | Present |
+
+The debug log confirmed the callback. The heartbeat in
+`.claude-flow/mods/session.json` reported ownership of `route` and `post-edit`.
+Neither event was exercised by this startup check. Recheck after client
+upgrades or launcher changes. Anthropic describes discovery in
+[print mode](https://code.claude.com/docs/en/headless) and distinguishes
+[function hooks from visual elements](https://code.claude.com/docs/en/plugins/mods/overview).
+
+## Consequences and acceptance
+
+- **Use explicit handoffs.** Give each worker the relevant accepted decisions
+  and verify what it received. Screen untrusted material before use. A final
+  review cannot prevent an earlier unsafe tool call. If a required control
+  is unavailable, hold the affected operation.
+- **Close the learning loop once.** Record the final revision, passing and
+  failing checks, corrections and independent acceptance through one feedback
+  owner. Check exact persistence and retrieval from another session. A
+  research task needs evidence review even if no code changed.
+- **Test the actual launcher.** In an isolated RuPro Run compare the same
+  Codex worker under Codex and Claude leads. Trace distinct harmless markers
+  in the parent and child. Inspect the worker's effective hooks and tool
+  results. Include a refusal, a missing record and a failed check. Count a
+  check only where it ran. Seraphina recommended this test. It remains open.
+- **Reconsider the lead on evidence.** Repeat comparable engineering and
+  research tasks with the same workers, model, effort and acceptance criteria.
+  Compare independently verified quality, time to acceptance, clarification
+  rounds and useful recall. Measure whether changing the lead improves its
+  checks or introduces extra coordination work. Prefer a Claude lead for a
+  workload if its checks repeatedly improve results.
+  Keep harness evolution and promotion subject to separate approval.
+
+## Evidence record
+
+The project research library holds the accepted findings and 14 references
+under `research-ruflo-codex-vs-claude-all-plugins-202612211420` in `research`.
+The clean comparison report is `ruflo-codex-claude-agent-impact-2026-12-21.html`
+with SHA-256 `d2c340698b28abe342689f55f1175250b82a0c2b6ecae08fbe3468e6b085c44b`.
+The headless validation above followed that report. The existing
+[patch study](../research/ruflo-execution-in-codex.html) answers the
+separate question of local coverage and overhead.
