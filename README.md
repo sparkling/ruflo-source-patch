@@ -1,12 +1,16 @@
 # ruflo-source-patch
 
+The [Codex integration plan](docs/plans/codex-integration.md) tracks eight
+assignments from reproducing missed edits through independent verification
+and release checks on the Mac, Gene and Beast.
+
 [Running Ruflo in Codex CLI, Claude Code and RuPro](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
 compares clean installations with all 49 catalogue entries enabled. It records
 what happened in headless startup and learning tests, why the clients differ
 and how to verify a worker's own checks before relying on them.
 
 [Ruflo execution in Codex](docs/adr/ADR-042-ruflo-execution-in-codex.md)
-records the proposed checks for native learning and the cost of the 23 local
+records the acceptance checks for native learning and the cost of the 23 local
 plugin extensions. The [offline report](docs/research/ruflo-execution-in-codex.html)
 compares the original plugins with the laptop configuration.
 

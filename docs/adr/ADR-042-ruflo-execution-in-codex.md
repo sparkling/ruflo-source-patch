@@ -1,25 +1,26 @@
 # ADR-042 Preserve Ruflo execution in Codex while reducing hook overhead
 
-- **Status** Proposed
+- **Status** Accepted
 - **Date**: 2026-12-21
 - **Updated** 21 December 2026. The [shared Codex configuration](ADR-002-monitor-and-hooks-not-a-daemon.md)
   now includes the existing 23 exports on all three hosts. The
   [clean comparison and headless checks](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
-  cover both clients. The learning and performance changes in this proposal
-  remain under review.
+  cover both clients. Henrik authorised the
+  [integration plan and kickoff](../plans/codex-integration.md).
+  The candidate still needs independent verification before release.
 - **Decision owner** Henrik Pettersen
 - **Implementation owner** ruflo-source-patch
 - **Scope** Ruflo 3.88.0, Codex CLI 0.179.0, Claude Code 2.1.346 and patch release 4.46.275
 
 [Read the offline report](../research/ruflo-execution-in-codex.html)
 
-## Decision requested
+## Decision
 
 Keep Ruflo Core and the existing protections in place. Evaluate each automatic
 behaviour separately. First prove how a successful or failed edit reaches the
 next prompt. Then reduce unnecessary work on unrelated tool calls. Require
-equivalent safeguards before retiring an export. This proposal changes no
-runtime, permissions, hook trust, training policy or deployment.
+equivalent safeguards before retiring an export. Preserve client permissions,
+hook trust and training policy throughout qualification.
 
 Prefer the publisher's native implementation when it passes the same checks.
 Use supported plugin hooks or configuration for any remaining gap. Keep the
@@ -162,7 +163,7 @@ All 23 pre-tool entries omitted a filter. A single guard provides less coverage
 than the full batch. These medians describe fixture cost only. They cannot
 predict user latency, explain an unrelated timeout or establish a speedup.
 
-## Proposed repair and acceptance
+## Repair and acceptance
 
 1. **Prove the existing path.** The project lead should run one disposable
    edit and a recognised check per client, plus failure and unknown controls.

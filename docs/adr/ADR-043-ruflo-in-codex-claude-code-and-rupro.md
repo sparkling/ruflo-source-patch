@@ -1,8 +1,8 @@
 # ADR-043 Choosing how to run Ruflo in Codex CLI, Claude Code and RuPro
 
-- **Status** Proposed
+- **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated**: 2026-12-21
+- **Updated**: 2026-12-21. Henrik authorised the [integration plan and kickoff](../plans/codex-integration.md) with a Codex lead.
 - **Decision owner** Henrik Pettersen
 - **Tags**: ruflo, codex, claude-code, rupro, plugins, headless, learning
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) for the local patch boundary and learning controls.
@@ -14,9 +14,10 @@ workers the same automatic Ruflo checks as Claude workers? The decisive
 question is which client sees each prompt, tool call, edit and test result.
 Selecting a model or enabling a plugin alone cannot establish that a check ran.
 
-Henrik accepted the corrected research report on 21 December. The operating
-choice below remains a proposal. This record authorises no change to tools,
-permissions, client software, worker assignments or production settings.
+Henrik accepted the corrected research report on 21 December. The first
+assignments cover edit capture and the cost of existing safeguards. Each
+later repair depends on evidence from its own execution path. The kickoff
+leaves production settings, permissions and client software unchanged.
 
 ## Decision
 
