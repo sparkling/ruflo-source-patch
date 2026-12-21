@@ -5,6 +5,14 @@ records the proposed checks for native learning and the cost of the 23 local
 plugin extensions. The [offline report](docs/research/ruflo-execution-in-codex.html)
 compares the original plugins with the laptop configuration.
 
+**21 December 2026 • Shared Codex configuration**
+
+The Mac, Gene and Beast now share 28 enabled Ruflo plugins from the pinned
+3.88.0 catalog. Fresh Codex clients in 11 project directories found the
+same 108 skills and 59 trusted Ruflo hooks. Brain contributed 13 additional
+hooks per project. The Mac retained Cost Tracker and Agentic QE. Gene kept
+Cost Tracker disabled. See the [activation checks and limits](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
+
 **4.46.275 • Verify the first Codex hooks on an existing plugin**
 
 The normal writer still waits for Codex to exit. An operator can install

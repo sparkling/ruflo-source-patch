@@ -2,6 +2,9 @@
 
 - **Status** Proposed for review
 - **Date** 21 December 2026
+- **Updated** 21 December 2026. The [shared Codex configuration](ADR-002-monitor-and-hooks-not-a-daemon.md)
+  now includes the existing 23 exports on all three hosts. The learning and
+  performance changes in this proposal remain under review.
 - **Decision owner** Henrik Pettersen
 - **Implementation owner** ruflo-source-patch
 - **Scope** Ruflo 3.88.0, Codex CLI 0.179.0, Claude Code 2.1.346 and patch release 4.46.275
@@ -184,8 +187,8 @@ predict user latency, explain an unrelated timeout or establish a speedup.
   couple execution to features the other client does not expose.
 - A single shared process could reduce startup costs but would combine failure
   modes, configuration and trust across independent plugins. Defer this option.
-- Retaining the current setup during qualification preserves coverage and
-  leaves the measured overhead in place. No rollout has begun.
+- Keeping the existing handlers during qualification preserves coverage
+  and leaves their overhead in place. The proposed optimisations remain untested.
 
 ## Related decisions
 

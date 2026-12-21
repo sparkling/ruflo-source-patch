@@ -2,7 +2,55 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-20
+**Updated**: 2026-12-21
+
+**21 December 2026, shared Codex baseline.** Adopted the 28 Ruflo plugins
+already enabled on both the Mac and Gene. Used the first-install procedure
+below for missing hooks. The catalog remained at Ruflo 3.88.0, revision
+`9c032d260830b225d9c75e995d664b1a8cdfe625`. The framework stayed at 4.46.275.
+The Mac required no changes. Gene received all 23 missing pairs of startup
+and pre-tool handlers. Beast registered its existing local catalog, enabled
+the 28 cached plugins and received the two missing pairs for MetaHarness
+and RuVLLM. Preserve each host's other plugins and explicit opt-outs.
+
+The inventory below uses the suffix of each `ruflo-` plugin ID at the
+catalog revision above. The versions record the rollout on 21 December.
+
+| Codex registration | Plugin and installed version | Hooks |
+| --- | --- | ---: |
+| Core lifecycle | `core` 0.3.1 | 7 |
+| Published startup and pre-tool pairs | `adr` 0.5.8, `ddd` 0.3.6, `sparc` 0.3.7 | 6 |
+| Skills only in this registry | `swarm` 0.3.8 | 0 |
+| Local observer | `testgen` 0.3.5 | 2 |
+| Local startup and guard pairs | `agent` 0.4.4, `agentdb` 0.4.14, `aidefence` 0.3.5, `autopilot` 0.3.4 | 8 |
+| Local startup and guard pairs | `browser` 0.3.9, `daa` 0.3.5, `docs` 0.3.5, `federation` 0.4.1 | 8 |
+| Local startup and guard pairs | `goals` 0.4.7, `graph-intelligence` 0.3.3, `intelligence` 0.6.2, `jujutsu` 0.3.7 | 8 |
+| Local startup and guard pairs | `knowledge-graph` 0.3.7, `loop-workers` 0.3.7, `metaharness` 0.5.6, `observability` 0.3.7 | 8 |
+| Local startup and guard pairs | `rag-memory` 0.3.9, `ruvector` 0.4.2, `ruvllm` 0.4.2, `rvf` 0.3.8 | 8 |
+| Local startup and guard pairs | `security-audit` 0.3.6, `workflows` 0.7.3 | 4 |
+
+Each rehearsal used a disposable Codex home on the destination machine.
+Native installation retained each plugin's version and existing bindings.
+The shared runtime verified the complete before and after trees. Only
+new or changed hook hashes required approval. The scheduled checks found
+no pending approvals or catalog drift.
+
+Fresh Codex 0.179.0 readers on the Mac and Gene and 0.178.0 on Beast
+agreed across four, five and two project roots respectively. The existing
+Mac and Gene control sockets and Gene's additional active RuPro profile
+also matched. Compare plugin versions, skill paths, hook keys, events,
+matchers and trust. Expect 108 shared skills and 59 trusted Ruflo hooks.
+Core supplies seven, ADR, DDD and SPARC supply two each, and the 23 local
+exports supply 46. Brain adds 13 separately. Host-specific additions
+bring the totals to 84 on the Mac, 82 on Gene and 81 on Beast.
+
+Isolated events against installed handlers on each host verified 26
+startups, 26 permitted inputs and 25 synthetic refusals. Testgen counted
+both dispatch observations without blocking either. Both Core compaction
+commands emitted the same guidance across hosts. Gene retained its existing
+Core and ADR implementations. The checks establish a shared configuration
+and selected behaviour. Already open workers may retain earlier bindings.
+Check their next ordinary event before relying on the new hooks there.
 
 **20 December 2026, first native hook installation.** An always-running
 Codex service can prevent the patcher's ordinary idle retry indefinitely.
