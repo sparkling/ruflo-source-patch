@@ -1,0 +1,195 @@
+# ADR-042. Preserve Ruflo execution in Codex while reducing hook overhead
+
+- **Status** Proposed for review
+- **Date** 21 December 2026
+- **Decision owner** Henrik Pettersen
+- **Implementation owner** ruflo-source-patch
+- **Scope** Ruflo 3.88.0, Codex CLI 0.179.0, Claude Code 2.1.346 and patch release 4.46.275
+
+[Read the offline report](../research/ruflo-execution-in-codex.html)
+
+## Decision requested
+
+Keep Ruflo Core and the existing protections in place. Evaluate each automatic
+behaviour separately. First prove how a successful or failed edit reaches the
+next prompt. Then reduce unnecessary work on unrelated tool calls. Require
+equivalent safeguards before retiring an export. This proposal changes no
+runtime, permissions, hook trust, training policy or deployment.
+
+Prefer the publisher's native implementation when it passes the same checks.
+Use supported plugin hooks or configuration for any remaining gap. Keep the
+vendor clients unchanged. Treat a missing optional feature as an integration
+request unless a published contract and a failing reproduction establish a defect.
+
+## Why this matters
+
+A clean Codex installation can discover tools and skills without running a
+single automatic action. Conversely, a large hook count proves little about
+what is learned. There are four distinct questions.
+
+1. Did a client load the right plugin and list its hooks?
+2. Did the user trust the current definitions and did the event match?
+3. Did the intended command run and produce the right effect once?
+4. Could a later consumer retrieve and use the right evidence?
+
+The last two questions govern acceptance.
+
+## Evidence and limits
+
+The following are independent observations from the Mac on 21 December.
+The release catalogue was pinned to `9c032d260830b225d9c75e995d664b1a8cdfe625`.
+Clean profiles had separate homes, a local release catalogue and no network.
+No production credentials or live session transcripts were used.
+
+| Profile | Codex registrations | What the test established |
+| --- | ---: | --- |
+| Original Core 0.3.1 only | 7 | Five skills. Two bindings before tool use, two after, two before compaction and one at Stop. All awaited trust. |
+| The 23 optional originals without Core | 0 | The client found 90 skills across all 23. This test deliberately excluded Core. |
+| 29 original plugins including Core | 15 | 132 skills. Core contributed seven. ADR, DDD, SPARC and Cost Tracker contributed two each. |
+| Current laptop project | 84 | 15 corresponding Ruflo bindings, 46 local exports, 13 Brain and 10 user hooks. All were enabled and trusted in the sampled registry. |
+
+The published CLI with its bundled Codex initializer 3.0.10 installed Core in
+both the ordinary auto-detection and explicit dual setup tests. The two original
+pre-compaction commands emitted guidance in isolation. Codex listed neither
+of Core's two additional Claude failure-event bindings. The laptop has local
+instrumentation. Its Core files differ from the published bytes. Counts alone
+establish neither identical execution nor training. See the
+[Core manifest](https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-core/hooks/hooks.json)
+and the [Codex initializer](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/@claude-flow/codex/src/initializer.ts).
+
+### The maintainers' stated reasons
+
+- [Issue 3688](https://github.com/ruvnet/ruflo/issues/3688) tracked Codex
+  rejecting a Claude-specific module declaration. The
+  [October Swarm change](https://github.com/ruvnet/ruflo/pull/4050)
+  described a UI pane without a guard to port. That assessment dates from
+  the original fix. The [3.88.0 Swarm code](https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-swarm/hooks/register.ts)
+  can now append an active mission's accepted decisions to a subagent prompt.
+- [The November fix](https://github.com/ruvnet/ruflo/pull/5206) supplied empty
+  Codex hook lists for 39 additional plugins to eliminate loader failures.
+  MetaHarness's startup step depended on a Claude-only environment file.
+  The maintainer said a Codex review prompt for that ineffective step would
+  serve no purpose. The published test addressed loading. It did not assess
+  equivalent execution. The 39 count covers a different population from our 23.
+- [The ADR, DDD and SPARC port](https://github.com/ruvnet/ruflo/pull/3755)
+  shows that individual checks can use Codex command hooks. No reviewed
+  maintainer statement explains every remaining omission or sets a delivery date.
+
+We also selected the exact 39 paths changed by PR 5206 in a separate clean
+profile. The [3.88.0 catalogue](https://github.com/ruvnet/ruflo/blob/v3.88.0/.claude-plugin/marketplace.json)
+installed 38. It had no entry for `ruflo-chatgpt-federation`. The 38 listed
+zero hooks and 129 skills across 35 plugins. Arena, Mods and Protector
+contributed no listed skills. This inventory did not test Arena commands.
+Adding Core in another profile supplied seven hooks. This explains why a
+plugin manifest count cannot predict which tools a user can invoke.
+
+### What our patch covers
+
+Across the same 23 installed Claude modules, source inspection found 23 start,
+23 tool, 23 command and one optional prompt callback. These are registration
+sites, some conditional. Claude can run them in process. The Codex patch adds
+23 session-start and 23 pre-tool commands. It reuses selected checks, updates
+counters and keeps Testgen observational. It leaves prompt recall, interactive
+commands, Claude's option store and the rest of its module engine outside
+[the export implementation](../../lib/ruflo-codex-mod-exports/entries.mjs).
+Local policy also treats findings limited to personal data as informational.
+
+Claude's plugin list in this checkout showed Core, AgentDB and Swarm enabled
+and Mods and Console disabled. Configuration does not establish that a
+particular callback ran. Other projects and hosts need their own readback.
+
+| Behaviour | What is missing from these Codex exports | How to establish the outcome |
+| --- | --- | --- |
+| Prompt preparation | In-process routing, ranked memories and AgentDB's optional recall | Trace citations into a new prompt. Compare a relevant query with an unrelated one and verify project boundaries. |
+| Verified learning | Capture of main-turn edits, checks after the final edit and reuse of verified lessons | Prove success, failure, unknown, suppression of duplicate results and independent recall. |
+| Compaction | Mods' bounded snapshot and context restoration | Recover a known decision once after manual and automatic compaction. Static guidance is a separate result. |
+| Delegation | Swarm's automatic mission decision context and optional agent configuration | Inspect a child's received instructions with and without an attached decision. Preserve the assigned model and authority. |
+| Policy and budgets | Claude-specific policy tightening, mod trust, optional spending limits and Protector | Check existing client controls before adding anything. Preserve permission boundaries and rejection evidence. |
+| Interface | Live panels, mod-specific commands and status segments | Keep optional UI separate from the acceptance of real work. |
+
+### A controlled learning check
+
+[Ruflo ADR-512](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-512-learning-loop-on-classic-hooks.md)
+is accepted and implemented. Its classic helper can derive verified turns
+without an active Claude mod. A disabled mod is insufficient evidence of a
+learning failure. The separate Codex path still needs an end-to-end test.
+
+We exercised the [published helper](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/@claude-flow/cli/.claude/helpers/learning-loop.cjs)
+with Git blob `df55d4bc7e9fe109a02a9ab8cbaa9f235b6d6356`. In isolated
+directories, create an empty `.claude-flow` and a separate synthetic JSONL
+transcript per case. Supply a prompt, successful source edit, and a simulated
+passing or failing `npm test`, or `pwd` as the non-verifier. Call
+`recordTurns` with a fresh session ID, transcript path, project root, fixed
+agent and `final: true`. Inspect the emitted outcome and consumed offset.
+Repeat the identical read in the same scratch session.
+
+| Input shape | Passing check | Failing check | Non-verifier |
+| --- | --- | --- | --- |
+| Claude user, assistant tool use and tool result | verified-success | verified-failure | unknown |
+| Codex response items with apply_patch and exec_command | no row | no row | no row |
+
+The helper consumed each file and emitted no duplicate on the second read.
+Without an edit the three Claude controls all yielded unknown. The synthetic
+[Codex event shape](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/rollout/src/recorder_tests.rs)
+tests one reader's input contract. It does not establish that Codex passes
+live records into that reader, that records were lost or that other native
+learning paths fail. No training ran. Never feed a live history to this test.
+
+### Cost of the current exports
+
+We invoked the installed commands in a network-disabled scratch profile
+using a synthetic `mcp__ruflo__memory_search` event. No memory request was
+sent. We warmed the group, then alternated one AgentDB process with a batch
+of 23 concurrent processes five times. We measured elapsed time and summed
+child CPU. The [runtime](../../lib/ruflo-codex-mod-exports/native-runtime.mjs)
+rewrote all 23 status files on the instrumented warm read.
+
+| Commands | Median elapsed | Median child CPU |
+| --- | ---: | ---: |
+| AgentDB alone | 39.2 ms | 30.1 ms |
+| All 23 | 205.8 ms | 944.5 ms |
+
+Codex [matches an omitted filter broadly](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/hooks/src/events/common.rs).
+All 23 pre-tool entries omitted a filter. A single guard provides less coverage
+than the full batch. These medians describe fixture cost only. They cannot
+predict user latency, explain an unrelated timeout or establish a speedup.
+
+## Proposed repair and acceptance
+
+1. **Prove the existing path.** The project lead should run one disposable
+   edit and a recognised check per client, plus failure and unknown controls.
+   Follow the actual events through storage and a fresh consumer. Keep explicit
+   native trajectory capture available. Select one feedback owner per outcome.
+2. **Reduce unnecessary work.** First compare status writes with unchanged
+   counters. Test narrower supported matchers only after enumerating native
+   tool names and aliases. Preserve guarded writes, malformed input refusals,
+   import checks, worker limits, error reporting and default permissions.
+   Compare against the complete current set under matched load. Record median
+   and tail latency, CPU, writes, missed denials and false denials.
+3. **Cover one missing behaviour at a time.** Prefer native tools and explicit
+   handoff of accepted decisions. Use a supported integration only for a proven
+   gap. Never infer success from a missing result or promote an unverified lesson.
+4. **Independently qualify release and rollback.** Require the same decisions
+   on positive, negative and withheld cases, one durable outcome per assignment,
+   zero missed required denials and lower measured cost. Verify the current
+   generation, effective trust and a fresh consumer on the Mac, Gene and Beast.
+   Preserve the original manifests and restore the previous verified release if
+   outcomes diverge. Preserve live work. Evolution and promotion require separate
+   approval.
+
+## Alternatives and consequences
+
+- Removing all exports is simpler but could remove working safeguards.
+- Porting every Claude callback would duplicate existing mechanisms and
+  couple execution to features the other client does not expose.
+- A single shared process could reduce startup costs but would combine failure
+  modes, configuration and trust across independent plugins. Defer this option.
+- Retaining the current setup during qualification preserves coverage and
+  leaves the measured overhead in place. No rollout has begun.
+
+## Related decisions
+
+- [ADR-002](ADR-002-monitor-and-hooks-not-a-daemon.md) governs first installation and recovery.
+- [ADR-020](ADR-020-plugin-targets-compose.md) governs composition and restoration.
+- [ADR-029](ADR-029-metaharness-codex-project-hooks.md) covers the separate MetaHarness project hook renderer.
+- [ADR-040](ADR-040-incremental-patch-health-checks.md) governs patch health checks and startup costs.

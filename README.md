@@ -1,5 +1,10 @@
 # ruflo-source-patch
 
+[Ruflo execution in Codex](docs/adr/ADR-042-ruflo-execution-in-codex.md)
+records the proposed checks for native learning and the cost of the 23 local
+plugin extensions. The [offline report](docs/research/ruflo-execution-in-codex.html)
+compares the original plugins with the laptop configuration.
+
 **4.46.275 • Verify the first Codex hooks on an existing plugin**
 
 The normal writer still waits for Codex to exit. An operator can install

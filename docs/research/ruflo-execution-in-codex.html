@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="An evidence review of Ruflo Core, Claude mods and local Codex hooks, with timing data and the proposed tests in ADR-042.">
+<title>What Ruflo runs in Codex · ADR-042</title>
+<style>
+:root{
+ --paper:#f8f7f1;--ink:#152f34;--quiet:#4b6265;--rule:#c8d1cc;--soft:#eeefe7;
+ --accent:#075f58;--tint:#dcece5;--alert:#954423;--pale:#f8e8dc;--panel:#0c3639;
+ --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+ --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+ --mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace
+}
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.57 var(--sans);text-wrap:pretty}
+h1,h2,h3,p,ul,ol,figure{margin:0}h1,h2{font-family:var(--serif);font-weight:500;line-height:1.04;letter-spacing:-.042em;text-wrap:balance}
+h1{font-size:clamp(3.35rem,6.45vw,5.7rem);margin:.25em 0 .32em}
+h2{font-size:clamp(2.05rem,3.55vw,3.2rem)}h3{font-size:1.06rem;line-height:1.32;margin-bottom:.4rem}
+a{color:var(--accent);text-underline-offset:.19em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+button{border:1px solid var(--rule);background:transparent;color:inherit;cursor:pointer;font:600 .9rem var(--sans);min-height:42px;padding:.65rem .9rem;border-radius:6px}
+button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+:focus-visible{outline:3px solid #cb7636;outline-offset:4px}
+.shell{width:min(1140px,89%);margin:auto}
+.mono,.kicker,.chip,.seq,.label{font:600 .75rem/1.45 var(--mono);letter-spacing:.055em}
+.kicker,.label,.seq{text-transform:uppercase;color:var(--accent);letter-spacing:.105em}
+header{display:flex;align-items:center;justify-content:space-between;padding:21px 0 17px;border-bottom:1px solid var(--rule);gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.02em}
+.mark{display:flex;gap:3px;align-items:end;height:27px}.mark i{width:6px;background:var(--accent);height:18px}.mark i:nth-child(2){height:27px}.mark i:nth-child(3){height:11px;background:var(--alert)}
+.headright,nav,.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.headright{gap:20px}
+nav{gap:1.5rem;padding:16px 0 0;font-size:.89rem;font-weight:550}nav a{text-decoration:none;color:var(--quiet)}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.06fr 1fr;gap:5vw;align-items:center;padding:54px 0 56px}
+.chip{display:inline-block;background:var(--pale);color:var(--alert);padding:.2rem .55rem;border-radius:4px}
+.lede{font-size:clamp(1.07rem,1.65vw,1.28rem);line-height:1.5;max-width:50ch}
+.small{font-size:.88rem;color:var(--quiet);line-height:1.56} .version{margin-top:1.5rem;max-width:56ch}
+.plate{background:var(--panel);color:#fffdf6;border-radius:12px;padding:clamp(21px,3vw,36px)}
+.plate .label{color:#9cddc6}.plate .big{font:500 5.65rem/1 var(--serif);letter-spacing:-.055em}
+.plateTitle{display:flex;justify-content:space-between;align-items:end;gap:1rem;padding-bottom:18px}
+.plateTitle p{max-width:14em;font-size:1.06rem;line-height:1.35}.plateTitle b{display:block;color:#a8ebd4;margin-bottom:6px}
+.hookrow{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;border-top:1px solid #3e6063}
+.hookrow small{font-size:.83rem;color:#ccdfdd}.hookrow span{display:flex;align-items:center;gap:8px;font-size:.94rem}
+.hookrow i{border-radius:50%;display:inline-block;background:#9be1c2;width:10px;height:10px}.hookrow i:nth-child(2){background:#e8b477}
+.plate .foot{font-size:.84rem;line-height:1.45;border-top:1px solid #3e6063;padding-top:14px;color:#c1d8d6}
+section{padding:3.2rem 0;border-top:1px solid var(--rule)}.secthead{display:grid;grid-template-columns:2fr 3fr;align-items:end;gap:5%;margin-bottom:1.8rem}
+.secthead p{color:var(--quiet);max-width:62ch}.seq{display:block;margin-bottom:.8rem}
+.pick{margin-bottom:1rem}.pick button{flex:auto}
+.profile{background:var(--soft);padding:1.5rem;display:grid;grid-template-columns:1fr 1fr 3fr;gap:1.25rem;align-items:center;border-radius:8px}
+.stat strong{font:500 3.35rem/1.1 var(--serif);display:block;font-variant-numeric:lining-nums tabular-nums}
+.stat small{color:var(--quiet);font-size:.88rem}.profile p{font-size:.96rem;max-width:62ch}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:.95rem;line-height:1.47}
+th,td{vertical-align:top;padding:1rem .8rem;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
+thead th{color:var(--quiet);font:650 .77rem/1.35 var(--sans);letter-spacing:.035em;text-transform:uppercase}
+tbody th{font-weight:650}td:nth-child(n+2){color:var(--quiet)}
+.features{table-layout:fixed}.features th:first-child{width:21%}.features td:last-child{color:var(--ink)}
+.tag{display:block;color:var(--accent);font-weight:650;font-size:.82rem;margin-bottom:.27rem}
+.note{padding:1rem 1.2rem;border-inline-start:3px solid var(--accent);margin-top:1.25rem;background:var(--tint);font-size:.96rem}
+.note.hot{border-color:var(--alert);background:var(--pale)}
+details{margin-top:1.15rem;border-top:1px solid var(--rule);padding:.8rem 0 .1rem}summary{font-weight:650;color:var(--accent);cursor:pointer;padding:.3rem 0}
+details[open]>summary{margin-bottom:.65rem}details p+p,.copy p+p{margin-top:.82rem}
+.two,.bars{display:grid;grid-template-columns:1fr 1fr;gap:3rem}.two h3{margin-top:.2rem}.two p{max-width:58ch}
+.history{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.history li{position:relative;padding-top:20px;border-top:2px solid var(--accent)}.history li:before{content:'';position:absolute;height:11px;width:11px;border-radius:50%;background:var(--accent);top:-6.5px;left:0}
+.history h3{margin-top:8px}.history p{font-size:.94rem;color:var(--quiet)}
+.result{font-weight:620;color:var(--accent)}.result.bad{color:var(--alert)}
+.bars{gap:2rem;margin:1.7rem 0 1rem}.bars figure{border-block:1px solid var(--rule);padding:1.15rem 0 1.6rem}
+.bars figcaption{font-size:1.1rem;font-weight:650}.barlabel{margin:1rem 0 .28rem;display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
+.barlabel b,td{font-variant-numeric:tabular-nums}.track{height:12px;background:var(--soft);border-radius:2px;overflow:hidden}
+.track span{display:block;background:var(--accent);height:100%;width:var(--fill)}.track.alt span{background:var(--alert)}
+code{font: .91em/1.4 var(--mono);overflow-wrap:anywhere}strong{font-weight:680}
+.actions{list-style:none;margin:0;padding:0;counter-reset:step}.actions li{display:grid;grid-template-columns:52px 1fr 1fr;gap:1.6rem;align-items:start;border-top:1px solid var(--rule);padding:1.3rem 0}
+.actions li:before{counter-increment:step;content:counter(step,decimal-leading-zero);color:var(--accent);font:1.7rem/1.1 var(--serif)}
+.actions p{font-size:.94rem}.actions li>p{color:var(--quiet)}.refs{columns:2;column-gap:3rem;padding-left:1.15rem;font-size:.92rem}.refs li{break-inside:avoid;padding:.3rem 0}
+footer{border-top:1px solid var(--rule);padding:1.4rem 0 3.6rem;display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+p,td,th,li{overflow-wrap:anywhere}.nojs{display:none}.printonly{display:none}
+@media(prefers-color-scheme:dark){
+ :root{--ink:#e7eee9;--quiet:#bdcdc7;--paper:#11262a;--soft:#1c383a;--accent:#91ddc4;--alert:#ffc095;--rule:#405759;--tint:#1f423c;--pale:#452f24}
+}
+@media screen and (max-width:860px){
+ .shell{width:91%}.hero{grid-template-columns:1fr;gap:28px;padding:35px 0}.hero h1{font-size:clamp(3.2rem,10vw,5.4rem)}
+ .secthead{grid-template-columns:1fr;gap:.85rem}.history{grid-template-columns:1fr;gap:1.6rem}.two,.bars{gap:1.5rem}.profile{grid-template-columns:1fr 1fr}.profile p{grid-column:1/-1}
+ .headright .mono{display:none}.plateTitle p{max-width:60%}.refs{columns:1}
+}
+@media screen and (max-width:660px){
+ body{font-size:15px}.shell{width:90%}header{padding:13px 0}.brand{font-size:.93rem;gap:8px}nav{column-gap:1.1rem;row-gap:.55rem}
+ .hero h1{font-size:clamp(2.85rem,12vw,4rem)}.two,.bars{grid-template-columns:1fr}.bars{gap:0}.bars figure+figure{border-top:0}
+ section{padding:2.15rem 0}.pick{display:grid;grid-template-columns:1fr 1fr}.pick button{font-size:.84rem;padding:.55rem .32rem}
+ .actions li{grid-template-columns:30px 1fr;gap:.6rem}.actions li>p{grid-column:2}.profile{gap:.85rem;padding:1.15rem}
+ .adapt,.adapt tbody,.adapt th,.adapt td,.adapt tr{display:block;width:100%!important}
+ .adapt thead{position:absolute;width:1px!important;height:1px;clip-path:inset(50%);overflow:hidden}
+ .adapt tr{padding:.95rem 0;border-top:1px solid var(--rule)}.adapt th,.adapt td{border:0;padding:0}
+ .adapt td{margin:.55rem 0 0}.adapt td:before{content:attr(data-label);color:var(--accent);display:block;font-size:.76rem;font-weight:650;margin-bottom:.15rem}
+ .adapt tbody th{font-size:1.07rem}.plateTitle p{font-size:.95rem}.hookrow small{max-width:52%;text-align:right}
+ .samples{font-size:.76rem;table-layout:fixed}.samples th,.samples td{padding:.5rem .1rem}.samples th:first-child{width:24%}
+ .tag{display:inline;margin-right:.3em}.history li{padding-top:12px}header button{padding:.65rem}
+}
+@media print{
+ :root{--ink:#111;--quiet:#303030;--paper:#fff;--accent:#064c45;--alert:#803709;--rule:#bbb;--soft:#eee;--tint:#edf6f3;--pale:#fbf1e9}
+ @page{size:A4;margin:13mm 15mm 15mm;@bottom-right{content:"ADR-042    /    " counter(page);font:8pt monospace;color:#526461}}
+ body{font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.shell{width:100%}header{padding:4px 0 10px}
+ nav,.pick,.profile,button,footer a{display:none!important}.printonly{display:block}
+ details summary{display:block;list-style:none;padding:0;font-size:9pt}details[open]>summary{margin-bottom:3pt}
+ details{padding:.3rem 0;margin:.5rem 0}.hero{grid-template-columns:1fr 1fr;gap:1rem;padding:1rem 0}
+ .hero h1,h1{font-size:32pt}h2{font-size:23pt}.lede{font-size:12pt}.plate{padding:1rem}.plate .big{font-size:46pt}
+ section{padding:1.1rem 0}.secthead{display:block;margin-bottom:1rem}.secthead p{margin-top:.55rem}.seq{margin:0 0 .35rem}
+ .history,.two,.bars{display:grid;gap:1.3rem}.history li{padding-top:8pt}.history li:before{display:none}
+ .plate,.history li,figure,tr,.actions li,.note{break-inside:avoid}h1,h2,h3,.secthead{break-after:avoid}
+ th,td{padding:.48rem}.small,.actions p,.history p,.refs,table{font-size:9pt}a{color:inherit}
+ .actions li{grid-template-columns:34px 1fr 1fr;gap:.95rem;padding:.55rem 0}
+ .actions li:before{white-space:nowrap;font-size:14pt}
+ #behaviour,#why,#cost,#sources{break-before:page;padding-top:0;border-top:0}
+ body{line-height:1.36}section{padding:9pt 0}.secthead{margin-bottom:9pt}.secthead p{max-width:none}
+ .hero{padding:10pt 0}.plate{padding:12pt}.plateTitle{padding-bottom:5pt}.plateTitle p{font-size:10pt}
+ .hookrow{padding:5pt 0}.hookrow span,.hookrow small,.plate .foot,.label,.tag{font-size:8pt}
+ .note,.version{margin-top:9pt}.note{padding:7pt;font-size:9pt}
+ table{line-height:1.32}th,td{padding:5pt}thead th{font-size:8pt}.tag{margin-bottom:2pt}
+ .bars{margin:9pt 0}.bars figure{padding:6pt 0}.bars figcaption{font-size:10pt}
+ .barlabel{margin:6pt 0 2pt;font-size:9pt}.track{height:7px}.two p,details p{font-size:9pt}
+ h3{font-size:10pt}.copy p+p{margin-top:4pt}.refs{columns:1}
+ .refs a:after{display:block;content:attr(href);font:7.5pt/1.3 var(--mono);color:var(--quiet);overflow-wrap:anywhere}
+ footer{padding:8pt 0}.small,.history p,.actions p,.refs,table{font-size:9pt}
+ #cost .samples th,#cost .samples td{padding:2pt 4pt;font-size:8pt}
+ #cost .samples th:first-child{padding-left:0}
+ #cost .bars{margin:5pt 0}#cost .note,#decision .note{padding:5pt;margin-top:5pt}
+ #cost,#decision{padding-bottom:5pt}#decision{padding-top:7pt}
+ #decision .secthead p{display:none}#decision .secthead{margin-bottom:5pt}
+ .actions li{padding:4pt 0;grid-template-columns:26pt 1.1fr 1.55fr;gap:8pt}
+ .actions h3{margin:0 0 1pt;font-size:9pt}.actions p{font-size:8.6pt;line-height:1.28}
+ #cost h2,#decision h2{font-size:19pt}
+}
+</style>
+<noscript><style>.pick,.profile,.printbtn{display:none}.nojs{display:block}</style></noscript>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Ruflo <span aria-hidden="true">/</span> Engineering review</div>
+  <div class="headright"><span class="mono">ADR-042 · 21 DEC 2026</span><button type="button" class="printbtn" id="print">Print / PDF</button></div>
+</header>
+<nav aria-label="Report sections"><a href="#inventory">Inventory</a><a href="#behaviour">Capabilities</a><a href="#why">Maintainers</a><a href="#learning">Learning</a><a href="#cost">Cost</a><a href="#decision">Repair plan</a><a href="#sources">Sources</a></nav>
+<main id="top">
+<div class="hero">
+ <div>
+  <span class="chip">ADR-042 · Proposed</span>
+  <h1>What Ruflo runs in Codex</h1>
+  <p class="lede">Ruflo Core gives Codex seven lifecycle hooks. Our patch adds 46 commands for checks and status updates. The open question is whether verified work changes what a future agent sees.</p>
+  <p class="small version">21 December 2026 · Mac review<br>Ruflo 3.88.0 · Codex 0.179.0 · Claude Code 2.1.346<br>ruflo-source-patch 4.46.275</p>
+ </div>
+ <aside class="plate" aria-label="Breakdown of the seven Core registrations">
+  <div class="label">Original Ruflo Core · 0.3.1</div>
+  <div class="plateTitle"><div class="big">7</div><p><b>Lifecycle bindings</b>Four events observed in the Codex registry</p></div>
+  <div class="hookrow"><span><i></i><i></i>2 before a tool</span><small>Shell or file edits</small></div>
+  <div class="hookrow"><span><i></i><i></i>2 after a tool</span><small>Command or edit outcome</small></div>
+  <div class="hookrow"><span><i></i><i></i>2 before compaction</span><small>Manual or automatic</small></div>
+  <div class="hookrow"><span><i></i>1 at Stop</span><small>Session closeout request</small></div>
+  <p class="foot">All seven awaited trust in the clean profile. All seven were trusted on the laptop. Both original compaction commands emitted guidance in isolated tests.</p>
+ </aside>
+</div>
+<section id="inventory">
+ <div class="secthead"><div><span class="seq">01 / Inventory</span><h2>Where the zero came from</h2></div>
+ <p>The zero applied to 23 optional plugins tested without Core. Those same plugins supplied 90 discoverable skills. Choose a sample to see exactly what the client listed.</p></div>
+ <div class="pick" role="group" aria-label="Choose a tested configuration">
+   <button type="button" data-profile="0" aria-pressed="true">Core only</button>
+   <button type="button" data-profile="1" aria-pressed="false">23 optional</button>
+   <button type="button" data-profile="2" aria-pressed="false">29 originals</button>
+   <button type="button" data-profile="3" aria-pressed="false">Laptop project</button>
+ </div>
+ <div class="profile" aria-live="polite" aria-atomic="true">
+  <div class="stat"><span class="label" id="hookscope">Plugin hooks</span><strong id="hookcount">7</strong><small id="trust">Awaiting trust</small></div>
+  <div class="stat"><span class="label">Skills</span><strong id="skills">5</strong><small>Ruflo catalogue</small></div>
+  <p id="reading">The clean profile installed only Ruflo Core. Both ordinary initialization with Codex detected and explicit dual initialization installed Core in separate tests.</p>
+ </div>
+ <div class="nojs printonly"><table><thead><tr><th>Sample</th><th>Hooks</th><th>Skills</th><th>Scope</th></tr></thead>
+ <tbody>
+  <tr><th>Core only</th><td>7</td><td>5</td><td>Original Core, awaiting trust</td></tr>
+  <tr><th>23 optional</th><td>0</td><td>90</td><td>Original plugins, Core excluded</td></tr>
+  <tr><th>29 originals</th><td>15</td><td>132</td><td>Original plugins including Core, awaiting trust</td></tr>
+  <tr><th>Laptop project</th><td>84</td><td>141</td><td>All hook sources, trusted. Skills count only covers the Ruflo catalogue.</td></tr>
+ </tbody></table></div>
+ <div class="note"><strong>The laptop total includes several owners.</strong> Fifteen bindings correspond to Ruflo’s original set, 46 come from our patch, 13 belong to Brain and 10 are user hooks. The laptop also has local hook instrumentation. This inventory describes one project and one point in time.</div>
+ <details><summary>How the samples were collected</summary><p class="small">The isolated tests used a temporary home, disabled networking and a local copy of the 3.88.0 release catalogue. We asked the native Codex app server to list skills and hooks. The 29-plugin set combined the 23 optional originals with Core, ADR, DDD, SPARC, Cost Tracker and Swarm. Each of ADR, DDD, SPARC and Cost Tracker contributed two hooks. Codex omitted the two additional failure-event declarations in the original Core manifest. Successful discovery alone cannot establish command execution or learning.</p></details>
+</section>
+<section id="behaviour">
+ <div class="secthead"><div><span class="seq">02 / Capabilities</span><h2>Which differences affect execution?</h2></div><p>A Claude mod can participate inside the running client. Our Codex extension runs commands at session start and before tool use. The columns describe the specific integrations, including options that are off by default.</p></div>
+ <table class="features adapt">
+  <thead><tr><th scope="col">Area</th><th scope="col">Claude integration</th><th scope="col">What Codex gets here</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">Route and recall</th><td data-label="Claude integration">Mods can add routing guidance and ranked memories before a model responds. AgentDB has a separate opt-in recall path.</td><td data-label="What Codex gets here"><span class="tag">Explicit tools available</span>Agents can search and retrieve memory. The extra commands do not insert prompt context.</td></tr>
+  <tr><th scope="row">Learning from work</th><td data-label="Claude integration">The learning loop can connect edits to later checks, record outcomes and offer relevant lessons. Classic hooks also have a transcript reader.</td><td data-label="What Codex gets here"><span class="tag">End-to-end proof pending</span>Explicit trajectory tools work. We still need evidence of automatic capture, verification and later reuse. <a href="#learning">See the reader test</a>.</td></tr>
+  <tr><th scope="row">Compaction</th><td data-label="Claude integration">Mods can save a screened snapshot and supply a bounded reminder on the next prompt.</td><td data-label="What Codex gets here"><span class="tag">Guidance verified</span>Core’s two commands printed instructions. Recovery of project decisions after compaction needs a separate check.</td></tr>
+  <tr><th scope="row">Delegation</th><td data-label="Claude integration">Swarm can append decisions attached to a mission to a child’s prompt. Optional settings also add swarm context.</td><td data-label="What Codex gets here"><span class="tag">Handoff requires verification</span>Use the existing Run and verify what the worker received. Swarm’s Codex manifest lacks this automatic prompt step.</td></tr>
+  <tr><th scope="row">Safeguards</th><td data-label="Claude integration">Plugin code can inspect memory writes, worker dispatches and sensitive actions. Mods can tighten tool policy and assess other modules.</td><td data-label="What Codex gets here"><span class="tag">Selected checks restored</span>Our patch runs selected guards and counters. For example, MetaHarness checks sensitive inputs and confirmation for promotion. Codex’s own permissions remain separate.</td></tr>
+  <tr><th scope="row">Unattended work</th><td data-label="Claude integration">Protector can learn normal activity and warn about unusual behaviour. A configured spending limit can prevent new workers.</td><td data-label="What Codex gets here"><span class="tag">Different controls</span>The exported hooks do not recreate that watchdog or Claude’s spending controls. A worker dispatch cap is a narrower safeguard.</td></tr>
+  <tr><th scope="row">Interface</th><td data-label="Claude integration">Claude can show the live Swarm pane, a Console panel, status segments and interactive mod commands.</td><td data-label="What Codex gets here"><span class="tag">Optional interface</span>Codex lacks these embedded views. Users can still invoke skills and connected tools. RuPro coordination is a separate service.</td></tr>
+  </tbody>
+ </table>
+ <p class="small" style="margin-top:1rem"><strong>Actual Claude settings matter.</strong> In this checkout Claude listed Core, AgentDB and Swarm as enabled. Mods and Console were disabled. We did not observe every callback in a running Claude session.</p>
+ <details><summary>Which 23 plugins did we adapt?</summary>
+ <div class="two"><div class="copy"><p><strong>Storage and retrieval</strong><br>AgentDB, RAG Memory, RuVector, RuVLLM, RVF, Knowledge Graph and Graph Intelligence.</p>
+ <p><strong>Delivery and coordination</strong><br>Agent, Autopilot, DAA, Goals, Loop Workers, MetaHarness and Workflows.</p></div>
+ <div class="copy"><p><strong>Tools and communication</strong><br>Browser, Docs, Federation and Jujutsu.</p>
+ <p><strong>Learning and oversight</strong><br>AIDefence, Intelligence, Observability, Security Audit and Testgen.</p></div></div>
+ <p class="small" style="margin-top:1rem">These are 23 profiles and 46 commands. Testgen observes activity. A registration does not necessarily enforce a denial. The same Claude sources contain 23 start, 23 tool, 23 command and one optional prompt registration site. Some are conditional.</p></details>
+</section>
+<section id="why">
+ <div class="secthead"><div><span class="seq">03 / Release history</span><h2>Why Ruflo left hooks empty</h2></div><p>The maintainers documented a loading error and a few specific design choices. They did not give a general reason or schedule for porting every other behaviour in the records reviewed.</p></div>
+ <ol class="history">
+ <li><span class="label">08 Oct 2026</span><h3>Three guards ported</h3><p>The ADR, DDD and SPARC plugins gained separate Codex commands. Their implementation reused checks while leaving Claude’s modules intact. <a href="https://github.com/ruvnet/ruflo/pull/3755">Contributor’s port</a> · <a href="https://github.com/ruvnet/ruflo/pull/3917">Merged release change</a></p></li>
+ <li><span class="label">11 Oct 2026</span><h3>Swarm loading fixed</h3><p>The maintainer described the pane as a display without a security guard to port. Codex received an empty hook list. Later Swarm code can also change a child’s prompt. <a href="https://github.com/ruvnet/ruflo/pull/4050">Original rationale</a> · <a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-swarm/hooks/register.ts">Later code</a></p></li>
+ <li><span class="label">30 Nov 2026</span><h3>39 more manifests fixed</h3><p>Codex rejected Claude’s module declarations. Ruflo supplied compatible empty lists. A MetaHarness startup step relied on a Claude-only environment file and would add an ineffective review prompt. <a href="https://github.com/ruvnet/ruflo/pull/5206">Maintainer’s explanation</a></p></li>
+ </ol>
+ <div class="note"><strong>We retested all 39 names.</strong> The 3.88.0 catalogue offered 38 of them. In a clean profile without Core, Codex found 129 skills across 35 plugins and zero hooks. Adding Core in a separate test supplied seven hooks. Our team adapted selected behaviour in 23 of these plugins.</div>
+ <details><summary>What happened to the other four?</summary><p class="small">The <a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/.claude-plugin/marketplace.json">release catalogue</a> had no entry for <code>ruflo-chatgpt-federation</code>. Arena, Mods and Protector installed but supplied no listed skills. This check did not exercise Arena commands or test every skill.</p></details>
+</section>
+<section id="learning">
+ <div class="secthead"><div><span class="seq">04 / Learning</span><h2>Did the work become a lesson?</h2></div><p>Ruflo also ships a classic transcript reader. We tested that reader in isolation with six synthetic turns. Each contained a source edit followed by a check or a routine command.</p></div>
+ <table class="adapt">
+ <thead><tr><th scope="col">Input to the same reader</th><th scope="col">Passing test</th><th scope="col">Failing test</th><th scope="col">Routine command</th></tr></thead>
+ <tbody>
+ <tr><th scope="row">Claude-shaped events</th><td data-label="Passing test"><span class="result">Verified success</span></td><td data-label="Failing test"><span class="result">Verified failure</span></td><td data-label="Routine command">Unknown outcome</td></tr>
+ <tr><th scope="row">Codex-shaped events</th><td data-label="Passing test"><span class="result bad">No record</span></td><td data-label="Failing test"><span class="result bad">No record</span></td><td data-label="Routine command"><span class="result bad">No record</span></td></tr>
+ </tbody></table>
+ <div class="note hot"><strong>The gap is real for this reader.</strong> Its position advanced to the end of every input. It recognised Claude’s event format and produced no rows for the Codex examples. That does not prove a live Codex session sends it these files or that other learning paths fail.</div>
+ <details><summary>Method, controls and limits</summary>
+ <div class="two"><div class="copy"><h3>Inputs</h3><p>We used the original 3.88.0 <code>learning-loop.cjs</code> in a temporary project per case. A Claude example contained a user message, an Edit event and a Bash result. Codex examples used a message and response items for <code>apply_patch</code> and <code>exec_command</code>.</p></div>
+ <div class="copy"><h3>Negative controls</h3><p>A synthetic <code>npm test</code> result carried success or failure. The routine command was <code>pwd</code>. Without the edit, all three Claude outcomes were unknown. A second read added zero rows. The tests used no live conversation and performed no training.</p></div></div>
+ </details>
+</section>
+<section id="cost">
+ <div class="secthead"><div><span class="seq">05 / Performance</span><h2>The cost of a read</h2></div><p>All 23 local pre-tool commands have unrestricted event matching. We passed them a simulated memory search. We measured one command and the concurrent group, without issuing a memory request.</p></div>
+ <div class="bars">
+ <figure><figcaption>Elapsed time <span class="small">· median</span></figcaption>
+ <div class="barlabel"><span>AgentDB alone</span><b>39.2 ms</b></div><div class="track" aria-hidden="true"><span style="--fill:19.05%"></span></div>
+ <div class="barlabel"><span>23 concurrent commands</span><b>205.8 ms</b></div><div class="track alt" aria-hidden="true"><span style="--fill:100%"></span></div></figure>
+ <figure><figcaption>Child CPU time <span class="small">· median</span></figcaption>
+ <div class="barlabel"><span>AgentDB alone</span><b>30.1 ms</b></div><div class="track" aria-hidden="true"><span style="--fill:3.19%"></span></div>
+ <div class="barlabel"><span>23 concurrent commands</span><b>944.5 ms</b></div><div class="track alt" aria-hidden="true"><span style="--fill:100%"></span></div></figure>
+ </div>
+ <p class="small">Each chart uses its own scale. Concurrent processes can use several CPU cores at once, so combined CPU time can exceed elapsed time. The single command covers fewer checks. These figures cannot establish the delay in a live conversation or the savings from a future fix.</p>
+ <div class="note"><strong>First optimisation to test</strong> · All 23 status files changed during the instrumented warm-up read. Check which updates carry meaningful information. Preserve any counter needed for admission, limits or warnings.</div>
+ <details><summary>Five paired samples, in milliseconds</summary>
+ <p class="small">After warm-up we alternated one AgentDB command with the full concurrent batch. We used the installed scripts and logger in a network-disabled scratch profile. Each row contains the measured samples in order.</p>
+ <table class="samples"><thead><tr><th scope="col">Measure</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+ <tbody>
+ <tr><th scope="row">One · elapsed</th><td>37.9</td><td>39.2</td><td>40.1</td><td>40.6</td><td>37.7</td></tr>
+ <tr><th scope="row">All · elapsed</th><td>208.4</td><td>199.8</td><td>207.0</td><td>205.8</td><td>198.1</td></tr>
+ <tr><th scope="row">One · CPU</th><td>29.7</td><td>30.1</td><td>30.9</td><td>30.6</td><td>29.9</td></tr>
+ <tr><th scope="row">All · CPU</th><td>944.5</td><td>928.6</td><td>950.0</td><td>967.6</td><td>939.4</td></tr>
+ </tbody></table>
+ </details>
+</section>
+<section id="decision">
+ <div class="secthead"><div><span class="seq">06 / Decision requested</span><h2>Prove the outcome before changing hooks</h2></div>
+ <p>Retain the existing protections while testing which mechanisms are needed. The proposal leaves the current configuration, client permissions and promotion policy in place.</p></div>
+ <ol class="actions">
+ <li><div><h3>Follow one edit through both clients</h3><p>Project lead · Next check</p></div><p>Run disposable success, failure and inconclusive cases. Trace each result to one durable record and check what a new session actually retrieves. Preserve unknowns.</p></li>
+ <li><div><h3>Reduce work on unrelated calls</h3><p>Patch maintainer · Proposed</p></div><p>Test unchanged status writes first. Before narrowing tool matching, map aliases and malformed inputs. Keep worker limits, privacy controls and all required denials.</p></li>
+ <li><div><h3>Repair demonstrated gaps</h3><p>Integration owner · Proposed</p></div><p>Prefer native controls. Verify that an assigned worker receives the right project decisions and that compaction preserves them. Record each outcome once. An unverified turn must never count as a pass.</p></li>
+ <li><div><h3>Verify independently on three hosts</h3><p>Independent reviewer · Before rollout</p></div><p>Use withheld examples and matched loads. Require unchanged decisions, fewer unnecessary writes and lower overhead. Check trust, execution and rollback on the Mac, Gene and Beast. Keep evolution and promotion under separate approval.</p></li>
+ </ol>
+ <p class="note"><strong>Current disposition</strong> · ADR-042 is proposed. No runtime changes are deployed by this review. The existing functional exports remain in place. No live session was replayed.</p>
+</section>
+<section id="sources">
+ <div class="secthead"><div><span class="seq">07 / Evidence</span><h2>Sources and scope</h2></div>
+ <p>Primary references for the release examined. The report works offline. Opening an external reference requires a connection.</p></div>
+ <ul class="refs">
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/@claude-flow/codex/src/initializer.ts">Codex initializer and Core installation</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-core/hooks/hooks.json">Ruflo Core hook declarations</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-core/scripts/ruflo-hook.cjs">Core command implementation</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/issues/3688">Original loader issue #3688</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-agentdb/hooks/codex-hooks.json">AgentDB’s Codex declaration</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-agentdb/hooks/options.ts">AgentDB recall and guard defaults</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-mods/README.md">Claude mod settings and behaviour</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-protector/hooks/codex-hooks.json">Protector’s Codex limitations</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-512-learning-loop-on-classic-hooks.md">ADR-512 and the classic learning loop</a></li>
+ <li><a href="https://github.com/ruvnet/ruflo/blob/v3.88.0/plugins/ruflo-mods/hooks/loop/transcript.ts">Transcript reader implementation</a></li>
+ <li><a href="https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/rollout/src/recorder_tests.rs">Codex rollout format tests</a></li>
+ <li><a href="https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/hooks/src/events/common.rs">Codex matcher semantics</a></li>
+ </ul>
+ <details><summary>Reproduction references</summary>
+ <p class="small">Release commit <code>9c032d260830b225d9c75e995d664b1a8cdfe625</code>. Classic reader Git blob <code>df55d4bc7e9fe109a02a9ab8cbaa9f235b6d6356</code>. Local patch sources in <code>lib/ruflo-codex-mod-exports/entries.mjs</code> and <code>native-runtime.mjs</code>. Decision record in <code>docs/adr/ADR-042-ruflo-execution-in-codex.md</code>. Timing results apply only to this Mac. A plugin listing cannot verify successful operation of every skill, tool or safeguard.</p>
+ </details>
+</section>
+</main>
+<footer class="small"><span>Ruflo integration review · ADR-042 · 21 December 2026</span><a href="#top">Back to overview ↑</a></footer>
+</div>
+<script>
+const profiles=[
+ ['Plugin hooks',7,'Awaiting trust',5,'The clean profile installed only Ruflo Core. Both ordinary initialization with Codex detected and explicit dual initialization installed Core in separate tests.'],
+ ['Plugin hooks',0,'Core excluded',90,'All 23 original plugins supplied skills. They declared no automatic Codex hooks in this release. Our local patch adds 23 start commands and 23 pre-tool commands to this group.'],
+ ['Plugin hooks',15,'Awaiting trust',132,'These are the 23 optional plugins plus Core, ADR, DDD, SPARC, Cost Tracker and Swarm. Core supplied seven registrations. Four others contributed two each. Swarm supplied no hooks.'],
+ ['All hooks',84,'Enabled and trusted',141,'This project’s registry includes local changes, Brain and user hooks. The skills count covers the Ruflo catalogue only. Other projects or earlier sessions can have different bindings.']
+];
+const buttons=Array.from(document.querySelectorAll('[data-profile]'));
+buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+ buttons.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));
+ ['hookscope','hookcount','trust','skills','reading'].forEach((id,j)=>document.getElementById(id).textContent=profiles[i][j]);
+}));
+let folded=[];
+window.addEventListener('beforeprint',()=>{
+ folded=Array.from(document.querySelectorAll('details:not([open])'));
+ folded.forEach(d=>d.open=true);
+});
+window.addEventListener('afterprint',()=>{folded.forEach(d=>d.open=false);folded=[]});
+document.getElementById('print').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>
