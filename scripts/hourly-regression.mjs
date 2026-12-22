@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { acquireLock } from './hourly-regression-lock.mjs';
@@ -23,7 +23,30 @@ export const suites = [
   'ruflo-auto-memory-persistence',
 ];
 export const missingCoverage = ['native-current policy qualification unless RSP_POLICY_NATIVE_ROOT is explicitly configured'];
-export const sourceFixtureCommand = 'cd /home/claude/src/hm/semantic-product && node --test --test-reporter=tap tests/product-native-inventory.test.mjs tests/product-native-inventory-batch.test.mjs tests/knowledge-service.test.mjs tests/knowledge-local-source.test.mjs';
+export const sourceFixtureCommand = `cd /home/claude/src/hm/semantic-product && python3 -c '
+import os, pathlib, subprocess, sys, tempfile
+base = pathlib.Path("/data/tmp/claude")
+if base.resolve() != base or base.stat().st_uid != os.getuid() or base.stat().st_mode & 0o077:
+    raise SystemExit("private Product scratch unavailable")
+if not subprocess.check_output(["df", "-P", base]).splitlines()[-1].startswith(b"/dev/"):
+    raise SystemExit("Product scratch requires disk")
+with tempfile.TemporaryDirectory(dir=base, prefix="hourly-") as job:
+    os.environ.update(TMPDIR=job, TEMP=job, TMP=job)
+    sys.exit(subprocess.call(["node", "--test", "--test-reporter=tap",
+        "tests/product-native-inventory.test.mjs", "tests/product-native-inventory-batch.test.mjs",
+        "tests/knowledge-service.test.mjs", "tests/knowledge-local-source.test.mjs"]))'`;
+
+// Keep the prefix short enough for nested Darwin socket tests, even on launchd.
+function diskScratch() {
+  const root = path.join(os.homedir(), '.rsp');
+  fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+  const stat = fs.lstatSync(root);
+  if (!stat.isDirectory() || stat.uid !== process.getuid() || stat.mode & 0o077 ||
+      fs.realpathSync(root) !== root || /^\/(?:private\/)?tmp(?:\/|$)/.test(root) ||
+      !/^\/dev\//m.test(execFileSync('/bin/df', ['-P', root], { encoding: 'utf8' })))
+    throw Error('Hourly regression requires a private disk directory at ~/.rsp');
+  return fs.mkdtempSync(path.join(root, 'h'));
+}
 
 export async function sourceFixtures(execute, cwd) {
   const started = Date.now();
@@ -93,7 +116,8 @@ export function bounded(command, args, { cwd, env, input = '', timeoutMs, maxByt
   });
 }
 
-export async function run({ state = defaultState, codex = 'codex', execute = bounded } = {}) {
+export async function run({ state = defaultState, codex = 'codex', execute = bounded, patchRevision } = {}) {
+  if (patchRevision !== undefined && !/^[0-9a-f]{40}$/.test(patchRevision)) throw Error('invalid patch revision');
   if (!path.isAbsolute(state)) throw Error('state directory must be absolute');
   fs.mkdirSync(state, { recursive: true, mode: 0o700 }); fs.chmodSync(state, 0o700);
   let sourceEnabled = false;
@@ -123,23 +147,32 @@ export async function run({ state = defaultState, codex = 'codex', execute = bou
     fd = fs.openSync(path.join(state, `${name}.log`), 'wx', 0o600);
     const write = text => fs.writeSync(fd, text);
     const started = new Date().toISOString();
-    const revision = await execute('git', ['rev-parse', 'HEAD'], { cwd: repo, env: process.env, timeoutMs: 5000 });
-    write(`Protected fixture regression and existing-session read-only MCP probes.\nStarted ${started}\nRevision ${revision.tail.trim()}\nSuites ${suites.join(', ')}\n`);
-    // macOS Unix-domain sockets have a short path limit; /var/folders TMPDIR
-    // plus nested fixture directories otherwise turns valid socket tests into EINVAL.
-    scratch = fs.mkdtempSync('/tmp/rsp-hr-');
-    const fixtureTmp = path.join(scratch, 'fixtures'); fs.mkdirSync(fixtureTmp);
+    const revision = patchRevision ? { tail: patchRevision }
+      : await execute('git', ['rev-parse', 'HEAD'], { cwd: repo, env: process.env, timeoutMs: 5000 });
+    write(`Protected fixture regression.\nStarted ${started}\nRevision ${revision.tail.trim()}\nSuites ${suites.join(', ')}\n`);
+    scratch = diskScratch();
+    const fixtureTmp = path.join(scratch, 'f'); fs.mkdirSync(fixtureTmp, { mode: 0o700 });
+    const env = { ...process.env, TMPDIR: fixtureTmp, TEMP: fixtureTmp, TMP: fixtureTmp };
     const test = await execute('/bin/bash', ['-c', 'ulimit -t 180 && ulimit -Sf 32768 && exec /bin/bash "$@"', 'hourly-regression',
       path.join(repo, 'scripts/run-tests.sh'), ...suites.flatMap(s => ['--suite', s])], {
-      cwd: repo, env: { ...process.env, RSP_TEST_JOBS: '1', RSP_HOURLY_FIXTURES: '1', TMPDIR: fixtureTmp,
+      cwd: repo, env: { ...env, RSP_TEST_JOBS: '1', RSP_HOURLY_FIXTURES: '1',
         NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --max-old-space-size=256` }, timeoutMs: 15 * 60 * 1000, output: write,
     });
+    const ok = result => result.code === 0 && !result.signal && !result.stopped;
+    const finish = receipt => {
+      fs.writeFileSync(path.join(state, `${name}.json`), JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600 });
+      console.log(`${receipt.ok ? 'PASS' : 'FAIL'} ${path.join(state, `${name}.json`)}`);
+      return receipt.ok ? 0 : 1;
+    };
+    if (patchRevision) return finish({ started, ended: new Date().toISOString(), revision: patchRevision,
+      suites, coverage: 'Ruflo/Brain fixtures only', missingCoverage: [...missingCoverage, 'live sessions and reviewer'],
+      tests: { ...test, tail: undefined }, ok: ok(test) });
     const source = test.stopped === 'interrupted' ? { code: null, stopped: 'not-run-interrupted' }
       : sourceEnabled ? await sourceFixtures(execute, repo) : { code: 0, report: { status: 'not-enabled' } };
     write(`\nProduct source fixtures:\n${JSON.stringify(source)}\n`);
     const live = [test, source].some(result => result.stopped === 'interrupted') ? { code: null, stopped: 'not-run-interrupted' } : await execute('python3',
       [path.join(repo, 'scripts/hourly-regression-live.py'), path.join(state, 'live-targets.json')],
-      { cwd: repo, env: process.env, timeoutMs: sourceEnabled ? 315000 : 125000, maxBytes: 65536 });
+      { cwd: repo, env, timeoutMs: sourceEnabled ? 315000 : 125000, maxBytes: 65536 });
     let liveReport;
     try { liveReport = JSON.parse(live.tail); } catch { liveReport = { status: 'not-verified', error: 'missing-or-invalid-live-result' }; }
     if (live.stopped === 'timeout') liveReport = { status: 'not-verified', error: 'monitor-deadline-completion-unknown' };
@@ -148,9 +181,8 @@ export async function run({ state = defaultState, codex = 'codex', execute = bou
     write('\nNative OpenAI Sol Medium review:\n');
     const review = [test, source, live].some(result => result.stopped === 'interrupted') ? { code: null, stopped: 'not-run-interrupted' } : await execute(codex, ['exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
       '-m', 'gpt-6.1-sol', '-c', 'model_reasoning_effort="medium"', '-c', 'model_provider="openai"', '--color', 'never', '-'], {
-      cwd: scratch, env: { ...process.env }, input: prompt, maxBytes: 1024 * 1024, output: write,
+      cwd: scratch, env, input: prompt, maxBytes: 1024 * 1024, output: write,
     });
-    const ok = result => result.code === 0 && !result.signal && !result.stopped;
     const liveVerified = liveReport.status === 'verified' && Array.isArray(liveReport.targets)
       && liveReport.targets.length > 0 && liveReport.targets.every(target => target.status === 'verified')
       && (!sourceEnabled || liveReport.targets.filter(target => target.kind === 'knowledge-source').length === 1);
@@ -160,9 +192,7 @@ export async function run({ state = defaultState, codex = 'codex', execute = bou
       revision: revision.tail.trim(), suites, model: 'gpt-6.1-sol', reasoning: 'medium', provider: 'openai',
       tests: { ...test, tail: undefined }, sourceFixtures: source, live: { ...live, tail: undefined, report: liveReport },
       review: { ...review, tail: undefined }, ok: ok(test) && ok(source) && (!sourceEnabled || source.report?.status === 'verified') && ok(live) && liveVerified && ok(review) };
-    fs.writeFileSync(path.join(state, `${name}.json`), JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600 });
-    console.log(`${receipt.ok ? 'PASS' : 'FAIL'} ${path.join(state, `${name}.json`)}`);
-    return receipt.ok ? 0 : 1;
+    return finish(receipt);
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
     if (scratch) fs.rmSync(scratch, { recursive: true, force: true });
@@ -170,7 +200,7 @@ export async function run({ state = defaultState, codex = 'codex', execute = bou
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === script) {
+if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === script) {
   try {
     const [action, ...args] = process.argv.slice(2); const options = {};
     while (args.length) {
@@ -184,6 +214,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === script) {
       process.stdout.write(plist({ node: resolveStableNode().node, ...options }));
     }
     else if (action === 'run') process.exitCode = await run(options);
-    else throw Error('expected run or plist (render only; no scheduler activation)');
+    else if (action === 'patches') process.exitCode = await run({ ...options, patchRevision: path.basename(repo) });
+    else throw Error('expected run, patches or plist (render only; no scheduler activation)');
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

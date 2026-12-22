@@ -46,7 +46,10 @@ try {
     }
     if (command === '/bin/bash') {
       assert.equal(options.env.RSP_TEST_JOBS, '1');
-      assert(options.env.TMPDIR.startsWith('/tmp/rsp-hr-'));
+      assert(options.env.TMPDIR.startsWith(path.join(os.homedir(), '.rsp', 'h')));
+      assert.equal(options.env.TMP, options.env.TMPDIR);
+      assert.equal(options.env.TEMP, options.env.TMPDIR);
+      assert.equal(fs.statSync(options.env.TMPDIR).mode & 0o077, 0);
       assert(options.env.TMPDIR.length < 40, 'keep nested fixture sockets below macOS sun_path limit');
       assert.equal(options.timeoutMs, 900000);
       // Run the actual scheduler command against disposable suites, including
@@ -113,6 +116,26 @@ try {
   assert.equal(fs.statSync(root).mode & 0o777, 0o700);
   // Reviewer errors must remain failures even when fixtures pass.
   let call = 0;
+  for (const code of [0, 1]) {
+    const state = path.join(root, 'portable-' + code);
+    const revision = 'ab'.repeat(20);
+    let calls = 0;
+    const actual = await run({ state, patchRevision: revision, execute: async (command, args) => {
+      assert.equal(command, '/bin/bash', 'isolated suites must never call a live service or reviewer');
+      assert.deepEqual(args.slice(4), suites.flatMap(s => ['--suite', s]));
+      calls++;
+      return { ...success, code };
+    } });
+    assert.equal(calls, 1);
+    assert.equal(actual, code);
+    const record = JSON.parse(fs.readFileSync(path.join(state, fs.readdirSync(state).find(f => f.endsWith('.json')))));
+    assert.equal(record.revision, revision);
+    assert.equal(record.ok, code === 0);
+    assert.equal(record.live, undefined);
+    assert.equal(record.review, undefined);
+    assert.deepEqual(record.suites, suites);
+  }
+  await assert.rejects(run({ state: root, patchRevision: '../bad', execute: () => assert.fail() }), /revision/);
   const failingReview = async command => (++call === 5 ? { ...success, code: null, stopped: 'timeout' } : fixtureResult(command));
   assert.equal(await run({ state: root, execute: failingReview }), 1);
   assert.equal(await run({ state: path.join(root, 'healthy'), execute: async command => fixtureResult(command) }), 0);

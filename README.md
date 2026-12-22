@@ -8198,7 +8198,16 @@ bounded fixture and protocol checks, an output limit and private receipts under
 `~/.local/state/ruflo-source-patch/hourly-regression`. The reviewer has no turn
 deadline. The job never starts a project session or sends a console prompt.
 
-The Mac LaunchAgent reads this checkout directly. Each private target in
+The Mac LaunchAgent reads this checkout directly. Gene and Beast run the
+same 26 protected suites hourly from a verified Git archive. The Mac owns
+the additional live reads, Product checks and review. From pushed main,
+`python3 scripts/patch-fleet.py --apply` publishes the fixture snapshot and
+connects the Linux jobs. Run without arguments to compare the release,
+installed framework digest, schedules and latest results. Check the
+reported revision and suite outcome separately from deployment success.
+See [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
+
+Each private target in
 `live-targets.json` keeps its `threadId`. An optional `projectBinding` supplies
 the exact absolute `cwd` and `modelProvider` on that host. If the pin is unloaded,
 the check requires one matching loaded interactive root. Missing, ambiguous or

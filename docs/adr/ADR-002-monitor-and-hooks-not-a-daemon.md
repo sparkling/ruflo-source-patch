@@ -220,6 +220,28 @@ Record alternate npm bundle drift even for retained caches. Preserve profile
 isolation and leave account selection, plugin enablement and live sessions
 alone. New profiles can precede their first tick.
 
+**22 December 2026, shared patch schedules.** Use the existing local scheduler
+on every host. Run authorised hook checks every two minutes, shared inventory
+and patch composition every five minutes and the 26 protected suites hourly.
+The Mac performs composition inline. On Linux the shared-only monitor exits
+before composition. Attach the installed CLI's `monitor run` to the same
+systemd service and skip that attachment in full mode. Keep daemon restarts
+disabled there and preserve local cache, updater and approval ownership.
+
+Publish only committed fixture sources with `scripts/patch-fleet.py --apply`
+after a tested main push. Verify the immutable archive against the selected
+files, retain the previous revision and switch a private link atomically.
+Keep the additional live checks and model review on the Mac. Inspect the
+actual receipts for each machine. A timer, a successful test fixture and a
+clean installed composition each answer a different question.
+
+Use private disk scratch under `~/.rsp` for short socket paths. The remote
+Product extension owns one temporary directory on the data volume per run.
+An identical rewrite on Gene left all observable timestamps unchanged in
+65 of 80 trials. Set an earlier fixture timestamp before the write, prove
+the inode and contents stayed the same, and require the verifier to reject
+the observable change. This test makes no claim about invisible rewrites.
+
 **13 December 2026, boot declarations.** Keep the Codex copy of Brain's
 hook declarations byte-identical to the vendor release. A normal maintenance
 pass changed a previously verified declaration and invalidated a fresh

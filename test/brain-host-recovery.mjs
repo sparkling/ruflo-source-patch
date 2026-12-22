@@ -382,6 +382,10 @@ try {
   assert.equal(shortRead(executable, {}).sha256, crypto.createHash('sha256').update(bytes).digest('hex'));
   for (const mutation of ['truncate', 'grow', 'replace', 'same-inode-rewrite']) {
     reset(); let changed = false;
+    // Equal bytes written in one filesystem clock tick can leave every stat field
+    // identical. Give the original an observable timestamp without sleeping.
+    if (mutation === 'same-inode-rewrite') fs.utimesSync(executable, 1, 1);
+    const original = fs.statSync(executable, { bigint: true });
     const verify = verifier({ readSync(fd, b, offset, length, position) {
       const count = fs.readSync(fd, b, offset, length, position);
       if (!changed) { changed = true;
@@ -392,6 +396,12 @@ try {
       } return count;
     } });
     assert.throws(() => verify(executable, {}), /unavailable/, mutation);
+    if (mutation === 'same-inode-rewrite') {
+      const rewritten = fs.statSync(executable, { bigint: true });
+      assert.equal(rewritten.ino, original.ino);
+      assert.notEqual(rewritten.mtimeNs, original.mtimeNs);
+      assert.deepEqual(fs.readFileSync(executable), bytes);
+    }
   }
   reset(); assert.throws(() => verifier({ readSync() { return 0; } })(executable, {}), /unavailable/);
   assert.throws(() => verifier()(executable, {}, () => { throw Error('native proof budget'); }), /unavailable/);
