@@ -630,6 +630,8 @@ async function initCodexAction(ctx) {
     fs.writeFileSync(dest,pristineBytes(path.join(distSrc,rel)));
   }
   if (exePristine.includes("from './pinning.js'")) fs.writeFileSync(path.join(fakeInit,'pinning.js'),pristineBytes(path.join(initSrc,'pinning.js')));
+  if (exePristine.includes("from './install-manifest.js'"))
+    fs.writeFileSync(path.join(fakeInit, 'install-manifest.js'), pristineBytes(path.join(initSrc, 'install-manifest.js')));
   fs.writeFileSync(initCommand, initCommandPristine);
   fs.mkdirSync(path.dirname(nestedGlobalCommand), { recursive: true });
   fs.writeFileSync(path.join(nestedGlobalRoot, 'package.json'), JSON.stringify({ name: '@claude-flow/cli', version: '0.0.0' }));

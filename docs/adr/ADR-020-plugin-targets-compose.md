@@ -197,6 +197,14 @@ with actual in-memory records, nested failure and merge checks. Four guarded
 focused suites and independent review pass. Combined regression and coordinated
 installed activation remain separate; this is not a deployed upgrade claim.
 
+**22 December 2026 · Init fixture correction**
+
+The broader init test omitted the manifest module imported by the 3.88.0
+executor. Native qualification correctly refused both incomplete fixture
+files. Copying the original dependency when the executor imports it restored
+the install, reapply and rollback tests. The separate native root and init
+suite passed with the production checks unchanged.
+
 **Updated**: 2026-12-09 (native workflow inspection retirement candidate).
 Published Ruflo 3.85.1 includes #5305's producer and CLI correction for #5303.
 The target now qualifies exact complete members with confined executable status
