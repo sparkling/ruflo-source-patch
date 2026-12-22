@@ -19,7 +19,7 @@ const { memoryAuxiliaryPathEntry, memoryPatternAuxiliaryPathEntry,
 const patternPatch = await import('../lib/ruflo-pattern-receipt/bridge.mjs');
 const explicitFixture = process.env.RSP_AUXILIARY_FIXTURE_ROOT;
 const vendor = explicitFixture ? null : findVendorRootWith('dist/src/memory/memory-initializer.js', [
-  'export async function addToHNSWIndex(id, embedding, entry) {',
+  'export async function addToHNSWIndex(id, embedding, entry',
   '                removeHNSWEntriesByKey(options.key, ns);',
 ]);
 const read = name => pristineBytes(explicitFixture ? path.join(explicitFixture, name)

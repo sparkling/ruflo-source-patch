@@ -52,6 +52,13 @@ for (const drift of [source + source, '', source.replace('mcpFailed', 'changed')
   assert.equal(descriptor.reverse(drift), drift);
 }
 for (const format of ['json', 'text']) {
+  // #5474: a trajectory update can mask a refused bridge write.
+  const partial = { ...receipt, success: true,
+    feedback: { recorded: true, controller: 'intelligence', updates: 1 } };
+  assert.equal((await invoke(source, format, true, partial)).response.success, true);
+  const unconfirmed = await invoke(script, format, true, partial);
+  assert.equal(unconfirmed.response.exitCode, 1);
+  assert.equal(unconfirmed.response.success, false);
   for (const success of [false, true]) {
     const good = { ...receipt, success };
     const result = await invoke(script, format, success, good);
@@ -68,6 +75,7 @@ for (const format of ['json', 'text']) {
       { ...good, filePath: 'other' }, { ...good, success: !success }, { ...good, recorded: false },
       { ...good, feedback: null }, ...[
         { recorded: false }, { controller: 'intelligence' }, { controller: 'not-bridge-store' },
+        { controller: 'none', updates: 0 },
         { controller: undefined }, { controller: 'unavailable' }, { updates: 0 }, { updates: '1' },
       ].map(fields => ({ ...good, feedback: { ...good.feedback, ...fields } })),
     ]) {

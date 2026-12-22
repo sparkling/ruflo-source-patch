@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -58,10 +59,22 @@ try {
   assert(readState().retired[patch.NAME].evidence.includes('1 physical'));
   assert.equal(retireSuperseded(readState()).retired, 0);
 
-  // The writer is confined to the empty test prefix. Read the installed
-  // baseline separately on hosts with no disposable npx copy.
-  const vendor = findVendorRootWith('dist/src/memory/shared-sqlite.js', ['export function resolveSqliteOwnerEntry('],
-    [path.join(os.homedir(), '.npm-global/lib/node_modules')]);
+  // No npx copy, only a user installation. Never expose it to a writer.
+  const fakeHome = path.join(tmp, 'fixture-user');
+  const prefix = path.join(fakeHome, '.npm-global/lib/node_modules');
+  const userFile = path.join(prefix, '@claude-flow/cli/dist/src/fixture.js');
+  const select = () => spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { findVendorRootWith } from './test/fixtures.mjs';
+    import { GLOBAL_ROOTS } from './lib/cwd/paths.mjs';
+    console.log(JSON.stringify([findVendorRootWith('dist/src/fixture.js', ['original']), GLOBAL_ROOTS]));
+  `], { cwd: new URL('../', import.meta.url), env: { ...process.env, HOME: fakeHome }, encoding: 'utf8' });
+  write(userFile, 'original');
+  const selected = select();
+  assert.equal(selected.status, 0, selected.stderr);
+  assert.deepEqual(JSON.parse(selected.stdout), [prefix, [process.env.RUFLO_GLOBAL_ROOT]]);
+  write(userFile, 'original /* ruflo-source-patch:patched */');
+  assert.match(select().stderr, /required pristine anchors/);
+  const vendor = findVendorRootWith('dist/src/memory/shared-sqlite.js', ['export function resolveSqliteOwnerEntry(']);
   const memory = path.join(vendor, '@claude-flow/cli/dist/src/memory');
   const sources = Object.fromEntries([['shared', 'shared-sqlite.js'], ['graph', 'graph-edge-writer.js'],
     ['bridge', 'memory-bridge.js'], ['initializer', 'memory-initializer.js']]

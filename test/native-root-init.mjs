@@ -56,13 +56,13 @@ try {
   console.log('Published 3.85.1 init: exact seven-member fixture, 15 native cases, dependency/wrapper/recording negatives passed.');
 } finally { fs.rmSync(latestRoot, { recursive: true, force: true }); }
 const staged = process.env.RSP_NATIVE_375_ROOT || path.join(repo, '.local/ruflo-upgrade-20261110/qualification-runtime/node_modules');
-const { findVendorRootWith, pristineBytes } = await import('./fixtures.mjs');
+const { findVendorRootWith, findVendorFile, pristineBytes } = await import('./fixtures.mjs');
 const vendor = fs.existsSync(path.join(staged, '@claude-flow/cli/dist/src/services/project-root.js')) ? staged
   : findVendorRootWith('dist/src/services/project-root.js', ['export function anchorToProjectRoot(dir)']);
 const { ENTRIES, apply, inspect, composeCliContribution, nativeOnlyPreflight } = await import('../lib/cwd/patch-library.mjs');
 const nm = path.join(process.env.RUFLO_NPX_ROOT, 'native', 'node_modules');
 const write = (file, source) => { fs.mkdirSync(path.dirname(file), { recursive:true }); fs.writeFileSync(file, source); };
-const copy = rel => { const f = path.join(nm, rel); write(f, pristineBytes(path.join(vendor, rel))); return f; };
+const copy = rel => { const f = path.join(nm, rel); write(f, pristineBytes(findVendorFile(vendor, rel))); return f; };
 const ids = ['cwd/memory-root-delegate', 'cwd/cli-core-getProjectCwd', 'state/memory-ewc-consolidation', 'state/ruvector-lora-adapter', 'state/autopilot'];
 const rows = ids.map(id => {
   const entry = ENTRIES.find(e => e.id === id), file = copy(entry.suffix.join('/'));

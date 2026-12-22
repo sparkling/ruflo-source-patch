@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { REPO, findVendorRoot, pristineBytes, stageNativeRootDependencies } from './fixtures.mjs';
+import { REPO, findVendorRoot, findVendorFile, pristineBytes, stageNativeRootDependencies } from './fixtures.mjs';
 import { verifyInterfaceFixMode } from '../lib/supersede.mjs';
 import { legacyDaemonBytes, DAEMON_AUTOSTART_REL } from './daemon-fixtures.mjs';
 import * as patchLibrary from '../lib/cwd/patch-library.mjs';
@@ -51,7 +51,7 @@ function freshSandbox() {
   fs.writeFileSync(path.join(HOME, '.claude', 'settings.json'), '{}');
   for (const rel of FILES) {
     fs.mkdirSync(path.dirname(vendor(rel)), { recursive: true });
-    fs.writeFileSync(vendor(rel), pristineBytes(path.join(REAL, rel)));
+    fs.writeFileSync(vendor(rel), pristineBytes(findVendorFile(REAL, rel)));
   }
   stageNativeRootDependencies(REAL, path.join(nm, '@claude-flow/cli'));
 }

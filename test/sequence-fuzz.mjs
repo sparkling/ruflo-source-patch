@@ -118,7 +118,7 @@ function nativeSatisfied(id, source, file) {
 //                                                            perfectly. Green.
 //
 // A test whose oracle is the code under test is not a test.
-function check(step, seq, expected) {
+function check(step, seq, expected, commands) {
   const st = stateTargets();
   const errs = [];
 
@@ -177,6 +177,12 @@ function check(step, seq, expected) {
   if (errs.length) {
     console.log(`\n✘ FAILED after step ${step}: ${JSON.stringify(seq)}`);
     console.log(`  state=[${st}]`);
+    for (const [command, r] of Object.entries(commands)) {
+      const reason = [r.stderr, r.stdout].join('\n').split('\n')
+        .find(line => /^(?:Error: )?Stable publication refused:|source changed|concurrent change|lock busy|INCOMPLETE/i.test(line));
+      console.log(`  ${command} exit=${r.status} signal=${r.signal} error=${r.error?.code || '-'}`,
+        (reason || '').slice(0, 360));
+    }
     for (const e of errs) console.log(`  ${e}`);
     process.exit(1);
   }
@@ -224,9 +230,9 @@ for (let run = 0; run < RUNS; run++) {
     if (a === 'install') expected.add(t);
     else if (a === 'uninstall') expected.delete(t);
     // 'status' changes nothing — and if it ever does, I0 will say so.
-    cli([t, a]);
-    cli(['monitor', 'run']);   // a monitor tick after EVERY step — must never violate an invariant
-    check(i, seq, expected);
+    const action = cli([t, a]);
+    const tick = cli(['monitor', 'run']);   // a monitor tick after EVERY step — must never violate an invariant
+    check(i, seq, expected, { action, tick });
   }
   // I6 — idempotence: installing twice is a no-op the second time.
   for (const t of TARGETS) cli([t, 'install']);

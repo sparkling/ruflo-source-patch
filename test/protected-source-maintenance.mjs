@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { captureSourceWrite, withProtectedMaintenance, assertSourceMutations,
   maintenanceDenials, protectedQualification, protectedSourceProbe } from '../lib/protected-source-maintenance.mjs';
 import { writeIfChanged, restoreFromBackup } from '../lib/pristine.mjs';
-
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-protected-')));
 process.on('exit', () => fs.rmSync(root, { recursive: true, force: true }));
 Object.assign(process.env, { RUFLO_SOURCE_PATCH_HOME: root, RUFLO_NPX_ROOT: path.join(root, 'npx'),
@@ -490,7 +489,8 @@ if(mode==='positive') {
     assert.equal(result.status, 0, result.stderr); assert.match(result.stdout, /race preserved/);
   });
   check('fixture prefix cannot escape tmp through a symlinked parent', () => {
-    const alias = path.join(root, 'outside-parent'); fs.symlinkSync(fileURLToPath(new URL('.', import.meta.url)), alias);
+    process.env.TMPDIR = fs.mkdtempSync(path.join(root, 'probe-'));
+    const alias = path.join(process.env.TMPDIR, 'outside-parent'); fs.symlinkSync(root, alias);
     run([], () => protectedSourceProbe([source], () => assert.throws(() =>
       fs.mkdtempSync(path.join(alias, 'rsp-forbidden-created-')), /unqualified fixture creation/)));
   });

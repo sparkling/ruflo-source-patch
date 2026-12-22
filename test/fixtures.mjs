@@ -82,7 +82,11 @@ export function findVendorFile(root, relativeFile) {
 
 /** Find a real CLI copy whose pristine form contains every requested exact anchor. */
 export function findVendorRootWith(relativeFile, anchors, extraReadRoots = []) {
-  const found = [...vendorRoots(), ...extraReadRoots].find((root) => {
+  // Some suites isolate GLOBAL_ROOTS before importing this module. Keep
+  // the installed user prefix available for fixture reads only, after any
+  // explicit sources. Neither CLI discovery nor sandboxed writers inherit it.
+  const userPrefix = path.join(os.homedir(), '.npm-global/lib/node_modules');
+  const found = [...vendorRoots(), ...extraReadRoots, userPrefix].find((root) => {
     const file = path.join(root, '@claude-flow', 'cli', relativeFile);
     const candidate = fs.existsSync(`${file}.rsp-backup`) ? `${file}.rsp-backup` : file;
     if (!fs.existsSync(candidate)) return false;

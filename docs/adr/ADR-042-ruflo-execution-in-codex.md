@@ -29,7 +29,7 @@ request unless a published contract and a failing reproduction establish a defec
 
 ## Edit recording
 
-On 22 December 2026 the independent review confirmed two separate defects.
+On 22 December 2026 review and reproduction identified four separate defects.
 
 * [Ruflo #5469](https://github.com/ruvnet/ruflo/issues/5469) concerns dispatch.
   Codex 0.179.0 supplies a command for a direct patch. Core 0.3.1 reads two path
@@ -42,6 +42,34 @@ On 22 December 2026 the independent review confirmed two separate defects.
   `success: false` in the payload. Require matching path and outcome, a
   positive bridge-store receipt and no error before returning exit zero.
   A receipt alone cannot prove durable storage.
+* [Ruflo #5473](https://github.com/ruvnet/ruflo/issues/5473) concerns input
+  decoding before dispatch. The published 3.88.0 and 3.88.1 shims have the
+  same digest. Both the original and locally composed Core reader delivered
+  the wrong path to an argument collector when the first byte of `é` in
+  `café.txt` landed at offset 65,535. Moving it one byte in either direction
+  preserved the path. A streaming decoder preserved all six interior splits
+  of two-, three- and four-byte characters in isolation. Require full handler
+  verification, including truncated input and read errors, before activation.
+* [Ruflo #5474](https://github.com/ruvnet/ruflo/issues/5474) concerns feedback.
+  The published CLI 3.88.0 and 3.88.1 bridge files are identical. With no
+  other controllers active, rejecting both the trajectory and store still
+  returned success, controller `none` and zero updates. In both versions a
+  proposed count check and a separate store flag passed all four controlled
+  combinations in isolation. They have no installation authority.
+
+In two isolated paired deliveries, both children started with capacity
+available. Each fresh read found one of the two expected entries. One
+observed child exited zero with an intelligence update and a failed store.
+The CLI candidate rejects that exact feedback shape in text and JSON. This
+protects the diagnostic only. The reason for the failed store remains open.
+Require independent paired readback before accepting multi-file delivery.
+
+The first Core candidate remains withheld. Independent review matched 76
+distinct outcomes across 300 synthetic deliveries, including 35 command
+records. The candidate accepted impossible durations and could route
+ambiguous duplicate fields to the legacy handler. Both are defects in our
+candidate. Retain the counterexamples and require independent review of the
+correction. Those results do not establish an outcome for the original edit.
 
 The isolated CLI 3.88.0 test ran positive, negative and invalid-path cases
 with the original command, the candidate, restoration and reapplication.

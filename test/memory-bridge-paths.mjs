@@ -122,12 +122,11 @@ if (native) {
   const readOnlyModules = path.join(readOnlyRoot, 'npx', 'fixture', 'node_modules');
   const readOnlyFile = path.join(readOnlyModules, bridgeRel);
   fs.mkdirSync(path.dirname(readOnlyFile), { recursive: true });
-  // Isolate native registry identity and controller ownership. The unrelated
-  // bridgeStorePattern caller still needs #3196's auxiliary path overlay; the
-  // full mutable module above/below and memory-auxiliary-path cover that owner.
-  // Do not mistake a required caller repair for a mutation of native identity.
+  // Isolate registry identity and controller ownership. The #3196 pattern
+  // caller and the embedding writer that selects its row-aware variant
+  // belong together. Exercise both in the full mutable module below.
   const nativeSource = Buffer.from(pristineBytes(path.join(vendor, bridgeRel)).toString()
-    .replace(/^export async function bridgeStorePattern\(options\) \{[\s\S]*?^\}/m, ''));
+    .replace(/^export async function (?:bridgeStorePattern|bridgeAddEmbedding)\([^)]*\) \{[\s\S]*?^\}/gm, ''));
   check(nativeMemoryBridgeSatisfied(nativeSource.toString()), 'isolated registry fixture lost native identity proof');
   fs.writeFileSync(readOnlyFile, nativeSource);
   fs.chmodSync(readOnlyFile, 0o444);

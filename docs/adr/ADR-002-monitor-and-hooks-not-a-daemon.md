@@ -4,6 +4,23 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-22
 
+**4.46.281, active Codex readers.** On Gene a refusal to write 13 cached
+plugin files put the entire set of 185 owners back in the repair queue.
+An isolated test reproduced this with one blocked hook and one unrelated
+healthy Brain target. The writer now returns the exact files and owners
+for each `RSP_CODEX_BUSY` refusal. Narrow the queue only when these account
+for every failure and the independent file checks agree. Keep the full
+scope for mixed failures and outstanding maintenance.
+
+Each unchanged check asks the live process guard again. While readers
+remain, report the files as incomplete and preserve the queue. Other
+drift or an idle result triggers qualification again. Check for readers
+at the writer before touching a file or backup. The regression verifies
+the held bytes, independent drift, idle repair, pristine backup and
+empty queue after repair. A further check caught a double count on the
+unchanged pass. Show the failed source check and the refusal together and
+count one incomplete file. Thirteen focused suites passed.
+
 **4.46.277, installed checks.** The replacement check for Brain's modular
 CLI built a second fixture without the Ruflo resolver. It failed even after
 the ordinary preflight passed. Both now run the same executable proof with

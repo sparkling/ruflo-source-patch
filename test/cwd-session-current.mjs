@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { REPO, findVendorRootWith, pristineBytes, stageNativeRootDependencies } from './fixtures.mjs';
+import { REPO, findVendorRootWith, findVendorFile, pristineBytes, stageNativeRootDependencies } from './fixtures.mjs';
 import { ENTRIES, composeCliContribution } from '../lib/cwd/patch-library.mjs';
 
 const SB = path.resolve(process.argv[2]);
@@ -16,6 +16,7 @@ const CLI = path.join(NM, '@claude-flow', 'cli');
 const HOOKS = 'dist/src/mcp-tools/hooks-tools.js';
 const SENTINEL = 'const verifiedOutcomes = await ingestVerifiedQuietly();';
 const SOURCE = findVendorRootWith(HOOKS, [SENTINEL]);
+const coreSource = path.dirname(findVendorFile(SOURCE, '@claude-flow/cli-core/package.json'));
 const env = { ...process.env, HOME, CLAUDE_FLOW_CWD: '', RUFLO_SOURCE_PATCH_HOME: HOME,
   RUFLO_NPX_ROOT: NPX, RUFLO_GLOBAL_ROOT: path.join(SB, 'global'),
   RSP_NO_HOST_AUTO_UPDATE: '1', RSP_NO_LAUNCHCTL: '1', RSP_NO_SELF_UPDATE: '1',
@@ -58,9 +59,9 @@ for (const modern of [true, false]) {
     pristineBytes(path.join(SOURCE, '@claude-flow/cli/dist/src', rel)));
   stageNativeRootDependencies(SOURCE, CLI);
   const core = path.join(NM, '@claude-flow/cli-core');
-  write(path.join(core, 'package.json'), pristineBytes(path.join(SOURCE, '@claude-flow/cli-core/package.json')));
+  write(path.join(core, 'package.json'), pristineBytes(path.join(coreSource, 'package.json')));
   for (const name of ['types', 'validate-input']) write(path.join(core, 'dist/src/mcp-tools', `${name}.js`),
-    pristineBytes(path.join(SOURCE, '@claude-flow/cli-core/dist/src/mcp-tools', `${name}.js`)));
+    pristineBytes(path.join(coreSource, 'dist/src/mcp-tools', `${name}.js`)));
   const source = modern ? pristine : pristine
     .replace(`        ${SENTINEL}\n`, '').replace('            verifiedOutcomes,\n', '');
   const file = path.join(CLI, HOOKS);

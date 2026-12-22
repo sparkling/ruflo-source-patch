@@ -2,7 +2,37 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-11-03. Recall lifecycle diagnostics require success, unconfirmed-retirement, delayed-close, bounded-output and logging-refusal tests; instrumentation must preserve the native deadline and verdict.
+**Updated**: 2026-12-22. The bridge suite failed on a host with an empty npx
+cache because its isolated writer prefix also hid the installed test source.
+Anchor-based fixture reads now check the user npm prefix last. A separate
+process with a synthetic home reproduces that layout, verifies that the
+writer sees only its sandbox and refuses a marked baseline. The auxiliary
+test selects both published signatures and checks the exact edits. The
+read-only registry fixture removes both the pattern caller and the embedding
+writer that selects its row-aware variant. The full bridge and auxiliary
+tests ran on the original modules and passed. The current compatibility
+fixture also copies the published key derivation module when the installed
+vault imports it. That test previously stopped during import and now passes
+on synthetic data. Sequence failures now report the action and monitor exit
+status, signal and relevant diagnostic. Qualify an immutable copy of the
+staged tree when edits are in progress. Changing the package during a test
+correctly prevents a stable publication.
+
+The root, session, reporting and installation tests follow the CLI's nested or hoisted
+`cli-core` dependency when no local staging tree exists. The suspension fixture binds
+the status predicate on the actual composition descriptor to its private
+operator state. The timing test removes both later contributions in reverse
+order and checks the result against the output of tag `v4.46.173`. The
+symlink escape test now uses a child temporary directory and an outside
+destination in the same disposable fixture. The old test assumed the
+checkout was outside the temporary base, which failed in a private archive.
+All seven affected tests passed from staged Git archives after the corrections.
+The historical Gemini suite also passed in the archive when supplied with
+the reviewed Brain and Gemini source files through its two existing fixture
+options. The local audit directory is outside Git. No installed Brain state
+was changed.
+
+2026-11-03. Recall lifecycle diagnostics require success, unconfirmed-retirement, delayed-close, bounded-output and logging-refusal tests; instrumentation must preserve the native deadline and verdict.
 2026-11-02. A marker-preserving foreign edit must fail both shared-file installation and read-only monitor checks; known CLI/plugin compositions remain healthy and status never rewrites live bytes or backups.
 2026-10-20. Suite execution defaults to four concurrent suites, with validated `RSP_TEST_JOBS=1..16`; sandboxing and complete failure aggregation remain unchanged. The existing native policy qualification can assess a new pristine artifact before its digest is admitted, without granting that artifact installation authority. Backup/graph tests retain native behavior and reject removed residual guards.
 

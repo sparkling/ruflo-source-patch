@@ -120,6 +120,8 @@ try {
   const nativeDir = path.join(dir, 'encrypted'); fs.mkdirSync(path.join(nativeDir, 'encryption'), { recursive: true });
   fs.writeFileSync(path.join(nativeDir, 'package.json'), '{"type":"module"}');
   fs.writeFileSync(path.join(nativeDir, 'encryption/vault.js'), vaultSource);
+  if (vaultSource.includes("from './kdf.js'"))
+    fs.writeFileSync(path.join(nativeDir, 'encryption/kdf.js'), pristineBytes(path.join(nativeRoot, 'encryption/kdf.js')));
   const patched = composeCliContribution(fsSource, [ENTRIES.find(e => e.id === 'memory/wal-sidecar-refusal')]);
   assert.deepEqual(patched.missing, []);
   for (const [label, bytes] of [['native', fsSource], ['released', patched.next.replace(FRAGMENTS.integrityGate.src, INTEGRITY_GATE_PREVIOUS)], ['fixed', patched.next]])

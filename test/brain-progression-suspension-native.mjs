@@ -12,7 +12,7 @@ const { exerciseSuspensionSources, probeProgressionSuspensionReplacement,
   prepareNativeProgressionSuspensionRetirement, prepareNativeProgressionSuspensionApplication,
   verifyNativeProgressionSuspensionPreserved, CONTROL } = await import('../lib/brain-progression-suspension/probe.mjs');
 const { NAME, SPECS, descriptor, preflight, patchSource, nativeSatisfied } = await import('../lib/brain-progression-suspension/patcher.mjs');
-const { applyComposed, statusComposed } = await import('../lib/plugin-compose.mjs');
+const { applyComposed, statusComposed, compositionDescriptors } = await import('../lib/plugin-compose.mjs');
 const { GLOBAL_ROOTS } = await import('../lib/cwd/paths.mjs');
 assert.deepEqual(GLOBAL_ROOTS, [process.env.RUFLO_GLOBAL_ROOT]);
 const fixture = new URL('./fixtures/brain-progression-suspension/native/', import.meta.url);
@@ -89,11 +89,15 @@ try {
   // writes; application must complete the official handoff before any no-op.
   fs.rmSync(policy, { force: true });
   const originalDescriptor = { ...descriptor };
+  // The progression scope delegates discovery and preparation but copies
+  // the status predicate. Bind that predicate to the same private surfaces.
+  const composed = compositionDescriptors().find(owner => owner.name === NAME);
+  const originalStatus = composed.isPatched;
   try {
     descriptor.discover = () => SPECS.map(spec => path.join(root, spec.relative));
     descriptor.prepare = () => prepareNativeProgressionSuspensionApplication(options);
     descriptor.preflight = () => preflight({ selected: surfaces, env });
-    descriptor.isPatched = source => nativeSatisfied(source) && verifyNativeProgressionSuspensionPreserved(options).ok;
+    composed.isPatched = source => nativeSatisfied(source) && verifyNativeProgressionSuspensionPreserved(options).ok;
     assert.equal(statusComposed([NAME])[NAME].patched, 0);
     assert.equal(fs.existsSync(policy), false, 'status never calls the mutating prepare hook');
     const applied = applyComposed([NAME], { cliTargets: [] });
@@ -106,6 +110,9 @@ try {
     assert(refused.incomplete > 0);
     assert.equal(fs.existsSync(policy), false, 'unproved native source cannot mutate operator policy');
     fs.writeFileSync(control, sources[CONTROL]);
-  } finally { Object.assign(descriptor, originalDescriptor); }
+  } finally {
+    composed.isPatched = originalStatus;
+    Object.assign(descriptor, originalDescriptor);
+  }
   console.log('PASS native progression suspension: behavior, official persisted handoff, idempotence, refusal, old runtime preservation and source integrity');
 } finally { fs.rmSync(temporary, { recursive: true, force: true }); }

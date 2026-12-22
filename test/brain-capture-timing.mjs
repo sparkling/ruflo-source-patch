@@ -11,6 +11,7 @@ import { patchSource, reverseSource, isPatched, historicalPatchSource } from '..
 import { TIMING_EDITS, undoTiming, undoFailureRetention } from '../lib/brain-capture-launch/diagnostics.mjs';
 import { undoWait } from '../lib/brain-capture-launch/backpressure.mjs';
 import { undoSteps } from '../lib/brain-capture-launch/step-timing.mjs';
+import { undoContext } from '../lib/brain-capture-launch/context.mjs';
 import { patchSource as diagnose, reverseSource as undiagnose } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource } from '../lib/plugin-compose.mjs';
 
@@ -66,7 +67,9 @@ if (process.argv[2] === '--fifo') {
   assert.equal(h.capture('fifo-secret', false), true); assert.equal(h.writes, 1);
   assert(fs.lstatSync(file).isFIFO()); console.log('FIFO diagnostics refused; native success unchanged');
 } else try {
-  const released173 = undoFailureRetention(candidate.next);
+  const released173 = undoFailureRetention(undoContext(candidate.next));
+  assert.equal(hash(released173), '163f4f0ac117298b621aa73b41d1b3368157e06a7148836f8eb5a532e39e2545',
+    'exact v4.46.173 output on native-4.7.28');
   assert.equal(historicalPatchSource(native, released173).next, released173);
   assert.equal(reverseSource(released173), native);
   assert.equal(patchSource(released173).next, candidate.next);

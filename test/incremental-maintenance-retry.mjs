@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import child from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
 
 const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-maintenance-retry-')));
 const isolatedHome = path.join(temporary, 'account');
@@ -22,7 +24,7 @@ Object.assign(process.env, {
 const patcher = await import('../lib/brain-forge-jsonl/patcher.mjs');
 const state = await import('../lib/cwd/state.mjs');
 const health = await import('../lib/installed-source-health.mjs');
-const { maintenanceChecks, incrementalReapply } = await import('../lib/cwd/incremental-reapply.mjs');
+const { maintenanceChecks, incrementalObservation, incrementalReapply, unchangedResult } = await import('../lib/cwd/incremental-reapply.mjs');
 const { readHealthProof, healthPass } = await import('../lib/incremental-health.mjs');
 const { SUPERSEDED_BY } = await import('../lib/supersede.mjs');
 const { probeGroundingCodeReplacement } = await import('../lib/brain-grounding-code/probe.mjs');
@@ -129,6 +131,50 @@ try {
   assert.equal(warm.retired, 0);
   assert.equal(warm.incomplete, 0, warm.log.join('\n'));
   console.log('PASS completed retirement is not replayed on a later unchanged tick');
+
+  // A first cold pass inspects both the independent Brain source and a real
+  // logger manifest. Only the cache member refused by the writer needs retry.
+  Object.assign(patcher.descriptor, originalDescriptor);
+  const file = path.join(isolatedHome, '.codex/plugins/cache/ruflo/ruflo-ddd/0.3.6/hooks/codex-hooks.json');
+  const declaration = JSON.stringify({ hooks: { PreToolUse: [{ hooks: [{ type: 'command', command: 'node guard.cjs' }] }] } });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, declaration);
+  fs.writeFileSync(path.join(isolatedHome, '.ruflo-source-patch/package-maintenance.json'),
+    JSON.stringify({ enabled: true, codexMarketplace: { revision: 'a'.repeat(40) } }));
+  state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME, 'hook-failure-log'], all: false });
+  fs.unlinkSync(health.HEALTH_PROOF);
+  const exec = child.execFileSync;
+  let reader = 'codex\n';
+  child.execFileSync = (bin, ...args) => bin === '/bin/ps' ? reader : exec(bin, ...args);
+  syncBuiltinESMExports();
+  try {
+    const refused = tick();
+    assert.equal(refused.errors, 1, refused.log.join('\n'));
+    const queue = readHealthProof(health.HEALTH_PROOF).pending;
+    assert.deepEqual(queue.files, [file]);
+    assert.deepEqual(queue.owners, ['hook-failure-log']);
+    const observation = () => incrementalObservation(state.readState());
+    const busy = observation();
+    assert.equal(busy.settled, true, busy.changed.join('\n'));
+    assert.equal(busy.healthy, false);
+    assert(busy.log.some(s => s.includes('Codex still running')));
+    assert.equal(unchangedResult(busy).incomplete, 1, busy.log.join('\n'));
+    assert.equal(fs.readFileSync(file, 'utf8'), declaration);
+    assert(!fs.existsSync(file + '.rsp-backup'));
+    fs.appendFileSync(member, '\n');
+    assert.equal(observation().settled, false, 'other drift must remain eligible');
+    fs.writeFileSync(member, desired.next);
+    assert.equal(tick().errors, 1);
+    reader = 'node\n';
+    assert.equal(observation().settled, false, 'idle should release only the actual retry');
+    const applied = tick();
+    assert.equal(applied.errors, 0, applied.log.join('\n'));
+    assert.equal(fs.readFileSync(file + '.rsp-backup', 'utf8'), declaration);
+    assert.match(fs.readFileSync(file, 'utf8'), /hook-failure-log/);
+    assert.equal(observation().healthy, true);
+    assert.equal(readHealthProof(health.HEALTH_PROOF).pending, undefined);
+  } finally { child.execFileSync = exec; syncBuiltinESMExports(); }
+  console.log('PASS Codex reader keeps only the rejected file pending and rechecks before repair');
 } finally {
   SUPERSEDED_BY.daemon = originalEntry;
   Object.assign(patcher.descriptor, originalDescriptor);
