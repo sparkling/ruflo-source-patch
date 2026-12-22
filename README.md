@@ -1,8 +1,10 @@
 # ruflo-source-patch
 
 The [Codex integration plan](docs/plans/codex-integration.md) tracks eight
-assignments from reproducing missed edits through independent verification
-and release checks on the Mac, Gene and Beast.
+assignments through independent verification and release checks on the Mac,
+Gene and Beast. Revision 2 retains the original safeguards after a negative
+performance comparison. Edit attribution and lesson provenance require
+separate verification before the integration can ship.
 
 [Running Ruflo in Codex CLI, Claude Code and RuPro](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
 compares clean installations with all 49 catalogue entries enabled. It records

@@ -2,7 +2,7 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated**: 2026-12-21. Henrik authorised the [integration plan and kickoff](../plans/codex-integration.md) with a Codex lead.
+- **Updated** 2026-12-22. The [integration plan](../plans/codex-integration.md) retains the original Codex lead and records the recovery decisions.
 - **Decision owner** Henrik Pettersen
 - **Tags**: ruflo, codex, claude-code, rupro, plugins, headless, learning
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) for the local patch boundary and learning controls.
@@ -149,6 +149,22 @@ upgrades or launcher changes. Anthropic describes discovery in
   checks or introduces extra coordination work. Prefer a Claude lead for a
   workload if its checks repeatedly improve results.
   Keep harness evolution and promotion subject to separate approval.
+
+## Recovery decision on 22 December
+
+The original Run exhausted its initial experiments. The reviewer could see
+the effect of an edit without knowing whether the handler had run. Several
+isolated exclusions admitted unqualified advice. The proposed performance
+changes lost required decisions or lacked a measured benefit on affected
+calls. Repeating those tests cannot supply the missing evidence.
+
+Use supported Ruflo-side observations on synthetic input and a separate
+owner-approved Git and source binding for project advice. Verify the
+recorder and the receiving session. Keep the unmodified safeguards after
+the reviewed negative performance result. Only the optional optimisation
+can finish this way. Every required functional and release check still
+applies. The decision authorises engineering and testing. It conveys no
+claim of deployment or permission to modify a client.
 
 ## Evidence record
 
