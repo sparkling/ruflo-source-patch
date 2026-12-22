@@ -149,6 +149,11 @@ def install(user, revision, digest, generation, apply):
     home = Path.home()
     require(user in HOSTS.values() and home == Path('/home') / user and home.owner() == user,
             'Wrong remote account')
+    # A non-interactive SSH command can inherit a user bus without XDG_RUNTIME_DIR.
+    runtime = Path('/run/user') / str(os.getuid())
+    require(runtime.resolve() == runtime and runtime.is_dir() and runtime.owner() == user
+            and not runtime.stat().st_mode & 0o077, 'Unavailable user runtime directory')
+    os.environ['XDG_RUNTIME_DIR'] = str(runtime)
     monitor = home / '.ruflo-source-patch'
     require(json.loads((monitor / 'lib-source.json').read_text())['digest'] == generation,
             'Patch framework differs. Qualify the release before deployment')
