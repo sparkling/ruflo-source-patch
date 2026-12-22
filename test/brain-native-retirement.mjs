@@ -91,6 +91,13 @@ check('BNR1 provider replacement passes staged, positive, degraded, and UI behav
 check('BNR2 memory replacement passes common/configured, scoped, and invalid-config behavior', memory.state === 'superseded', JSON.stringify(memory));
 
 const consoleFile = path.join(RUNTIME, 'scripts', 'onboarding-console.mjs');
+const scoped = consoleSource.replace('const stores = findStores();',
+  'const scoped = path.resolve(CONSOLE_ROOT) !== path.resolve(SYSTEM_HOME);\n  const stores = scoped ? findStores(CONSOLE_ROOT) : findStores();');
+write(consoleFile, scoped);
+check('BNR7 Console limits explicit scope and keeps fleet discovery for system home',
+  probes.probeMemoryDoctorRootsReplacement().state === 'superseded');
+write(consoleFile, scoped.replace('!== path.resolve(SYSTEM_HOME)', '=== path.resolve(SYSTEM_HOME)'));
+check('BNR8 reversed scope fails verification', probes.probeMemoryDoctorRootsReplacement().state === 'live');
 write(consoleFile, consoleSource.replace("keysVerified:false", "keysVerified:true"));
 check('BNR3 degraded catalog output cannot falsely authorize provider retirement',
   probes.probeProviderCatalogReplacement().state === 'live');

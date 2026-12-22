@@ -8213,8 +8213,16 @@ for outstanding targets even after the hourly suites pass.
 Version 4.46.277 shares the modular Brain CLI probe between preflight
 and retirement. The withdrawn Gemini checks also inspect a separate
 user installation without widening Ruflo discovery. Both checks passed
-on the Mac, Gene and Beast before publication. Remaining monitor findings
-must be checked on each host after deployment.
+on the Mac, Gene and Beast before publication. All three then installed
+the same archive and ran the scheduled monitor.
+
+Version 4.46.278 counts each physical CLI file once. It checks the current
+Brain lifecycle before skipping obsolete progression targets and retains
+the surviving diagnostics. It also updates native retirement checks and
+waits for search entry in the cancellation test. A local Gene check cleared
+12 duplicate findings. Loaded Codex bundles remain protected. Verify the
+next scheduled pass separately on each host.
+
 The Brain retirement checks include the shell and coordinator imports used
 by 5.5.10. The corrected checks passed against five local Brain surfaces
 and both coordinator copies on each host before deployment.

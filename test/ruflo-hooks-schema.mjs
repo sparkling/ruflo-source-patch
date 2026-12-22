@@ -26,6 +26,13 @@ const source = JSON.stringify(manifest);
 assert.equal(isNativeSchema(source), true, 'recognizes the exact native nine-handler manifest');
 assert.equal(isNativeSchema(addLogger(source).next), true, 'preserves the separately owned failure logger');
 assert.equal(descriptor.patchSource(source).next, source, 'native manifest is not rewritten');
+const dualRoot = '[process.env.CLAUDE_PLUGIN_ROOT,process.env.PLUGIN_ROOT].find(Boolean)';
+const dual = source.replaceAll('process.env.CLAUDE_PLUGIN_ROOT', dualRoot);
+assert.equal(isNativeSchema(dual), true, 'native plugin-root fallback in all nine handlers');
+assert.equal(isNativeSchema(addLogger(dual).next), true, 'with exact owned logger');
+assert.equal(isNativeSchema(dual.replace(dualRoot, 'process.env.CLAUDE_PLUGIN_ROOT')), false, 'no mixed manifests');
+assert.equal(isNativeSchema(dual.replaceAll('process.env.PLUGIN_ROOT', 'process.env.OTHER')), false);
+
 
 for (const [name, change] of [
   ['unknown top-level key', value => { value.extra = true; }],

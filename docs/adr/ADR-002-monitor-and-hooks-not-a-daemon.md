@@ -360,6 +360,19 @@ looking, or the gate could only ever say `ok`.
 - The interval is configurable (`RSP_MONITOR_INTERVAL`), clamped to a floor so a 1-second monitor cannot
   hammer the machine.
 
+## 22 December 2026 • Physical files and cancellation timing
+
+In 4.46.278 the CLI health reader uses the same physical file set as
+the writer. Two paths to the same file caused a second transformation
+and 12 false drift findings on Gene. A package discovery regression
+also checks that distinct files remain independent.
+
+On the Mac a fixed delay could cancel the synthetic recall test before
+it entered search. A delayed import reproduced the failure. The fixture
+now signals entry from the child and the parent verifies that signal
+before aborting. Both reader variants passed with the delayed import.
+The application timeout and scheduler remain unchanged.
+
 ## Links
 
 - [ADR-003](ADR-003-the-stable-copy-is-the-executable.md)

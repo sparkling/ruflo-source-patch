@@ -157,3 +157,50 @@ assert.equal(nativeApply.patched, 0, 'native source stays byte identical');
 const nativeBroken = { ...native457, compat: native457.compat.replace('if (message)', 'if (false)') };
 assert.equal(patch.nativeSatisfied(nativeBroken.compat), false);
 await assert.rejects(exerciseSources(nativeBroken, path.join(sandbox, 'native457-broken')));
+
+// Fresh post-progression installs must qualify independently of prior retirement history.
+const modern = ['transition-notice', 'transition-validation', 'progression-collision', 'progression-suspension',
+  'managed-cli-capture', 'managed-cli-diagnostics', 'continuity-summary', 'outbox-streaming'].map(n => 'brain-' + n);
+const version = '5.5.10';
+const fixture = name => JSON.parse(fs.readFileSync(new URL('./fixtures/' + name + '.json', import.meta.url)));
+const lifecycle = fixture('brain-native-5.5.2').sources;
+const shell = fixture('brain-decision-mcp/native-publishers').profiles.find(p => p.version === '5.5.2').files;
+const nativeRoot = path.join(brainHome, 'versions', version);
+const nativePeer = path.join(sandbox, '.codex/plugins/cache/ruvnet-brain/ruvnet-brain', version);
+for (const root of [nativeRoot, nativePeer]) {
+  write(path.join(root, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruvnet-brain', version }));
+  for (const spec of VENDOR_SPECS) write(path.join(root, spec.relative), '// native discovery fixture');
+  for (const [rel, unit] of Object.entries(lifecycle)) write(path.join(root, rel), unit.source);
+  for (const rel of ['mcp/managed-cli-interface.mjs', 'scripts/capability-claim-evidence.mjs']) write(path.join(root, rel), shell[rel]);
+}
+write(path.join(brainHome, 'active.json'), JSON.stringify({ version, codeRoot: nativeRoot }));
+const installed = compose.statusComposed(modern);
+for (const name of modern) {
+  if (name === 'brain-managed-cli-diagnostics') {
+    assert.deepEqual(installed[name], { files: 4, patched: 4 });
+  } else assert.equal(installed[name].applicability?.state, 'not-applicable', name);
+}
+const selection = { patchTargets: [], pluginTargets: modern, all: false, retired: {} };
+const { qualifyInstalledHealth } = await import('../lib/installed-source-health.mjs');
+const observe = previous => qualifyInstalledHealth(selection, { previous, cli: false, custom: false });
+const pristineHealth = observe();
+assert.deepEqual(pristineHealth.log, []);
+const noop = compose.applyComposed(modern);
+assert.deepEqual([noop.patched, noop.incomplete, noop.errors], [0, 0, 0], JSON.stringify(noop.log));
+const member = path.join(nativePeer, 'scripts/project-transition-hook.mjs');
+for (const suffix of ['', '.rsp-backup']) {
+  write(member + suffix, '// mixed generation');
+  assert.ok(!observe(pristineHealth.proof).healthy, 'reappearing legacy member invalidates prior proof');
+  fs.unlinkSync(member + suffix);
+}
+fs.symlinkSync('missing', member);
+assert.ok(!observe(pristineHealth.proof).healthy, 'dangling legacy link must fail closed');
+fs.unlinkSync(member);
+for (const rel of ['scripts/session-snapshot-hook.mjs', 'scripts/turn-outcome-capture.mjs',
+  'scripts/ruflo-memory-hooks.mjs', 'scripts/capability-claim-evidence.mjs', 'mcp/managed-cli-interface.mjs']) {
+  const file = path.join(nativePeer, rel), original = fs.readFileSync(file);
+  write(file, '// truncated replacement');
+  assert.ok(!observe(pristineHealth.proof).healthy, rel);
+  write(file, original);
+}
+assert.deepEqual(observe().log, []);

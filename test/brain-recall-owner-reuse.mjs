@@ -130,13 +130,16 @@ try {
     fs.rmSync(diagnosticRoot, { recursive: true, force: true });
     if (mode === 'diagnostic-refused') { fs.mkdirSync(diagnosticRoot, { recursive: true }); fs.chmodSync(diagnosticRoot, 0o755); }
     const late = path.join(base, mode + '.late');
+    const searchStarted = path.join(base, mode + '.search-started');
     const search = mode === 'capability-absent' ? 'undefined' : `async ({query,namespace,limit,dbPath,...rest})=>{
       check(dbPath);
       if(namespace!==ns||limit!==12||query!=='html versions research results hosted local tailscale'||Object.keys(rest).length)throw Error('changed semantic options');
+      ${mode === 'abort-during-search' ? `fs.writeFileSync(${JSON.stringify(searchStarted)}, 'search');` : ''}
       ${['timeout', 'abort-during-search'].includes(mode) ? `await new Promise(resolve=>setTimeout(()=>{fs.writeFileSync(${JSON.stringify(late)},'late');resolve()},3000));` : ''}
       ${mode === 'native-false' ? "return {success:false,error:'native refusal'};" : mode === 'throws' ? "throw Error('native error');" : mode === 'malformed' ? 'return {success:true,results:[{}]};' : `return {success:true,results:[{key:'research-html-result',namespace:ns,score:0.9,content:${mode === 'oversized' ? "'x'.repeat(1048577)" : "'Research HTML delivery evidence'"},provenanceType:'tool_result'}]};`}
     }`;
     fs.writeFileSync(path.join(cli, 'memory.mjs'), `import fs from 'node:fs';
+      ${mode === 'abort-during-search' ? 'await new Promise(resolve => setTimeout(resolve, 150));' : ''}
       export const resolveDbPath=p=>p;
       const expected=${JSON.stringify(store)},ns=${JSON.stringify(namespace)},checkpoint=${JSON.stringify(checkpoint)},content=${JSON.stringify(checkpointValue)};
       function check(p){if(p!==expected)throw Error('wrong native store');}
@@ -146,7 +149,10 @@ try {
     `);
     const abort = new AbortController();
     if (mode === 'already-aborted') abort.abort();
-    const abortTimer = mode === 'abort-during-search' ? setTimeout(() => abort.abort(), 120) : null;
+    // The deliberately slow fixture import must finish before aborting. The
+    // child signals entry only after validating the semantic search request.
+    const onSearch = stat => { if (stat.size) abort.abort(); };
+    if (mode === 'abort-during-search') fs.watchFile(searchStarted, { interval: 10 }, onSearch);
     owned = [];
     if (mode === 'unconfirmed') process.kill = (pid, signal) => pid < 0 && signal === 0 ? true : nativeKill(pid, signal);
     let result;
@@ -155,7 +161,14 @@ try {
         ruflo: bin, deadlineMs: 600, signal: abort.signal, scratch: () => base,
         diagnosticSessionId: 'fixture-session-secret',
         env: { ...process.env, TEST_LEARNING_ENABLED: mode === 'learning-consented' ? '1' : '0' } });
-    } finally { clearTimeout(abortTimer); process.kill = nativeKill; }
+    } finally {
+      if (mode === 'abort-during-search') fs.unwatchFile(searchStarted, onSearch);
+      process.kill = nativeKill;
+    }
+    if (mode === 'abort-during-search') {
+      assert.equal(fs.readFileSync(searchStarted, 'utf8'), 'search');
+      assert(abort.signal.aborted);
+    }
     const observedLists = fs.readFileSync(listCalls, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
     if (observedLists.length) {
       assert.equal(observedLists.find(row => row.namespace === 'turns')?.limit, 1);
@@ -191,7 +204,7 @@ try {
       assert.equal(diagnostic.retirementResult, mode === 'unconfirmed' ? 'unconfirmed' : 'confirmed');
       assert(diagnostic.events.some(row => row.phase === 'child-spawn' && row.pid > 0 && row.pgid === row.pid));
       assert(diagnostic.events.some(row => row.phase === 'termination-attempt' && row.signal === 'SIGKILL' && row.target < 0));
-      assert(diagnostic.events.some(row => row.phase === 'operation-start' && row.op === 'search') || mode === 'abort-during-search');
+      assert(diagnostic.events.some(row => row.phase === 'operation-start' && row.op === 'search'));
       assert(diagnostic['child-close']);
       assert.equal(diagnostic.lastRetirementCheck.groupAlive, mode === 'unconfirmed');
       if (mode === 'unconfirmed') {

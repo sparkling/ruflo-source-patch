@@ -138,6 +138,24 @@ generic failed native-replacement check authorizes reactivation. Read-only check
 
 - Read-only actions report supersession; mutating actions act on it.
 
+## 22 December 2026 • Current Brain and Ruflo surfaces
+
+Version 4.46.278 evaluates progression applicability before preparation.
+On Beast, removed progression files kept eight descriptors waiting for
+anchors. Every full root must match reviewed lifecycle bytes, every
+surface must match the shell, and every obsolete member and backup must
+be absent. A surviving legacy member, unreadable root or changed digest
+keeps the former checks. Installation intent survives this decision.
+The two remaining diagnostic scripts still qualify independently.
+
+The native gate probe now includes its imported parsers. Scope selection,
+PreCompact, an existing timeout overlay, the dual plugin root expression
+and the annotated test literal have narrow checks. A timeout overlay must
+match its backup and the exact logger and timeout transformations.
+Mutated fixtures still fail. All five replacement proofs passed against
+the installed Beast sources before release. Scheduled activation needs
+its own receipt.
+
 ## Links
 
 - [ADR-001](ADR-001-source-patch-by-literal-anchors.md), [ADR-015](ADR-015-self-update-from-immutable-tags.md), [ADR-026](ADR-026-brain-memory-doctor-shared-roots.md), [ADR-027](ADR-027-brain-console-provider-catalog-fallback.md), [ADR-028](ADR-028-managed-agentdb-interface-boundary.md), [ADR-029](ADR-029-metaharness-codex-project-hooks.md), [ADR-032](ADR-032-adr-graph-io-must-prove-reads-and-writes.md)

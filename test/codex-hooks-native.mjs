@@ -130,6 +130,27 @@ const discoveryRegistry = {
   ])),
 };
 const setRegistry = (value) => write(path.join(PLUGIN, 'hooks', 'codex-hooks.json'), `${JSON.stringify(value)}\n`);
+const compact = structuredClone(discoveryRegistry);
+compact.hooks.PreCompact = [{ hooks: [{ type: 'command', timeout: 10,
+  command: `node -e "${discovery}" 9000 session-snapshot PreCompact` }] }];
+setRegistry(compact);
+check('CHN32 native PreCompact snapshot uses its exact event', patcher.status().patched === 6);
+compact.hooks.PreCompact[0].hooks[0].command = compact.hooks.SessionEnd[0].hooks[0].command;
+setRegistry(compact);
+check('CHN33 SessionEnd cannot substitute for PreCompact', patcher.status().patched === 5);
+const { patchSource: timeouts } = await import('../lib/brain-hook-timeouts/patcher.mjs');
+const { patchSource: logged } = await import('../lib/hook-failure-log/patcher.mjs');
+const released = JSON.parse(fs.readFileSync(new URL('./fixtures/brain-native-5.4.1.json', import.meta.url)))
+  .sources['hooks/codex-hooks.json'].source;
+const profile = timeouts(logged(released).next).next;
+const currentHooks = path.join(PLUGIN, 'hooks', 'codex-hooks.json');
+write(currentHooks, profile);
+check('CHN34 timeout overlay needs an exact pristine', patcher.status().patched === 5);
+write(currentHooks + '.rsp-backup', released);
+check('CHN35 exact logger and timeout composition preserves native lifecycle', patcher.status().patched === 6);
+write(currentHooks, profile.replace('35000 session-snapshot', '35001 session-snapshot'));
+check('CHN36 edited timeout is refused', patcher.status().patched === 5);
+fs.unlinkSync(currentHooks + '.rsp-backup');
 setRegistry(discoveryRegistry);
 check('CHN13 official discovery wrappers prove runner identity, environment, argv and refusal status',
   patcher.status().patched === 6);

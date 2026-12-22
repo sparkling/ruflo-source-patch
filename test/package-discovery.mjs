@@ -29,6 +29,30 @@ try {
     new Set([hoisted, nested, global]), 'cover both wrapper-selected and hoisted CLI copies only');
   assert.ok(discover(['agentdb', 'package.json']).includes(dependency),
     'nested CLI native dependencies must also be inventoried');
+  // A linked CLI and its global owner contribute exactly once to a physical file.
+  const { ENTRIES, composeCliContribution } = await import('../lib/cwd/patch-library.mjs');
+  const { qualifyInstalledHealth } = await import('../lib/installed-source-health.mjs');
+  const entry = ENTRIES.find(e => e.id === 'state/claim-service');
+  const member = path.join(nm, ...entry.suffix), alias = path.join(nestedRoot, ...entry.suffix.slice(2));
+  const source = entry.edits[0].find + '\n}\n';
+  const expected = composeCliContribution(source, [entry], { file: member });
+  assert.deepEqual(expected.missing, []);
+  fs.mkdirSync(path.dirname(member), { recursive: true });
+  fs.mkdirSync(path.dirname(alias), { recursive: true });
+  fs.writeFileSync(member, expected.next);
+  fs.writeFileSync(member + '.rsp-backup', source);
+  fs.symlinkSync(member, alias);
+  const qualify = previous => qualifyInstalledHealth({ patchTargets: ['cwd'], pluginTargets: [] },
+    { previous, custom: false });
+  const linked = qualify(null);
+  assert.deepEqual(linked.log.filter(line => line.includes('claim-service.js')), []);
+  const discovered = 'discover:cli:' + entry.id;
+  assert.deepEqual(linked.results.get(discovered).value.files, [fs.realpathSync(member)]);
+  fs.unlinkSync(alias);
+  fs.writeFileSync(alias, source);
+  const split = qualify(linked.proof);
+  assert.equal(split.results.get(discovered).value.files.length, 2);
+  assert.equal(split.results.get('file:' + fs.realpathSync(alias)).value.ok, false);
   const separate = path.join(sandbox, '.local/lib/node_modules');
   const gemini = path.join(separate, '@google/gemini-cli');
   pkg(gemini, '@google/gemini-cli');

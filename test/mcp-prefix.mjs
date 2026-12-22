@@ -494,6 +494,8 @@ process.exit(0);
   write(path.join(market, researcherRel), nativeRef);
   write(path.join(market, discoverRel), nativeRef);
   write(path.join(market, smokeRel), smoke);
+  const routeFixture = path.join(market, 'plugins/ruflo-mods/tests/route-translate.test.ts');
+  write(routeFixture, `  const MODEL_ROUTE = '${ANCHOR}hooks_model-route' // audit-allow: standalone-mcp-prefix (the user's install registers the standalone server)\n`);
   write(path.join(market, 'plugins/ruflo-mods/tests/describe.test.ts'), `assert.equal(legacy, '${ANCHOR}memory_search');\n`);
   write(path.join(market, standaloneRel), standalone);
   execFileSync('git', ['init', '-q'], { cwd: market });
@@ -527,6 +529,12 @@ process.exit(0);
     },
   }));
   writeState({ patchTargets: [], pluginTargets: ['mcp-prefix'], retired: {}, all: false });
+  const savedRoute = read(routeFixture);
+  write(routeFixture, savedRoute + `call '${ANCHOR}memory_search'\n`);
+  execFileSync('git', ['commit', '-qam', 'fixture: unreviewed functional prefix'], { cwd: market });
+  check('MR0 an extra functional reference inside the fixture still blocks retirement', evaluate('mcp-prefix').state === 'live');
+  write(routeFixture, savedRoute);
+  execFileSync('git', ['commit', '-qam', 'fixture: audited literal only'], { cwd: market });
   applyComposed(['mcp-prefix']);
 
   const mrVerdict = evaluate('mcp-prefix');

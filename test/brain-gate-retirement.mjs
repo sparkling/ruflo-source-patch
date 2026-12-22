@@ -72,6 +72,17 @@ assert.equal(probeGroundingEvidenceReplacement({ files: [stamp] }).state, 'unkno
 write(answerFile, answer);
 assert.equal(probeGroundingEvidenceReplacement({ files: [] }).state, 'unknown');
 
+// The newer normalizer reads native turn lines without importing the deleted contract.
+write(answerFile, answer + "\nimport { normalizeToolOutcome } from './continuity-events.mjs';\n");
+const normalizer = path.join(ground, 'continuity-events.mjs');
+write(normalizer, "import { nativeTurnLines } from './native-turn-transcript.mjs';\nexport const normalizeToolOutcome=nativeTurnLines;");
+const transcript = path.join(ground, 'native-turn-transcript.mjs');
+write(transcript, 'export function nativeTurnLines() {}');
+assert.equal(probeGroundingEvidenceReplacement({ files: [stamp] }).state, 'superseded');
+fs.unlinkSync(transcript);
+assert.equal(probeGroundingEvidenceReplacement({ files: [stamp] }).state, 'unknown');
+write(answerFile, answer);
+
 // Both obsolete overlays must be excluded from the same composed rebuild. Keeping
 // either unsupported native anchor in the remaining set used to deadlock retirement.
 const stdinDescriptor = (await import('../lib/brain-dual-host-stdin/patcher.mjs')).descriptor;
