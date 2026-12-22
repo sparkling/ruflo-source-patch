@@ -27,6 +27,36 @@ Use supported plugin hooks or configuration for any remaining gap. Keep the
 vendor clients unchanged. Treat a missing optional feature as an integration
 request unless a published contract and a failing reproduction establish a defect.
 
+## Edit recording
+
+On 22 December 2026 the independent review confirmed two separate defects.
+
+* [Ruflo #5469](https://github.com/ruvnet/ruflo/issues/5469) concerns dispatch.
+  Codex 0.179.0 supplies a command for a direct patch. Core 0.3.1 reads two path
+  fields and exits zero when both are absent. A pristine shim with a local
+  argument collector made zero calls for the command and one for the path
+  control. The official edit produced the expected file. Its original hook
+  input and exact recorder outcome remain unverified.
+* [Ruflo #5470](https://github.com/ruvnet/ruflo/issues/5470) concerns the CLI
+  result after dispatch. The edit can fail while recording succeeds. Keep
+  `success: false` in the payload. Require matching path and outcome, a
+  positive bridge-store receipt and no error before returning exit zero.
+  A receipt alone cannot prove durable storage.
+
+The isolated CLI 3.88.0 test ran positive, negative and invalid-path cases
+with the original command, the candidate, restoration and reapplication.
+Fresh native readers obtained one, two and two records in each pass.
+Only the valid negative case changed exit status, from 1 to 0 and back on
+restoration. The regression also covers missing or contradictory evidence.
+All nine discovered command blocks across the Mac, Gene and Beast matched
+the same qualified bytes. Behaviour was exercised locally in isolation.
+
+The candidate remains outside automatic installation pending independent
+review and the integration release decision. Retire it when the published
+command passes the same positive, negative and failure controls in both
+output modes with fresh readback. Keep the separate Core correction subject
+to original-handler and consumer verification.
+
 ## Context
 
 A clean Codex installation can discover tools and skills without running a

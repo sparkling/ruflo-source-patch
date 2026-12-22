@@ -6,6 +6,20 @@ Gene and Beast. Revision 2 retains the original safeguards after a negative
 performance comparison. Edit attribution and lesson provenance require
 separate verification before the integration can ship.
 
+**22 December 2026 · Edit recording**
+
+Ruflo Core 0.3.1 skips a successful Codex `apply_patch` when the input contains
+only `command` ([Ruflo #5469](https://github.com/ruvnet/ruflo/issues/5469)).
+Separately, Ruflo CLI 3.88.0 can return exit 1 after recording a failed edit
+([Ruflo #5470](https://github.com/ruvnet/ruflo/issues/5470)). Check the original
+receipt and stored outcome before considering another write.
+
+The isolated `ruflo-post-edit-status` candidate preserves the edit outcome and
+checks the recorder response. It passed a local rollback and reapplication test
+with fresh reads. Both changes await independent acceptance. Neither ships in
+4.46.280. The [verification record](docs/adr/ADR-042-ruflo-execution-in-codex.md#edit-recording)
+separates these results from live client evidence.
+
 [Running Ruflo in Codex CLI, Claude Code and RuPro](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
 compares clean installations with all 49 catalogue entries enabled. It records
 what happened in headless startup and learning tests, why the clients differ
