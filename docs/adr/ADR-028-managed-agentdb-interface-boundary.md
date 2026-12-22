@@ -2,7 +2,9 @@
 
 **Status**: Implemented
 **Date**: 2026-08-03
-**Updated**: 2026-12-01. Release 4.46.231 extends the same transaction to
+**Updated**: 2026-12-22. Release 4.46.279 verifies five existing Console copies against the active generation and the complete forward composition.
+
+2026-12-01. Release 4.46.231 extends the same transaction to
 qualified installed native publisher inputs. Repeated native host synchronization
 can otherwise replace a patched persistent MCP shell with its unpatched packaged
 server. Discovery remains opt-in and MCP-only, validates the native copy functions,
@@ -150,6 +152,17 @@ the sole permitted scratch deletion; files, links, unknown content, nonempty sto
 and races remain untouched. Footprint output reports those retained paths honestly.
 This does not stop native updates, modify update receipts, choose a release, access
 raw database contents, change bindings or weaken independent KB archive verification.
+
+Gene and Beast had identical originals and identical composed scripts in
+the active generation and the script-only Console. The verifier applied
+only scratch preservation to the Console original, so five valid files
+looked altered. For those five callers the verifier now reconstructs
+the active composition in order, requires the two originals and both
+live files to match, and preserves those exact copies in place. This
+grants no other patch installation rights. The Mac's scratch-only
+composition still follows its original path. The regression covers all
+five callers, missing and changed members, symlinks, identical unexpected
+edits on both sides and an ordinary historical composition.
 
 Behavioral tests must exercise all three cleanup paths, sentinel DB/WAL/SHM and
 unknown files, symlinks, concurrent additions, safe empty cleanup, exact reversal

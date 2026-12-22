@@ -2,7 +2,9 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-02. The reviewed learning-receipts correction retires an
+**Updated**: 2026-12-22. Versions 4.46.278 and 4.46.279 check the current lifecycle and scope legacy manifest rendering to owned cleanup candidates.
+
+2026-12-02. The reviewed learning-receipts correction retires an
 already-native target through source preservation, without recomposing unrelated
 siblings. Its proof includes active, registered and older owned claimants even
 when unrelated members are absent, and refuses missing selection, path escape
@@ -155,6 +157,13 @@ match its backup and the exact logger and timeout transformations.
 Mutated fixtures still fail. All five replacement proofs passed against
 the installed Beast sources before release. Scheduled activation needs
 its own receipt.
+
+The first scheduled pass on Beast qualified native #52 and then failed
+while generating a legacy Codex manifest from a wrapped Claude command.
+Version 4.46.279 skips that rendering step during native cleanup when
+the file is absent or lacks the compatibility marker. A marked file
+still needs an exact comparison. Tests exercise both an intact native
+manifest and a refused legacy cleanup with an unsupported command.
 
 ## Links
 

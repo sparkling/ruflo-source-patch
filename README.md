@@ -8220,8 +8220,17 @@ Version 4.46.278 counts each physical CLI file once. It checks the current
 Brain lifecycle before skipping obsolete progression targets and retains
 the surviving diagnostics. It also updates native retirement checks and
 waits for search entry in the cancellation test. A local Gene check cleared
-12 duplicate findings. Loaded Codex bundles remain protected. Verify the
-next scheduled pass separately on each host.
+12 duplicate findings, confirmed in Gene's scheduled pass. All three hosts
+installed the same release. Loaded Codex bundles remain protected.
+
+Version 4.46.279 checks five script-only Console copies against the
+active generation. Both originals and the complete reconstructed scripts
+must match. The check preserves the copies in place and refuses unrelated
+edits. See [ADR-028](docs/adr/ADR-028-managed-agentdb-interface-boundary.md).
+Native Brain hook retirement also skips generation of the obsolete #52
+manifest when there is no owned cleanup candidate. Marked candidates
+still require an exact match.
+Verify the scheduled pass separately on each host after installation.
 
 The Brain retirement checks include the shell and coordinator imports used
 by 5.5.10. The corrected checks passed against five local Brain surfaces

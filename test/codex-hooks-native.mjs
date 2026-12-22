@@ -97,6 +97,23 @@ check('CHN4 native re-apply is a six-component no-op',
 
 const state = await import(`file://${path.join(REPO, 'lib', 'cwd', 'state.mjs')}`);
 const supersede = await import(`file://${path.join(REPO, 'lib', 'supersede.mjs')}`);
+const claudeHooks = path.join(PLUGIN, 'hooks', 'hooks.json');
+const nativeHooks = path.join(PLUGIN, 'hooks', 'codex-hooks.json');
+const originalHooks = fs.readFileSync(nativeHooks, 'utf8');
+const wrappedHooks = JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: 'command',
+  command: 'node --require "runtime.cjs" "${CLAUDE_PLUGIN_ROOT}/scripts/hook-shim.mjs" session-start || true' }] }] } });
+write(claudeHooks, wrappedHooks);
+const cleanup = patcher.restore();
+check('CHN38 native retirement does not compile unrelated Claude commands into a legacy adapter',
+  !cleanup.errors && !cleanup.restored && fs.readFileSync(nativeHooks, 'utf8') === originalHooks
+  && fs.readFileSync(claudeHooks, 'utf8') === wrappedHooks, JSON.stringify(cleanup));
+const uncertainHooks = '{"description":"ruflo-source-patch #52","hooks":{}}';
+write(nativeHooks, uncertainHooks);
+const refused = patcher.restore();
+check('CHN37 unresolved legacy cleanup preserves marked artifacts when rendering fails',
+  refused.errors === 1 && !refused.restored && fs.readFileSync(nativeHooks, 'utf8') === uncertainHooks);
+write(nativeHooks, originalHooks);
+write(claudeHooks, '{"hooks":{}}\n');
 state.writeState({ patchTargets: [], pluginTargets: ['codex-hooks'], retired: {}, all: false });
 const retirement = supersede.retireSuperseded(state.readState());
 const retiredState = state.readState();

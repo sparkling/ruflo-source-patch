@@ -368,6 +368,8 @@ try {
   process.env.RUFLO_BIN = path.join(process.env.RUFLO_GLOBAL_ROOT, 'bin', 'ruflo');
   write(process.env.RUFLO_BIN, 'fixture native ruflo binary: resolved, never executed');
   const compose = await import('../lib/plugin-compose.mjs'); assert(compose.COMPOSE_TARGETS.includes(mod.NAME));
+  const { checkConsoleCopies } = await import('./brain-scratch-console.mjs');
+  checkConsoleCopies({ compose, activeRoot, consoleRoot, write });
   for (const expected of [mod.SPECS.length * roots.length, 0]) {
     const result = compose.applyComposed([mod.NAME]);
     assert.equal(result.errors, 0, result.log.join('\n')); assert.equal(result.incomplete, 0); assert.equal(result.patched, expected);
