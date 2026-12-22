@@ -36,9 +36,11 @@ The same Core reader can corrupt a filename when a UTF-8 character spans
 two reads ([Ruflo #5473](https://github.com/ruvnet/ruflo/issues/5473)).
 Independent review also found that the first isolated command handler
 accepted impossible durations and ambiguous events. The revised handler
-passed isolated decoding checks. Two concurrent child processes still
-produced only one retrievable entry in each of two paired tests. The
-integration remains on hold.
+passed isolated decoding checks. Review found that it can still credit
+a legacy edit carrying conflicting tool IDs. Two concurrent child processes
+produced only one retrievable entry in each of two paired tests. The CLI
+candidate exposed a missing write in a separate test. The integration
+remains on hold.
 
 The separate `ruflo-post-edit-status` CLI candidate passed a local rollback
 and reapplication test with fresh reads. The framework includes its source

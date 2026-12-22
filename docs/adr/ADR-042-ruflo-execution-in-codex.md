@@ -2,7 +2,7 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated** 21 December 2026. The [shared Codex configuration](ADR-002-monitor-and-hooks-not-a-daemon.md)
+- **Updated** 22 December 2026. The [shared Codex configuration](ADR-002-monitor-and-hooks-not-a-daemon.md)
   now includes the existing 23 exports on all three hosts. The
   [clean comparison and headless checks](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
   cover both clients. Henrik authorised the
@@ -91,11 +91,34 @@ restoration. The regression also covers missing or contradictory evidence.
 All nine discovered command blocks across the Mac, Gene and Beast matched
 the same qualified bytes. Behaviour was exercised locally in isolation.
 
-The candidate remains outside automatic installation pending independent
+Independent review confirmed the negative and invalid-path controls. The
+candidate remains outside automatic installation pending the full recorder
 review and the integration release decision. Retire it when the published
 command passes the same positive, negative and failure controls in both
 output modes with fresh readback. Keep the separate Core correction subject
 to original-handler and consumer verification.
+
+### RCI-03 owner decision, 22 December 2026
+
+Accept the investigation evidence. Withhold the Core candidate, integration
+and dependent RCI-04. The reviewer found that different `tool_use_id` and
+`toolUseId` values could still reach legacy credit. This is a static
+counterexample to our candidate. No new record was observed. Qualify both
+orders, escaped names, contradictory outcomes and large input forwarding
+against both original compositions. Keep the interrupted cases separate.
+
+After independent review of the recorder results, the existing lead may
+qualify a supported single-owner path in new disposable fixtures only.
+Verify the native owner, project and store before attempting a pair.
+Preserve the native slot limit and refusal behaviour. A synchronous
+diagnostic bypasses the slot check and cannot establish admission under
+load. Require a distinct outcome for each path and fresh exact reads for
+all claimed records. If no supported path meets both requirements, report
+the missing capability. Keep the stopped concurrency cases closed.
+
+No global synchronous setting, extra official edit, new permission, live
+owner change or replay is authorised. The original official edit established
+handler entry only. The separate lesson delivery refusal remains in effect.
 
 ## Context
 
