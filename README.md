@@ -35,16 +35,21 @@ and 3.88.1, the feedback bridge can report success with zero updates
 The same Core reader can corrupt a filename when a UTF-8 character spans
 two reads ([Ruflo #5473](https://github.com/ruvnet/ruflo/issues/5473)).
 Independent review also found that the first isolated command handler
-accepted impossible durations and ambiguous events. The revised handler
-passed isolated decoding checks. Review found that it can still credit
-a legacy edit carrying conflicting tool IDs. Two concurrent child processes
-produced only one retrievable entry in each of two paired tests. The CLI
-candidate exposed a missing write in a separate test. The integration
-remains on hold.
+accepted impossible durations and ambiguous events. The next revision
+passed the decoding checks but credited eight conflicting ID cases on
+each Core base. The latest isolated revision rejected all eight on both
+bases. Independent review remains open.
+
+In six two-file tests with capacity available, both background processes
+started but each test retained only one feedback entry. The synchronous
+controls retained all 42 expected entries across 16 tests. They bypass
+the background slot check. Keep the existing limits and verify each
+expected record separately. The integration remains on hold.
 
 The separate `ruflo-post-edit-status` CLI candidate passed a local rollback
 and reapplication test with fresh reads. The framework includes its source
-but leaves it unregistered. The feedback proposal has only been tested in
+but leaves it unregistered. Both post-edit and post-task would need to
+pass on the proposed store receipt. That change has only been tested in
 isolation. Version 4.46.281 keeps the existing recording behaviour.
 The [verification record](docs/adr/ADR-042-ruflo-execution-in-codex.md#edit-recording)
 distinguishes local tests from live client evidence.

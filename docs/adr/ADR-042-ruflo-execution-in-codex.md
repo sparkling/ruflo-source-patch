@@ -120,6 +120,40 @@ No global synchronous setting, extra official edit, new permission, live
 owner change or replay is authorised. The original official edit established
 handler entry only. The separate lesson delivery refusal remains in effect.
 
+### Follow-up on isolated recording, 22 December 2026
+
+Both Core bases reproduced the conflicting-ID finding with actual feedback
+entries. Each earlier projection credited eight conflicting tool or session
+IDs, including reversed and escaped names. Each corrected projection
+rejected all 31 ambiguous or contradictory cases, including those eight.
+The 109 additional controls produced the expected 20 entries on each base.
+Keep independent acceptance open.
+
+The Mac reported `EPIPE` during synchronous forwarding for all twelve
+legacy inputs of 65,575 or 98,304 bytes across the original handler and
+both revisions on the two bases. All six 4,096-byte controls avoided it.
+All 18 children exited zero with one exact feedback entry each. The issue
+predates the correction. Neither a complete stdin read nor a missing
+record follows from these results.
+
+Nine closing reads verified 70 distinct feedback keys in disposable
+storage. With no shared owner configured, six detached pairs admitted
+both paths and saved one entry per pair. Five traces identified an absent
+key confirmed by fresh lookup. One reported a lock, two a format refusal
+and two a concurrent change refusal. Preserve those guards. The sixth
+omission has no matching child trace. The proposed CLI check signalled
+both traced omissions in its two trials. The original command exited zero
+for the other three. Sixteen synchronous controls retained all 42 expected
+entries. This leaves shared-owner delivery and slot admission unproved.
+
+In a separate test of the published bridge function and the two hook
+response expressions, the original responses discarded the proposed
+`stored` flag. Passing it through preserved the controller, update count
+and recording result in 40 comparisons. Older results and a thrown store
+left the flag unavailable. Only an explicit positive receipt confirms
+acknowledgement. Require fresh lookup for persistence. The proposal in
+[Ruflo #5474](https://github.com/ruvnet/ruflo/issues/5474) remains inactive.
+
 ## Context
 
 A clean Codex installation can discover tools and skills without running a
