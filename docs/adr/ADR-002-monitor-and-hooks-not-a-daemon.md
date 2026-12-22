@@ -21,6 +21,15 @@ empty queue after repair. A further check caught a double count on the
 unchanged pass. Show the failed source check and the refusal together and
 count one incomplete file. Thirteen focused suites passed.
 
+On 22 December 2026 all three hosts matched the 490 library files and
+four selectors in release `1ded7e4`. The 26 scheduled suites passed on
+each. The Mac and Beast also passed direct monitor checks. Gene's first
+pass queued four owners for 13 files. At 22:37:09 UTC the same service
+observed 13 incomplete files and zero new errors. Each protected file
+appeared once in the diagnostics and the file hashes were unchanged.
+The service returned 1 as expected. Keep the timer active and require
+an idle pass and a fresh client check before declaring the plugins current.
+
 **4.46.277, installed checks.** The replacement check for Brain's modular
 CLI built a second fixture without the Ruflo resolver. It failed even after
 the ordinary preflight passed. Both now run the same executable proof with

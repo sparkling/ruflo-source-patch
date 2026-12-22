@@ -15,6 +15,12 @@ remain eligible for repair. On Gene, 13 protected files had caused the
 monitor to recheck 185 owners. The [monitor decision](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md)
 describes how the monitor now distinguishes this case from other failures.
 
+On 22 December the Mac, Gene and Beast verified the same installed release
+and passed all 26 scheduled suites. Direct monitor checks passed on the Mac
+and Beast. Gene narrowed the queue to four owners. Its next pass reported
+the same 13 files once each. The check continues to exit nonzero while
+those files are pending. Leave running sessions intact.
+
 **22 December 2026 · Edit recording**
 
 Ruflo Core 0.3.1 skips a successful Codex `apply_patch` when the input contains
@@ -28,8 +34,11 @@ and 3.88.1, the feedback bridge can report success with zero updates
 
 The same Core reader can corrupt a filename when a UTF-8 character spans
 two reads ([Ruflo #5473](https://github.com/ruvnet/ruflo/issues/5473)).
-Independent review also found that the isolated command handler accepted
-impossible durations and ambiguous events. It requires revision.
+Independent review also found that the first isolated command handler
+accepted impossible durations and ambiguous events. The revised handler
+passed isolated decoding checks. Two concurrent child processes still
+produced only one retrievable entry in each of two paired tests. The
+integration remains on hold.
 
 The separate `ruflo-post-edit-status` CLI candidate passed a local rollback
 and reapplication test with fresh reads. The framework includes its source

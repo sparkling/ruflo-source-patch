@@ -60,9 +60,12 @@ On 22 December 2026 review and reproduction identified four separate defects.
 In two isolated paired deliveries, both children started with capacity
 available. Each fresh read found one of the two expected entries. One
 observed child exited zero with an intelligence update and a failed store.
-The CLI candidate rejects that exact feedback shape in text and JSON. This
-protects the diagnostic only. The reason for the failed store remains open.
-Require independent paired readback before accepting multi-file delivery.
+The CLI candidate rejects that exact feedback shape in text and JSON. In
+one subsequent cold test the local recorder reported a database lock on
+open and no feedback entry. A separate warm test returned exit 1 with
+the CLI candidate and still retained only one entry. These observations
+do not establish one cause across all failures. Require independent paired
+readback before accepting multi-file delivery.
 
 The first Core candidate remains withheld. Independent review matched 76
 distinct outcomes across 300 synthetic deliveries, including 35 command
@@ -70,6 +73,15 @@ records. The candidate accepted impossible durations and could route
 ambiguous duplicate fields to the legacy handler. Both are defects in our
 candidate. Retain the counterexamples and require independent review of the
 correction. Those results do not establish an outcome for the original edit.
+
+The revised isolated handler passed all six interior UTF-8 splits on
+both baselines. Each baseline covered six accepted and 25 rejected
+durations. In the duplicate and alias matrix only the three legitimate
+legacy paths recorded. A separate reviewer regenerated the 21,389 duration
+samples. Independent testing also reproduced the missing paired entry
+without instrumentation. Keep dispatch, store acknowledgement and fresh
+readback as separate checks. Version 4.46.281 leaves all recording changes
+inactive.
 
 The isolated CLI 3.88.0 test ran positive, negative and invalid-path cases
 with the original command, the candidate, restoration and reapplication.
