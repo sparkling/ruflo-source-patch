@@ -2,7 +2,23 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-21
+**Updated**: 2026-12-22
+
+**4.46.277, installed checks.** The replacement check for Brain's modular
+CLI built a second fixture without the Ruflo resolver. It failed even after
+the ordinary preflight passed. Both now run the same executable proof with
+its dependency, path, dispatch and negative checks. The legacy shell keeps
+its own fixture. The monitor disables the default disposable npm compile
+cache while preserving explicit cache settings.
+
+Beast installs Gemini under a separate user prefix. Only the three
+withdrawn Gemini checks now include that physical package and bundle. The
+Ruflo root list and explicit root override retain their previous scope.
+The separate-prefix regression failed before this change. Twelve focused
+suites and three fleet tests passed after the correction. Before rollout,
+the probe qualified five Brain shells per machine and each Gemini check
+qualified four files on Mac, seven on Gene and four on Beast. Other target
+failures and live-reader deferrals still require separate evidence.
 
 **21 December 2026, separate hourly regression.** The Mac job checks existing
 sessions on the Mac and Gene. It reads this checkout directly. A saved thread

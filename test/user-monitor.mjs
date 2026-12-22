@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 const sandbox = fs.realpathSync(process.argv[2]);
 process.env.RUFLO_SOURCE_PATCH_HOME = path.join(sandbox, 'home');
 const api = await import('../lib/cwd/user-monitor.mjs');
-const { scheduledComposition, monitorScratch } = await import('../lib/cwd/monitor.mjs');
+const { scheduledComposition, monitorScratch, monitorEnvironment } = await import('../lib/cwd/monitor.mjs');
 {
   const home = path.join(sandbox, 'private-scratch');
   const root = path.join(home, '.rsp');
@@ -15,6 +15,13 @@ const { scheduledComposition, monitorScratch } = await import('../lib/cwd/monito
     const first = monitorScratch(home), second = monitorScratch(home);
     assert.equal(path.dirname(first), root);
     assert.notEqual(first, second);
+    const defaults = {};
+    monitorEnvironment(first, defaults);
+    assert.deepEqual(defaults, { TMPDIR: first, TMP: first, TEMP: first, NODE_DISABLE_COMPILE_CACHE: '1' });
+    const explicit = { NODE_COMPILE_CACHE: second };
+    monitorEnvironment(first, explicit);
+    assert.equal(explicit.NODE_COMPILE_CACHE, second);
+    assert.equal(explicit.NODE_DISABLE_COMPILE_CACHE, undefined);
     fs.rmdirSync(first);
     fs.rmdirSync(second);
   }

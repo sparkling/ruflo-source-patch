@@ -162,9 +162,12 @@ try {
   assert.equal(probeNativeGeneration(helperCase).ok, false, 'missing imported resolver');
   write(helper, 'export function resolveRuflo() { throw Error("ruvector must not invoke ruflo"); }');
   assert.equal(probeNativeGeneration(helperCase).ok, true, 'stage declared resolver with the native generation');
+  const replacement = () => probeManagedCliGenerationReplacement({ files: [helperCase], installed: [] });
+  assert.equal(replacement().state, 'superseded', 'the retirement check must use the qualified native bundle too');
   fs.unlinkSync(helper);
   fs.symlinkSync(managedFile, helper);
   assert.equal(probeNativeGeneration(helperCase).ok, false, 'linked resolver cannot establish proof');
+  assert.notEqual(replacement().state, 'superseded');
   fs.unlinkSync(helper);
   write(managedFile, native457.managed);
   const shellHelper = path.join(helperRoot, 'mcp/structured-response.mjs');
@@ -172,6 +175,7 @@ try {
   assert.equal(probeNativeGeneration(helperCase).ok, false, 'missing native shell module');
   write(shellHelper, 'export const fixture = true;');
   assert.equal(probeNativeGeneration(helperCase).ok, true, 'stage a native shell import');
+  assert.equal(replacement().state, 'superseded');
   write(shellHelper, 'throw Error("native shell stopped");');
   assert.match(probeNativeGeneration(helperCase).evidence, /native shell stopped/);
   fs.unlinkSync(shellHelper);

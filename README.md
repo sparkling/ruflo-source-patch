@@ -8210,6 +8210,11 @@ on the existing five-minute schedule. Gene and Beast opt in through
 `composeInstalled` in shared-only mode. The two-minute hook approval
 check stays local to each host. Check `PATCH-COMPOSE` in the monitor log
 for outstanding targets even after the hourly suites pass.
+Version 4.46.277 shares the modular Brain CLI probe between preflight
+and retirement. The withdrawn Gemini checks also inspect a separate
+user installation without widening Ruflo discovery. Both checks passed
+on the Mac, Gene and Beast before publication. Remaining monitor findings
+must be checked on each host after deployment.
 The Brain retirement checks include the shell and coordinator imports used
 by 5.5.10. The corrected checks passed against five local Brain surfaces
 and both coordinator copies on each host before deployment.
