@@ -223,10 +223,23 @@ alone. New profiles can precede their first tick.
 **22 December 2026, shared patch schedules.** Use the existing local scheduler
 on every host. Run authorised hook checks every two minutes, shared inventory
 and patch composition every five minutes and the 26 protected suites hourly.
-The Mac performs composition inline. On Linux the shared-only monitor exits
-before composition. Attach the installed CLI's `monitor run` to the same
-systemd service and skip that attachment in full mode. Keep daemon restarts
-disabled there and preserve local cache, updater and approval ownership.
+The Mac performs composition inline. The first Linux deployment attached
+a separate oneshot service. On Beast a later timer activation arrived while
+that service still held the mutation lock. From 4.46.276, set
+`composeInstalled: true` in the existing Linux shared-only configuration.
+The monitor checks inventory and then applies the installed targets before
+exiting. The next interval starts after that process settles. Reject a
+second composition link. Preserve local cache, updater, approval and daemon
+recovery policy. Keep incomplete targets visible in the monitor log.
+
+Testing on Beast exposed two errors in our retirement checks. The synthetic
+Brain generation omitted the Ruflo resolver and the current shell's static
+dependencies. The stdin check omitted the invocation guard used by each
+coordinator. Stage only those known dependencies from each installation
+and reject missing, linked or unrecognised members. Observe shell closure
+from spawn so an early exit preserves the original diagnostic. The checks
+exercise the native shell and both input paths offline. They neither change
+Brain's installed runtime nor grant retirement on version alone.
 
 Publish only committed fixture sources with `scripts/patch-fleet.py --apply`
 after a tested main push. Verify the immutable archive against the selected

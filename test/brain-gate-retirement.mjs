@@ -15,6 +15,15 @@ for (const name of ['dual-host-deliberation.mjs', 'subscription-hosts.mjs', 'rev
 const file = path.join(dual, 'dual-host-deliberation.mjs');
 assert.equal(probeDualHostStdinReplacement({ files: [file] }).state, 'superseded');
 const original = fs.readFileSync(file, 'utf8');
+const entry = path.join(root, 'plugin/scripts/entrypoint.mjs');
+write(file, original + "\nimport { isDirectInvocation as realGuard } from '../plugin/scripts/entrypoint.mjs';\n");
+assert.equal(probeDualHostStdinReplacement({ files: [file] }).state, 'unknown');
+write(entry, 'export const isDirectInvocation = () => false;');
+assert.equal(probeDualHostStdinReplacement({ files: [file] }).state, 'superseded');
+fs.unlinkSync(entry);
+fs.symlinkSync(file, entry);
+assert.equal(probeDualHostStdinReplacement({ files: [file] }).state, 'unknown');
+fs.unlinkSync(entry);
 write(file, original.replace('child.stdin.end(input);', "child.stdin.end('');"));
 assert.equal(probeDualHostStdinReplacement({ files: [file] }).state, 'unknown', 'lost prompt cannot retire');
 write(file, original);

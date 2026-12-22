@@ -15,7 +15,7 @@ const { rufloSqliteOwnerSupersession } = await import('../lib/ruflo-sqlite-owner
 const { readState, addPluginTargets } = await import('../lib/cwd/state.mjs');
 const { exerciseSharedSqliteSources } = await import('../lib/ruflo-sqlite-owner/native-shared.mjs');
 const { nativeFunction } = await import('../lib/cwd/native-root-contract.mjs');
-const { findVendorRootWith } = await import('./fixtures.mjs');
+const { findVendorRootWith, pristineBytes } = await import('./fixtures.mjs');
 const write = (file, source) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, source); };
 try {
   assert.equal(Object.hasOwn(nativeTargetSupersessions, 'ruflo-sqlite-owner'), false);
@@ -58,11 +58,14 @@ try {
   assert(readState().retired[patch.NAME].evidence.includes('1 physical'));
   assert.equal(retireSuperseded(readState()).retired, 0);
 
-  const vendor = findVendorRootWith('dist/src/memory/shared-sqlite.js', ['export function resolveSqliteOwnerEntry(']);
+  // The writer is confined to the empty test prefix. Read the installed
+  // baseline separately on hosts with no disposable npx copy.
+  const vendor = findVendorRootWith('dist/src/memory/shared-sqlite.js', ['export function resolveSqliteOwnerEntry('],
+    [path.join(os.homedir(), '.npm-global/lib/node_modules')]);
   const memory = path.join(vendor, '@claude-flow/cli/dist/src/memory');
   const sources = Object.fromEntries([['shared', 'shared-sqlite.js'], ['graph', 'graph-edge-writer.js'],
     ['bridge', 'memory-bridge.js'], ['initializer', 'memory-initializer.js']]
-    .map(([key, name]) => [key, fs.readFileSync(path.join(memory, name), 'utf8')]));
+    .map(([key, name]) => [key, pristineBytes(path.join(memory, name)).toString('utf8')]));
   assert.deepEqual(exerciseSharedSqliteSources(sources), { ok: true });
   for (const mutant of [
     { shared: sources.shared.replace('return entry;', 'return null;') },
@@ -73,7 +76,7 @@ try {
 
   // Execute the published bounded skill materialization, with no filesystem or
   // process access. Both native opt-outs and idempotence remain available.
-  const init = fs.readFileSync(path.join(vendor, '@claude-flow/cli/dist/src/commands/init.js'), 'utf8');
+  const init = pristineBytes(path.join(vendor, '@claude-flow/cli/dist/src/commands/init.js')).toString('utf8');
   const fn = nativeFunction(init, 'maybeInstallSkillsSh');
   let exists = false; const writes = [];
   const context = vm.createContext({ path, process: { env: {} }, RUFLO_PLATFORM_SKILL_MD: 'native skill',

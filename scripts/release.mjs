@@ -219,8 +219,11 @@ export async function install({ archive, manifest, prefix, run = runNative }) {
 export function deployRemote({ host, node, prefix, archive, manifestFile, run = runNative }) {
   check(/^[a-zA-Z0-9_.@-]+$/.test(host) && !host.startsWith('-'), 'Invalid SSH destination');
   check(path.isAbsolute(node) && path.isAbsolute(prefix), 'Remote Node and prefix must be explicit absolute paths');
-  const remote = run('ssh', ['--', host, 'umask 077; mktemp -d /tmp/rsp-release.XXXXXXXX']).trim();
-  check(/^\/tmp\/rsp-release\.[a-zA-Z0-9]+$/.test(remote), 'Unexpected native remote temporary path');
+  const prepare = 'umask 077; base="$HOME/.rsp"; mkdir -p "$base" && test -O "$base" && '
+    + 'test "$(cd "$base" && pwd -P)" = "$base" && test "$(stat -c %a "$base")" = 700 && '
+    + 'df -P "$base" | grep -q "^/dev/" && mktemp -d "$base/rsp-release.XXXXXXXX"';
+  const remote = run('ssh', ['--', host, prepare]).trim();
+  check(/^\/home\/[a-z_][a-z0-9_-]*\/\.rsp\/rsp-release\.[a-zA-Z0-9]{8}$/.test(remote), 'Unexpected native remote temporary path');
   const scriptSha = digest(SELF).sha256, manifestSha = digest(manifestFile).sha256;
   run('scp', ['-q', '--', archive, manifestFile, SELF, host + ':' + remote + '/']);
   // The shell gate precedes Node/preloads. The builtin bootstrap checks the exact
@@ -228,6 +231,7 @@ export function deployRemote({ host, node, prefix, archive, manifestFile, run = 
   const bootstrap = "import fs from 'node:fs';import{createHash}from'node:crypto';import{pathToFileURL}from'node:url';"
     + "if(createHash('sha256').update(fs.readFileSync(process.argv[1])).digest('hex')!==process.argv[2])throw Error('Release script differs');process.argv.splice(2,1);await import(pathToFileURL(process.argv[1]));";
   const command = '[ -z "${NODE_OPTIONS+x}${NODE_PATH+x}" ] || exit 65; '
+    + `umask 022; export TMPDIR=${quoted(remote)} TMP=${quoted(remote)} TEMP=${quoted(remote)}; `
     + [node, '--input-type=module', '-e', bootstrap, remote + '/release.mjs', scriptSha, '--install',
       remote + '/' + path.basename(archive), remote + '/release.json', manifestSha, prefix].map(quoted).join(' ');
   try { return JSON.parse(run('ssh', ['--', host, command])); }

@@ -79,8 +79,7 @@ def stage(root, revision, packet, digest, apply):
 
 def units(home, run_root):
     node = home / '.local/share/mise/shims/node'
-    cli = home / '.npm-global/lib/node_modules/@sparkleideas/ruflo-source-patch/bin/cli.mjs'
-    require(node.is_file() and cli.is_file(), 'Native Node or patch CLI missing')
+    require(node.is_file(), 'Native Node missing')
     env = f'''[Service]
 Type=oneshot
 WorkingDirectory={home}
@@ -89,21 +88,7 @@ TimeoutStartSec=0
 Environment=PATH={home}/.local/bin:{home}/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
 Environment=TMPDIR={home}/.rsp TMP={home}/.rsp TEMP={home}/.rsp
 '''
-    # Join the existing five-minute timer. The native full mode already calls runOnce.
-    mode = "require('os').homedir()+'/.ruflo-source-patch/package-maintenance.json'"
-    condition = f"const c=require({mode});process.exit(c.enabled&&c.runtimeMode==='shared-only'?0:1)"
     return {
-        PATCH: OWNER + f'''[Unit]
-Description=Compose installed Ruflo patches after shared runtime inspection
-After={MONITOR}
-
-{env}Environment=RSP_NO_STALE_WRITER_KILL=1
-ExecCondition={node} -e "{condition}"
-ExecStart={node} {cli} monitor run
-
-[Install]
-WantedBy={MONITOR}
-''',
         HOURLY + '.service': OWNER + f'''[Unit]
 Description=Run protected Ruflo and Brain patch fixtures
 
@@ -157,7 +142,10 @@ def install(user, revision, digest, generation, apply):
     monitor = home / '.ruflo-source-patch'
     require(json.loads((monitor / 'lib-source.json').read_text())['digest'] == generation,
             'Patch framework differs. Qualify the release before deployment')
-    cfg = json.loads((monitor / 'package-maintenance.json').read_text())
+    config = monitor / 'package-maintenance.json'
+    require(config.resolve() == config and config.owner() == user and config.stat().st_nlink == 1, 'Unsafe monitor policy')
+    before = config.read_text()
+    cfg = json.loads(before)
     require(cfg.get('enabled') and cfg.get('runtimeMode') in ('shared-only', 'shared-and-normal'),
             'Unexpected monitor configuration')
     timer = MONITOR.replace('.service', '.timer')
@@ -185,6 +173,8 @@ def install(user, revision, digest, generation, apply):
         require(not path.is_symlink() and (not path.exists() or (path.owner() == user and
                 path.read_text().startswith(OWNER))), 'Refusing foreign unit')
         require(not ctl('show', path.name, '-p', 'DropInPaths', '--value'), 'Unexpected drop-in')
+    require(PATCH not in ctl('show', MONITOR, '-p', 'Wants', '--value').split(),
+            'Remove the superseded composition link before enabling inline checks')
     if apply:
         with tempfile.TemporaryDirectory(dir=root) as tmp:
             for path, data in files.items():
@@ -197,16 +187,25 @@ def install(user, revision, digest, generation, apply):
         changed = [path.name for path, data in files.items() if write_unit(path, data)]
         if changed:
             ctl('daemon-reload')
-        for unit in [PATCH, HOURLY + '.timer']:
-            if subprocess.call(['systemctl', '--user', 'is-enabled', '--quiet', unit]):
-                ctl('enable', unit)
+        if subprocess.call(['systemctl', '--user', 'is-enabled', '--quiet', HOURLY + '.timer']):
+            ctl('enable', HOURLY + '.timer')
         ctl('start', HOURLY + '.timer')
+        if cfg['runtimeMode'] == 'shared-only' and cfg.get('composeInstalled') is not True:
+            require('composeInstalled' not in cfg, 'Existing composition policy must be reviewed')
+            require('scheduledComposition' in (monitor / 'generations' / generation /
+                    'lib/cwd/monitor-run.mjs').read_text(), 'Monitor release does not support composition')
+            require(config.read_text() == before, 'Monitor configuration changed concurrently')
+            cfg['composeInstalled'] = True
+            write_unit(config, json.dumps(cfg, indent=2) + '\n')
+    require(json.loads(config.read_text()) == cfg and
+            (cfg['runtimeMode'] == 'shared-and-normal' or cfg.get('composeInstalled') is True),
+            'Scheduled composition is disabled')
     require(current.resolve() == dest and all(p.read_text() == data for p, data in files.items()),
             'Scheduled release differs')
-    require(PATCH in ctl('show', MONITOR, '-p', 'Wants', '--value').split()
+    require(PATCH not in ctl('show', MONITOR, '-p', 'Wants', '--value').split()
             and ctl('is-active', HOURLY + '.timer') == 'active'
             and ctl('is-enabled', HOURLY + '.timer') == 'enabled', 'Missing scheduler link')
-    return dict(receipt(home), composition=ctl('show', PATCH, '-p', 'Result', '--value'))
+    return dict(receipt(home), monitor=ctl('show', MONITOR, '-p', 'Result', '--value'))
 
 
 def main():

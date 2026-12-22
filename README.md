@@ -8205,6 +8205,14 @@ the additional live reads, Product checks and review. From pushed main,
 connects the Linux jobs. Run without arguments to compare the release,
 installed framework digest, schedules and latest results. Check the
 reported revision and suite outcome separately from deployment success.
+The 4.46.276 monitor runs inventory and installed patch checks in sequence
+on the existing five-minute schedule. Gene and Beast opt in through
+`composeInstalled` in shared-only mode. The two-minute hook approval
+check stays local to each host. Check `PATCH-COMPOSE` in the monitor log
+for outstanding targets even after the hourly suites pass.
+The Brain retirement checks include the shell and coordinator imports used
+by 5.5.10. The corrected checks passed against five local Brain surfaces
+and both coordinator copies on each host before deployment.
 See [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
 
 Each private target in

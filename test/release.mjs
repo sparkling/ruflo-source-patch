@@ -158,14 +158,19 @@ try {
   await test('SSH receives one reusable script with quoted argv; nonzero or unknown transport never becomes success', () => {
     const calls = [], options = { host: 'fixture@host', node: '/native node/bin/node', prefix: '/owned prefix', ...second };
     const run = (cmd, args) => { calls.push({ cmd, args });
-      return cmd === 'ssh' && calls.length === 1 ? '/tmp/rsp-release.fixture\n'
+      return cmd === 'ssh' && calls.length === 1 ? '/home/fixture/.rsp/rsp-release.abcd1234\n'
         : cmd === 'scp' ? '' : JSON.stringify({ status: 'FRAMEWORK_PUBLISHED_ONLY' }); };
     assert.equal(deployRemote({ ...options, run }).status, 'FRAMEWORK_PUBLISHED_ONLY');
     assert.deepEqual(calls.map(x => x.cmd), ['ssh', 'scp', 'ssh']);
+    assert.match(calls[0].args.at(-1), /df -P/);
+    assert.match(calls[2].args.at(-1), /umask 022; export TMPDIR=/);
+    for (const unsafe of ['/tmp/rsp-release.12345678', '/home/fixture/.rsp/../rsp-release.12345678']) {
+      assert.throws(() => deployRemote({ ...options, run: () => unsafe }), /Unexpected native/);
+    }
     assert.ok(calls[2].args.at(-1).includes("'/native node/bin/node'"));
     assert.ok(calls[2].args.at(-1).startsWith('[ -z "${NODE_OPTIONS+x}${NODE_PATH+x}" ]'));
     let counter = 0;
-    const lost = deployRemote({ ...options, run: (cmd, args) => { if (++counter < 3) return counter === 1 ? '/tmp/rsp-release.fixture\n' : '';
+    const lost = deployRemote({ ...options, run: (cmd, args) => { if (++counter < 3) return counter === 1 ? '/home/fixture/.rsp/rsp-release.abcd1234\n' : '';
       const error = Error('native SSH exit255'); error.stdout = JSON.stringify({ status: 'FRAMEWORK_PUBLISHED_ONLY' }); throw error; } });
     assert.equal(lost.status, 'OUTCOME_UNKNOWN'); assert.equal(counter, 3);
     assert.throws(() => deployRemote({ ...options, host: '-oProxyCommand=bad', run }), /Invalid SSH/);

@@ -1,4 +1,4 @@
-"""The installer only admits the selected Git bytes and attaches one composition job."""
+"""The installer admits only selected Git bytes and keeps a single monitor process."""
 import hashlib
 import io
 from pathlib import Path
@@ -53,10 +53,8 @@ class PatchFleet(unittest.TestCase):
                 (root / name).parent.mkdir(parents=True)
                 (root / name).touch()
             units = module['units'](root, root)
-            self.assertEqual(len(units), 3)
-            self.assertIn('WantedBy=' + module['MONITOR'], units[module['PATCH']])
-            self.assertIn('shared-only', units[module['PATCH']])
-            self.assertIn('monitor run', units[module['PATCH']])
+            self.assertEqual(len(units), 2)
+            self.assertNotIn(module['PATCH'], units, 'no second process racing the monitor')
             self.assertIn('OnUnitActiveSec=1h', units[module['HOURLY'] + '.timer'])
             self.assertIn('hourly-regression.mjs patches', units[module['HOURLY'] + '.service'])
 

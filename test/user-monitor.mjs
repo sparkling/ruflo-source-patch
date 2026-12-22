@@ -6,6 +6,49 @@ import { spawnSync } from 'node:child_process';
 const sandbox = fs.realpathSync(process.argv[2]);
 process.env.RUFLO_SOURCE_PATCH_HOME = path.join(sandbox, 'home');
 const api = await import('../lib/cwd/user-monitor.mjs');
+const { scheduledComposition, monitorScratch } = await import('../lib/cwd/monitor.mjs');
+{
+  const home = path.join(sandbox, 'private-scratch');
+  const root = path.join(home, '.rsp');
+  fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+  if (!/^\/(?:private\/)?tmp(?:\/|$)/.test(home)) {
+    const first = monitorScratch(home), second = monitorScratch(home);
+    assert.equal(path.dirname(first), root);
+    assert.notEqual(first, second);
+    fs.rmdirSync(first);
+    fs.rmdirSync(second);
+  }
+  fs.chmodSync(root, 0o755);
+  assert.throws(() => monitorScratch(home), /private disk/);
+  fs.rmdirSync(root);
+  fs.symlinkSync(home, root);
+  assert.throws(() => monitorScratch(home), /private disk/);
+  fs.unlinkSync(root);
+}
+{
+  const seen = [];
+  const harness = { compose() { seen.push('compose'); return { patched: 0, incomplete: 2, errors: 0 }; },
+    report(values) { seen.push(values); }, append(values) { seen.push(values); }, log() {} };
+  const shared = { problems: ['inventory finding'] };
+  assert.equal(scheduledComposition({ runtimeMode: 'shared-only' }, shared, harness), 1);
+  assert.deepEqual(seen.splice(0), [['inventory finding']]);
+  assert.equal(scheduledComposition({ runtimeMode: 'shared-only', composeInstalled: true }, shared, harness), 1);
+  assert.deepEqual(seen.splice(0), ['compose', ['inventory finding']]);
+  assert.equal(scheduledComposition({ runtimeMode: 'shared-and-normal' }, shared, harness), undefined);
+  assert.deepEqual(seen.splice(0), ['compose', ['inventory finding']]);
+  assert.throws(() => scheduledComposition({ runtimeMode: 'shared-only', composeInstalled: 'yes' }, shared, harness));
+  assert.equal(scheduledComposition({ runtimeMode: 'shared-only', composeInstalled: true }, { problems: [] },
+    { ...harness, compose() { return { patched: 1, incomplete: 0, errors: 0 }; } }), 0);
+  const advisory = { problems: ['ruflo latest 3.88.1, installed 3.88.0'], ownerBundle: 'verified',
+    ruflo: '3.88.0', registry: { ruflo: '3.88.1' } };
+  const policy = { runtimeMode: 'shared-only', composeInstalled: true };
+  const clean = { ...harness, compose: () => ({ patched: 0, incomplete: 0, errors: 0 }) };
+  assert.equal(scheduledComposition(policy, advisory, clean), 0);
+  assert.deepEqual(seen.at(-1), advisory.problems);
+  assert.equal(scheduledComposition(policy, { ...advisory, ownerBundle: undefined }, clean), 1);
+  assert.equal(scheduledComposition(policy, { ...advisory, problems: [...advisory.problems, 'boot pending'] }, clean), 1);
+  assert.equal(scheduledComposition(policy, advisory, harness), 1);
+}
 const files = [api.USER_SERVICE, api.USER_TIMER].map(name => path.join(api.USER_UNIT_DIR, name));
 const options = { node: '/opt/node $x%y/bin/node', script: '/private tmp/monitor.mjs',
   stderr: path.join(sandbox, 'monitor log'), secs: 300, searchPath: '/usr/bin:/bin' };

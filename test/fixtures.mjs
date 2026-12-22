@@ -81,8 +81,8 @@ export function findVendorFile(root, relativeFile) {
 }
 
 /** Find a real CLI copy whose pristine form contains every requested exact anchor. */
-export function findVendorRootWith(relativeFile, anchors) {
-  const found = vendorRoots().find((root) => {
+export function findVendorRootWith(relativeFile, anchors, extraReadRoots = []) {
+  const found = [...vendorRoots(), ...extraReadRoots].find((root) => {
     const file = path.join(root, '@claude-flow', 'cli', relativeFile);
     const candidate = fs.existsSync(`${file}.rsp-backup`) ? `${file}.rsp-backup` : file;
     if (!fs.existsSync(candidate)) return false;
