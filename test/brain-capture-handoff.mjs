@@ -7,9 +7,11 @@ import vm from 'node:vm';
 import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { HANDOFF_HELPER } from '../lib/brain-capture-idempotency/handoff.mjs';
+import { replacementClock, scheduleMetadata } from './brain-capture-fixture.mjs';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-turn-handoff-'));
 const receipts = path.join(root, 'turn-capture/receipts.jsonl');
 const worker = path.join(root, 'worker.mjs');
+const faultLog = path.join(root, 'worker-errors.jsonl');
 const failures = [], children = [];
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Eight fixture processes share CPU with the full suite; production budgets are unchanged.
@@ -20,6 +22,7 @@ const digest=x=>crypto.createHash('sha256').update(x).digest('hex');const redact
 const appendReceipt=(file,row)=>{fs.mkdirSync(path.dirname(file),{recursive:true,mode:0o700});fs.appendFileSync(file,JSON.stringify(row)+'\\n');};
 const failureScope=()=>({}),validFailureScope=()=>({});`;
 fs.writeFileSync(worker, `import fs from'node:fs';import os from'node:os';import path from'node:path';import crypto from'node:crypto';import{spawn}from'node:child_process';import{fileURLToPath}from'node:url';
+import { scheduleMetadata } from ${JSON.stringify(new URL('./brain-capture-fixture.mjs', import.meta.url).href)};
 ${shared}
 const recordHookFailure=()=>{};
 const readStdinBounded=async()=>fs.readFileSync(0);
@@ -32,16 +35,23 @@ const runSteps=(job,options)=>{
  fs.appendFileSync(${JSON.stringify(path.join(root, 'execution.jsonl'))},JSON.stringify({event:'end',pid:process.pid})+'\\n');
 };
 ${HANDOFF_HELPER}
-try{await runFreshTurn();}catch{process.exitCode=1;}
+if (process.env.RSP_FIXTURE_BURST === '1')
+  withTurnWorkerGate = scheduleMetadata(process.env.RUVNET_BRAIN_HOME, withTurnWorkerGate).run;
+try { await runFreshTurn(); } catch (error) {
+  fs.appendFileSync(${JSON.stringify(faultLog)}, JSON.stringify({ pid: process.pid, error: error.message })+'\\n');
+  process.exitCode=1;
+}
 `);
 const context = vm.createContext({ fs, os, path, crypto, process, Buffer, Date, Atomics, Int32Array, SharedArrayBuffer,
   spawn, setTimeout, fileURLToPath: () => worker, recordHookFailure: row => failures.push(row) });
 vm.runInContext(shared + HANDOFF_HELPER.replaceAll('import.meta.url', JSON.stringify(pathToFileURL(worker).href)), context);
+const nativeGate = context.withTurnWorkerGate;
 const launch = (key, event = 'SessionEnd') => {
   const step = { kind: 'store', started: path.join(root, key + '.started'), args: ['memory', 'store', '--key', key,
     '--path', path.join(root, 'inert.db'), '--value', 'PRIVATE_TURN_BODY_NOT_IN_ARGV'] };
   const result = context.launchFreshTurn([step], { receipts, brainHome: root, projectDir: root, event,
-    env: process.env, deadlineMs: Date.now() + fixtureDeadlineMs });
+    env: { ...process.env, RSP_FIXTURE_BURST: context.withTurnWorkerGate === nativeGate ? '0' : '1' },
+    deadlineMs: Date.now() + fixtureDeadlineMs });
   children.push(result.pid); return result;
 };
 try {
@@ -59,13 +69,19 @@ try {
     if (String(file).endsWith('/admission.lock') && vanished && !replacement) { replacement = true; return true; }
     return fs.existsSync(file);
   };
-  const raced = vm.createContext({ fs: racedFs, path, crypto, process, Date, Atomics, Int32Array, SharedArrayBuffer });
+  const raced = vm.createContext({ fs: racedFs, path, crypto, process, Date: replacementClock(), Atomics, Int32Array, SharedArrayBuffer });
   vm.runInContext(HANDOFF_HELPER.replaceAll('import.meta.url', JSON.stringify(pathToFileURL(worker).href)), raced);
   assert.equal(raced.withTurnWorkerGate(root, () => 42), 42);
   assert(vanished && replacement);
+  raced.Date = Date;
+  // A genuinely occupied gate must still refuse before dispatch. Exercise
+  // that deadline separately from the eight-slot capacity proof below.
+  nativeGate(root, () => assert.throws(() => raced.withTurnWorkerGate(root, () => assert.fail('entered live gate')),
+    /turnWorker admission contended/));
   for (const deadlineMs of [undefined, null, 'later', NaN]) assert.equal(context.turnAttemptPending({ pending: true, deadlineMs, owner: { pid: process.pid } }), false);
   assert.equal(context.turnAttemptPending({ pending: true, deadlineMs: Date.now() + 1000, owner: { pid: -1 } }), false);
   assert.equal(context.turnAttemptPending({ pending: true, deadlineMs: Date.now() + 1000, owner: { pid: process.pid } }), true);
+  context.withTurnWorkerGate = scheduleMetadata(root, nativeGate).run;
   const a = launch('one'), b = launch('two', 'PreCompact');
   for (let i = 3; i <= 8; i++) launch('burst-' + i);
   assert.equal(a.pending, true); assert.equal(b.pending, true);
@@ -80,15 +96,22 @@ try {
     assert(Buffer.byteLength(text) < 4096);
   }
   for (let i = 0; i < fixtureDeadlineMs / 25 && rows().filter(x => x.verified).length < 8; i++) await pause(25);
-  assert.equal(rows().filter(x => x.verified).length, 8);
+  const verified = rows().filter(x => x.verified);
+  assert.equal(verified.length, 8, fs.existsSync(faultLog) ? fs.readFileSync(faultLog, 'utf8') : JSON.stringify(failures));
+  assert.deepEqual(verified.map(x => x.key).sort(), rows().filter(x => x.pending).map(x => x.key).sort());
   assert.equal(rows().filter(x => x.verified && x.event === 'PreCompact').length, 1);
+  // A worker publishes its verified receipt before its end event and cleanup.
+  const settled = () => ['slots', 'pending'].every(dir => !fs.readdirSync(path.join(root, 'turn-capture/workers', dir)).length)
+    && !fs.existsSync(path.join(root, 'fixture-metadata.lock'));
+  for (let i = 0; i < 40 && !settled(); i++) await pause(25);
+  assert(settled(), 'execution and pending leases must both be released');
+  assert(!fs.existsSync(faultLog), 'worker cleanup failed');
+  context.withTurnWorkerGate = nativeGate;
   let running = 0, peak = 0;
   for (const row of fs.readFileSync(path.join(root, 'execution.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)) {
     running += row.event === 'start' ? 1 : -1; peak = Math.max(peak, running);
   }
   assert.equal(peak, 2); assert.equal(running, 0, 'eight first attempts settle with no increased write concurrency');
-  for (let i = 0; i < 40 && fs.readdirSync(path.join(root, 'turn-capture/workers/slots')).length; i++) await pause(25);
-  assert.equal(fs.readdirSync(path.join(root, 'turn-capture/workers/slots')).length, 0);
   // A pre-upgrade/live worker still owns an execution slot. New waiters cannot
   // steal it by age or exceed the shared two-write limit.
   const executionDir = path.join(root, 'turn-capture/workers/slots');

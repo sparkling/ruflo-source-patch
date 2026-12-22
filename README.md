@@ -8191,10 +8191,30 @@ through existing Mac/HZ MCP sessions, one HZ source search, and a native OpenAI
 AgentDB health, so successful list/exact reads through an unavailable backend or
 local ReasoningBank fallback cannot pass. Optional disabled controllers and durable
 SQLite tier composition remain valid. Source checks distinguish cached response
-proof from fresh inventory observations. It has one
-owner lock, finite runtime/output/memory limits and private bounded receipts under
-`~/.local/state/ruflo-source-patch/hourly-regression`; it does not control projects
-or send console prompts. The latest release-4.46.128 qualification passed on
+proof from fresh inventory observations. The job keeps a single owner lock,
+bounded fixture and protocol checks, an output limit and private receipts under
+`~/.local/state/ruflo-source-patch/hourly-regression`. The reviewer has no turn
+deadline. The job never starts a project session or sends a console prompt.
+
+The Mac LaunchAgent reads this checkout directly. Each private target in
+`live-targets.json` keeps its `threadId`. An optional `projectBinding` supplies
+the exact absolute `cwd` and `modelProvider` on that host. If the pin is unloaded,
+the check requires one matching loaded interactive root. Missing, ambiguous or
+changed owners fail the check. Tool failures never trigger a switch. Receipts
+show `pinned` or `same-project` without identifying the session. To disable
+discovery, remove the binding and retain a verified pin.
+
+Only `brain-host-recovery` needs a 257 MiB sparse executable. Other hourly suites
+retain a 32 MiB file limit. Default Markdown checks exclude two private archives
+under `scripts`. Explicit paths remain testable. See [ADR-002](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md).
+
+On 21 December 2026 at 23:51 UTC the installed Mac job passed all 26 local
+suites, 67 Product tests, four native memory checks, one fresh Strategy search
+and the Sol review. A separate check with the three unloaded pins resolved
+all four affected probes. The job still needs a live owner for each project.
+Native policy qualification requires an explicit `RSP_POLICY_NATIVE_ROOT`.
+
+The release-4.46.128 qualification passed on
 4 November at 12:58 UTC: 53 source fixtures, all patch fixture families, four
 memory checks, a fresh 20.323-second Strategy source search and the Sol Medium
 review. The earlier 10:47 UTC run passed 41 Product tests and a 46.9-second search;

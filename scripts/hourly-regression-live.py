@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only composition of the existing owning app-server WebSocket protocol.
-Only initialize/initialized and existing-thread read-only MCP tools are sent.
+Only handshake, session metadata and existing-thread read-only MCP calls are sent.
 Values, namespace/key pairs, thread IDs and native error text never leave workers.
 """
 import asyncio
@@ -167,6 +167,12 @@ def validate_targets(targets):
                 or not isinstance(target.get('expectedSourceRoot'), str)
                 or not os.path.isabs(target['expectedSourceRoot'])):
             raise Refused('invalid-source-target')
+        if 'projectBinding' in target:
+            binding = target['projectBinding']
+            if (not isinstance(binding, dict) or not isinstance(binding.get('cwd'), str)
+                    or not os.path.isabs(binding['cwd']) or not isinstance(binding.get('modelProvider'), str)
+                    or not re.fullmatch(r'[a-zA-Z0-9_.-]{1,80}', binding['modelProvider'])):
+                raise Refused('invalid-project-binding')
     return targets
 
 
@@ -179,9 +185,54 @@ def configured_targets(configuration):
     return targets
 
 
+async def resolve_thread(target, call):
+    """A configured project can follow a single loaded owner, never a history entry."""
+    pinned = target['threadId']
+    binding = target.get('projectBinding')
+    if binding is None:
+        return pinned
+    cwd, provider = binding['cwd'], binding['modelProvider']
+    if not os.path.isdir(cwd):
+        raise Refused('missing-project-root')
+    inventory = await call('thread/loaded/list', {'limit': 100})
+    loaded = inventory.get('data')
+    if (inventory.get('nextCursor') or not isinstance(loaded, list) or len(loaded) > 100
+            or any(not isinstance(t, str) or not re.fullmatch(r'[0-9a-f-]{36}', t) for t in loaded)):
+        raise Refused('incomplete-thread-inventory')
+
+    def eligible(t):
+        return (isinstance(t, dict) and t.get('id') in loaded and t.get('cwd') == cwd
+                and t.get('modelProvider') == provider and t.get('source') in ('cli', 'vscode')
+                and t.get('ephemeral') is False and not any(t.get(k) for k in
+                    ('parentThreadId', 'forkedFromId', 'attachedToThreadId', 'agentRole'))
+                and (t.get('status') or {}).get('type') in ('active', 'idle'))
+
+    chosen = pinned
+    if pinned not in loaded:
+        if not loaded:
+            raise Refused('no-loaded-project-session')
+        # Filter on the owning host before reading metadata. A partial list
+        # cannot prove uniqueness. Never choose by recency or retry a tool.
+        page = await call('thread/list', {'includedThreadIds': loaded, 'limit': 100,
+                          'cwd': cwd, 'modelProviders': [provider], 'sourceKinds': ['cli', 'vscode']})
+        if page.get('nextCursor') or not isinstance(page.get('data'), list):
+            raise Refused('incomplete-thread-inventory')
+        candidates = [t['id'] for t in page['data'] if eligible(t)]
+        if not candidates:
+            raise Refused('no-loaded-project-session')
+        if len(candidates) != 1:
+            raise Refused('ambiguous-project-session')
+        chosen = candidates[0]
+    thread = (await call('thread/read', {'threadId': chosen, 'includeTurns': False})).get('thread')
+    if not eligible(thread) or thread['id'] != chosen:
+        raise Refused('project-session-mismatch')
+    return chosen
+
+
 async def worker(targets):
     import websockets
     results = []
+    owners = {}
     socket = str(pathlib.Path.home() / '.codex/app-server-control/app-server-control.sock')
     # Give the source its full native allowance before the bounded memory checks.
     for target in sorted(validate_targets(targets), key=lambda t: t.get('kind') != 'knowledge-source'):
@@ -213,8 +264,14 @@ async def worker(targets):
                                           'capabilities': {'experimentalApi': True}})
                 await ws.send(json.dumps({'method': 'initialized'}))
 
+                thread = await resolve_thread(target, call)
+                # Keep the paired document and memory checks on one owner.
+                if owners.setdefault(target['threadId'], thread) != thread:
+                    raise Refused('project-session-changed')
+                row['binding'] = 'pinned' if thread == target['threadId'] else 'same-project'
+
                 async def tool(name, arguments):
-                    return await call('mcpServer/tool/call', {'threadId': target['threadId'],
+                    return await call('mcpServer/tool/call', {'threadId': thread,
                                       'server': 'knowledge_ai_ba' if target.get('kind') == 'knowledge-source' else 'ruflo',
                                       'tool': name, 'arguments': arguments})
                 if target.get('kind') == 'knowledge-source':
@@ -228,7 +285,7 @@ async def worker(targets):
                         row['error'] = 'cached-source-response-no-fresh-document-proof' if cached == 1 else 'source-freshness-unknown'
                     results.append(row)
                     continue
-                registry = await call('mcpServerStatus/list', {'threadId': target['threadId'],
+                registry = await call('mcpServerStatus/list', {'threadId': thread,
                                       'serverName': 'ruflo', 'detail': 'toolsAndAuthOnly', 'limit': 1})
                 servers = registry.get('data')
                 tools = servers[0].get('tools', {}) if isinstance(servers, list) and len(servers) == 1 else {}

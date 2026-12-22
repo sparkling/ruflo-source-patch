@@ -176,6 +176,12 @@ pids=(); fail=0
 
 for s in "${SUITES[@]}"; do
   (
+    if [ "${RSP_HOURLY_FIXTURES:-}" = 1 ]; then
+      # Bash counts KiB. Only the large executable proof needs a 257 MiB sparse file.
+      blocks=32768
+      if [ "$s" = brain-host-recovery ]; then blocks=$((257 * 1024)); fi
+      ulimit -f "$blocks" || exit 1
+    fi
     test_sandbox=$(mktemp -d) &&
     test_sandbox=$(cd "$test_sandbox" && pwd -P) &&
     node "test/$s.mjs" "$test_sandbox"

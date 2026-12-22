@@ -4,6 +4,32 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-21
 
+**21 December 2026, separate hourly regression.** The Mac job checks existing
+sessions on the Mac and Gene. It reads this checkout directly. A saved thread
+can outlive its loaded session. Three expired bindings broke four checks because
+Strategy supplies both a document search and a memory read.
+
+Prefer the pinned thread. A private project binding can follow a single loaded
+interactive root with the same host, exact checkout and model provider. Verify
+its identity again before the first tool call. Reject ambiguous or incomplete
+inventories, child sessions, mismatches and owner changes between paired checks.
+Never resume a session, retry a rejected tool or issue a project prompt.
+Legacy targets remain pinned. [ADR-038](ADR-038-live-research-access-through-native-mcp.md)
+governs source authority and the separate document check.
+
+The large executable test needs a 257 MiB sparse file. Keep every other suite
+at 32 MiB per file. Exclude the two private evidence archives from default
+Markdown discovery and retain explicit file checks. Fixture and protocol
+deadlines remain in force. The reviewer can finish its turn under the same
+single-owner lock and output limit. An overlapping run must fail closed.
+
+The capture fixtures separate queue capacity from lock contention. A test
+schedule orders metadata access during bursts, with eight real workers and
+two concurrent writes. A separate occupied gate must refuse admission under
+the production deadline. Injected directory replacements use an advancing
+test clock. Read each waiter snapshot once and verify cleanup before counting
+completed work. This does not guarantee admission under live contention.
+
 **21 December 2026, shared Codex baseline.** Adopted the 28 Ruflo plugins
 already enabled on both the Mac and Gene. Used the first-install procedure
 below for missing hooks. The catalog remained at Ruflo 3.88.0, revision

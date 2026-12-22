@@ -13,6 +13,7 @@ import { undoContext } from '../lib/brain-capture-launch/context.mjs';
 import { undoFailureRetention } from '../lib/brain-capture-launch/diagnostics.mjs';
 import { patchSource as diagnose } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource } from '../lib/plugin-compose.mjs';
+import { replacementClock, scheduleMetadata } from './brain-capture-fixture.mjs';
 
 const self = fileURLToPath(import.meta.url);
 const modern=process.env.RSP_TEST_BRAIN_NATIVE_541==='1';
@@ -53,26 +54,9 @@ function sandbox(cfg) {
   vm.runInContext(candidate.next.slice(candidate.next.indexOf('// LOAD BOUNDS'), candidate.next.indexOf('\nconst isMain ='))
     .replace(/\bexport /g, '').replace('fileURLToPath(import.meta.url)', "'/inert/capture.mjs'"), ctx);
   if (cfg.scheduledMetadata) {
-    // Capacity proof controls metadata scheduling, not the production acquisition bound.
-    // Real children, native gate bodies, writer slots and exact writes still execute.
-    const nativeGate = ctx.withCaptureGate, schedule = path.join(cfg.home, 'fixture-metadata.lock');
-    let depth = 0, gateTime = null;
-    ctx.Date = class extends Date { static now() { return gateTime ?? Date.now(); } };
-    ctx.withCaptureGate = (...args) => {
-      if (depth) return nativeGate(...args);
-      const end = Date.now() + 6000;
-      for (;;) {
-        try { fs.mkdirSync(schedule, { mode: 0o700 }); break; }
-        catch (error) {
-          if (error.code !== 'EEXIST') throw error;
-          assert(Date.now() < end, 'fixture metadata scheduler did not settle');
-          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2);
-        }
-      }
-      depth++; gateTime = Date.now();
-      try { return nativeGate(...args); }
-      finally { gateTime = null; depth--; fs.rmdirSync(schedule); }
-    };
+    const { run, Clock } = scheduleMetadata(cfg.home, ctx.withCaptureGate);
+    ctx.Date = Clock;
+    ctx.withCaptureGate = run;
   }
   const capture = session => ctx.captureLearning({ hook_event_name: 'PostToolUse', tool_name: 'Bash',
     tool_input: { command: 'git status never-reexecute-private-command' }, session_id: session, cwd: cfg.home }, { brainHome: cfg.home, detach: true });
@@ -96,6 +80,7 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
     throw Error('publication crash seam was not reached');
   } else if (process.argv[2] === '--observe') h.ctx.runDetached('--observe');
   else {
+    if (cfg.replacingDeadOwner) h.ctx.Date = replacementClock();
     const started = Date.now(), returned = h.capture(cfg.session);
     console.log(JSON.stringify({ returned, elapsedMs: Date.now() - started, failures: h.failures,
       cpu: process.cpuUsage(), maxRss: process.resourceUsage().maxRSS }));
@@ -163,7 +148,9 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
       const results = await Promise.all(jobs.map(job => job.result));
       assert(results.every(row => row.returned === true), JSON.stringify({ case: duplicate ? 'duplicate' : 'distinct', results, events: events(dir) }));
       const expected = duplicate ? 1 : count;
-      await until(() => events(dir).filter(e => e.kind === 'end').length === expected && slots(dir).length === 0);
+      // Releasing the last slot precedes removal of the fixture metadata lock.
+      await until(() => events(dir).filter(e => e.kind === 'end').length === expected
+        && slots(dir).length === 0 && !fs.existsSync(path.join(dir, 'fixture-metadata.lock')));
       const rows = events(dir); let active = 0, maximum = 0;
       for (const row of rows) { if (row.kind === 'start') maximum = Math.max(maximum, ++active); if (row.kind === 'end') active--; }
       assert(maximum <= 2); assert.equal(rows.filter(e => e.kind === 'start').length, expected);
@@ -238,7 +225,18 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
     const crash = home(), occupied = occupy(crash), killed = parent({ home: crash, session: 'killed-before-admission' });
     await until(() => waiters(crash).length === 1); killed.child.kill('SIGKILL'); await killed.result;
     const successor = parent({ home: crash, session: 'survivor' });
-    await until(() => waiters(crash).length === 1 && JSON.parse(fs.readFileSync(path.join(crash, 'learn-capture/waiters', waiters(crash)[0]))).pid === successor.child.pid);
+    await until(() => {
+      // The successor removes the dead waiter before publishing its own.
+      const snapshot = waiters(crash);
+      if (snapshot.length !== 1) return false;
+      try {
+        const record = fs.readFileSync(path.join(crash, 'learn-capture/waiters', snapshot[0]), 'utf8');
+        return JSON.parse(record).pid === successor.child.pid;
+      } catch (error) {
+        if (error.code === 'ENOENT') return false;
+        throw error;
+      }
+    });
     occupied.release(); assert.equal((await successor.result).returned, true);
     await until(() => events(crash).filter(e => e.kind === 'end').length === 1 && slots(crash).length === 0);
     assert.equal(events(crash).filter(e => e.kind === 'start').length, 1); assert.equal(waiters(crash).length, 0);
@@ -272,7 +270,8 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
       const staged = path.join(dir, 'learn-capture/waiters/waiter-0.json.staged'), published = staged.slice(0, -7);
       if (phase === 'partial') { assert.equal(fs.readFileSync(staged, 'utf8'), '{'); assert(!fs.existsSync(published)); }
       else { assert.equal(fs.statSync(staged).nlink, 2); assert.equal(fs.statSync(published).ino, fs.statSync(staged).ino); }
-      assert.equal((await parent({ home: dir, session: 'after-publication-crash' }).result).returned, true);
+      const recovery = await parent({ home: dir, session: 'after-publication-crash', replacingDeadOwner: true }).result;
+      assert.equal(recovery.returned, true, JSON.stringify({ phase, recovery }));
       await until(() => events(dir).filter(e => e.kind === 'end').length === 1 && slots(dir).length === 0);
       assert(!fs.existsSync(staged)); assert.equal(waiters(dir).length, 0);
     }
@@ -284,6 +283,7 @@ if (['--parent', '--observe', '--publication-crash'].includes(process.argv[2])) 
     assert.equal(dead.status, 0, dead.stderr);
     fs.writeFileSync(path.join(gate, 'owner.json'), JSON.stringify({ pid: dead.pid, start: dead.stdout || null, token: crypto.randomUUID() }));
     let injected = false;
+    raced.ctx.Date = replacementClock();
     raced.ctx.fs = { ...fs, readFileSync(file, ...args) {
       if (!injected && file === path.join(gate, 'owner.json')) { injected = true; throw Object.assign(Error('fixture concurrent replacement'), { code: 'ENOENT' }); }
       return fs.readFileSync(file, ...args);

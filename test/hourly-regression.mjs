@@ -49,7 +49,39 @@ try {
       assert(options.env.TMPDIR.startsWith('/tmp/rsp-hr-'));
       assert(options.env.TMPDIR.length < 40, 'keep nested fixture sockets below macOS sun_path limit');
       assert.equal(options.timeoutMs, 900000);
-      assert(args[1].includes('ulimit -t 180; ulimit -f 32768'));
+      // Run the actual scheduler command against disposable suites, including
+      // the sparse executable and a second suite that must retain its old cap.
+      const demo = path.join(root, 'mini');
+      fs.mkdirSync(path.join(demo, 'scripts'), { recursive: true });
+      fs.mkdirSync(path.join(demo, 'test'));
+      for (const file of ['run-tests.sh', 'md-lint.mjs'])
+        fs.copyFileSync(path.join(options.cwd, 'scripts', file), path.join(demo, 'scripts', file));
+      fs.writeFileSync(path.join(demo, 'test/guard-real-runtime.mjs'), '');
+      for (const [name, mib] of [['brain-host-recovery', 257], ['control', 32]]) {
+        fs.writeFileSync(path.join(demo, 'test', name + '.mjs'), `
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const fd = fs.openSync(process.argv[2] + '/sparse', 'wx');
+          fs.ftruncateSync(fd, ${mib} * 1024 * 1024);
+          assert.throws(() => fs.ftruncateSync(fd, ${mib} * 1024 * 1024 + 1), { code: 'EFBIG' });
+          fs.closeSync(fd);
+        `);
+      }
+      const runner = spawnSync(command, [...args.slice(0, 3), path.join(demo, 'scripts/run-tests.sh'),
+        '--suite', 'brain-host-recovery', '--suite', 'control'], { cwd: demo, env: options.env, encoding: 'utf8' });
+      assert.equal(runner.status, 0, runner.stdout + runner.stderr);
+      const bad = '# Forbidden — heading\n';
+      for (const archive of ['.rupro-ssh-target-evidence', '.shared-reports-20261107']) {
+        const dir = path.join(demo, 'scripts', archive);
+        fs.mkdirSync(dir);
+        fs.writeFileSync(path.join(dir, 'sample.md'), bad);
+      }
+      const lint = (...files) => spawnSync(process.execPath, ['scripts/md-lint.mjs', ...files], { cwd: demo }).status;
+      assert.equal(lint(), 0, 'archived evidence is outside default authoring scope');
+      assert.equal(lint('scripts/.shared-reports-20261107/sample.md'), 1);
+      fs.writeFileSync(path.join(demo, 'scripts', 'active.md'), bad);
+      assert.equal(lint(), 1, 'current scripts documentation is still linted');
+      fs.rmSync(demo, { recursive: true });
       assert.deepEqual(args.slice(4), suites.flatMap(s => ['--suite', s]));
       // Concurrent attempts must not start another suite or model process.
       assert.equal(await run({ state: root, execute: () => assert.fail('overlap') }), 75);
@@ -65,7 +97,7 @@ try {
     assert(options.input.includes('Test exit: 1'));
     assert(options.input.includes('never proof of current database/MCP health'));
     assert(options.input.includes('Live read-only result:'));
-    assert.equal(options.timeoutMs, 180000);
+    assert.equal(options.timeoutMs, undefined, 'elapsed time alone must not cancel the reviewer');
     assert.notEqual(options.cwd, process.cwd());
     return success;
   };
@@ -134,6 +166,7 @@ try {
     assert.equal(JSON.parse(fs.readFileSync(path.join(lockState, 'last-blocked.json'))).status, 'blocked');
   } finally { worker.kill('SIGKILL'); }
   assert.equal((await bounded(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { timeoutMs: 50 })).stopped, 'timeout');
+  assert.equal((await bounded(process.execPath, ['-e', 'setTimeout(()=>{},25)'], {})).code, 0);
   assert.equal((await bounded(process.execPath, ['-e', 'process.stdout.write("x".repeat(10000));setInterval(()=>{},1000)'], { timeoutMs: 3000, maxBytes: 10 })).stopped, 'output-limit');
   assert.equal((await bounded('/nonexistent/rsp-hourly-command', [], { timeoutMs: 100 })).code, -2);
   const invalid = spawnSync('/bin/bash', ['scripts/run-tests.sh', '--suite', '../not-a-suite'], { encoding: 'utf8' });

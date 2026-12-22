@@ -14,6 +14,7 @@ import { undoSteps } from '../lib/brain-capture-launch/step-timing.mjs';
 import { undoWait } from '../lib/brain-capture-launch/backpressure.mjs';
 import { patchSource as diagnose, reverseSource as undiagnose } from '../lib/brain-capture-diagnostics/patcher.mjs';
 import { composeSource } from '../lib/plugin-compose.mjs';
+import { replacementClock } from './brain-capture-fixture.mjs';
 const eventCwd = process.argv.includes('--native-5510');
 const newest = eventCwd || process.argv.includes('--native-552');
 const modern = newest || process.argv.includes('--native-541');
@@ -204,6 +205,7 @@ try {
     assert.equal(h.capture('unknown'), false); assert(fs.existsSync(gate(h))); assert.equal(h.launched.length, 0);
   }
   const replacedGate = harness(); const oldGateOwner = owner(dead); putGate(replacedGate, oldGateOwner);
+  replacedGate.ctx.Date = replacementClock();
   let replacedOnce = false;
   replacedGate.ctx.fs = { ...fs, linkSync(from, to) {
     if (!replacedOnce && to === path.join(gate(replacedGate), 'claim-0.json')) {
@@ -211,7 +213,8 @@ try {
     }
     return fs.linkSync(from, to);
   } };
-  assert(replacedGate.capture('replacement-recovery'), 'claim bound to old gate cannot block new dead-owner recovery');
+  assert(replacedGate.capture('replacement-recovery'), JSON.stringify(replacedGate.failures));
+  assert(replacedOnce, 'recovery must encounter a claim bound to the old gate');
   assert(replacedGate.capture('second')); assert(!fs.existsSync(gate(replacedGate)));
 
   const deniedPid = harness(); deniedPid.ctx.process = { ...process, kill() { throw Object.assign(Error(), { code: 'EPERM' }); } };

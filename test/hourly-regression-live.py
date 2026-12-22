@@ -32,6 +32,84 @@ class ReadOnlyProbe(unittest.TestCase):
         self.assertEqual(live.error_category(asyncio.TimeoutError()), 'monitor-deadline-completion-unknown')
         self.assertEqual(live.error_category(live.Refused('native-error')), 'native-error')
 
+    def test_pinned_or_unique_loaded_project_only(self):
+        old, new, other = ['00000000-0000-0000-0000-00000000000' + n for n in '123']
+        binding = {'cwd': str(pathlib.Path.cwd()), 'modelProvider': 'openai'}
+        target = {'label': 'root', 'host': 'local', 'threadId': old, 'projectBinding': binding}
+        current = dict(binding, id=new, source='vscode', status={'type': 'idle'}, ephemeral=False)
+        calls = []
+
+        def resolve(rows, loaded=None, cursor=None, changed=None, config=target):
+            async def request(method, params):
+                calls.append(method)
+                if method == 'thread/loaded/list':
+                    return {'data': loaded if loaded is not None else [r['id'] for r in rows],
+                            'nextCursor': cursor}
+                if method == 'thread/list':
+                    self.assertEqual(params['cwd'], binding['cwd'])
+                    self.assertEqual(params['modelProviders'], ['openai'])
+                    self.assertTrue(params['includedThreadIds'])
+                    return {'data': rows}
+                self.assertEqual(method, 'thread/read')
+                self.assertFalse(params['includeTurns'])
+                return {'thread': changed or next(r for r in rows if r['id'] == params['threadId'])}
+            return asyncio.run(live.resolve_thread(config, request))
+
+        self.assertEqual(resolve([], config={'threadId': old}), old)
+        self.assertEqual(calls, [])
+        self.assertEqual(resolve([current, dict(current, id=old)]), old)
+        self.assertEqual(resolve([current]), new)
+        self.refused('ambiguous-project-session', lambda: resolve([current, dict(current, id=other)]))
+        self.refused('no-loaded-project-session', lambda: resolve([]))
+        self.refused('incomplete-thread-inventory', lambda: resolve([current], cursor='more'))
+        self.refused('no-loaded-project-session', lambda: resolve([current], loaded=[other]))
+        for wrong in [dict(cwd='/another'), dict(modelProvider='other'), dict(source='exec'),
+                      dict(parentThreadId=other), dict(attachedToThreadId=other), dict(ephemeral=True),
+                      dict(forkedFromId=other), dict(status={'type': 'notLoaded'}), dict(id=other)]:
+            with self.subTest(wrong=wrong):
+                self.refused('project-session-mismatch', lambda: resolve([current], changed={**current, **wrong}))
+        self.refused('project-session-mismatch', lambda: resolve([current], loaded=[old, new],
+                     changed=dict(current, id=old, cwd='/another')))
+        self.refused('invalid-project-binding', lambda: live.validate_targets([dict(target,
+                     projectBinding=dict(binding, cwd='relative'))]))
+        self.refused('invalid-project-binding', lambda: live.validate_targets([dict(target,
+                     projectBinding={'cwd': binding['cwd']})]))
+
+    def test_rebound_session_is_used_for_discovery_and_every_tool_without_retry(self):
+        tid = '11111111-1111-1111-1111-111111111111'
+        binding = {'cwd': str(pathlib.Path.cwd()), 'modelProvider': 'openai'}
+        current = dict(binding, id=tid, source='cli', ephemeral=False, status={'type': 'active'})
+        calls = []
+
+        class Socket:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *_args): pass
+            async def send(self, text):
+                self.request = json.loads(text)
+                calls.append(self.request)
+            async def recv(self):
+                req = self.request
+                if req['method'] == 'mcpServer/tool/call':
+                    return json.dumps({'id': req['id'], 'error': {'message': 'PRIVATE refusal'}})
+                result = {
+                    'initialize': {}, 'thread/loaded/list': {'data': [tid]},
+                    'thread/list': {'data': [current]}, 'thread/read': {'thread': current},
+                    'mcpServerStatus/list': {'data': [{'name': 'ruflo', 'tools': {
+                        'agentdb_health': {'inputSchema': {'type': 'object'}}}}]},
+                }
+                return json.dumps({'id': req['id'], 'result': result[req['method']]})
+        with patch.dict(sys.modules, {'websockets': types.SimpleNamespace(unix_connect=lambda *_a, **_k: Socket())}):
+            rows = asyncio.run(live.worker([{'host': 'local', 'label': 'current', 'projectBinding': binding,
+                'threadId': '00000000-0000-0000-0000-000000000000'}]))
+        self.assertEqual(rows[0]['binding'], 'same-project')
+        self.assertEqual(rows[0]['error'], 'app-server-error')
+        self.assertEqual(rows[0]['status'], 'not-verified')
+        self.assertNotIn(tid, json.dumps(rows))
+        self.assertNotIn('PRIVATE', json.dumps(rows))
+        self.assertEqual([(c['method'], c['params']['threadId']) for c in calls
+                          if c['method'].startswith('mcpServer')],
+                         [('mcpServerStatus/list', tid), ('mcpServer/tool/call', tid)])
+
     def setUp(self):
         self.entry = {'key': 'disposable', 'namespace': 'fixture', 'value': {'text': 'complete'}}
         self.page = {'entries': [self.entry]}

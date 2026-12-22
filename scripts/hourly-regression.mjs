@@ -74,7 +74,8 @@ export function bounded(command, args, { cwd, env, input = '', timeoutMs, maxByt
     };
     const onTerm = () => stop('interrupted');
     process.once('SIGTERM', onTerm); process.once('SIGINT', onTerm);
-    const timer = setTimeout(() => stop('timeout'), timeoutMs);
+    // Fixtures and protocol checks have deadlines. Reviewer turns do not.
+    const timer = timeoutMs === undefined ? undefined : setTimeout(() => stop('timeout'), timeoutMs);
     for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => {
       bytes += chunk.length;
       const text = chunk.toString(); tail = (tail + text).slice(-24000);
@@ -128,9 +129,9 @@ export async function run({ state = defaultState, codex = 'codex', execute = bou
     // plus nested fixture directories otherwise turns valid socket tests into EINVAL.
     scratch = fs.mkdtempSync('/tmp/rsp-hr-');
     const fixtureTmp = path.join(scratch, 'fixtures'); fs.mkdirSync(fixtureTmp);
-    const test = await execute('/bin/bash', ['-c', 'ulimit -t 180; ulimit -f 32768; exec /bin/bash "$@"', 'hourly-regression',
+    const test = await execute('/bin/bash', ['-c', 'ulimit -t 180 && ulimit -Sf 32768 && exec /bin/bash "$@"', 'hourly-regression',
       path.join(repo, 'scripts/run-tests.sh'), ...suites.flatMap(s => ['--suite', s])], {
-      cwd: repo, env: { ...process.env, RSP_TEST_JOBS: '1', TMPDIR: fixtureTmp,
+      cwd: repo, env: { ...process.env, RSP_TEST_JOBS: '1', RSP_HOURLY_FIXTURES: '1', TMPDIR: fixtureTmp,
         NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --max-old-space-size=256` }, timeoutMs: 15 * 60 * 1000, output: write,
     });
     const source = test.stopped === 'interrupted' ? { code: null, stopped: 'not-run-interrupted' }
@@ -147,7 +148,7 @@ export async function run({ state = defaultState, codex = 'codex', execute = bou
     write('\nNative OpenAI Sol Medium review:\n');
     const review = [test, source, live].some(result => result.stopped === 'interrupted') ? { code: null, stopped: 'not-run-interrupted' } : await execute(codex, ['exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
       '-m', 'gpt-6.1-sol', '-c', 'model_reasoning_effort="medium"', '-c', 'model_provider="openai"', '--color', 'never', '-'], {
-      cwd: scratch, env: { ...process.env }, input: prompt, timeoutMs: 3 * 60 * 1000, maxBytes: 1024 * 1024, output: write,
+      cwd: scratch, env: { ...process.env }, input: prompt, maxBytes: 1024 * 1024, output: write,
     });
     const ok = result => result.code === 0 && !result.signal && !result.stopped;
     const liveVerified = liveReport.status === 'verified' && Array.isArray(liveReport.targets)
