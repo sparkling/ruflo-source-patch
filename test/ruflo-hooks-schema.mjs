@@ -79,3 +79,71 @@ process.exit(1);
 `);
 assert.equal(probeNativeShim(shim).valid, false, 'telemetry cannot excuse a failed shim');
 console.log('Current Ruflo hook retirement proof passed');
+
+// The old output is still present in a non-Codex branch. Two other owners
+// share each shim and the logger has a separate claim on each manifest.
+const schema = await import('../lib/ruflo-hooks-schema/patcher.mjs');
+const gemini = await import('../lib/ruflo-gemini-outcomes/patcher.mjs');
+const wrapper = await import('../lib/ruflo-wrapper-guard/patcher.mjs');
+const { HOOK_ANCHOR_029 } = await import('../lib/ruflo-wrapper-guard/hooks.mjs');
+const { applyComposed } = await import('../lib/plugin-compose.mjs');
+const market = path.join(process.env.RSP_CODEX_HOME, '.tmp/marketplaces/ruflo/plugins/ruflo-core');
+const cache = path.join(process.env.RSP_CODEX_HOME, 'plugins/cache/ruflo/ruflo-core/0.3.1');
+const code = `function parseEventJson(stdinData) {
+    const trimmed = stdinData.trim();
+${gemini.FROM}
+}
+function invokeHook() {}
+function invokeCli(hookSubcommand, hookArgs, stdinData, options) {
+${HOOK_ANCHOR_029}
+if (JSON.parse(require('node:fs').readFileSync(0, 'utf8')).cursor) {
+    process.stdout.write('{"permission":"allow"}');
+}
+require('node:fs').appendFileSync(process.env.RSP_HOOK_PROBE_LOG, 'hooks ' + process.argv[2] + '\\n');
+`;
+const composed = wrapper.patchSource(gemini.patchSource(code).next).next;
+assert(wrapper.isPatched(composed) && gemini.isPatched(composed));
+const identity = JSON.stringify({ name: 'ruflo-core', version: '0.3.1' });
+const hook = dir => path.join(dir, 'scripts/ruflo-hook.cjs');
+const metadata = dir => path.join(dir, '.claude-plugin/plugin.json');
+for (const dir of [market, cache]) {
+  for (const child of ['scripts', '.claude-plugin', 'hooks']) fs.mkdirSync(path.join(dir, child), { recursive: true });
+  fs.writeFileSync(metadata(dir), identity);
+  fs.writeFileSync(hook(dir), composed);
+  fs.writeFileSync(hook(dir) + '.rsp-backup', code);
+  fs.writeFileSync(path.join(dir, 'hooks/hooks.json'), addLogger(dual).next);
+  fs.writeFileSync(path.join(dir, 'hooks/hooks.json.rsp-backup'), dual);
+}
+const retirement = schema.rufloHooksSchemaSupersession;
+assert.equal(retirement.check().state, 'superseded');
+assert.deepEqual(schema.discover(), [], 'telemetry and output proof also govern discovery');
+const cleaned = retirement.retire();
+assert.equal(cleaned.errors + cleaned.unresolved, 0, cleaned.log.join('\n'));
+for (const dir of [market, cache]) {
+  assert.equal(fs.readFileSync(hook(dir) + '.rsp-backup', 'utf8'), code);
+  assert.equal(fs.readFileSync(path.join(dir, 'hooks/hooks.json.rsp-backup'), 'utf8'), dual);
+}
+const restore = () => applyComposed([gemini.NAME, wrapper.descriptor.name], { files: [hook(market)], cliTargets: [] });
+const backup = hook(market) + '.rsp-backup';
+fs.unlinkSync(backup);
+fs.writeFileSync(metadata(cache), identity.replace('0.3.1', '0.3.2'));
+assert(restore().incomplete > 0 && !fs.existsSync(backup));
+fs.writeFileSync(metadata(cache), identity);
+fs.writeFileSync(hook(cache) + '.rsp-backup', code + '// edited');
+assert(restore().incomplete > 0 && !fs.existsSync(backup));
+fs.writeFileSync(hook(cache) + '.rsp-backup', code);
+const proof = schema.recoverMarketplaceShim(hook(market), composed);
+assert.equal(proof.candidate, code);
+fs.writeFileSync(hook(cache), composed + '// drift');
+assert.notEqual(proof.verify(code), composed);
+assert(restore().incomplete > 0 && !fs.existsSync(backup));
+fs.writeFileSync(hook(cache), composed);
+fs.renameSync(hook(cache) + '.rsp-backup', hook(cache) + '.indirect');
+fs.symlinkSync(hook(cache) + '.indirect', hook(cache) + '.rsp-backup');
+assert(restore().incomplete > 0 && !fs.existsSync(backup));
+fs.unlinkSync(hook(cache) + '.rsp-backup');
+fs.renameSync(hook(cache) + '.indirect', hook(cache) + '.rsp-backup');
+const repaired = restore();
+assert.equal(repaired.incomplete + repaired.errors + repaired.patched, 0, repaired.log.join('\n'));
+assert.equal(fs.readFileSync(backup, 'utf8'), code);
+assert.equal(fs.readFileSync(hook(market), 'utf8'), composed);

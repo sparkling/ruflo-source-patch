@@ -2,7 +2,7 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-22. Versions 4.46.278 and 4.46.279 check the current lifecycle and scope legacy manifest rendering to owned cleanup candidates.
+**Updated**: 2026-12-22. Version 4.46.280 preserves backups shared by surviving Ruflo hook owners and verifies the original before recovery.
 
 2026-12-02. The reviewed learning-receipts correction retires an
 already-native target through source preservation, without recomposing unrelated
@@ -164,6 +164,23 @@ Version 4.46.279 skips that rendering step during native cleanup when
 the file is absent or lacks the compatibility marker. A marked file
 still needs an exact comparison. Tests exercise both an intact native
 manifest and a refused legacy cleanup with an unsupported command.
+
+## 22 December 2026 • Shared Ruflo hook backups
+
+On Beast the output probe passed, but discovery still selected the
+Cursor output statement in a separate branch. Retirement mistook
+an independently composed script for a vendor replacement. The test
+reproduced removal of its shared backup before the second copy could
+be checked. Version 4.46.280 uses the complete old block and the
+native output and telemetry checks. It leaves shared originals with
+the logger, Gemini outcome and wrapper owners.
+
+For the affected marketplace script, both remaining owners must
+reverse and reapply exactly. Require the same package and version,
+identical live bytes and an independent cache original to agree again
+at verification. The candidate on Beast also matched the local Git
+object at 9c032d26. Tests reject changed identities, altered originals,
+late drift and indirect files. The cache and live script stay untouched.
 
 ## Links
 

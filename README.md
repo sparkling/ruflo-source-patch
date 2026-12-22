@@ -8230,7 +8230,14 @@ edits. See [ADR-028](docs/adr/ADR-028-managed-agentdb-interface-boundary.md).
 Native Brain hook retirement also skips generation of the obsolete #52
 manifest when there is no owned cleanup candidate. Marked candidates
 still require an exact match.
-Verify the scheduled pass separately on each host after installation.
+The same archive was installed on all three machines.
+
+Version 4.46.280 preserves shared hook backups during retirement and
+distinguishes the native Cursor branch from a Codex output failure.
+The marketplace backup can be recovered only from an exact, independently
+verified composition. The installed cache remains protected. See
+[ADR-014](docs/adr/ADR-014-targets-retire-themselves-on-a-local-proof.md).
+Check each scheduled pass for remaining work.
 
 The Brain retirement checks include the shell and coordinator imports used
 by 5.5.10. The corrected checks passed against five local Brain surfaces
