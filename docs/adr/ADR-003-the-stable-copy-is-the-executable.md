@@ -7,6 +7,15 @@ disposable directory, copied selectors, historical directories and adapter.
 Keep the original mode assertions. The same 21 publication checks passed
 under `077` and `022`. This changes fixture setup only.
 
+The reporting suite exposed a second fixture error on macOS. Its checkout
+copy changed the hook failure logger and Codex adapter from `0644` to
+`0600` under `077`. Both digests matched. Publication correctly refused
+the mode mismatch. The fixture now preserves the original permission bits
+on those two regular files in a new private directory. Its publication
+and drift checks passed. All 22 publication tests passed, including a
+comparison of both copies under `077` and `022` and refusal to reuse a
+checkout. The installed files and publication rules are unchanged.
+
 **13 December 2026.** Accept a uniform device-number change on Darwin only
 when comparing a completed retained library with the current control volume.
 All file digests, paths, inode numbers, modes, times and directory identities

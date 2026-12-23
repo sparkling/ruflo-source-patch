@@ -16,6 +16,7 @@ const home = path.join(root, 'home'), control = path.join(home, '.ruflo-source-p
 Object.assign(process.env, { RUFLO_SOURCE_PATCH_HOME: home, RUFLO_GLOBAL_ROOT: path.join(root, 'global'),
   RUFLO_NPX_ROOT: path.join(root, 'npx') });
 const native = await import('../lib/cwd/stable.mjs');
+const { stagePublicationCheckout } = await import('./fixtures.mjs');
 const state = await import('../lib/cwd/state.mjs');
 const { currentVersion } = await import('../lib/cwd/update-check.mjs');
 const { syncLibFrom, publishedLibRoot, syncedFrom, syncedVersion, stableLibDrift, healStableLib, pruneStaleModules } = native;
@@ -42,6 +43,20 @@ function retainedLayout(source, libMode = 0o775, cwdMode = 0o775) {
 function sameLegacy(before, names) { for (const name of names) assert.equal(fs.readFileSync(path.join(legacy, name), 'utf8'), before[name]); }
 function check(name, fn) { reset(); fn(); checks.push(name); console.log('✓ ' + name); }
 try {
+  check('reporting checkout keeps retained entry permissions under both runner masks', () => {
+    for (const mask of [0o077, 0o022]) {
+      const dir = path.join(root, 'reporting-' + mask.toString(8));
+      const previous = process.umask(mask);
+      let lib;
+      try { lib = stagePublicationCheckout(dir); } finally { process.umask(previous); }
+      assert.throws(() => stagePublicationCheckout(dir), { code: 'EEXIST' });
+      for (const name of ['hook-failure-log/runtime.cjs', 'codex-hooks/codex-hook-adapter.mjs']) {
+        const source = path.join(repo, 'lib', name), copy = path.join(lib, name);
+        assert.equal(fs.statSync(copy).mode, fs.statSync(source).mode);
+        assert.deepEqual(fs.readFileSync(copy), fs.readFileSync(source));
+      }
+    }
+  });
   check('complete generation, all assets, fixed selectors and truthful no-op provenance', () => {
     const source = fixture(), empty = path.join(source.lib, 'empty-asset');
     fs.mkdirSync(empty);

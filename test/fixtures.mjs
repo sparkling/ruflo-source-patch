@@ -172,6 +172,26 @@ export function pristineBytes(file, kind = 'marker') {
   return buf;
 }
 
+/** A fresh mutable distributor with the same externally loaded files as the installed generation. */
+export function stagePublicationCheckout(checkout) {
+  fs.mkdirSync(checkout, { mode: 0o700 });
+  const lib = path.join(checkout, 'lib');
+  fs.cpSync(path.join(REPO, 'lib'), lib, { recursive: true });
+  // Darwin can apply the runner's umask to copies. Retained entry modes are
+  // part of the publication contract, even when every byte matches.
+  for (const name of ['hook-failure-log/runtime.cjs', 'codex-hooks/codex-hook-adapter.mjs']) {
+    const source = fs.lstatSync(path.join(REPO, 'lib', name));
+    const target = path.join(lib, name);
+    if (!source.isFile() || !fs.lstatSync(target).isFile()) throw Error('Expected a regular fixture entry');
+    fs.chmodSync(target, source.mode & 0o777);
+  }
+  fs.copyFileSync(path.join(REPO, 'package.json'), path.join(checkout, 'package.json'));
+  fs.mkdirSync(path.join(checkout, 'bin'));
+  fs.copyFileSync(path.join(REPO, 'bin/cli.mjs'), path.join(checkout, 'bin/cli.mjs'));
+  fs.mkdirSync(path.join(checkout, '.git'));
+  return lib;
+}
+
 /** Copy the actual native root dependencies into a reduced CLI fixture. */
 export function stageNativeRootDependencies(vendorRoot, cliRoot) {
   for (const rel of ['services/project-root.js', 'memory/memory-root.js']) {

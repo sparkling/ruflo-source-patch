@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { REPO, findVendorRoot, findVendorFile, pristineBytes, stageNativeRootDependencies } from './fixtures.mjs';
+import { REPO, findVendorRoot, findVendorFile, pristineBytes, stageNativeRootDependencies, stagePublicationCheckout } from './fixtures.mjs';
 import { verifyInterfaceFixMode } from '../lib/supersede.mjs';
 import { legacyDaemonBytes, DAEMON_AUTOSTART_REL } from './daemon-fixtures.mjs';
 import * as patchLibrary from '../lib/cwd/patch-library.mjs';
@@ -111,11 +111,8 @@ for (const rel of ['cwd/monitor.mjs', 'cwd/stable.mjs', 'plugin-registry.mjs', '
 
 // S3 — a mutable checkout remains an explicit-publication source. Use an owned
 // copy: this suite must never write fixture modules into the real repository.
-const checkout = path.join(SB, 'source-checkout'), checkoutLib = path.join(checkout, 'lib');
-fs.cpSync(path.join(REPO, 'lib'), checkoutLib, { recursive: true });
-fs.copyFileSync(path.join(REPO, 'package.json'), path.join(checkout, 'package.json'));
-fs.mkdirSync(path.join(checkout, 'bin')); fs.copyFileSync(path.join(REPO, 'bin/cli.mjs'), path.join(checkout, 'bin/cli.mjs'));
-fs.mkdirSync(path.join(checkout, '.git'));
+const checkout = path.join(SB, 'source-checkout');
+const checkoutLib = stagePublicationCheckout(checkout);
 const stableApi = operation => spawnSync(process.execPath, ['--input-type=module', '--eval',
   'import * as stable from ' + JSON.stringify(path.join(REPO, 'lib/cwd/stable.mjs')) + ';' + operation], { env, encoding: 'utf8' });
 const publishCheckout = () => {
