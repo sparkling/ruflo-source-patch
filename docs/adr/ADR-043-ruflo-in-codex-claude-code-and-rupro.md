@@ -191,6 +191,15 @@ subsequent edit at the same revision. Its in-memory owner proves only the
 contract. Require a fresh native lookup and delivery to the intended
 Codex session before accepting either task.
 
+Ruflo 3.88 can cache the first exact lookup. Simulating that behaviour
+made a passing test settle as `unknown`. On a cache hit, confirm the
+full ID, namespace, key and bytes against the same owner's live
+content-inclusive list. Share one page per namespace within a single
+verification only. A missing, ambiguous or changed entry, including
+one outside the latest 32 rows, earns no credit. The regression also
+checks that a missing outcome leaves the edit visible with its result
+unknown. This check makes no claim about persistence across a restart.
+
 The [lesson hook](../../lib/ruflo-lesson-delivery/delivery.mjs) uses the
 actual request for both native selections. Version 2 retains exact text.
 Version 3 accepts a bounded paraphrase of an approved operation, topic and

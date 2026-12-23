@@ -21,6 +21,9 @@ run('init', '-q', '--template=');
 run('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture', '--allow-empty');
 
 const entries = new Map();
+const cached = new Map();
+const inventories = [];
+let page = rows => rows;
 let writes = 0;
 function put(namespace, key, content) {
   const id = 'entry_1700000000000_' + (entries.size + 1).toString(16).padStart(16, '0');
@@ -29,8 +32,17 @@ function put(namespace, key, content) {
 }
 async function call(name, args) {
   if (name === 'memory_owner_identity') return { protocol: 1, cwd: root, pin: null };
-  if (name === 'memory_retrieve')
-    return { success: true, found: true, cacheHit: false, entry: entries.get(args.key) };
+  if (name === 'memory_retrieve') {
+    const cacheHit = cached.has(args.key);
+    if (!cacheHit) cached.set(args.key, { ...entries.get(args.key) });
+    return { success: true, found: true, cacheHit, entry: cached.get(args.key) };
+  }
+  if (name === 'memory_list') {
+    assert.deepEqual(args, { namespace: args.namespace, nativeResult: true, includeContent: true, limit: 32, offset: 0 });
+    inventories.push(args.namespace);
+    const rows = page([...entries.values()].filter(e => e.namespace === args.namespace).reverse());
+    return { success: true, entries: rows, total: rows.length };
+  }
   if (name === 'hooks_post-edit') {
     const taskId = 'edit-' + args.filePath + '-' + (1700000000000 + entries.size);
     const reference = put('feedback', 'feedback-' + taskId, JSON.stringify({ taskId, success: true, quality: 0.85 }));
@@ -67,6 +79,7 @@ const first = await edit('one', 0);
 await assert.rejects(runEditCheck(projection, first, { ...spec, sha256: 'unreviewed' }));
 assert.equal((await runEditCheck(projection, first, spec)).status, 'pass');
 assert.match((await prompt('two')).hookSpecificOutput.additionalContext, /Check pass\./);
+assert.deepEqual(inventories, ['feedback', 'feedback', 'edit-outcomes']);
 assert.deepEqual(await prompt('two'), {});
 const second = await edit('two', 1);
 console.log('Negative control. The next isolated sample must fail with a nonzero exit.');
@@ -86,5 +99,30 @@ await edit('four', 0, 'different-edit-same-bytes');
 const late = { ...check, bindingId: previous.bindingId, status: 'exited', signal: null, exitCode: 0 };
 assert.equal((await previous.settle(late)).status, 'stale');
 assert.match((await prompt('five')).hookSpecificOutput.additionalContext, /Check unknown\. Earlier check stale\./);
+// A matching cache entry alone cannot validate a missing or replaced parent.
+for (const [n, mutate] of [
+  rows => rows.slice(1),
+  rows => [{ ...rows[0], id: rows[1].id }, ...rows.slice(1)],
+  rows => [{ ...rows[0], content: 'different' }, ...rows.slice(1)],
+  rows => [...rows, rows[0]],
+].entries()) {
+  const turn_id = 'missing-' + n;
+  await prompt(turn_id);
+  const e = await edit(turn_id, 0);
+  const scope = { ...job, turn_id, checkId: turn_id };
+  const pending = await projection.freezeCheck({ ...scope, editToolUseId: e.tool_use_id });
+  page = mutate;
+  assert.deepEqual(await pending.settle({ ...scope, bindingId: pending.bindingId,
+    status: 'exited', signal: null, exitCode: 0 }), { status: 'unknown', write: 'none' });
+  assert.deepEqual(await prompt('next-' + n), {});
+  page = rows => rows;
+}
 assert.equal(writes, 2);
+// The edit survives independently when the cached outcome has disappeared.
+await prompt('outcome');
+const last = await edit('outcome', 0);
+assert.equal((await runEditCheck(projection, last, spec)).status, 'pass');
+page = rows => rows.filter(e => e.namespace !== 'edit-outcomes');
+assert.match((await prompt('done')).hookSpecificOutput.additionalContext, /Check unknown\./);
+assert.equal(writes, 3);
 console.log('Edit checks passed with explicit exit codes, one-use delivery and missing-result protection.');
