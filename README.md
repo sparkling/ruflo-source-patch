@@ -10,8 +10,9 @@ recipient and uses Ruflo's native ranking on the actual request.
 Both candidates are inactive by default.
 The [Codex integration plan](docs/plans/codex-integration.md) assigns the
 edit and its check result to one integrator. A second author handles sourced
-lessons in parallel. Three of eight outcomes are accepted. Real consumer
-proof, one independent review and rollout remain open. Keep `npm test` for
+lessons in parallel. A real edit and the following check reached the
+same Codex session on the isolated Mac project. Lesson delivery,
+independent review and rollout remain open. Keep `npm test` for
 the assembled candidate and preserve the existing scheduled checks.
 
 The candidate hook logger checks its destination before creating files,
@@ -237,6 +238,12 @@ The [#5474](https://github.com/ruvnet/ruflo/issues/5474) candidate now returns
 Use its namespace and key to retrieve the exact record, then compare the ID
 and SHA-256 of the stored content. Two edits of the same path can have the
 same outcome. A path match alone cannot identify either edit.
+
+On 23 December a new [Mac exercise](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md#delivery-decision-on-23-december)
+matched one official Codex edit to one feedback entry. A single check
+passed all three date cases. The same thread reported the exact edit
+identifier and the passing result on its next prompt. The two reviewed
+project commands were trusted for that exercise only.
 
 `ruflo-post-edit-status` remains unregistered and inactive on Mac, Gene
 and Beast at 4.46.283. The original official Codex edit still lacks an

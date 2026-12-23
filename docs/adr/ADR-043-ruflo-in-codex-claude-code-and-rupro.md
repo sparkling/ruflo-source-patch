@@ -181,15 +181,28 @@ revision. The lead must reconcile blocked labels against actual native
 turns, outstanding approvals and delivered effects before any relaunch.
 The saved RuPro definitions describe the work. The existing Run executes it.
 
+For a disposable project, scope Codex trust to the reviewed invocation.
+Pass the project path as a quoted key in the `projects` table. A dot in
+the path can split a dotted setting into multiple keys. Read `hooks/list`
+in that directory, compare the full commands with the reviewed definitions
+and use the returned hashes for those commands alone. Select one recorder.
+Compare the effective hooks on the actual thread and recheck the defaults
+in a fresh process. On the Mac, Codex 0.179.0 kept 83 other hooks unchanged.
+The two project commands were trusted for the exercise. All 84 original
+hooks remained enabled by default. The user configuration was unchanged.
+
 The [isolated check](../../scripts/codex-edit-check.mjs) binds one reviewed
 Node test to the current edit before starting it. In the first handoff
 the identity validator rejected even a normal process result because it
 included `signal: null`. A passing process returned `unknown`. Validate
 identity and terminal fields separately. The [regression](../../test/ruflo-edit-consumer.mjs)
-checks both process exits, missing results, duplicate settlement and a
-subsequent edit at the same revision. Its in-memory owner proves only the
-contract. Require a fresh native lookup and delivery to the intended
-Codex session before accepting either task.
+checks both process exits, missing results and duplicate settlement.
+A later edit must invalidate an unfinished check and a previously stored
+pass at the same revision. The latter case passed on Node 22.21.1 and
+24.22.0. The prior receipt stayed intact and the next prompt reported
+the result as stale. The in-memory owner proves only the contract.
+Require a fresh native lookup and delivery to the intended Codex session
+before accepting either task.
 
 Ruflo 3.88 can cache the first exact lookup. Simulating that behaviour
 made a passing test settle as `unknown`. On a cache hit, confirm the
@@ -199,6 +212,14 @@ verification only. A missing, ambiguous or changed entry, including
 one outside the latest 32 rows, earns no credit. The regression also
 checks that a missing outcome leaves the edit visible with its result
 unknown. This check makes no claim about persistence across a restart.
+
+On 23 December a real Codex parent edited the UTC rollover function in
+the isolated Mac project. Its Core hook produced one 78-byte feedback
+record. The approved check passed both offset cases and the UTC control.
+The owner read back one 573-byte outcome bound to that edit. The following
+prompt in the same thread returned the exact independently calculated edit
+identifier and a pass. This verifies the new edit only. The earlier
+unattributed edit remains unresolved and the candidate is still isolated.
 
 The [lesson hook](../../lib/ruflo-lesson-delivery/delivery.mjs) uses the
 actual request for both native selections. Version 2 retains exact text.
