@@ -212,9 +212,55 @@ of the two disposable directories was verified.
 
 The raw acknowledgement and forwarding digest were unobserved. One
 surviving record cannot exclude repeated writes to the same key. This
-result applies only to the new edit. Paired delivery, official client
-qualification and activation remain on hold. The candidate stays
-unregistered on all three hosts.
+result applies only to the new edit.
+
+### Concurrent edits with a shared owner, 23 December 2026
+
+Accept the independently reviewed results for two new pairs on Gene.
+Both ran Core 0.3.1 with the isolated CLI 3.88.0 candidate. Each used
+a fresh native owner. All four detached children exited normally.
+
+* **First pair.** Both commands reported `feedback.stored === true`.
+  The children shared a birth tick and the second path received the
+  first policy receipt. Joining by time or position could credit the
+  wrong edit. The two records retained their distinct IDs and exact
+  values of 87 and 88 bytes across restart. The test log's
+  `rawReceipts` count describes projected results only.
+* **Second pair.** An observer recorded the argument digest immediately
+  before each SDK call. Each digest matched one authorised owner
+  invocation. Each invocation contained one observed feedback store
+  call. Before projection, both results had their own Boolean
+  `success: true` and matching ID, with no error or persistence warning.
+  Four uncached reads across restart matched both distinct IDs and
+  both 87-byte values. Five negative lookups missed.
+
+The reviewer found that a separate offline checker could accept a swap
+of two complete key and ID pairs. We reproduced that error and required
+the invocation, owner PID, key and ID to match in the same response.
+The original assertions and independent review already used that binding.
+The corrected checker accepted both observation orders and rejected
+all 15 altered cases, including the combined swap. No edit was replayed.
+
+### Occupied slots and failed edits, 23 December 2026
+
+A separate instrumented test filled all four default slots. Three
+positive edits and one `PostToolUseFailure` each produced a matching
+store acknowledgement. The failed edit retained `success: false` and
+quality 0.3. All four detached commands exited zero. Eight uncached
+reads matched the four records across an isolated owner restart.
+
+The fifth event acquired its duplicate marker and exited zero while
+the four original child identities remained live in the same slots.
+There was no fifth child, policy receipt or record. Core explicitly
+permits dropping telemetry at capacity. Preserve the limit. Credit
+only individually verified records.
+
+These observations use disposable test instrumentation and an external
+process observer. Both can affect timing. They cannot establish wire
+bytes, database transaction overlap or exactly-once physical writes.
+The original official edit still lacks a correlated input and recorder
+result. Keep that evidence gap open. The candidate remains unregistered
+and inactive on all three hosts.
 
 ## Context
 

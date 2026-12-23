@@ -68,35 +68,27 @@ each Core base. The latest isolated revision rejected all eight on both
 bases. Independent review accepted this correction in isolation. The
 recording and release checks remain open.
 
-In six two-file tests with capacity available, both background processes
-started but each test retained only one feedback entry. The synchronous
-controls retained all 42 expected entries across 16 tests. They bypass
-the background slot check. Keep the existing limits and verify each
-expected record separately. The integration remains on hold.
+Six earlier two-file tests without a shared owner each retained only one
+feedback entry. Synchronous controls retained all 42 expected entries
+across 16 tests, bypassing the background slot check.
 
-On 22 December an independent reviewer confirmed one synthetic edit
-through a single isolated owner on Gene. After shutdown a fresh owner
-read the same 73 bytes without a cache hit. The detached process's exit
-status and explicit store acknowledgement remain unknown. Keep paired
-tests on hold.
+**The proposed recorder passed two isolated two-file tests on Gene.**
+Each test used one native owner. In the first, both commands reported
+`feedback.stored`. In the second, independent review matched each edit
+to the arguments sent to the SDK, its policy decision, the store's own
+Boolean success and the exact ID and content read after an owner restart.
+All four detached processes exited normally.
 
-The isolated `ruflo-post-edit-status` candidate now requires an explicit
-store acknowledgement. Both post-edit and post-task pass it through.
-In a second single-edit test on Gene, an independent reviewer confirmed
-the positive receipt and the same 75 bytes from two owners in succession.
-The instrumented child reported zero at Node exit. This test covers one
-synthetic edit. Paired delivery remains unverified. The candidate is
-unregistered and inactive on all three hosts running 4.46.283.
-The [verification record](docs/adr/ADR-042-ruflo-execution-in-codex.md#edit-recording)
-distinguishes local tests from live client evidence.
+At the default four-slot limit, four new records survived restart.
+One recorded a failed edit correctly. A fifth event arrived while all
+four slots were busy. The hook exited zero and left a duplicate marker,
+but no fifth record appeared. Verify each expected record separately.
 
-On 23 December a third isolated edit on Gene ran without the test-only
-exit listener. An external observer identified the detached child and
-verified a normal OS exit with code zero. Two uncached reads across an
-owner restart returned the same ID and 82 bytes. Independent review
-accepted those results for this one edit. The raw store acknowledgement
-was unobserved. Concurrent delivery and official client behaviour remain
-unverified. The candidate remains inactive.
+The `ruflo-post-edit-status` candidate remains unregistered and inactive
+on Mac, Gene and Beast at 4.46.283. The original official Codex edit
+still lacks an attributable recorder result. See the
+[verification record](docs/adr/ADR-042-ruflo-execution-in-codex.md#edit-recording)
+for the controls, earlier single edits and limits of the evidence.
 
 [Running Ruflo in Codex CLI, Claude Code and RuPro](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
 compares clean installations with all 49 catalogue entries enabled. It records
