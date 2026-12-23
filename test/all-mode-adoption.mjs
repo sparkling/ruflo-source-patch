@@ -163,15 +163,27 @@ await check('legacy missing provenance reports unavailable updates through the a
   fs.cpSync(path.join(repo, 'lib'), path.join(stable, 'lib'), { recursive: true });
   fs.writeFileSync(path.join(stable, 'lib-source.json'), JSON.stringify({ root: path.join(source, 'absent') }));
   fs.writeFileSync(path.join(stable, 'state.json'), JSON.stringify({ all: true, patchTargets: [], pluginTargets: [] }));
-  const result = spawnSync(process.execPath, [path.join(stable, 'lib', 'cwd', 'monitor-run.mjs')], {
-    env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: isolatedHome, RSP_NO_SELF_UPDATE: '' },
+  const tick = (disableUpdate = '') => spawnSync(process.execPath, [path.join(stable, 'lib', 'cwd', 'monitor-run.mjs')], {
+    env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: isolatedHome, RSP_NO_SELF_UPDATE: disableUpdate, RSP_NO_STALE_WRITER_KILL: '1' },
     encoding: 'utf8', timeout: 10000,
   });
-  assert.equal(result.status, 0, result.stderr);
-  const problems = fs.readFileSync(path.join(stable, 'problems.json'), 'utf8');
-  assert.match(problems, /all-mode adoption incomplete/);
-  assert.match(problems, /synced release identity is unavailable/);
-  assert.doesNotMatch(fs.readFileSync(path.join(stable, 'monitor.log'), 'utf8'), /staying on/);
+  const statuses = [];
+  for (let i = 0; i < 2; i++) {
+    const result = tick();
+    assert.ifError(result.error);
+    statuses.push(result.status);
+    const problems = fs.readFileSync(path.join(stable, 'problems.json'), 'utf8');
+    assert.match(problems, /all-mode adoption incomplete/);
+    // Release discovery must still run after a failed composition.
+    assert.match(problems, /synced release identity is unavailable/);
+  }
+  const log = fs.readFileSync(path.join(stable, 'monitor.log'), 'utf8');
+  assert.doesNotMatch(log, /staying on/);
+  assert.match(log, /PATCH-COMPOSE .*incomplete=[1-9]\d* .*observed=true/);
+  assert.deepEqual(statuses, [1, 1]);
+  fs.writeFileSync(path.join(stable, 'state.json'), JSON.stringify({ all: false, patchTargets: [], pluginTargets: [] }));
+  const clean = tick('1');
+  assert.equal(clean.status, 0, clean.stderr);
 });
 
 await check('no downgrade, branch execution or install while disabled/offline', async () => {

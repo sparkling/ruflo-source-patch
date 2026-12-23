@@ -41,7 +41,7 @@ const { scheduledComposition, monitorScratch, monitorEnvironment } = await impor
   assert.deepEqual(seen.splice(0), [['inventory finding']]);
   assert.equal(scheduledComposition({ runtimeMode: 'shared-only', composeInstalled: true }, shared, harness), 1);
   assert.deepEqual(seen.splice(0), ['compose', ['inventory finding']]);
-  assert.equal(scheduledComposition({ runtimeMode: 'shared-and-normal' }, shared, harness), undefined);
+  assert.equal(scheduledComposition({ runtimeMode: 'shared-and-normal' }, shared, harness), 1);
   assert.deepEqual(seen.splice(0), ['compose', ['inventory finding']]);
   assert.throws(() => scheduledComposition({ runtimeMode: 'shared-only', composeInstalled: 'yes' }, shared, harness));
   assert.equal(scheduledComposition({ runtimeMode: 'shared-only', composeInstalled: true }, { problems: [] },
@@ -50,6 +50,13 @@ const { scheduledComposition, monitorScratch, monitorEnvironment } = await impor
     ruflo: '3.88.0', registry: { ruflo: '3.88.1' } };
   const policy = { runtimeMode: 'shared-only', composeInstalled: true };
   const clean = { ...harness, compose: () => ({ patched: 0, incomplete: 0, errors: 0 }) };
+  for (const [config, inventory] of [[undefined, undefined], [{ runtimeMode: 'shared-and-normal' }, advisory], [policy, advisory]]) {
+    assert.equal(scheduledComposition(config, inventory, clean), 0);
+    for (const flag of ['incomplete', 'errors', 'skipped']) {
+      const failed = { ...clean, compose: () => ({ ...clean.compose(), [flag]: 1 }) };
+      assert.equal(scheduledComposition(config, inventory, failed), 1, flag);
+    }
+  }
   assert.equal(scheduledComposition(policy, advisory, clean), 0);
   assert.deepEqual(seen.at(-1), advisory.problems);
   assert.equal(scheduledComposition(policy, { ...advisory, ownerBundle: undefined }, clean), 1);

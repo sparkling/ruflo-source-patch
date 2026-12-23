@@ -60,11 +60,17 @@ concurrent source change. These checks cover 17 reproduced failures.
 On hosts enrolled in Codex marketplace maintenance, the candidate checks
 for readers before changing either the versioned cache or the marketplace
 plugin files. The previous monitor could change the marketplace hook and
-manifest while refusing both cache writes. The [monitor regression](test/incremental-maintenance-retry.mjs)
-now verifies that all four wait for idle. When a reader starts after one
-write, the other three remain pending and the monitor reports the split.
+manifest while refusing both cache writes. The [incremental test](test/incremental-maintenance-retry.mjs)
+simulates a reader and verifies that all four writes wait for idle. When the
+reader appears after one write, the other three remain pending.
 Keep new starts paused during upgrades. A reader can still start or a file
 can change between the final check and the rename. This change awaits release.
+
+The full scheduled job previously returned success with incomplete patches,
+even on the next unchanged run. The candidate returns exit code 1 for failed
+or incomplete composition and still runs recovery, maintenance and release
+discovery. The [scheduled job test](test/all-mode-adoption.mjs) checks both
+failures and a clean exit in an isolated installation. Deployment is pending.
 
 On 22 December the Mac, Gene and Beast verified release 4.46.281
 and passed all 26 scheduled suites. Direct monitor checks passed on the Mac
