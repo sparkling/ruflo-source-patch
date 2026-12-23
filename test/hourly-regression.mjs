@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -105,7 +106,23 @@ try {
       assert.equal(options.env.TMP, options.env.TMPDIR);
       assert.equal(options.env.TEMP, options.env.TMPDIR);
       assert.equal(fs.statSync(options.env.TMPDIR).mode & 0o077, 0);
-      assert(options.env.TMPDIR.length < 40, 'keep nested fixture sockets below macOS sun_path limit');
+      // Use the same nested socket layout as hook-failure-log-socket.mjs.
+      // A long private HOME can still leave enough room for the full name.
+      const socketHome = fs.mkdtempSync(path.join(options.env.TMPDIR, 'rsp-hook-log-test-'));
+      const socket = path.join(socketHome, 's5');
+      const server = createServer();
+      try {
+        assert(Buffer.byteLength(socket) < (process.platform === 'linux' ? 108 : 104),
+          'nested fixture socket needs space for its terminating NUL');
+        await new Promise((resolve, reject) => {
+          server.once('error', reject);
+          server.listen(socket, resolve);
+        });
+        assert(fs.lstatSync(socket).isSocket(), 'socket must bind at the exact path');
+      } finally {
+        if (server.listening) await new Promise(resolve => server.close(resolve));
+        fs.rmdirSync(socketHome);
+      }
       assert.equal(options.timeoutMs, 900000);
       // Run the actual scheduler command against disposable suites, including
       // the sparse executable and a second suite that must retain its old cap.

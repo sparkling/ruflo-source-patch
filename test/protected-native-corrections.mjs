@@ -78,7 +78,12 @@ try {
     assert.match(actual.stderr, /ERR_ACCESS_DENIED/);
     const notice = notices.find(entry => entry.native?.code === 'ERR_ACCESS_DENIED');
     assert.ok(notice, 'native cause missing'); assert.equal(notice.unit, 'preflight:permission-fixture');
-    assert.equal(notice.native.operation, 'FileSystemRead'); assert.equal(notice.native.resource, root);
+    assert.equal(notice.native.operation, 'FileSystemRead');
+    // The native read was denied at the parent on Node 24.22 and at
+    // the file on 24.24. Require exactly the resource this child reported.
+    const reported = actual.stderr.split(/\r?\n/).filter(line => line.startsWith('  resource: '));
+    assert.ok([root, foreign].includes(notice.native.resource));
+    assert.deepEqual(reported, [`  resource: '${notice.native.resource}'`]);
     assert.equal(notice.native.helper.nodeSha256, hash(fs.readFileSync(process.execPath)));
     assert.equal(notice.native.helper.argvSha256, hash(JSON.stringify(argv)));
     assert.match(message, /ERR_ACCESS_DENIED/); assert.ok(message.length < 1800);

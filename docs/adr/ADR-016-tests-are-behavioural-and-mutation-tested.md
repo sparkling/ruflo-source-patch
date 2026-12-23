@@ -153,6 +153,20 @@ anchor refusal remain separately tested.
 
 ### Test environment checks, 23 December 2026
 
+Gene rejected a usable fixture socket because the test capped the length
+of the temporary directory at 39 characters. Check the byte length of the
+complete nested socket name, including room for the terminating NUL, then
+bind it and verify the socket at that exact path. On the Mac the old check
+rejected a valid 102-byte path. The new check accepted it and rejected a
+105-byte path containing multibyte characters.
+
+For the same denied read, Node 24.22 reported the parent directory on Gene
+and the Mac, while Node 24.24 on Beast reported the file. Require the
+diagnostic to match the child's exact resource and restrict it to those two
+paths. A mutation that substituted the file for the reported parent failed.
+All nine additional suites passed on both servers and all three focused
+Mac suites passed. The tests use the existing permissions.
+
 One parallel run stopped the first all-mode adoption check inside its
 fixture lock before V8 recorded coverage. The test killed its own child
 after ten seconds. A delay of 10.3 seconds before the first disposable
