@@ -1,5 +1,38 @@
 # ADR-003: The stable copy is the executable; trust provenance, not location
 
+**23 December 2026. Candidate hook logger transition.** Four isolated
+tests reproduced writes through a linked parent and a relative home,
+eviction of a live writer's day-old receipt and deletion of a replacement
+file at exit. The logger now checks the physical path before creating
+directories, retains live or uncertain writers and checks the open
+descriptor against the path before cleanup. Diagnostic failures leave
+the hook's output and exit status intact.
+
+The old publisher correctly refused the changed preload in both generation
+suites. The preload uses only Node builtins. Keep its existing `--require`
+path and allow one atomic replacement from the exact previous digest
+to the reviewed successor. Reject relative imports of the preload in the
+library. The four ESM selectors retain their existing roles. Apply their
+parent checks to the preload, require a strictly owned single-link file
+and preserve its mode. The Codex adapter remains pinned separately.
+
+The first interruption test exposed a second problem. An unsolicited
+replacement with the right bytes could pass during publication. The
+publisher now checks the original inode throughout. Only a subsequent
+exact-source reconciliation of a prepared publication can admit the
+successor already present at the original mode. It binds that inode on
+entry. A complete record includes the new identity.
+
+With the prior library, 25 publication and five import checks passed.
+Interruptions on either side of rename recovered. A separate disposable
+upgrade from a complete previous publication changed two of 493 library
+members, preserved all 488 unrelated retained files and kept the old
+descriptor readable. Fresh Node processes rejected the linked destination
+and wrote to the direct one. Both exited 7 as requested. The old publisher
+refused to reverse the upgrade. Same-user concurrent writes still require
+coordination. This evidence covers isolated publication only. Official
+Codex trust, account isolation, installation and activation remain open.
+
 **23 December 2026.** A private test runner with umask `077` created the
 empty asset directory with mode `0700`. Publication preserved that mode
 and the test expected `0750`. Set the intended modes explicitly on the

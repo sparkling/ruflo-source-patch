@@ -11,6 +11,9 @@ const args = process.argv.slice(2);
 assert.ok(!args.length || (args.length === 1 && path.isAbsolute(args[0]))
   || (args.length === 2 && args[0] === '--retained-lib' && path.isAbsolute(args[1])), 'invalid fixture arguments');
 const oldLib = args[0] === '--retained-lib' ? fs.realpathSync(args[1]) : path.join(repo, 'lib');
+const preload = 'hook-failure-log/runtime.cjs';
+const currentBody = fs.readFileSync(path.join(repo, 'lib', preload)), oldBody = fs.readFileSync(path.join(oldLib, preload));
+const upgrade = !currentBody.equals(oldBody);
 const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-generation-publication-')));
 const home = path.join(root, 'home'), control = path.join(home, '.ruflo-source-patch'), legacy = path.join(control, 'lib');
 Object.assign(process.env, { RUFLO_SOURCE_PATCH_HOME: home, RUFLO_GLOBAL_ROOT: path.join(root, 'global'),
@@ -72,7 +75,7 @@ try {
     assert.equal(syncLibFrom(current), 0, 'loaded graph must retain original distributor');
     assert.equal(syncedFrom(), source.lib);
   });
-  check('full retained graph publishes four selectors beneath0700/0775 without changing legacy identities or modes', () => {
+  check('full retained graph publishes four selectors and preserves unrelated legacy identities and modes', () => {
     const pkg = path.join(root, 'full-retained'), lib = path.join(pkg, 'lib');
     fs.cpSync(path.join(repo, 'lib'), lib, { recursive: true });
     write(path.join(pkg, 'package.json'), JSON.stringify({ name: '@sparkleideas/ruflo-source-patch', version: '2.0.0', type: 'module' }));
@@ -99,6 +102,11 @@ try {
     syncLibFrom(lib); const published = publishedLibRoot(); assert.notEqual(published, legacy);
     assert.deepEqual(directories.map(d => stamp(d, true)), before);
     for (const row of retained) {
+      if (upgrade && row.file === path.join(legacy, preload)) {
+        assert.deepEqual(fs.readFileSync(row.file), currentBody);
+        assert.equal(stamp(row.file).mode, row.identity.mode);
+        continue;
+      }
       assert.deepEqual(stamp(row.file), row.identity);
       assert.equal(createHash('sha256').update(fs.readFileSync(row.file)).digest('hex'), row.sha256);
     }
@@ -291,7 +299,71 @@ try {
     fs.writeFileSync(manifest, JSON.stringify({ root: source.lib, version: ['1.0.0'] }));
     assert.equal(syncedVersion(), null, 'legacy release identity must also be a string');
   });
-  check('unselected external roots stay exact and changed or missing members refuse before selectors', () => {
+  check('foreign preload and internal dependencies refuse without replacing an external hook', () => {
+    const source = fixture('foreign-preload'), file = path.join(legacy, preload);
+    write(path.join(source.lib, preload), currentBody);
+    retainedLayout(source.lib); fs.appendFileSync(file, '\n// unknown');
+    const before = stamp(file);
+    assert.throws(() => syncLibFrom(source.lib), /external entry requires qualification/);
+    assert.deepEqual(stamp(file), before); assert.ok(!fs.existsSync(manifest));
+    fs.writeFileSync(file, currentBody);
+    fs.appendFileSync(path.join(source.lib, 'cwd/dependency.mjs'), "import '../hook-failure-log/runtime.cjs';\n");
+    assert.throws(() => syncLibFrom(source.lib), /internal selector dependency/);
+    assert.ok(!fs.existsSync(manifest));
+  });
+  if (upgrade) check('reviewed preload migration reconciles interruptions on either side of the atomic rename', () => {
+    for (const side of ['before', 'after']) {
+      reset();
+      const source = fixture('preload-' + side), file = path.join(legacy, preload);
+      write(path.join(source.lib, preload), currentBody);
+      retainedLayout(source.lib); fs.writeFileSync(file, oldBody); fs.chmodSync(file, 0o640);
+      fs.chmodSync(path.dirname(file), 0o775);
+      const original = fs.openSync(file, 'r'), rename = fs.renameSync;
+      fs.renameSync = (from, to) => {
+        if (to !== file) return rename(from, to);
+        if (side === 'after') rename(from, to);
+        throw Error('injected preload failure');
+      };
+      try { assert.throws(() => syncLibFrom(source.lib), /injected preload failure/); }
+      finally { fs.renameSync = rename; }
+      assert.deepEqual(fs.readFileSync(file), side === 'after' ? currentBody : oldBody);
+      assert.equal(readManifest().phase, 'prepared'); assert.throws(publishedLibRoot, /incomplete/);
+      assert.ok(syncLibFrom(source.lib) > 0); assert.equal(readManifest().phase, 'complete');
+      assert.deepEqual(fs.readFileSync(original), oldBody); fs.closeSync(original);
+      assert.deepEqual(fs.readFileSync(file), currentBody); assert.equal(fs.statSync(file).mode & 0o777, 0o640);
+      const installed = stamp(file); assert.equal(syncLibFrom(source.lib), 0);
+      assert.deepEqual(stamp(file), installed); assert.deepEqual(stableLibDrift(), []);
+      assert.equal(readManifest().selectors.length, 4);
+      assert.deepEqual(readManifest().legacy.find(row => row.name === preload).identity, installed);
+      fs.writeFileSync(path.join(source.lib, preload), oldBody);
+      assert.throws(() => syncLibFrom(source.lib), /external entry requires qualification/);
+      assert.deepEqual(stamp(file), installed);
+    }
+  });
+  if (upgrade) check('preload refuses unsafe modes and replacement even with the exact destination bytes', () => {
+    const source = fixture('disputed-preload'), file = path.join(legacy, preload);
+    write(path.join(source.lib, preload), currentBody);
+    retainedLayout(source.lib); fs.writeFileSync(file, oldBody); fs.chmodSync(file, 0o664);
+    assert.throws(() => syncLibFrom(source.lib), /unsafe file/);
+    assert.deepEqual(fs.readFileSync(file), oldBody); assert.ok(!fs.existsSync(manifest));
+    fs.chmodSync(file, 0o644);
+    const rename = fs.renameSync;
+    let replacement;
+    fs.renameSync = (from, to) => {
+      const result = rename(from, to);
+      if (to === path.join(legacy, 'cwd/monitor-run.mjs')) {
+        const incoming = path.join(root, 'unsolicited');
+        fs.writeFileSync(incoming, currentBody); fs.chmodSync(incoming, 0o644);
+        rename(incoming, file); replacement = stamp(file);
+      }
+      return result;
+    };
+    try { assert.throws(() => syncLibFrom(source.lib), /preload preimage changed|retained legacy graph changed/); }
+    finally { fs.renameSync = rename; }
+    assert.deepEqual(stamp(file), replacement); assert.equal(readManifest().phase, 'prepared');
+    assert.throws(publishedLibRoot, /incomplete/);
+  });
+  check('unqualified external changes or missing members refuse before selectors', () => {
     const source = fixture('external');
     const names = ['hook-failure-log/runtime.cjs', 'codex-hooks/codex-hook-adapter.mjs'];
     for (const name of names) write(path.join(source.lib, name), fs.readFileSync(path.join(repo, 'lib', name)));

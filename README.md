@@ -6,6 +6,13 @@ Gene and Beast. Revision 2 retains the original safeguards after a negative
 performance comparison. Edit attribution and lesson provenance require
 separate verification before the integration can ship.
 
+The candidate hook logger checks its destination before creating files,
+protects receipts belonging to live processes and leaves replacement files
+alone during cleanup. An isolated upgrade kept the previous logger readable
+to existing readers and verified the new logger in fresh processes. See
+[the publication decision](docs/adr/ADR-003-the-stable-copy-is-the-executable.md)
+for the interrupted upgrade tests and limits. This change is pending release.
+
 **4.46.283 · Shared learning file**
 
 Beast's scheduled tests passed while a direct monitor check reported four

@@ -71,6 +71,46 @@ fs.mkdirSync(path.join(unsafeHome, '.ruflo-source-patch'));
 fs.symlinkSync(other, path.join(unsafeHome, '.ruflo-source-patch/hook-failures'));
 r = spawnSync(process.execPath, ['--require', runtime, '-e', 'process.exit(7)'], { env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: unsafeHome } });
 assert.equal(r.status, 7); assert.deepEqual(fs.readdirSync(other), []);
+// A private leaf is insufficient if its parent belongs to another installation.
+const scoped = (base, code, cwd = home) => spawnSync(process.execPath, ['--require', runtime, '-e', code], {
+  cwd, env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: base }, encoding: 'utf8', input: 'native input',
+});
+const elsewhere = path.join(home, 'separate');
+fs.mkdirSync(elsewhere, { mode: 0o700 });
+const linked = path.join(home, 'linked');
+fs.mkdirSync(linked);
+fs.symlinkSync(elsewhere, path.join(linked, '.ruflo-source-patch'));
+const failures = [];
+for (const [base, target] of [[linked, elsewhere], ['relative', path.join(home, 'relative')]]) {
+  const child = scoped(base, "process.stdout.write(require('fs').readFileSync(0));process.exit(7)");
+  assert.deepEqual([child.status, child.stdout, child.stderr], [7, 'native input', '']);
+  if (fs.existsSync(target) && fs.readdirSync(target).length) failures.push(path.basename(base));
+}
+const isolated = path.join(home, 'isolated');
+const receipts = path.join(isolated, '.ruflo-source-patch/hook-failures');
+fs.mkdirSync(receipts, { recursive: true, mode: 0o700 });
+const active = path.join(receipts, `1000000000000-${process.pid}-0000000000000000.jsonl`);
+fs.writeFileSync(active, 'active\n', { mode: 0o600 });
+fs.utimesSync(active, 1, 1);
+for (let i = 1; i <= 256; i++) fs.writeFileSync(path.join(receipts,
+  `${1000000000000 + i}-999999999-${String(i).padStart(16, '0')}.jsonl`), '{}\n', { mode: 0o600 });
+assert.equal(scoped(isolated, 'process.exit(9)').status, 9);
+if (!fs.existsSync(active)) failures.push('live receipt removed');
+assert.equal(fs.readdirSync(receipts).length, 256);
+// A different writer replaced our receipt while the hook was running.
+const changed = scoped(isolated, `
+  const fs = require('node:fs'), path = require('node:path');
+  const dir = path.join(process.env.RUFLO_SOURCE_PATCH_HOME, '.ruflo-source-patch/hook-failures');
+  const file = path.join(dir, fs.readdirSync(dir).find(name => name.split('-')[1] === String(process.pid)));
+  fs.renameSync(file, file + '.original');
+  fs.writeFileSync(file, 'replacement', { mode: 0o600 });
+  process.stdout.write(file);
+`);
+assert.equal(changed.status, 0, changed.stderr);
+if (!fs.existsSync(changed.stdout)) failures.push('replacement removed');
+else assert.equal(fs.readFileSync(changed.stdout, 'utf8'), 'replacement');
+assert.deepEqual(failures, []);
+console.log('PASS hook receipts stay in a physical home and preserve live and replaced files');
 console.log('hook failure logging: reversible preload, native outcomes, missing module, child failures/timeouts, privacy, concurrency, retention, symlink refusal passed');
 await import('./hook-failure-log-trust.mjs');
 await import('./hook-failure-log-socket.mjs');
