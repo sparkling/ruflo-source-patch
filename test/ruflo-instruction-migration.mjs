@@ -158,7 +158,11 @@ const state = stateFiles.map((file) => [file, fs.readFileSync(file), fs.statSync
 const dry = migrateRoots([root], { known: KNOWN });
 check('RIM7 dry run reports root and skill files and changes nothing', dry.changed.length === 8
   && fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8') === AGENTS);
-const applied = migrateRoots([root], { apply: true, known: KNOWN });
+// A private caller's umask must not narrow permissions on existing files.
+const mask = process.umask(0o077);
+let applied;
+try { applied = migrateRoots([root], { apply: true, known: KNOWN }); }
+finally { process.umask(mask); }
 const agentsAfter = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8');
 const claudeAfter = fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8');
 check('RIM8 apply changes exactly the two root and six skill instruction files', applied.changed.length === 8);
@@ -171,6 +175,28 @@ check('RIM10 managed sections retain a blank separator before the next heading',
   agentsAfter.includes('a worker is appropriate.\n\n## Build & Test')
     && claudeAfter.includes('native host.\r\n\r\n## Project-only overlay'));
 check('RIM11 second pass is idempotent', migrateRoots([root], { known: KNOWN }).changed.length === 0);
+const denied = makeRoot('denied-mode');
+const originalChmod = fs.fchmodSync;
+let refused = false;
+try {
+  fs.fchmodSync = () => { throw new Error('fixture mode denied'); };
+  migrateRoots([denied], { apply: true, known: KNOWN });
+} catch (error) { refused = error.message === 'fixture mode denied'; }
+finally { fs.fchmodSync = originalChmod; }
+check('RIM11m failed mode preservation leaves the original and no temporary file',
+  refused && fs.readFileSync(path.join(denied, 'AGENTS.md'), 'utf8') === AGENTS
+    && (fs.statSync(path.join(denied, 'AGENTS.md')).mode & 0o777) === 0o640
+    && !fs.readdirSync(denied).some((name) => name.startsWith('.rsp-instructions-')));
+const restricted = path.join(denied, 'AGENTS.md');
+let changed = false;
+try {
+  fs.fchmodSync = (fd, mode) => { originalChmod(fd, mode); fs.chmodSync(restricted, 0o600); };
+  migrateRoots([denied], { apply: true, known: KNOWN });
+} catch (error) { changed = /changed after preflight/.test(error.message); }
+finally { fs.fchmodSync = originalChmod; }
+check('RIM11n a concurrent restriction survives without publishing stale permissions',
+  changed && fs.readFileSync(restricted, 'utf8') === AGENTS && (fs.statSync(restricted).mode & 0o777) === 0o600
+    && !fs.readdirSync(denied).some((name) => name.startsWith('.rsp-instructions-')));
 const memorySkill = fs.readFileSync(path.join(root, '.agents', 'skills', 'memory-management', 'SKILL.md'), 'utf8');
 const platformSkill = fs.readFileSync(path.join(root, '.agents', 'skills', 'ruflo', 'SKILL.md'), 'utf8');
 check('RIM11a task and platform skills are MCP-first with CRLF preserved',

@@ -149,6 +149,15 @@ project instructions, create worktrees or introduce a new approval flow.
   updater state, or project authorization.
 - Direct bootstrap and diagnostics remain available because they establish or inspect the MCP plane.
 
+### Preserving file permissions, 23 December 2026
+
+The migration test reproduced a change from `0640` to `0600` under a
+`0077` umask. The writer now creates a private file, restores the original
+permission bits on its open descriptor and rechecks the source before
+renaming. The regression covers a refused permission change and a source
+whose permissions change during the write. In both cases the writer must
+leave the original in place and remove its own temporary file.
+
 ## Links
 
 - [ADR-011](ADR-011-dual-codex-claude-single-source.md)
