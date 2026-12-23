@@ -304,9 +304,9 @@ single-byte changes. Both bases reversed exactly in memory.
 The first three-owner trial needed 62 repairs across 68 failures. A missing manifest
 then hid a peer. Reversing the order could destroy the sole recovery evidence.
 Prepare both backups first. Review found both full removals started at the
-marketplace. We reversed that loop too. Each order passed 39 inventory, 53 prior
-and eight scope cases. Of 136 faults, 124 needed explicit repair, 52 exposed mixed
-pairs and 32 left temporary files. The fixture cannot prove handler identity.
+marketplace. Each order now passes 75 inventory (39 original and 36 added), 53 prior
+and eight scope cases. Exact declarations catch 30 misses. Handler resolution remains open.
+Of 136 faults, 124 needed repair, 52 exposed mixed pairs and 32 left temporary files.
 Hold registration until readers, durable recovery intent and cleanup are protected.
 The official edit proves handler entry only. Never replay it. Require trusted
 code, isolated writes and proof linking input, branch, child, storage, fresh

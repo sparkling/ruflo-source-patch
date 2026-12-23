@@ -51,12 +51,16 @@ describes how the monitor now distinguishes this case from other failures.
 
 **Pending release · Temporary files during patching**
 
-The CLI and plugin writers now check that the temporary file still belongs
-to the current operation before publishing or removing it. They also check
-for newly started Codex readers before replacing a protected cache file.
-Six tests reproduced file ownership failures. Two more cover a reader that
-starts during a hook or backup write. Keep new starts paused during upgrades.
-Separate checks cannot prevent a launch between observations.
+The CLI and plugin writers check the identity, contents and permissions
+of each temporary file before publishing or removing it. Plugin restoration
+checks the restored bytes and permissions and rechecks the backup before
+deleting it. Removing either legacy vector path edit now preserves a
+concurrent source change. These checks cover 17 reproduced failures.
+
+The writers also check for new Codex readers before replacing a protected
+cache file. Two tests cover a reader starting during a hook or backup write.
+Keep new starts paused during upgrades. A reader can still start or a file
+can change between the final check and the rename.
 
 On 22 December the Mac, Gene and Beast verified release 4.46.281
 and passed all 26 scheduled suites. Direct monitor checks passed on the Mac
@@ -141,11 +145,21 @@ also destroy the only evidence needed to reconstruct a backup. The isolated
 prototype now checks both expected locations and prepares backups before
 changing either hook. Review found that both original full removals started
 with the marketplace copy. A separate test reversed the removal loop too
-and checked the actual write order for all six operations. Both orders
-passed 39 inventory cases each. Across 136 interruptions and denials, 52
+and checked the actual write order for all six operations. Each order passed
+75 inventory cases. The earlier check passed the first 39 and missed 30 of
+36 added cases. The revised test checks the exact manifest and event declarations.
+The runtime still determines the handler path. Across 136 interruptions and denials, 52
 exposed different hook versions before recovery and 32 left temporary files
 afterward. Recovery required an explicit repeat. The live installer has
 no automatic recovery for this prototype.
+
+In a separate test, the existing installer and monitor ran in isolated
+homes with two registered patches. After 13 interrupted operations, a new
+process read the saved target list and restored both copies to the recorded
+state. Seven cases kept the new selection and six reverted to the previous
+one. Removal records the new selection last, so even a completed file change
+can roll back before the state file changes. Five interruptions exposed
+different hook versions. The proposed third patch remains unregistered.
 
 The [CLI group check](lib/ruflo-post-edit-status/group.mjs) verifies all three
 complete source files before and after an in-memory change. To test both

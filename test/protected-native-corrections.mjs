@@ -17,8 +17,9 @@ Object.assign(process.env, { RUFLO_SOURCE_PATCH_HOME: path.join(root, 'home'),
   RUFLO_NPX_ROOT: path.join(root, 'npx'), RUFLO_GLOBAL_ROOT: path.join(root, 'global'),
   RSP_CODEX_HOME: path.join(root, 'codex'), RSP_RUVNET_BRAIN_HOME: path.join(root, 'brain'),
   RSP_RUVNET_BRAIN_RUNTIME: path.join(root, 'runtime'), RSP_RUVNET_BRAIN_MARKETPLACE: path.join(root, 'marketplace') });
-const { apply } = await import('../lib/cwd/patch-library.mjs');
-const { writeIfChanged } = await import('../lib/pristine.mjs');
+const { apply, composeCliContribution } = await import('../lib/cwd/patch-library.mjs');
+const { WITHDRAWN_VECTOR_ENTRIES } = await import('../lib/cwd/native-vector-storage.mjs');
+const { writeIfChanged, restoreFromBackup } = await import('../lib/pristine.mjs');
 const { captureInputs, sourceBoundProbe } = await import('../lib/composition-inputs.mjs');
 const preload = fileURLToPath(new URL('./guard-real-runtime.mjs', import.meta.url));
 const nodePreloads = process.env.NODE_OPTIONS ? [captureSourceWrite(preload)] : [];
@@ -147,12 +148,35 @@ try {
     })));
   });
   restoration = true;
-  for (const writer of ['plugin', 'cli']) for (const event of ['occupied', 'replaced', 'reused']) {
+  for (const entry of WITHDRAWN_VECTOR_ENTRIES) {
+    check(`withdrawal keeps a concurrent edit to ${entry.id}`, () => {
+      const source = path.join(root, 'global', ...entry.suffix), saved = source + '.rsp-backup';
+      const upstream = entry.edits.map(edit => edit.find).join('\n');
+      const prior = composeCliContribution(upstream, [entry]);
+      assert.deepEqual(prior.missing, []);
+      put(source, prior.next);
+      put(saved, upstream);
+      const sync = fs.fsyncSync;
+      let inserted = false, result;
+      fs.fsyncSync = fd => {
+        sync(fd);
+        if (!inserted) { fs.appendFileSync(source, '\n// new edit'); inserted = true; }
+      };
+      try { result = apply([], { files: [source] }); }
+      finally { fs.fsyncSync = sync; }
+      assert.ok(inserted);
+      assert.equal(result.restored, 0);
+      assert.equal(result.errors, 1);
+      assert.equal(fs.readFileSync(source, 'utf8'), prior.next + '\n// new edit');
+      assert.equal(fs.readFileSync(saved, 'utf8'), upstream);
+    });
+  }
+  for (const writer of ['plugin', 'cli']) for (const event of ['occupied', 'replaced', 'reused', 'rewritten', 'appended', 'mode-changed']) {
     check(`${writer} leaves another writer's ${event} staging file intact`, () => {
       reset();
       const before = [snapshot(file), snapshot(backup)];
       const peer = file + '.other-writer';
-      put(peer, 'independent output', 0o600);
+      if (['occupied', 'replaced', 'reused'].includes(event)) put(peer, 'independent output', 0o600);
       const original = { openSync: fs.openSync, fsyncSync: fs.fsyncSync, renameSync: fs.renameSync };
       const prefix = path.join(path.dirname(file), `.${path.basename(file)}.rsp-tmp-`);
       let stage, injected, failed;
@@ -161,7 +185,7 @@ try {
         injected = snapshot(stage);
       }
       fs.openSync = (name, flags, ...args) => {
-        if (flags === 'wx' && String(name).startsWith(prefix)) {
+        if ((flags === 'wx' || (flags & fs.constants.O_EXCL)) && String(name).startsWith(prefix)) {
           stage = name;
           if (event === 'occupied') insert();
         }
@@ -170,6 +194,15 @@ try {
       fs.fsyncSync = fd => {
         original.fsyncSync(fd);
         if (stage && !injected && event === 'replaced') insert();
+        if (!stage || injected || !['rewritten', 'appended', 'mode-changed'].includes(event)) return;
+        const originalBytes = fs.readFileSync(stage);
+        if (event === 'rewritten') {
+          originalBytes[0] ^= 1;
+          fs.writeFileSync(stage, originalBytes);
+        } else if (event === 'appended') fs.appendFileSync(stage, '!');
+        else fs.chmodSync(stage, 0o600);
+        assert.equal(fs.lstatSync(stage).ino, fs.fstatSync(fd).ino);
+        injected = snapshot(stage);
       };
       fs.renameSync = (from, to) => {
         original.renameSync(from, to);
@@ -189,6 +222,33 @@ try {
         if (failed) assert.deepEqual([snapshot(file), snapshot(backup)], before);
         else assert.deepEqual(fs.readFileSync(file), writer === 'cli' ? pristine : Buffer.from('new hook'));
       } finally { if (injected && fs.existsSync(stage)) fs.unlinkSync(stage); }
+    });
+  }
+  for (const change of ['content', 'mode', 'new backup']) {
+    check(`plugin restore retains recovery evidence on a late ${change} change`, () => {
+      reset();
+      const rename = fs.renameSync;
+      let observed, result;
+      fs.renameSync = (from, to) => {
+        rename(from, to);
+        if (to !== file) return;
+        if (change === 'content') fs.writeFileSync(file, 'concurrent update');
+        if (change === 'mode') fs.chmodSync(file, 0o600);
+        if (change === 'new backup') {
+          put(backup + '.incoming', pristine, 0o751);
+          rename(backup + '.incoming', backup);
+        }
+        observed = [snapshot(file), snapshot(backup)];
+      };
+      try {
+        result = restoreFromBackup(file, {
+          isKnownPatched: (saved, current) => saved === pristine.toString() && current === patched.toString(),
+        });
+      } finally { fs.renameSync = rename; }
+      assert.ok(observed);
+      assert.equal(result.restored, false);
+      assert.equal(result.unresolved, true);
+      assert.deepEqual([snapshot(file), snapshot(backup)], observed);
     });
   }
   check('restore atomically publishes exact backup bytes and mode with both grants', () => {

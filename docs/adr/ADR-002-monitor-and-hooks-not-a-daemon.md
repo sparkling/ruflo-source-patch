@@ -484,14 +484,14 @@ runner during execution. The test sources and their imports can still change.
 
 ## 23 December 2026 • Temporary file ownership
 
-Both writers deleted a pre-existing temporary file after exclusive creation
-failed. They could also publish a replacement or remove a new file at the
-old name. All six cases failed before the fix and passed afterward. Use a
-unique name, hold the descriptor and match the single-link file identity
-before renaming or cleaning up. A new Codex reader during staging also
-escaped the first check. Recheck before publication. The cache and backup
-fixtures now refuse both changes. Process checks still require a maintenance
-window. A crash can leave files that need separate proof of ownership.
+Both writers could delete or publish another writer's file. Check the unique
+stage against the held descriptor, including link count, contents and mode.
+Six path and six in-place mutation tests failed before these checks and pass
+now. Plugin restoration lost its backup in three late changes. Verify the live
+bytes, mode and backup identity before cleanup. Both withdrawn CLI path edits
+ignored the expected source. The shared text writer now refuses both races.
+Two late-reader cases pass. Protect the maintenance window through rename and
+cleanup. A crash can leave files that need separate proof of ownership.
 
 ## Links
 
