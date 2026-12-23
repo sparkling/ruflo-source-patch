@@ -337,11 +337,12 @@ commit. Both retained the approved `v4.46.283` archive. Keep the default
 comparison against pushed main. Add a separate read-only
 `--verify-release` check for a published ancestor with matching package
 identity. Compare installed libraries and native generation checks on all
-three hosts. Verify exact Linux archives and receipt revisions. Require
-the Mac runner and direct suite sources to match at the reported commit
-and in the current checkout. This comparison leaves indirect test imports
-and live plugin behaviour outside its scope. Eight installer tests cover
-publication exclusion, tag mismatch, changed files, receipts and timers.
+three hosts. Verify exact Linux archives and receipt revisions. The first
+Mac comparison missed a changed library import when the checkout had
+already restored it. Five malformed source receipts also passed. Compare
+the recorded commit's packaged code, tests and live probe against the tag.
+Require a verified Git tree and regular file count for the Mac. Keep the
+checkout runner and direct suite checks. All nine installer tests pass.
 
 **23 December 2026, incomplete hourly runs.** In a private fixture the
 hourly runner refused a concurrent start. In a separate case it opened
@@ -469,17 +470,17 @@ The application timeout and scheduler remain unchanged.
 ## 23 December 2026 • Test runner edits during a scheduled check
 
 At 10:44 UTC, adding a suite during execution shifted Bash's next read
-into a command. Both versions passed syntax checks. The in-place edit
-reproduced the unmatched quote at line 214 and exit 2 before cleanup.
-Keep that check failed. Separate live reads and Product tests passed.
+into a command. The edit reproduced the unmatched quote at line 214
+and exit 2 before cleanup. Separate live reads and Product tests passed.
 
 Bash now parses dispatch through cleanup before starting children. The
-edit test preserves both success and failure. At 14:01 UTC, a later run
+edit test preserves both success and failure. At 14:01 UTC the runner
 loaded an edited logger under the previous commit ID. A fixture reproduced
-that mismatch. Pin the Mac suite list, runner, imports and live probe to
+this. Pin the Mac suite list, runner, imports and live probe to
 one committed tree on private disk. Verify regular blobs before and after
-execution. All 27 suites passed with a broken local edit. Live and remote
-checks remain separate. Linux keeps its existing revision directories.
+execution. All 27 suites passed with a broken local edit. At 14:46 UTC
+launchd also verified 1,176 files at `1a68eb1`, 67 Product checks and
+five live targets. Linux keeps its separate release directories.
 
 ## 23 December 2026 • Temporary file ownership
 

@@ -157,6 +157,11 @@ def mac_suites(release, recorded, head):
     # The Mac launches its checkout. An unrelated commit can land between two hourly runs.
     require(re.fullmatch('[0-9a-f]{40}', recorded or ''), 'Missing Mac receipt revision')
     output('git', 'merge-base', '--is-ancestor', recorded, head)
+    # The receipt covers the imported code in its own commit, even if a
+    # later commit has already restored the released bytes in the checkout.
+    inputs = [f for f in FILES if f != 'README.md'] + ['scripts/hourly-regression-live.py']
+    output('git', '--no-replace-objects', 'diff', '--quiet', '--no-ext-diff', '--no-textconv',
+           release, recorded, '--', *inputs)
     runners = ['scripts/hourly-regression.mjs', 'scripts/hourly-regression-lock.mjs',
                'scripts/run-tests.sh', 'test/guard-real-runtime.mjs']
     output('git', 'diff', '--exit-code', release, '--', *runners)
@@ -168,7 +173,6 @@ def mac_suites(release, recorded, head):
     require(all(Path(path).is_file() for path in tests), 'Missing hourly suite')
     output('git', 'ls-files', '--error-unmatch', '--', *tests)
     output('git', 'diff', '--exit-code', release, '--', *tests)
-    output('git', 'diff', '--exit-code', release, recorded, '--', *runners, *tests)
     return suites
 
 
@@ -198,7 +202,19 @@ def verify_attempt(folder, record, latest):
     require(not os.path.lexists(folder / 'running.lock'), 'Hourly owner state present, completion unverified')
 
 
-def receipt(home, suites=None, revision=None):
+def verify_fixture_source(source, revision):
+    require(isinstance(source, dict) and source.get('verified') is True
+            and type(source.get('files')) is int and source['files'] > 0
+            and re.fullmatch('[0-9a-f]{40}', revision or ''), 'Invalid Mac fixture source receipt')
+    tree = output('git', '--no-replace-objects', 'rev-parse', '--verify', revision + '^{tree}')
+    require(source.get('tree') == tree, 'Mac fixture source tree differs from recorded revision')
+    rows = subprocess.check_output(['git', '--no-replace-objects', 'ls-tree', '-rz', tree]).split(b'\0')
+    require(rows.pop() == b'' and len(rows) == source['files']
+            and all(row.startswith((b'100644 blob ', b'100755 blob ')) for row in rows),
+            'Mac fixture source inventory differs from recorded revision')
+
+
+def receipt(home, suites=None, revision=None, *, committed=False):
     folder = home / '.local/state/ruflo-source-patch/hourly-regression'
     records = sorted(folder.glob('run-*.json'))
     if records:
@@ -211,6 +227,8 @@ def receipt(home, suites=None, revision=None):
                 and not tests.get('signal') and not tests.get('stopped'),
                 'Latest hourly receipt does not verify the selected fixtures')
         verify_attempt(folder, records[-1], latest)
+        if committed or 'fixtureSource' in latest:
+            verify_fixture_source(latest.get('fixtureSource'), revision)
     check = home / '.ruflo-source-patch/diagnostics/auto-hook-approval-last.json'
     return dict(revision=latest.get('revision'), suites=len(latest.get('suites', [])),
                 tests=latest.get('tests', {}).get('code'), last=latest.get('ended'),
@@ -341,7 +359,7 @@ def main():
     if tag:
         verify_runtime(home, packet, tag)
         suites = mac_suites(revision, mac['revision'], head)
-        mac = receipt(home, suites, mac['revision'])
+        mac = receipt(home, suites, mac['revision'], committed=True)
         print('Verifying', tag, 'fixture selection and installed framework only. Check composition separately.')
     print('mac', revision, generation, mac)
 

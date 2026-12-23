@@ -8442,10 +8442,14 @@ revision. When `main` advances, run
 `python3 -IB scripts/patch-fleet.py --verify-release v4.46.283` with the
 deployed tag. This read-only check compares both Linux archives and
 all three installed libraries with the published tag. It checks the
-schedules and the latest hourly results. On the Mac it compares the
-runner and direct test files at the recorded revision and in the
-checkout. The newest hourly log and report must agree. An outstanding
-owner marker or a refused start without a later result leaves the check
+schedules and the latest hourly results. For the Mac it verifies the
+reported Git tree and file count, compares the recorded code, tests
+and live probe with the tag, and checks the checkout runner and direct
+test files. An older Mac report without tree evidence cannot establish
+a match. On 23 December the Mac passed on `1a68eb1` and both Linux
+jobs passed on `4.46.283`. The Mac ran newer code. The newest hourly
+log and report must agree. An outstanding owner marker or a refused
+start without a later result leaves the check
 unverified. Inspect the running job before taking action. Check reported
 times, coverage gaps and monitor results separately. A passing fixture
 check can coexist with pending plugin work.

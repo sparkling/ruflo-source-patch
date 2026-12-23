@@ -74,21 +74,45 @@ class PatchFleet(unittest.TestCase):
                 Path('test').mkdir()
                 Path('scripts/hourly-regression.mjs').write_text("export const suites = ['one'];")
                 test = Path('test/one.mjs')
-                test.write_text('one')
+                Path('lib').mkdir()
+                helper = Path('lib/helper.mjs')
+                helper.write_text('export const result = true')
+                test.write_text("import '../lib/helper.mjs'")
                 git('add', '.')
                 git('commit', '-qm', 'release')
                 tag = git('rev-parse', 'HEAD')
-                git('commit', '-qm', 'unrelated', '--allow-empty')
-                self.assertEqual(check(tag, tag, 'HEAD'), ['one'])
+                source = dict(tree=git('rev-parse', 'HEAD^{tree}'), files=3, verified=True)
+                verify = module['verify_fixture_source']
+                verify(source, tag)
+                for change in [dict(tree='a' * 40), dict(files=2), dict(files=3.0), dict(verified=False)]:
+                    with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'fixture source'):
+                        verify(dict(source, **change), tag)
+                Path('notes.md').write_text('unrelated')
+                git('add', 'notes.md')
+                git('commit', '-qm', 'unrelated')
+                self.assertEqual(check(tag, git('rev-parse', 'HEAD'), 'HEAD'), ['one'])
+                helper.write_text('export const result = false')
+                git('commit', '-qam', 'change imported helper only')
+                changed = git('rev-parse', 'HEAD')
+                helper.write_text('export const result = true')
+                git('commit', '-qam', 'restore helper')
+                with self.subTest('recorded import drift'), self.assertRaises(subprocess.CalledProcessError):
+                    check(tag, changed, 'HEAD')
                 test.write_text('changed')
                 with self.assertRaises(subprocess.CalledProcessError):
                     check(tag, tag, 'HEAD')
                 git('commit', '-qam', 'changed')
                 recorded = git('rev-parse', 'HEAD')
-                test.write_text('one')
+                test.write_text("import '../lib/helper.mjs'")
                 git('commit', '-qam', 'restore')
                 with self.assertRaises(subprocess.CalledProcessError):
                     check(tag, recorded, 'HEAD')
+                Path('lib/link.mjs').symlink_to('helper.mjs')
+                git('add', 'lib/link.mjs')
+                git('commit', '-qm', 'linked import')
+                linked = dict(source, tree=git('rev-parse', 'HEAD^{tree}'), files=5)
+                with self.assertRaisesRegex(ValueError, 'fixture source inventory'):
+                    verify(linked, git('rev-parse', 'HEAD'))
             finally:
                 os.chdir(previous)
 
@@ -120,6 +144,13 @@ class PatchFleet(unittest.TestCase):
                 f"Protected fixture regression.\nStarted {good['started']}\nRevision {revision}\nSuites first, second\n")
             record.write_text(json.dumps(good))
             self.assertEqual(module['receipt'](home, suites, revision)['suites'], 2)
+            with self.assertRaisesRegex(ValueError, 'fixture source'):
+                module['receipt'](home, suites, revision, committed=True)
+            for source in [False, {}, dict(verified=False, tree='b' * 40, files=2),
+                           dict(verified=1, tree='b' * 40, files=2), dict(verified=True, files=True)]:
+                record.write_text(json.dumps(dict(good, fixtureSource=source)))
+                with self.subTest(source=source), self.assertRaisesRegex(ValueError, 'fixture source'):
+                    module['receipt'](home, suites, revision)
             for bad in [dict(suites=suites[::-1]), dict(revision='b' * 40), dict(ok=False),
                         dict(tests={'code': False}), dict(tests={'code': 0, 'signal': 'SIGTERM'}),
                         dict(tests={'code': 0, 'stopped': 'overflow'}), dict(ended=None),
