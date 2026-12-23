@@ -14,7 +14,7 @@ if [ "${1:-}" = --codex ]; then
   [ "$#" -eq 1 ] || { echo "usage: scripts/run-tests.sh --codex" >&2; exit 2; }
   codex_check=1
   set -- --suite ruflo-core-codex-edit --suite ruflo-post-edit-status --suite ruflo-edit-consumer \
-    --suite ruflo-codex-hooks --suite brain-codex-input
+    --suite ruflo-lesson-delivery --suite ruflo-codex-hooks --suite brain-codex-input
   umask 077
   case "$(uname -s)" in
     Darwin) scratch="$HOME/Library/Caches/project-scratch" ;;
@@ -112,7 +112,7 @@ SUITES+=(ruflo-aidefence-config)
 SUITES+=(ruflo-aidefence-schema)
 SUITES+=(ruflo-hook-id-schema)
 SUITES+=(ruflo-tier-value-schema)
-SUITES+=(ruflo-post-edit-status ruflo-core-codex-edit ruflo-edit-consumer)
+SUITES+=(ruflo-post-edit-status ruflo-core-codex-edit ruflo-edit-consumer ruflo-lesson-delivery)
 SUITES+=(ruflo-mcp-subscriptions)
 SUITES+=(ruflo-mcp-notifications ruflo-swarm-lifetime)
 SUITES+=(ruflo-workflow-status ruflo-workflow-status-composition)

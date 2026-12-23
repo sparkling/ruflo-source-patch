@@ -191,6 +191,16 @@ subsequent edit at the same revision. Its in-memory owner proves only the
 contract. Require a fresh native lookup and delivery to the intended
 Codex session before accepting either task.
 
+The [lesson hook](../../lib/ruflo-lesson-delivery/delivery.mjs) uses the
+actual request for both native selections. Version 2 retains exact text.
+Version 3 accepts a bounded paraphrase of an approved operation, topic and
+file. An isolated recipient used the UTC rule once and produced 1 March
+from a 28 February timestamp. Changed requests, wrong recipients and
+repeated delivery received no second lesson. Require an observed child
+relationship or completed compaction before accepting that specific path.
+The [registration](../../lib/ruflo-lesson-delivery/registration.mjs) is
+reversible and inactive by default. Live use remains open.
+
 ## Evidence record
 
 The project research library holds the accepted findings and 14 references
