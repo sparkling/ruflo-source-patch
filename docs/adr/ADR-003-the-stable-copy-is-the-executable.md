@@ -13,9 +13,14 @@ unexpected file inside the library still requires reconciliation.
 
 The [exit tests](../../test/stable-publication-exit.mjs) stop a disposable
 publisher before and after each rename and resume in a fresh process.
-All 36 publication checks passed with the prior library under both
-`077` and `022`. Five import checks passed. A separate missing-identity
-case still refused recovery. These results cover isolated upgrades only.
+Selecting the helper alone previously exited successfully without running
+any tests. It now fails and points to the `stable-generation-publication` suite.
+The suite tests that refusal. All 37 checks passed in separate processes
+with the prior library under `077` and `022`. Five import checks passed.
+Of 1,078 module loads, 1,056 matched the two library versions, 20 matched
+inert fixtures and two matched the generated recovery selector. A separate
+missing-identity case still refused recovery. These results cover isolated
+upgrades only.
 
 **23 December 2026. Candidate hook logger transition.** Four isolated
 tests reproduced writes through a linked parent and a relative home,

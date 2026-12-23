@@ -4,6 +4,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const helper = fileURLToPath(import.meta.url);
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === helper) {
+  throw new Error('This helper needs the publication fixtures. Run npm test -- --suite stable-generation-publication');
+}
 
 const publish = String.raw`
   import fs from 'node:fs';
@@ -22,6 +28,11 @@ const publish = String.raw`
 export function checkPublicationExit({check, fixture, retainedLayout, legacy, repo, stamp, readManifest,
   write, preload, oldBody, currentBody, upgrade, native}) {
   const control = path.dirname(legacy);
+  check('selecting the exit helper alone cannot report a passing suite', () => {
+    const result = spawnSync(process.execPath, [helper], { cwd: repo, encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Run npm test -- --suite stable-generation-publication/);
+  });
   const names = [...native.STABLE_ENTRYPOINTS];
   if (upgrade) names.push(preload);
   for (const name of names) for (const side of ['before', 'after']) {
