@@ -16,20 +16,13 @@
 
 ## Decision
 
-Keep Ruflo Core and the existing protections in place. Evaluate each automatic
-behaviour separately. First prove how a successful or failed edit reaches the
-next prompt. Then reduce unnecessary work on unrelated tool calls. Require
-equivalent safeguards before retiring an export. Preserve client permissions,
-hook trust and training policy throughout qualification.
-
-Prefer the publisher's native implementation when it passes the same checks.
-Use supported plugin hooks or configuration for any remaining gap. Keep the
-vendor clients unchanged. Treat a missing optional feature as an integration
-request unless a published contract and a failing reproduction establish a defect.
+Keep Ruflo Core, client permissions, hook trust and training policy intact.
+Prove each edit outcome reaches the next prompt before cutting unrelated hook work.
+Prefer native replacements and retire exports only after equivalent safeguards pass.
+Use supported hooks or configuration for gaps and leave clients unchanged.
+Treat optional features as requests unless a contract and reproduction establish a defect.
 
 ## Edit recording
-
-On 22 December 2026 review and reproduction identified four separate defects.
 
 * [Ruflo #5469](https://github.com/ruvnet/ruflo/issues/5469) concerns dispatch.
   Codex 0.179.0 supplies a command for a direct patch. Core 0.3.1 reads two path
@@ -56,6 +49,13 @@ On 22 December 2026 review and reproduction identified four separate defects.
   returned success, controller `none` and zero updates. In both versions a
   proposed count check and a separate store flag passed all four controlled
   combinations in isolation. They have no installation authority.
+
+After reproducing these defects on 22 December, we tested the proposed changes on 23 December.
+We paired [#5471](https://github.com/ruvnet/ruflo/pull/5471) at `86043fc6`
+with the return projection from [#5476](https://github.com/ruvnet/ruflo/pull/5476) at `48601ba8`.
+Across four synthetic trajectory and store combinations, both edit outcomes
+and both output formats, four of 16 cases reported success with `stored: false`.
+Require explicit store confirmation and fresh readback. We used no live recorder.
 
 In two isolated paired deliveries, both children started with capacity
 available. Each fresh read found one of the two expected entries. One

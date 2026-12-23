@@ -95,6 +95,15 @@ file, the move destination and the deleted file. Eight uncached reads
 matched across an owner restart. The test staged the file changes
 separately from the synthetic command.
 
+**Upstream comparison, 23 December.** The proposed
+[command parser](https://github.com/ruvnet/ruflo/pull/5472) and
+[UTF-8 reader](https://github.com/ruvnet/ruflo/pull/5475) each cover both
+hook copies. In four of 16 isolated checks, the proposed
+[CLI](https://github.com/ruvnet/ruflo/pull/5471) reported success even though
+the [hook response](https://github.com/ruvnet/ruflo/pull/5476) said
+`stored: false`. All four involved a trajectory update without a saved
+feedback entry. See [the reproduction](https://github.com/ruvnet/ruflo/issues/5470).
+
 The `ruflo-post-edit-status` candidate remains unregistered and inactive
 on Mac, Gene and Beast at 4.46.283. The original official Codex edit
 still lacks an attributable recorder result. See the
