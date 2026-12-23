@@ -1,6 +1,9 @@
 # ruflo-source-patch
 
-Use `make codex` for the focused edit, receipt, hook and prompt-input checks.
+Use `make codex` for the focused edit, receipt, check result, hook and prompt-input tests.
+The [isolated consumer](lib/ruflo-edit-consumer/combined.mjs) links a
+[reviewed Node test](scripts/codex-edit-check.mjs) to the latest recorded edit.
+It has no installer or live registration.
 The [Codex integration plan](docs/plans/codex-integration.md) assigns the
 edit and its check result to one integrator. A second author handles sourced
 lessons in parallel. Three of eight outcomes are accepted. Real consumer

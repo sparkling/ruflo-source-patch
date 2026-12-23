@@ -181,6 +181,16 @@ revision. The lead must reconcile blocked labels against actual native
 turns, outstanding approvals and delivered effects before any relaunch.
 The saved RuPro definitions describe the work. The existing Run executes it.
 
+The [isolated check](../../scripts/codex-edit-check.mjs) binds one reviewed
+Node test to the current edit before starting it. In the first handoff
+the identity validator rejected even a normal process result because it
+included `signal: null`. A passing process returned `unknown`. Validate
+identity and terminal fields separately. The [regression](../../test/ruflo-edit-consumer.mjs)
+checks both process exits, missing results, duplicate settlement and a
+subsequent edit at the same revision. Its in-memory owner proves only the
+contract. Require a fresh native lookup and delivery to the intended
+Codex session before accepting either task.
+
 ## Evidence record
 
 The project research library holds the accepted findings and 14 references

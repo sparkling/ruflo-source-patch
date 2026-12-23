@@ -1,0 +1,90 @@
+// Contract test. Run the actual check process against synthetic files. The
+// in-memory receipts here do not prove client activation or durable storage.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { beginEdit, freezeCheck, nextPrompt, recordEdit } from '../lib/ruflo-edit-consumer/index.mjs';
+import { sha } from '../lib/ruflo-edit-consumer/private.mjs';
+import { runEditCheck } from '../scripts/codex-edit-check.mjs';
+
+const base = realpathSync(process.argv[2]);
+const root = join(base, 'work'), state = join(base, 'state');
+for (const dir of [root, state, join(root, 'test')]) mkdirSync(dir, { mode: 0o700 });
+process.chdir(root);
+const git = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+const binding = { root, state, git };
+const run = (...args) => execFileSync(git, args, { env: {
+  PATH: process.env.PATH, HOME: base, TMPDIR: base, GIT_CONFIG_NOSYSTEM: '1',
+} });
+run('init', '-q', '--template=');
+run('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'fixture', '--allow-empty');
+
+const entries = new Map();
+let writes = 0;
+function put(namespace, key, content) {
+  const id = 'entry_1700000000000_' + (entries.size + 1).toString(16).padStart(16, '0');
+  entries.set(key, { namespace, key, id, content });
+  return { namespace, key, id, contentSha256: sha(content) };
+}
+async function call(name, args) {
+  if (name === 'memory_owner_identity') return { protocol: 1, cwd: root, pin: null };
+  if (name === 'memory_retrieve')
+    return { success: true, found: true, cacheHit: false, entry: entries.get(args.key) };
+  if (name === 'hooks_post-edit') {
+    const taskId = 'edit-' + args.filePath + '-' + (1700000000000 + entries.size);
+    const reference = put('feedback', 'feedback-' + taskId, JSON.stringify({ taskId, success: true, quality: 0.85 }));
+    return { filePath: args.filePath, success: true, recorded: true,
+      feedback: { recorded: true, stored: true, updates: 1, controller: 'bridge-store', reference } };
+  }
+  assert.equal(name, 'memory_store');
+  assert.equal(args.appendOnly, true);
+  assert.equal(args.appendConditions.length, 1);
+  const parent = args.appendConditions[0];
+  assert.equal(sha(entries.get(parent.key).content), parent.sha256);
+  writes++;
+  return { success: true, id: put(args.namespace, args.key, args.value).id };
+}
+const projection = { freezeCheck: spec => freezeCheck(binding, spec, call) };
+const source = "import { value } from '../sample.mjs'; process.exitCode = value;\n";
+const spec = { testFile: 'test/sample.test.mjs', sha256: sha(source) };
+writeFileSync(spec.testFile, source);
+const common = { cwd: root, session_id: 'fixture' };
+const prompt = turn_id => nextPrompt(binding, {
+  ...common, turn_id, hook_event_name: 'UserPromptSubmit', prompt: '',
+}, call);
+const edit = async (turn_id, value, tool_use_id = 'edit-' + turn_id) => {
+  const event = { ...common, turn_id, tool_use_id, tool_target_is_remote: false,
+    tool_name: 'apply_patch', hook_event_name: 'PostToolUse' };
+  const filePath = 'sample.mjs';
+  writeFileSync(filePath, 'export const value = ' + value + ';\n');
+  const ticket = beginEdit(binding, event, { filePath, operation: 'update', outcome: 'succeeded' });
+  await recordEdit(binding, ticket, { filePath, success: true }, call);
+  return event;
+};
+assert.deepEqual(await prompt('one'), {});
+const first = await edit('one', 0);
+await assert.rejects(runEditCheck(projection, first, { ...spec, sha256: 'unreviewed' }));
+assert.equal((await runEditCheck(projection, first, spec)).status, 'pass');
+assert.match((await prompt('two')).hookSpecificOutput.additionalContext, /Check pass\./);
+assert.deepEqual(await prompt('two'), {});
+const second = await edit('two', 1);
+console.log('Negative control. The next isolated sample must fail with a nonzero exit.');
+assert.equal((await runEditCheck(projection, second, spec)).status, 'fail');
+assert.match((await prompt('three')).hookSpecificOutput.additionalContext, /Check fail\./);
+const third = await edit('three', 0);
+const job = { ...common, turn_id: 'three', checkId: 'lost', argv: [process.execPath, '--test', spec.testFile] };
+const handle = await projection.freezeCheck({ ...job, editToolUseId: third.tool_use_id });
+const result = { ...job, bindingId: handle.bindingId, status: 'exited', signal: null };
+assert.equal((await handle.settle(result)).status, 'unknown');
+assert.equal((await handle.settle({ ...result, exitCode: 0 })).status, 'duplicate');
+assert.match((await prompt('four')).hookSpecificOutput.additionalContext, /Check unknown\./);
+const fourth = await edit('four', 0);
+const check = { ...job, turn_id: 'four', checkId: 'replaced' };
+const previous = await projection.freezeCheck({ ...check, editToolUseId: fourth.tool_use_id });
+await edit('four', 0, 'different-edit-same-bytes');
+const late = { ...check, bindingId: previous.bindingId, status: 'exited', signal: null, exitCode: 0 };
+assert.equal((await previous.settle(late)).status, 'stale');
+assert.match((await prompt('five')).hookSpecificOutput.additionalContext, /Check unknown\. Earlier check stale\./);
+assert.equal(writes, 2);
+console.log('Edit checks passed with explicit exit codes, one-use delivery and missing-result protection.');
