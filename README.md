@@ -8317,8 +8317,11 @@ deployed tag. This read-only check compares both Linux archives and
 all three installed libraries with the published tag. It checks the
 schedules and the latest hourly results. On the Mac it compares the
 runner and direct test files at the recorded revision and in the
-checkout. Inspect the reported times, coverage gaps and monitor results
-separately. A passing fixture check can coexist with pending plugin work.
+checkout. The newest hourly log and report must agree. An outstanding
+owner marker or a refused start without a later result leaves the check
+unverified. Inspect the running job before taking action. Check reported
+times, coverage gaps and monitor results separately. A passing fixture
+check can coexist with pending plugin work.
 
 Since 4.46.276 the monitor runs inventory and installed patch checks in sequence
 on the existing five-minute schedule. Gene and Beast opt in through

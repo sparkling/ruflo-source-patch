@@ -343,6 +343,20 @@ and in the current checkout. This comparison leaves indirect test imports
 and live plugin behaviour outside its scope. Eight installer tests cover
 publication exclusion, tag mismatch, changed files, receipts and timers.
 
+**23 December 2026, incomplete hourly runs.** In a private fixture the
+hourly runner refused a concurrent start. In a separate case it opened
+the next log and stopped before producing a receipt. The release check
+accepted the previous success in both cases because it listed only
+completed reports.
+
+Match the newest log and receipt by run name, start time, revision and
+ordered suites. Withhold verification while the owner marker exists or
+when the last refused start has no later completed result. Leave the
+marker alone. Check the actual owner before drawing conclusions about
+its activity. A later matching success restores verification. Nine
+installer tests passed. The isolated runner reproduced both failures
+before the change and verified both recoveries after it.
+
 Use private disk scratch under `~/.rsp` for short socket paths. The remote
 Product extension owns one temporary directory on the data volume per run.
 An identical rewrite on Gene left all observable timestamps unchanged in

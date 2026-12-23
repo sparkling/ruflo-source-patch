@@ -107,7 +107,8 @@ class PatchFleet(unittest.TestCase):
 
     def test_exact_receipt(self):
         suites = ['first', 'second']
-        good = dict(revision=revision, suites=suites, tests={'code': 0}, ok=True, ended='2026-12-23T04:21:19.485Z')
+        good = dict(revision=revision, suites=suites, tests={'code': 0}, ok=True,
+                    started='2026-12-23T04:19:29.721Z', ended='2026-12-23T04:21:19.485Z')
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
             approval = home / '.ruflo-source-patch/diagnostics/auto-hook-approval-last.json'
@@ -115,14 +116,72 @@ class PatchFleet(unittest.TestCase):
             approval.write_text('{}')
             record = home / '.local/state/ruflo-source-patch/hourly-regression/run-1.json'
             record.parent.mkdir(parents=True)
+            record.with_suffix('.log').write_text(
+                f"Protected fixture regression.\nStarted {good['started']}\nRevision {revision}\nSuites first, second\n")
             record.write_text(json.dumps(good))
             self.assertEqual(module['receipt'](home, suites, revision)['suites'], 2)
             for bad in [dict(suites=suites[::-1]), dict(revision='b' * 40), dict(ok=False),
                         dict(tests={'code': False}), dict(tests={'code': 0, 'signal': 'SIGTERM'}),
-                        dict(tests={'code': 0, 'stopped': 'overflow'}), dict(ended=None)]:
+                        dict(tests={'code': 0, 'stopped': 'overflow'}), dict(ended=None),
+                        dict(started=None), dict(started='2026-12-23T04:19:29.722Z'),
+                        dict(ended='2026-12-23T04:19:28.721Z')]:
                 record.write_text(json.dumps({**good, **bad}))
                 with self.assertRaises(ValueError):
                     module['receipt'](home, suites, revision)
+
+    def test_newer_attempt_cannot_inherit_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            approval = home / '.ruflo-source-patch/diagnostics/auto-hook-approval-last.json'
+            approval.parent.mkdir(parents=True)
+            approval.write_text('{}')
+            folder = home / '.local/state/ruflo-source-patch/hourly-regression'
+            folder.mkdir(parents=True)
+
+            def check():
+                return module['receipt'](home, ['one'], revision)
+
+            def complete(hour):
+                start = f'2026-12-23T0{hour}:00:00.000Z'
+                end = f'2026-12-23T0{hour}:02:00.000Z'
+                record = folder / f'run-{hour}.json'
+                record.with_suffix('.log').write_text(
+                    f'Protected fixture regression.\nStarted {start}\nRevision {revision}\nSuites one\noutput\n')
+                record.write_text(json.dumps(dict(revision=revision, suites=['one'], tests={'code': 0},
+                                                  ok=True, started=start, ended=end)))
+                self.assertEqual(check()['last'], end)
+
+            complete(1)
+            blocked = folder / 'last-blocked.json'
+
+            def refuse(time):
+                blocked.write_text(json.dumps(dict(status='blocked', ok=False, ended=time)))
+
+            refuse('2026-12-23T01:01:00.000Z')
+            self.assertTrue(check()['ok'], 'the existing owner finished after the refused start')
+            for time in [None, '2026-12-23T01:02:00.000Z', '2026-12-23T02:00:00.000Z']:
+                refuse(time)
+                with self.subTest(blocked=time), self.assertRaises(ValueError):
+                    check()
+            complete(3)
+            log = folder / 'run-4.log'
+            log.write_text('Protected fixture regression.\n')
+            with self.subTest('no result yet'), self.assertRaisesRegex(ValueError, 'unpaired'):
+                check()
+            self.assertEqual(log.read_text(), 'Protected fixture regression.\n')
+            complete(5)
+            lock = folder / 'running.lock'
+            lock.mkdir()
+            with self.subTest('owner unverified'), self.assertRaisesRegex(ValueError, 'owner'):
+                check()
+            self.assertTrue(lock.is_dir())
+            lock.rmdir()
+            (folder / 'run-5.log').write_bytes((folder / 'run-3.log').read_bytes())
+            with self.subTest('wrong log'), self.assertRaisesRegex(ValueError, 'header'):
+                check()
+            (folder / 'run-5.log').unlink()
+            with self.subTest('missing matching log'), self.assertRaisesRegex(ValueError, 'unpaired'):
+                check()
 
     def test_verified_reuse(self):
         with tempfile.TemporaryDirectory() as tmp:

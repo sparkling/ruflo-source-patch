@@ -172,17 +172,45 @@ def mac_suites(release, recorded, head):
     return suites
 
 
+def run_time(value):
+    require(isinstance(value, str) and re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z', value),
+            'Missing or invalid hourly UTC timestamp')
+    return datetime.fromisoformat(value[:-1] + '+00:00')
+
+
+def verify_attempt(folder, record, latest):
+    # The runner opens its log before testing. A refused start writes only last-blocked.json.
+    log = record.with_suffix('.log')
+    require(max(folder.glob('run-*.log'), default=None) == log and log.is_file() and not log.is_symlink(),
+            'Latest hourly log and receipt are unpaired, completion unverified')
+    ended = run_time(latest.get('ended'))
+    require(run_time(latest.get('started')) <= ended, 'Hourly result precedes its start')
+    header = (f"Protected fixture regression.\nStarted {latest['started']}\nRevision {latest['revision']}\n"
+              f"Suites {', '.join(latest['suites'])}\n").encode()
+    with log.open('rb') as stream:
+        require(stream.read(len(header)) == header, 'Hourly log header differs from receipt')
+    blocked = folder / 'last-blocked.json'
+    if os.path.lexists(blocked):
+        require(blocked.is_file() and not blocked.is_symlink(), 'Invalid blocked start record')
+        refusal = json.loads(blocked.read_text())
+        require(refusal.get('status') == 'blocked' and refusal.get('ok') is False
+                and run_time(refusal.get('ended')) < ended, 'Latest hourly start blocked or completion order unknown')
+    require(not os.path.lexists(folder / 'running.lock'), 'Hourly owner state present, completion unverified')
+
+
 def receipt(home, suites=None, revision=None):
     folder = home / '.local/state/ruflo-source-patch/hourly-regression'
     records = sorted(folder.glob('run-*.json'))
+    if records:
+        require(records[-1].is_file() and not records[-1].is_symlink(), 'Invalid hourly result')
     latest = json.loads(records[-1].read_text()) if records else {}
     if suites is not None:
         tests = latest.get('tests', {})
         require(latest.get('revision') == revision and latest.get('suites') == suites
                 and latest.get('ok') is True and type(tests.get('code')) is int and tests['code'] == 0
-                and not tests.get('signal') and not tests.get('stopped')
-                and datetime.fromisoformat((latest.get('ended') or '').replace('Z', '+00:00')).tzinfo,
+                and not tests.get('signal') and not tests.get('stopped'),
                 'Latest hourly receipt does not verify the selected fixtures')
+        verify_attempt(folder, records[-1], latest)
     check = home / '.ruflo-source-patch/diagnostics/auto-hook-approval-last.json'
     return dict(revision=latest.get('revision'), suites=len(latest.get('suites', [])),
                 tests=latest.get('tests', {}).get('code'), last=latest.get('ended'),
