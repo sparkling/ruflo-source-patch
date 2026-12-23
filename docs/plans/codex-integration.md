@@ -51,6 +51,22 @@ assignment. Preserve existing sessions. The assigned model is gpt-6.3-astra.
   paths out of evidence. Use synthetic data and one feedback owner.
   Never patch the clients, weaken trust or introduce a parallel scheduler.
 
+### Run the edit and check together
+
+Start the private owner once with `memory_owner_identity`, `hooks_post-edit`,
+`memory_retrieve`, `memory_list` and `memory_store`. Confirm the project
+identity and a content-inclusive feedback list through the same client.
+One missing read operation previously made the check impossible to verify
+after the first lookup populated Ruflo's cache.
+
+Verify one trusted recorder and one prompt consumer for the disposable
+project. Keep other safeguards unchanged. Use the real edit event and
+review the changed file before calling [runEditCheck](../../scripts/codex-edit-check.mjs)
+once with the approved test path and digest. Confirm settlement before
+the next prompt consumes the edit. If the lookup hits cache, match the
+full ID, key, namespace and bytes against the current 32-row page. A
+missing result stays unknown. Never repeat a write to make it visible.
+
 ## Tests and gates
 
 | Decision | Required evidence | On failure |
