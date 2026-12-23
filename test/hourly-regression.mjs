@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { checkedCommand, sequencePlan } from './fixtures/sequence-plan.mjs';
 import { bounded, plist, suites, sourceFixtures, sourceFixtureCommand } from '../scripts/hourly-regression.mjs';
 import { acquireLock } from '../scripts/hourly-regression-lock.mjs';
 
@@ -13,6 +15,31 @@ const liveSuccess = { ...success, tail: JSON.stringify({ status: 'verified', tar
 const sourceSuccess = { ...success, tail: '# tests 33\n# pass 33\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n' };
 const fixtureResult = command => command === 'python3' ? liveSuccess : command === 'ssh' ? sourceSuccess : success;
 try {
+  // Hash of the original 60 × 8 typed command pairs, captured before partitioning.
+  const serialPlan = sequencePlan();
+  assert.equal(createHash('sha256').update(JSON.stringify(serialPlan.runs)).digest('hex'),
+    'bccf870d12322881bfce5fae006718a39d2fface26bcb0c47b4847108fed525f');
+  for (const n of [1, 2, 3, 4]) {
+    const groups = Array.from({ length: n }, (_, i) => sequencePlan(`${i + 1}/${n}`));
+    assert.deepEqual(groups.flatMap(group => group.runs), serialPlan.runs);
+    assert.deepEqual(groups.filter(group => group.regressions), [groups[0]]);
+  }
+  for (const invalid of ['', '0/2', '1/0', '3/2', '1/5', '1/2/3']) {
+    assert.throws(() => sequencePlan(invalid), /Invalid fuzz group/);
+  }
+  const probe = ['monitor', 'check'];
+  assert.equal(checkedCommand(probe, { status: 1 }, 1).status, 1);
+  for (const status of [1, 2, 255, null]) {
+    assert.throws(() => checkedCommand(probe, { status }), /expected exit 0/);
+  }
+  assert.throws(() => checkedCommand(probe, { status: 0 }, 1), /expected exit 1/);
+  assert.throws(() => checkedCommand(probe, { status: null, signal: 'SIGTERM' }), /SIGTERM/);
+  assert.throws(() => checkedCommand(probe, { error: new Error('spawn failed') }), /spawn failed/);
+  for (const stream of ['stdout', 'stderr']) {
+    const result = { status: 0, [stream]: 'guard: RSP_TEST_PROTECTED_RUNTIME' };
+    assert.throws(() => checkedCommand(probe, result), /RSP_TEST_PROTECTED_RUNTIME/);
+  }
+
   // Exercise the actual launcher from a disposable Git repository. The main
   // suite must also work in a release archive without repository metadata.
   const checkout = path.join(root, 'checkout');
@@ -144,6 +171,29 @@ try {
       assert.equal(repeated.status, 1, repeated.stderr);
       assert.deepEqual(repeated.stdout.split('\n').slice(0, 3),
         ['first visit', '✘ test/repeat.mjs FAILED', 'second visit']);
+      assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before);
+
+      // Each fuzz group gets an ordinary queue slot, scratch directory and result.
+      fs.writeFileSync(path.join(demo, 'test/sequence-fuzz.mjs'), `
+        const group = process.argv[3] ?? 'serial';
+        console.log('group', group, process.argv[2]);
+        if (group === '2/4') process.exitCode = 255;
+      `);
+      const fuzz = (jobs, ...extra) => spawnSync(command, [...args.slice(0, 3), path.join(demo, 'scripts/run-tests.sh'),
+        '--suite', 'sequence-fuzz', ...extra], { cwd: demo, env: { ...options.env, RSP_TEST_JOBS: jobs }, encoding: 'utf8' });
+      const serial = fuzz('1');
+      assert.equal(serial.status, 0, serial.stderr);
+      assert.match(serial.stdout, /^group serial /);
+      const split = fuzz('4');
+      const groups = split.stdout.split('\n').filter(line => line.startsWith('group ')).map(line => line.split(' '));
+      assert.deepEqual(groups.map(row => row[1]), ['1/4', '2/4', '3/4', '4/4']);
+      assert.equal(new Set(groups.map(row => row.slice(2).join(' '))).size, 4);
+      assert.equal(split.status, 1, split.stdout + split.stderr);
+      assert.match(split.stdout, /sequence-fuzz\.mjs .*2\/4.* FAILED/);
+      fs.writeFileSync(path.join(demo, 'test/neighbour.mjs'), "console.log('other', process.argv.length);");
+      const mixed = fuzz('4', '--suite', 'neighbour');
+      assert.equal(mixed.status, 0, mixed.stdout + mixed.stderr);
+      assert.deepEqual(mixed.stdout.match(/^group \S+|^other \d+/gm), ['group 1/3', 'group 2/3', 'group 3/3', 'other 3']);
       assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before);
 
       // An otherwise successful suite still needs a conclusive guard check.
@@ -331,8 +381,10 @@ try {
   assert.equal((await bounded(process.execPath, ['-e', 'setTimeout(()=>{},25)'], {})).code, 0);
   assert.equal((await bounded(process.execPath, ['-e', 'process.stdout.write("x".repeat(10000));setInterval(()=>{},1000)'], { timeoutMs: 3000, maxBytes: 10 })).stopped, 'output-limit');
   assert.equal((await bounded('/nonexistent/rsp-hourly-command', [], { timeoutMs: 100 })).code, -2);
-  const invalid = spawnSync('/bin/bash', ['scripts/run-tests.sh', '--suite', '../not-a-suite'], { encoding: 'utf8' });
-  assert.equal(invalid.status, 2);
-  assert.match(invalid.stderr, /usage:/);
+  for (const name of ['../not-a-suite', 'sequence-plan']) {
+    const invalid = spawnSync('/bin/bash', ['scripts/run-tests.sh', '--suite', name], { encoding: 'utf8' });
+    assert.equal(invalid.status, 2);
+    assert.match(invalid.stderr, /usage:/);
+  }
   console.log('✔ hourly runner: fixture selection, lock, bounded children, failure receipts, private logs and inactive hourly plist');
 } finally { fs.rmSync(root, { recursive: true, force: true }); }

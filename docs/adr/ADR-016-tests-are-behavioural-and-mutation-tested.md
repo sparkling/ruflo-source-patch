@@ -29,6 +29,24 @@ a match and a scanner failure separately and fail the run in either
 case. The miniature runner uses the real protection preload and tests
 both failures alongside clean output.
 
+Keep the same 60 seeded command sequences. Partition whole sequences at
+fresh sandbox boundaries inside the existing queue. Assign the deliberate
+drift, empty file and vendor update cases to the first group only. The
+default mixed run gives one fuzz invocation three of four slots. A focused
+run can use four. Single-slot scheduling stays serial. On one Mac the
+original suite took 36 minutes 49 seconds during a full run. The four
+groups took 17 minutes 19 seconds including lint during concurrent work.
+This comparison does not predict the duration of a full release run.
+
+A review found two false passes. Selecting the plan helper ran no tests.
+Move it outside the selectable directory. A controlled mutation made a
+child exit 2, hid a guard marker in captured stderr and returned a signal
+from a healthy check. The old driver still passed. Require each command's
+expected exit, reject signals and spawn errors, and propagate captured
+guard markers. Only deliberate drift and the two empty-input monitor
+cases expect exit 1. Verify the original command digest, group boundaries,
+isolated sandboxes and failure accounting in the runner tests.
+
 **2026-12-22.** The bridge suite failed on a host with an empty npx
 cache because its isolated writer prefix also hid the installed test source.
 Anchor-based fixture reads now check the user npm prefix last. A separate

@@ -18,8 +18,10 @@ import { nativeVectorStorageSatisfied, nativeVectorCoreSatisfied } from '../lib/
 
 import { REPO, findVendorRoot, findVendorFile, pristineBytes, stageNativeRootDependencies } from './fixtures.mjs';
 import { legacyDaemonBytes } from './daemon-fixtures.mjs';
+import { checkedCommand, sequencePlan, TARGETS } from './fixtures/sequence-plan.mjs';
 
 const SB = process.argv[2];
+const { runs, regressions } = sequencePlan(process.argv[3]);
 const REAL = findVendorRoot(); // discovered — the npx cache hash is content-addressed, not fixed
 const delegatedMemoryRoot = pristineBytes(path.join(REAL, '@claude-flow/cli/dist/src/memory/memory-initializer.js'))
   .toString().includes("import { resolveMemoryRoot } from './memory-root.js';");
@@ -61,7 +63,8 @@ const env = { ...process.env, RUFLO_SOURCE_PATCH_HOME: path.join(SB, 'home'), RU
   // developer's real Codex registry; no plugin is installed in this sandbox, so a fail-fast CLI is
   // the truthful boundary and keeps the property test about the CLI patch targets it owns.
   RSP_CODEX_BIN: '/usr/bin/false' };
-const cli = (args) => spawnSync(process.execPath, [path.join(REPO, 'bin', 'cli.mjs'), ...args], { env, encoding: 'utf8' });
+const cli = (args, expected) => checkedCommand(args,
+  spawnSync(process.execPath, [path.join(REPO, 'bin', 'cli.mjs'), ...args], { env, encoding: 'utf8' }), expected);
 
 // Import the entry table so we can assert per-entry, independent of apply().
 const lib = await import(`file://${REPO}/lib/cwd/patch-library.mjs`);
@@ -171,8 +174,7 @@ function check(step, seq, expected, commands) {
   const drift = Object.entries(ENTRY_PROBE).some(([id, { rel, needle }]) =>
     expected.has(OWNER[id]) && !fs.readFileSync(filePath(rel), 'utf8').includes(needle)
     && !nativeSatisfied(id, fs.readFileSync(filePath(rel), 'utf8'), filePath(rel)));
-  const monitored = cli(['monitor', 'check']), rc = monitored.status;
-  if ((rc === 1) !== drift) errs.push(`I5 monitor check exit=${rc} but drift=${drift}\n${monitored.stdout || ''}${monitored.stderr || ''}`);
+  cli(['monitor', 'check'], drift ? 1 : 0);
 
   if (errs.length) {
     console.log(`\n✘ FAILED after step ${step}: ${JSON.stringify(seq)}`);
@@ -209,23 +211,14 @@ function parses(file) {
   return ok;
 }
 
-const TARGETS = ['cwd', 'daemon', 'memory'];
-const ACTIONS = ['install', 'uninstall', 'status'];
-
 freshSandbox();
 for (const rel of FILES) PRISTINE[rel] = fs.readFileSync(filePath(rel), 'utf8');
 
-let rng = 12345;
-const rand = (n) => { rng = (rng * 1103515245 + 12345) & 0x7fffffff; return rng % n; };
-
-const RUNS = 60, LEN = 8;
-for (let run = 0; run < RUNS; run++) {
+for (const run of runs) {
   freshSandbox();
   const seq = [];
   const expected = new Set();          // <- the oracle: what the TYPED commands should have produced
-  for (let i = 0; i < LEN; i++) {
-    const t = TARGETS[rand(TARGETS.length)];
-    const a = ACTIONS[rand(ACTIONS.length)];
+  for (const [i, [t, a]] of run.entries()) {
     seq.push(`${t} ${a}`);
     if (a === 'install') expected.add(t);
     else if (a === 'uninstall') expected.delete(t);
@@ -246,90 +239,89 @@ for (let run = 0; run < RUNS; run++) {
     }
   });
 }
-// I5b — `monitor check` FAILS on real patch drift.
-//
-// I5 above could never see this: check() runs `monitor run` BEFORE every check, which re-applies, so
-// `drift` was always false and I5 only ever asserted "exit 0". `monitor check` is the CI / pre-flight
-// gate and it was proven only to say "ok". Mutating `if (f.patched < f.files)` to `if (false)` — i.e.
-// monitor check can NEVER report patch drift — passed all 60 sequences.
-freshSandbox();
-cli(['cwd', 'install']);
-if (cli(['monitor', 'check']).status !== 0) { console.log('\n✘ I5b monitor check failed on a healthy install'); process.exit(1); }
+console.log(`✔ ${runs.length} random sequences × ${runs[0].length} steps — all invariants held (I1 entry⇔target, I2 parses, I3 pristine restore, I4 no temps, I5 check exit code, I6 idempotent, I7 never truncated)`);
 
-// upstream clobbers a patched file (an npx refetch), and NOTHING re-applies before we look
-fs.writeFileSync(filePath(FILES[3]), PRISTINE[FILES[3]]);
-const drifted = cli(['monitor', 'check']);
-const dout = (drifted.stdout || '') + (drifted.stderr || '');
-if (drifted.status !== 1) {
-  console.log(`\n✘ I5b monitor check exited ${drifted.status} on REAL patch drift — the CI gate cannot fail`);
-  console.log(`  ${dout}`);
-  process.exit(1);
-}
-if (!/DRIFT/.test(dout)) { console.log('\n✘ I5b monitor check exited 1 but never said DRIFT'); process.exit(1); }
-console.log('✔ monitor check gate (I5b exits 1 and says DRIFT on a reverted patch)');
-
-console.log(`✔ ${RUNS} random sequences × ${LEN} steps — all invariants held (I1 entry⇔target, I2 parses, I3 pristine restore, I4 no temps, I5 check exit code, I6 idempotent, I7 never truncated)`);
-
-// ── Deterministic regressions ───────────────────────────────────────────────────────────
-// Two bugs that shipped. Random sequences never generated either, because both need the
-// VENDOR file to change underneath us — something no sequence of our own commands can do.
-// Pinned here so they cannot come back.
-
-const REL = '@claude-flow/cli/dist/src/services/daemon-autostart.js';
-const fail = (m) => { console.log(`\n✘ ${m}`); process.exit(1); };
-
-// R1a — an EMPTY BACKUP must never be used as pristine. This is the lethal one: with an
-// empty `saved`, a perfectly healthy vendor file yields pristine='', no anchor matches,
-// and the rebuild writes that empty pristine straight back over the real file. Measured
-// before the guard: 3954 bytes -> 0 in ONE monitor tick.
-{
+// Each deterministic regression runs once, in the first group.
+if (regressions) checkRegressions();
+function checkRegressions() {
+  // I5b — `monitor check` FAILS on real patch drift.
+  //
+  // I5 above could never see this: check() runs `monitor run` BEFORE every check, which re-applies, so
+  // `drift` was always false and I5 only ever asserted "exit 0". `monitor check` is the CI / pre-flight
+  // gate and it was proven only to say "ok". Mutating `if (f.patched < f.files)` to `if (false)` — i.e.
+  // monitor check can NEVER report patch drift — passed all 60 sequences.
   freshSandbox();
-  for (const t of TARGETS) cli([t, 'install']);
-  fs.writeFileSync(`${filePath(REL)}.rsp-backup`, '');   // poisoned pristine (a torn read)
-  const before = fs.statSync(filePath(REL)).size;
-  cli(['monitor', 'run']);
-  if (fs.statSync(filePath(REL)).size === 0) fail(`R1a: DESTROYED the vendor file (${before} bytes -> 0) from an empty backup`);
-}
+  cli(['cwd', 'install']);
+  cli(['monitor', 'check']);
 
-// R1c — the same poison, via UNINSTALL. restore() bypasses readPristine() entirely: it just
-// copies the backup back, so an empty backup makes `uninstall` truncate the file it is meant
-// to be restoring. The most destructive command in the tool was the one that undoes things.
-{
-  freshSandbox();
-  for (const t of TARGETS) cli([t, 'install']);
-  fs.writeFileSync(`${filePath(REL)}.rsp-backup`, '');
-  const before = fs.statSync(filePath(REL)).size;
-  for (const t of TARGETS) cli([t, 'uninstall']);
-  if (fs.statSync(filePath(REL)).size === 0) fail(`R1c: UNINSTALL destroyed the vendor file (${before} bytes -> 0) from an empty backup`);
-}
+  // upstream clobbers a patched file (an npx refetch), and NOTHING re-applies before we look
+  fs.writeFileSync(filePath(FILES[3]), PRISTINE[FILES[3]]);
+  const drifted = cli(['monitor', 'check'], 1);
+  const dout = (drifted.stdout || '') + (drifted.stderr || '');
+  if (!/DRIFT/.test(dout)) { console.log('\n✘ I5b monitor check exited 1 but never said DRIFT'); process.exit(1); }
+  console.log('✔ monitor check gate (I5b exits 1 and says DRIFT on a reverted patch)');
 
-// R1b — an empty vendor file is never patched, and never adopted as pristine.
-{
-  freshSandbox();
-  for (const t of TARGETS) cli([t, 'install']);
-  fs.writeFileSync(filePath(REL), '');           // mid-extraction: npx made the file, hasn't filled it
-  cli(['monitor', 'run']);
-  if (fs.statSync(filePath(REL)).size !== 0) fail('R1b: wrote to a zero-byte vendor file instead of leaving it alone');
-  if (fs.existsSync(`${filePath(REL)}.rsp-backup`) && fs.statSync(`${filePath(REL)}.rsp-backup`).size === 0) {
-    fail('R1b: adopted an EMPTY file as pristine');
+  // ── Deterministic regressions ───────────────────────────────────────────────────────────
+  // Two bugs that shipped. Random sequences never generated either, because both need the
+  // VENDOR file to change underneath us — something no sequence of our own commands can do.
+  // Pinned here so they cannot come back.
+
+  const REL = '@claude-flow/cli/dist/src/services/daemon-autostart.js';
+  const fail = (m) => { console.log(`\n✘ ${m}`); process.exit(1); };
+
+  // R1a — an EMPTY BACKUP must never be used as pristine. This is the lethal one: with an
+  // empty `saved`, a perfectly healthy vendor file yields pristine='', no anchor matches,
+  // and the rebuild writes that empty pristine straight back over the real file. Measured
+  // before the guard: 3954 bytes -> 0 in ONE monitor tick.
+  {
+    freshSandbox();
+    for (const t of TARGETS) cli([t, 'install']);
+    fs.writeFileSync(`${filePath(REL)}.rsp-backup`, '');   // poisoned pristine (a torn read)
+    const before = fs.statSync(filePath(REL)).size;
+    cli(['monitor', 'run'], 1);   // refusal of the empty backup
+    if (fs.statSync(filePath(REL)).size === 0) fail(`R1a: DESTROYED the vendor file (${before} bytes -> 0) from an empty backup`);
   }
+
+  // R1c — the same poison, via UNINSTALL. restore() bypasses readPristine() entirely: it just
+  // copies the backup back, so an empty backup makes `uninstall` truncate the file it is meant
+  // to be restoring. The most destructive command in the tool was the one that undoes things.
+  {
+    freshSandbox();
+    for (const t of TARGETS) cli([t, 'install']);
+    fs.writeFileSync(`${filePath(REL)}.rsp-backup`, '');
+    const before = fs.statSync(filePath(REL)).size;
+    for (const t of TARGETS) cli([t, 'uninstall']);
+    if (fs.statSync(filePath(REL)).size === 0) fail(`R1c: UNINSTALL destroyed the vendor file (${before} bytes -> 0) from an empty backup`);
+  }
+
+  // R1b — an empty vendor file is never patched, and never adopted as pristine.
+  {
+    freshSandbox();
+    for (const t of TARGETS) cli([t, 'install']);
+    fs.writeFileSync(filePath(REL), '');           // mid-extraction: npx made the file, hasn't filled it
+    cli(['monitor', 'run'], 1);   // refusal of the empty vendor file
+    if (fs.statSync(filePath(REL)).size !== 0) fail('R1b: wrote to a zero-byte vendor file instead of leaving it alone');
+    if (fs.existsSync(`${filePath(REL)}.rsp-backup`) && fs.statSync(`${filePath(REL)}.rsp-backup`).size === 0) {
+      fail('R1b: adopted an EMPTY file as pristine');
+    }
+  }
+
+  // R2 — an in-place vendor update is preserved, not reverted to our stale backup.
+  {
+    freshSandbox();
+    for (const t of TARGETS) cli([t, 'install']);
+    const NEW = `// VENDOR-UPDATED-IN-PLACE\n${PRISTINE[REL]}`;
+    fs.writeFileSync(filePath(REL), NEW);          // /plugin update, or npm update -g: same path, new bytes
+    cli(['monitor', 'run']);
+
+    const after = fs.readFileSync(filePath(REL), 'utf8');
+    if (!after.includes('VENDOR-UPDATED-IN-PLACE')) fail('R2: CLOBBERED an upstream update by restoring a stale backup');
+    if (!after.includes('__rufloResolveRoot')) fail('R2: failed to re-apply the patch on top of the new vendor file');
+
+    const backup = fs.readFileSync(`${filePath(REL)}.rsp-backup`, 'utf8');
+    if (!backup.includes('VENDOR-UPDATED-IN-PLACE')) fail('R2: backup not re-baselined to the new vendor file');
+    if (backup.includes('__rufloResolveRoot')) fail('R2: baked our own patch into "pristine" — uninstall would no longer be clean');
+  }
+
+  console.log('✔ regressions pinned (R1a empty backup never destroys, R1b never truncates, R1c uninstall never destroys, R2 re-baselines instead of reverting an update)');
 }
-
-// R2 — an in-place vendor update is preserved, not reverted to our stale backup.
-{
-  freshSandbox();
-  for (const t of TARGETS) cli([t, 'install']);
-  const NEW = `// VENDOR-UPDATED-IN-PLACE\n${PRISTINE[REL]}`;
-  fs.writeFileSync(filePath(REL), NEW);          // /plugin update, or npm update -g: same path, new bytes
-  cli(['monitor', 'run']);
-
-  const after = fs.readFileSync(filePath(REL), 'utf8');
-  if (!after.includes('VENDOR-UPDATED-IN-PLACE')) fail('R2: CLOBBERED an upstream update by restoring a stale backup');
-  if (!after.includes('__rufloResolveRoot')) fail('R2: failed to re-apply the patch on top of the new vendor file');
-
-  const backup = fs.readFileSync(`${filePath(REL)}.rsp-backup`, 'utf8');
-  if (!backup.includes('VENDOR-UPDATED-IN-PLACE')) fail('R2: backup not re-baselined to the new vendor file');
-  if (backup.includes('__rufloResolveRoot')) fail('R2: baked our own patch into "pristine" — uninstall would no longer be clean');
-}
-
-console.log('✔ regressions pinned (R1a empty backup never destroys, R1b never truncates, R1c uninstall never destroys, R2 re-baselines instead of reverting an update)');

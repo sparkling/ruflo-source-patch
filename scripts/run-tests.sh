@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # The suites are independent: each takes its own `mktemp -d` sandbox and stubs HOME, the npx root and the
-# global npm root into it. Serially they cost the SUM of their runtimes; in parallel, the MAX. The fuzz
-# suite alone is ~60s and dominates, so the rest run inside its shadow for free.
+# global npm root into it. Independent fuzz sequences share the same queue as the shorter suites.
 #
 # Output is buffered per suite and printed in a fixed order, so a parallel run reads exactly like a serial
 # one. A suite that fails still fails the whole run: every exit code is collected, none are swallowed.
@@ -180,12 +179,26 @@ tmp=$(cd "$tmp" && pwd -P) || exit 1
 # script to collect results or clean up. Exit inside the parsed function.
 run_selected_suites() {
   fail=0
+  # Split only at freshSandbox() boundaries. Limit each invocation in a
+  # mixed run and keep single-slot invocations exactly as before.
+  local parts=$jobs part s
+  local -a queue=()
+  if [ "${#SUITES[@]}" -gt 1 ] && [ "$parts" -gt 1 ]; then parts=$((parts - 1)); fi
+  if [ "$parts" -gt 4 ]; then parts=4; fi
+  for s in "${SUITES[@]}"; do
+    if [ "$s" = sequence-fuzz ] && [ "$parts" -gt 1 ]; then
+      for ((part=1; part<=parts; part++)); do queue+=("$s:$part/$parts"); done
+    else
+      queue+=("$s")
+    fi
+  done
   # macOS Bash 3 lacks wait -n. Let xargs reuse any available slot.
   # Pass data as arguments, including a unique index for repeated suites.
-  for i in "${!SUITES[@]}"; do
-    printf '%s\0%s\0' "$i" "${SUITES[$i]}"
+  for i in "${!queue[@]}"; do
+    printf '%s\0%s\0' "$i" "${queue[$i]}"
   done | /usr/bin/xargs -0 -n 2 -P "$jobs" /bin/bash -uc '
-    tmp=$1; index=$2; s=$3
+    tmp=$1; index=$2; s=${3%%:*}
+    if [[ "$3" == *:* ]]; then set -- "${3#*:}"; else set --; fi
     {
       if [ "${RSP_HOURLY_FIXTURES:-}" = 1 ]; then
         # Bash counts KiB. Only the large executable proof needs a 257 MiB sparse file.
@@ -195,19 +208,21 @@ run_selected_suites() {
       fi
       test_sandbox=$(mktemp -d "$tmp/s.XXXXXXXX") &&
       test_sandbox=$(cd "$test_sandbox" && pwd -P) &&
-      node "test/$s.mjs" "$test_sandbox"
+      node "test/$s.mjs" "$test_sandbox" "$@"
       echo $? >"$tmp/$index.code"
     } >"$tmp/$index.out" 2>&1
   ' suite "$tmp" || fail=1
 
-  for i in "${!SUITES[@]}"; do
-    s=${SUITES[$i]}
+  for i in "${!queue[@]}"; do
+    s=${queue[$i]%%:*}
+    label="test/$s.mjs"
+    if [[ "${queue[$i]}" == *:* ]]; then label="$label group ${queue[$i]#*:}"; fi
     cat "$tmp/$i.out" || fail=1
-    [ "$(cat "$tmp/$i.code" 2>/dev/null || echo 1)" = "0" ] || { fail=1; echo "✘ test/$s.mjs FAILED"; }
+    [ "$(cat "$tmp/$i.code" 2>/dev/null || echo 1)" = "0" ] || { fail=1; echo "✘ $label FAILED"; }
     if LC_ALL=C grep -Fq 'RSP_TEST_PROTECTED_RUNTIME' "$tmp/$i.out"; then
-      fail=1; echo "✘ test/$s.mjs attempted a real runtime mutation"
+      fail=1; echo "✘ $label attempted a real runtime mutation"
     elif [ "$?" -ne 1 ]; then
-      fail=1; echo "✘ test/$s.mjs guard scan failed"
+      fail=1; echo "✘ $label guard scan failed"
     fi
   done
 

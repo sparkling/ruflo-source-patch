@@ -2,7 +2,8 @@
 
 [← ruflo-source-patch](../README.md)
 
-`npm test` runs **thirty-six suites** plus the shared `fixtures.mjs` helper. No framework, no dependencies.
+`npm test` runs the suites listed in `scripts/run-tests.sh`. The default queue has four slots.
+Use `RSP_TEST_JOBS=1` to run serially or `bash scripts/run-tests.sh --suite sequence-fuzz` to run just the sequence checks.
 
 ## Contents
 
@@ -14,7 +15,7 @@
 
 | Suite | Covers |
 |---|---|
-| `sequence-fuzz.mjs` | **Any** sequence of `<target> <action>` leaves the library exactly "pristine + the installed entry set". 60 random sequences × 8 steps, invariants after **every** step. |
+| `sequence-fuzz.mjs` | Checks state and files after each of 480 steps. `fixtures/sequence-plan.mjs` divides 60 complete sequences across up to four slots. In the default four-slot run, one fuzz invocation uses three groups. Repeated requests share the queue and can occupy all slots. |
 | `plugin-notify.mjs` | The plugin patches, the notifier, and the monitor's own liveness. |
 | `reporting.mjs` | **Every path where a failure could be mistaken for success.** For a package that is almost entirely notification paths, that is the only thing that matters. |
 | `hooks-migration.mjs` | User-level hook reconciliation across host/home migrations: stale unmarked paths and duplicate marked entries collapse to one current hook per event while unrelated hooks survive install and uninstall. |
