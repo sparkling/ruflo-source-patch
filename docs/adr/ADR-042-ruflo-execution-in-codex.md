@@ -100,25 +100,17 @@ to original-handler and consumer verification.
 
 ### RCI-03 owner decision, 22 December 2026
 
-Accept the investigation evidence. Withhold the Core candidate, integration
-and dependent RCI-04. The reviewer found that different `tool_use_id` and
-`toolUseId` values could still reach legacy credit. This is a static
-counterexample to our candidate. No new record was observed. Qualify both
-orders, escaped names, contradictory outcomes and large input forwarding
-against both original compositions. Keep the interrupted cases separate.
+We accepted the investigation and held Core, integration and RCI-04.
+Review found a static path to legacy credit with conflicting `tool_use_id`
+and `toolUseId`. No new record was observed. Test both field orders, escaped
+names, contradictory outcomes and large inputs against both compositions.
 
-After independent review of the recorder results, the existing lead may
-qualify a supported single-owner path in new disposable fixtures only.
-Verify the native owner, project and store before attempting a pair.
-Preserve the native slot limit and refusal behaviour. A synchronous
-diagnostic bypasses the slot check and cannot establish admission under
-load. Require a distinct outcome for each path and fresh exact reads for
-all claimed records. If no supported path meets both requirements, report
-the missing capability. Keep the stopped concurrency cases closed.
-
-No global synchronous setting, extra official edit, new permission, live
-owner change or replay is authorised. The original official edit established
-handler entry only. The separate lesson delivery refusal remains in effect.
+After recorder review, use new disposable fixtures. Verify one native owner,
+project and store before each pair. Preserve slot limits and refusals.
+Synchronous diagnostics bypass admission. Require per-path outcomes and
+fresh exact reads or report the gap. Keep interrupted cases closed.
+No global override, extra official edit, new permissions, live owner change
+or replay was authorised. Keep the separate lesson delivery refusal.
 
 ### Follow-up on isolated recording, 22 December 2026
 
@@ -274,32 +266,20 @@ establish wire bytes, transaction overlap or exactly-once physical writes.
 
 ### Legacy file paths and duplicate claims, 23 December 2026
 
-The preceding candidate accepted a legacy edit with conflicting
-`file_path` and `path` values. Require exact equality of the two
-decoded fields when both are present. Independent review reconciled
-576 outcomes across 96 inputs, three stages and two Core bases.
-On each base the correction suppressed eight conflicting strings,
-eight malformed alternatives and one conflicting failure. The other
-79 outcomes stayed unchanged. Accept the isolated selection change.
-The test substituted the claim and CLI calls.
+Require equal decoded `file_path` and `path` when both appear. Review
+reconciled 576 results across 96 inputs, three stages and two Core bases
+with simulated claim and CLI calls. Each corrected base suppressed eight
+conflicting strings, eight malformed alternatives and one conflicting
+failure. The other 79 outcomes matched. Accept this selection change.
 
-We then exercised the native claim function with private marker files
-and an inert CLI. Across both bases, before and after correction,
-restoration and reapplication, 144 synthetic events produced 104 markers.
-The corrected handler claimed a conflicting event before it rejected
-the paths. A subsequent valid input with the same tool ID and lifecycle
-produced no request. A distinct tool ID allowed the valid input through.
-With only a session ID, two distinct legacy paths produced one request
-even on the original handler.
-
-Two independent reviewers reconciled all 72 pairs. The second request
-was suppressed in all eight session-only cases. Neither reviewer found
-a genuine client edit that used only the session ID. The original Codex
-edit had four matching hook notifications. Its marker matched the digest
-computed from the tool invocation ID and differed from the session-based
-digest. This rules out that collision for the observed edit. Preserve
-duplicate protection. The original input, recorder result and downstream
-use remain unknown. The owner verified removal of the 104 test markers.
+With native claims and an inert CLI, 144 events across both bases and four
+stages produced 104 markers, all since removed. A conflict claimed its ID
+before rejection and suppressed a valid edit with that ID and lifecycle.
+A distinct tool ID passed. Two reviewers verified all 72 pairs. All eight
+session-only cases suppressed the second path, even on the original base.
+Neither reviewer found a real session-only edit. Four notifications matched
+the original edit. Its marker matched the tool invocation digest and
+differed from the session digest. Retain duplicate protection.
 
 ### One mixed command, 23 December 2026
 
@@ -311,6 +291,22 @@ Both complete lists included the move destination and excluded its source.
 Review exposed gaps in our offline checker. We now verify policy decisions,
 child receipts, the parent exit, the arguments to all 23 reads and trace order.
 All 95 alterations failed. Official recording still lacks proof.
+
+### Portable Core regression, 23 December 2026
+
+Keep the [Core correction](../../lib/ruflo-core-codex-edit/source.mjs) dormant.
+The [offline test](../../test/ruflo-core-codex-edit.mjs) reproduced the reviewed
+output for 1,304 synthetic events, 612 intercepted requests, 320 CLI trials
+and 22 drift refusals. Individual checks accepted two mixed CLI revisions.
+The complete group check rejected all six. Require that check before writes.
+
+The current recovery path recognises two owners. An isolated third-owner
+trial exposed partial changes during withdrawal. A prototype passed 53 checks
+twice. Registration still needs verified group recovery and interruption tests.
+The original official edit proves handler entry only. Never replay it.
+Before a new event, verify trusted corrected code, isolated writes and a
+receipt linking input, branch, child, storage, fresh lookup and consumer use.
+The installed handler and CLI lack that path. Logging can affect other files.
 
 ## Context
 

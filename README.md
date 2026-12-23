@@ -104,6 +104,15 @@ the [hook response](https://github.com/ruvnet/ruflo/pull/5476) said
 `stored: false`. All four involved a trajectory update without a saved
 feedback entry. See [the reproduction](https://github.com/ruvnet/ruflo/issues/5470).
 
+**Offline regression, 23 December.** Run `node test/ruflo-core-codex-edit.mjs`
+from the repository root. It exercises the [Core correction](lib/ruflo-core-codex-edit/source.mjs)
+against the original and locally patched hooks. It uses synthetic edits and
+simulated storage. All six mixed CLI revisions were rejected as a group.
+The fixture includes [Ruflo 3.88.0 source](test/fixtures/ruflo-core-codex-edit/inputs.json)
+under its [MIT licence](test/fixtures/ruflo-core-codex-edit/UPSTREAM-LICENSE).
+The correction has no installer registration. Rollback with three patches on
+one hook and a new end-to-end Codex edit still need verification.
+
 The `ruflo-post-edit-status` candidate remains unregistered and inactive
 on Mac, Gene and Beast at 4.46.283. The original official Codex edit
 still lacks an attributable recorder result. See the
