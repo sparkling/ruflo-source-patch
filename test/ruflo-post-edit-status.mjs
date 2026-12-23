@@ -4,13 +4,68 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import { descriptor } from '../lib/ruflo-post-edit-status/patcher.mjs';
+import { patchFeedback, reverseFeedback } from '../lib/ruflo-post-edit-status/feedback.mjs';
 
 const source = readFileSync(new URL('./fixtures/ruflo-post-edit-3.88.0.js', import.meta.url), 'utf8');
 assert.equal(createHash('sha256').update(source).digest('hex'),
   '1579859890e001333704ceba708ea5762a20f01dd0d748436bc3fc9349366058');
 const filePath = 'sample.txt';
 const receipt = { recorded: true, filePath, success: false,
-  feedback: { recorded: true, controller: 'intelligence+bridge-store', updates: 2 } };
+  feedback: { recorded: true, stored: true, controller: 'intelligence+bridge-store', updates: 2 } };
+
+// #5474. Keep the exact published return sites, controlling the two effects independently.
+const bridge = `export async function bridgeRecordFeedback(options) {
+    try {
+        let controller = options.trajectory ? 'intelligence' : 'none';
+        let updated = Number(options.trajectory);
+        const storeResult = await bridgeStoreEntry({
+            key: \`feedback-\${options.taskId}\`,
+            value: JSON.stringify(options),
+            namespace: 'feedback',
+            tags: [options.success ? 'success' : 'failure', options.agent || 'unknown'],
+            dbPath: options.dbPath,
+        });
+        if (storeResult?.success) {
+            controller = controller === 'none' ? 'bridge-store' : \`\${controller}+bridge-store\`;
+            updated++;
+        }
+        return { success: true, controller, updated };
+    }
+    catch {
+        return null;
+    }
+}`;
+const hooks = ['Edit', 'Task'].map(name => `export const hooksPost${name} = {
+    handler: feedbackResult => {
+        return {
+            feedback: feedbackResult ? {
+                recorded: feedbackResult.success,
+                controller: feedbackResult.controller,
+                updates: feedbackResult.updated,
+            } : { recorded: false, controller: 'unavailable', updates: 0 },
+        };
+    },
+};`).join('\n');
+const base = { bridge, hooks };
+const candidate = patchFeedback(base);
+assert.notEqual(candidate.bridge, bridge);
+assert.notEqual(candidate.hooks, hooks);
+assert.deepEqual(reverseFeedback(candidate), base);
+assert.deepEqual(patchFeedback(candidate), candidate);
+assert.deepEqual(patchFeedback(reverseFeedback(candidate)), candidate);
+for (const drift of [
+  { ...base, bridge: bridge + bridge }, { ...base, hooks: hooks + hooks },
+  { ...base, hooks: hooks.replace('hooksPostTask', 'hooksBeforeTask') },
+  { ...base, hooks: hooks.replace('updates: feedbackResult.updated', 'updates: 1') },
+  { ...base, bridge: bridge.replace('controller, updated', 'updated') },
+  { ...base, bridge: candidate.bridge }, { ...base, hooks: candidate.hooks },
+  { ...candidate, bridge: candidate.bridge.replace('updated > 0', 'true') },
+  { ...candidate, hooks: candidate.hooks.replace('stored: feedbackResult.stored', 'stored: true') },
+]) {
+  assert.throws(() => patchFeedback(drift), /unqualified/);
+  assert.throws(() => reverseFeedback(drift), /unqualified/);
+}
+
 async function invoke(script, format, success, result) {
   let calls = 0, json, text, error;
   const command = runInNewContext(script + '\npostEditCommand', {
@@ -36,6 +91,39 @@ const baseline = await invoke(source, 'json', false, receipt);
 assert.equal(baseline.response.exitCode, 1);
 assert.equal(baseline.json.feedback.recorded, true);
 const { next: script, applied, missing } = descriptor.patchSource(source);
+for (const trajectory of [false, true]) {
+  for (const store of [null, undefined, new Error('refused'), { success: false }, { success: 1 },
+    { success: true, persistWarning: 'unconfirmed' }, { success: true, error: 'refused' }, { success: true }]) {
+    const stored = store?.success === true && !store.persistWarning && !store.error;
+    let calls = 0;
+    const record = runInNewContext(candidate.bridge.slice(7) + '\nbridgeRecordFeedback', {
+      bridgeStoreEntry: async input => {
+        calls++;
+        assert.equal(input.key, 'feedback-probe');
+        if (store instanceof Error) throw store;
+        return store;
+      },
+    });
+    const answer = await record({ trajectory, taskId: 'probe' });
+    assert.equal(calls, 1);
+    const pair = runInNewContext(candidate.hooks.replaceAll('export ', '') + '\n[hooksPostEdit, hooksPostTask]');
+    for (const hook of pair) {
+      const project = value => JSON.parse(JSON.stringify(hook.handler(value))).feedback;
+      assert(!Object.hasOwn(project({ success: true, updated: 1, controller: 'bridge-store' }), 'stored'));
+      const feedback = project(answer);
+      if (store instanceof Error) {
+        assert.deepEqual(feedback, { recorded: false, controller: 'unavailable', updates: 0 });
+      } else {
+        assert.equal(feedback.recorded, trajectory || stored);
+        assert.equal(feedback.stored, stored);
+        assert.equal(feedback.updates, Number(trajectory) + Number(stored));
+        assert.equal(feedback.controller.split('+').at(-1), stored ? 'bridge-store' : trajectory ? 'intelligence' : 'none');
+      }
+      const result = await invoke(script, 'json', false, { ...receipt, feedback });
+      assert.equal(result.response.exitCode, stored ? 0 : 1);
+    }
+  }
+}
 assert.deepEqual(missing, []);
 assert.deepEqual(applied, [descriptor.name]);
 assert(descriptor.isPatched(script));
@@ -74,6 +162,7 @@ for (const format of ['json', 'text']) {
       { success: false, error: 'invalid path' }, { ...good, error: 'write failed' },
       { ...good, filePath: 'other' }, { ...good, success: !success }, { ...good, recorded: false },
       { ...good, feedback: null }, ...[
+        ...[false, undefined, 1, 'true', null].map(stored => ({ stored })),
         { recorded: false }, { controller: 'intelligence' }, { controller: 'not-bridge-store' },
         { controller: 'none', updates: 0 },
         { controller: undefined }, { controller: 'unavailable' }, { updates: 0 }, { updates: '1' },

@@ -2,7 +2,7 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated** 22 December 2026. The [shared Codex configuration](ADR-002-monitor-and-hooks-not-a-daemon.md)
+- **Updated** 23 December 2026. The [shared Codex configuration](ADR-002-monitor-and-hooks-not-a-daemon.md)
   now includes the existing 23 exports on all three hosts. The
   [clean comparison and headless checks](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
   cover both clients. Henrik authorised the
@@ -171,6 +171,27 @@ and recording result in 40 comparisons. Older results and a thrown store
 left the flag unavailable. Only an explicit positive receipt confirms
 acknowledgement. Require fresh lookup for persistence. The proposal in
 [Ruflo #5474](https://github.com/ruvnet/ruflo/issues/5474) remains inactive.
+
+### Explicit store receipt, 23 December 2026
+
+The isolated bridge now reports whether any controller updated separately
+from whether the store explicitly succeeded without an error or persistence
+warning. Both hook responses pass on `stored`. The command requires
+`stored === true` alongside the existing identity, outcome and recording
+checks. Tests first reproduced acceptance of a negative store receipt.
+The corrected candidate passed 64 checks on each of the published and
+locally composed CLI 3.88.0 sources, including exact reversal.
+
+A distinct synthetic edit on Gene used Core 0.3.1, a single owner and
+test-only exit instrumentation. Independent review confirmed a positive
+store receipt, two controller updates and two uncached reads of the
+same full ID and 75 bytes across an owner restart. The file identity
+matched. The Node exit event reported zero. The operating system exit
+status and the forwarding child's input digest remain unverified.
+The lead subsequently verified the separate cleanup receipt for both
+disposable directories. The earlier 73-byte trial retains its original
+limits. No paired test, client change or activation follows from this
+result. Keep the candidate outside the installation registry.
 
 ## Context
 

@@ -48,7 +48,7 @@ and Beast. Gene narrowed the queue to four owners. Its next pass reported
 the same 13 files once each. The check continues to exit nonzero while
 those files are pending. Leave running sessions intact.
 
-**22 December 2026 · Edit recording**
+**23 December 2026 · Edit recording**
 
 Ruflo Core 0.3.1 skips a successful Codex `apply_patch` when the input contains
 only `command` ([Ruflo #5469](https://github.com/ruvnet/ruflo/issues/5469)).
@@ -80,11 +80,13 @@ read the same 73 bytes without a cache hit. The detached process's exit
 status and explicit store acknowledgement remain unknown. Keep paired
 tests on hold.
 
-The separate `ruflo-post-edit-status` CLI candidate passed a local rollback
-and reapplication test with fresh reads. The framework includes its source
-but leaves it unregistered. Both post-edit and post-task would need to
-pass on the proposed store receipt. That change has only been tested in
-isolation. Version 4.46.281 keeps the existing recording behaviour.
+The isolated `ruflo-post-edit-status` candidate now requires an explicit
+store acknowledgement. Both post-edit and post-task pass it through.
+In a second single-edit test on Gene, an independent reviewer confirmed
+the positive receipt and the same 75 bytes from two owners in succession.
+The instrumented child reported zero at Node exit. This test covers one
+synthetic edit. Paired delivery remains unverified. The candidate is
+unregistered and inactive on all three hosts running 4.46.283.
 The [verification record](docs/adr/ADR-042-ruflo-execution-in-codex.md#edit-recording)
 distinguishes local tests from live client evidence.
 
