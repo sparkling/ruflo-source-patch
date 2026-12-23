@@ -90,6 +90,14 @@ unregistered and inactive on all three hosts running 4.46.283.
 The [verification record](docs/adr/ADR-042-ruflo-execution-in-codex.md#edit-recording)
 distinguishes local tests from live client evidence.
 
+On 23 December a third isolated edit on Gene ran without the test-only
+exit listener. An external observer identified the detached child and
+verified a normal OS exit with code zero. Two uncached reads across an
+owner restart returned the same ID and 82 bytes. Independent review
+accepted those results for this one edit. The raw store acknowledgement
+was unobserved. Concurrent delivery and official client behaviour remain
+unverified. The candidate remains inactive.
+
 [Running Ruflo in Codex CLI, Claude Code and RuPro](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
 compares clean installations with all 49 catalogue entries enabled. It records
 what happened in headless startup and learning tests, why the clients differ

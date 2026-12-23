@@ -193,6 +193,29 @@ disposable directories. The earlier 73-byte trial retains its original
 limits. No paired test, client change or activation follows from this
 result. Keep the candidate outside the installation registry.
 
+### Uninstrumented command, 23 December 2026
+
+Independent review accepted one further synthetic Edit on Gene using
+Core 0.3.1 and the three candidate files composed over CLI 3.88.0.
+This run omitted the Node exit listener. A Linux container observer
+running as PID 1 matched the native slot-0 PID, birth tick, command,
+working directory and entry digest. Both `waitid` and `waitpid` confirmed
+normal exit zero for the detached child. A separate control distinguished
+a successful parent from an adopted child that exited 19. Reparenting
+could affect timing.
+
+The preliminary and actual policy approvals were distinct. One matching
+input reached the owner. Two uncached exact reads across an owner restart
+returned the same full ID and 82 bytes with matching physical file identity.
+Three negative lookups missed. Both owners exited normally and cleanup
+of the two disposable directories was verified.
+
+The raw acknowledgement and forwarding digest were unobserved. One
+surviving record cannot exclude repeated writes to the same key. This
+result applies only to the new edit. Paired delivery, official client
+qualification and activation remain on hold. The candidate stays
+unregistered on all three hosts.
+
 ## Context
 
 A clean Codex installation can discover tools and skills without running a
