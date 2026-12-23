@@ -22,6 +22,23 @@ slot, two visits to the same suite previously printed the second result
 twice and lost the first exit 255. The runner now reports both visits
 and fails the run. The hourly job keeps its single slot.
 
+Two overlapping release runs on 23 December 2026 saw the mutation lock
+refuse a contender during the third install race and during dead-owner
+recovery. A separate cold publication under load took 25.2 seconds,
+including 12.6 seconds in file synchronization. This leaves little
+margin inside the 30-second lock wait. Run one full qualification per
+host. In a parallel run, finish the other suites before starting each
+concurrency suite. Keep the production lock, the three simultaneous
+installers in each race, all eight rounds and the recovery checks intact.
+Single-slot runs retain request order.
+
+The regression fixture requires the ordinary publisher's exit receipt
+before either race starts. It failed under the previous runner. It now
+passes on Node 22 and 24, including a race-only queue, duplicate visits,
+ordered output and failures in either group. The mixed run passed on
+both Linux hosts. Independent work on the same disk can still cause
+contention, and a refusal must still fail the suite.
+
 Independent review found that the runner accepted a failed scan of a
 suite's output. A fixture returning grep status 2 reproduced the false
 pass. Only status 1 establishes that the guard marker is absent. Report

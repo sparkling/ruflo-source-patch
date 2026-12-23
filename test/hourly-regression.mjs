@@ -213,6 +213,39 @@ try {
       assert.deepEqual(mixed.stdout.match(/^group \S+|^other \d+/gm), ['group 1/3', 'group 2/3', 'group 3/3', 'other 3']);
       assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before);
 
+      // The install race needs all its contenders, but no unrelated publishers.
+      // Check actual runner receipts, independent of process scheduling speed.
+      fs.writeFileSync(path.join(demo, 'test/publisher.mjs'), `
+        import fs from 'node:fs';
+        const run = process.argv[2] + '/..';
+        if (fs.existsSync(run + '/0.out') || fs.existsSync(run + '/2.out'))
+          throw Error('race started before ordinary suites finished');
+        console.log('publisher done');`);
+      fs.writeFileSync(path.join(demo, 'test/concurrency.mjs'), `
+        import fs from 'node:fs';
+        const run = process.argv[2] + '/..';
+        if (fs.readFileSync(run + '/1.code', 'utf8').trim() !== '0') throw Error('publisher failed');
+        if (fs.existsSync(run + '/0.code')) console.log('second race');
+        else { console.log('first race'); process.exitCode = 7; }`);
+      const races = spawnSync(command, [...args.slice(0, 3), path.join(demo, 'scripts/run-tests.sh'),
+        '--suite', 'concurrency', '--suite', 'publisher', '--suite', 'concurrency'],
+        { cwd: demo, env: { ...options.env, RSP_TEST_JOBS: '3' }, encoding: 'utf8' });
+      assert.equal(races.status, 1, races.stderr);
+      assert.deepEqual(races.stdout.split('\n').slice(0, 4),
+        ['first race', '✘ test/concurrency.mjs FAILED', 'publisher done', 'second race'], races.stdout);
+      fs.writeFileSync(path.join(demo, 'test/concurrency.mjs'), `
+        import fs from 'node:fs';
+        console.log('race', fs.readdirSync(process.argv[2] + '/..').filter(f => f.endsWith('.code')).length);`);
+      for (const [jobs, extra, expected] of [
+        ['3', [], 0], ['1', ['--suite', 'neighbour'], 0], ['3', ['--suite', 'second'], 1],
+      ]) {
+        const check = spawnSync(command, [...args.slice(0, 3), path.join(demo, 'scripts/run-tests.sh'),
+          '--suite', 'concurrency', ...extra], { cwd: demo, env: { ...options.env, RSP_TEST_JOBS: jobs }, encoding: 'utf8' });
+        assert.equal(check.status, extra.includes('second') ? 1 : 0, check.stdout + check.stderr);
+        assert.equal(check.stdout.split('\n')[0], 'race ' + expected, check.stdout);
+      }
+      assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before);
+
       // An otherwise successful suite still needs a conclusive guard check.
       const tools = path.join(demo, 'tools');
       fs.mkdirSync(tools);

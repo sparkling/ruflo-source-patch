@@ -192,11 +192,7 @@ run_selected_suites() {
       queue+=("$s")
     fi
   done
-  # macOS Bash 3 lacks wait -n. Let xargs reuse any available slot.
-  # Pass data as arguments, including a unique index for repeated suites.
-  for i in "${!queue[@]}"; do
-    printf '%s\0%s\0' "$i" "${queue[$i]}"
-  done | /usr/bin/xargs -0 -n 2 -P "$jobs" /bin/bash -uc '
+  local worker='
     tmp=$1; index=$2; s=${3%%:*}
     if [[ "$3" == *:* ]]; then set -- "${3#*:}"; else set --; fi
     {
@@ -211,7 +207,28 @@ run_selected_suites() {
       node "test/$s.mjs" "$test_sandbox" "$@"
       echo $? >"$tmp/$index.code"
     } >"$tmp/$index.out" 2>&1
-  ' suite "$tmp" || fail=1
+  '
+  # The concurrency suite races three real installers under the production
+  # lock deadline. Drain unrelated publishers first. Keep serial runs in
+  # request order and always report by original index, including duplicates.
+  local -a parallel=() races=()
+  for i in "${!queue[@]}"; do
+    if [ "$jobs" -gt 1 ] && [ "${queue[$i]}" = concurrency ]; then
+      races+=("$i")
+    else
+      parallel+=("$i" "${queue[$i]}")
+    fi
+  done
+  # macOS Bash 3 lacks wait -n. Let xargs reuse any available slot.
+  if [ "${#parallel[@]}" -gt 0 ]; then
+    printf '%s\0' "${parallel[@]}" |
+      /usr/bin/xargs -0 -n 2 -P "$jobs" /bin/bash -uc "$worker" suite "$tmp" || fail=1
+  fi
+  if [ "${#races[@]}" -gt 0 ]; then
+    for i in "${races[@]}"; do
+      /bin/bash -uc "$worker" suite "$tmp" "$i" "${queue[$i]}" </dev/null || fail=1
+    done
+  fi
 
   for i in "${!queue[@]}"; do
     s=${queue[$i]%%:*}
