@@ -13,7 +13,12 @@ unpatched copies of `learning-store.mjs`. The reader for exact lookups adds
 a helper next to the function that selects the user store. The monitor
 now checks the original function and verifies that reapplying the reader
 reproduces the entire file. A changed helper or ownership check still
-fails. The hourly job includes this regression. Deployment is pending.
+fails. The hourly job includes this regression.
+
+On 23 December 2026 the Mac, Gene and Beast verified release `032da4f`
+and passed all 27 scheduled suites. All 12 learning files passed without
+a byte changing. Direct monitor checks passed on the Mac and Beast.
+Gene still has 13 pending plugin files while Codex is running.
 
 **4.46.282 · Pending plugin files**
 

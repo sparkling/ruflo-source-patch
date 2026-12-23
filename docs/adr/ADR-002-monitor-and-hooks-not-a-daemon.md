@@ -18,6 +18,15 @@ the separate native retirement proof intact. Refuse altered ownership,
 partial imports, changed helper code and duplicates. Keep this case in the
 hourly suite. No installed Brain code or store needs changing for this fix.
 
+On 23 December 2026 the three hosts matched all 490 library members
+and four launch selectors for `032da4f`. All 27 scheduled suites passed
+on each host. The Mac also passed the live checks. Before and after
+installation the 12 learner files had the same SHA-256 digest. The old
+predicate rejected all 12 and the new one verified every copy. Direct
+monitor checks passed on the Mac and Beast. Gene's scheduled check at
+00:24:45 UTC kept the same 13 files pending for four owners. The protected
+files retained their original hashes. No session was restarted.
+
 **4.46.282, exited Codex processes.** On 22 December Gene listed 18
 exited Codex processes awaiting collection alongside 31 live readers.
 The name-only check still refused writes when given just those 18
