@@ -303,9 +303,10 @@ Three Mac and three Gene checks each rejected 15 wrong pairs, 60 mixes and 12
 single-byte changes. Both bases reversed exactly in memory.
 The first three-owner trial needed 62 repairs across 68 failures. A missing manifest
 then hid a peer. Reversing the order could destroy the sole recovery evidence.
-Check both expected locations and prepare backups first. The isolated revision
-passed 39 inventory, 53 prior and eight scope cases in each order. Of 136 fault
-cases, 124 needed repairs, 52 exposed mixed pairs and 32 left temporary files.
+Prepare both backups first. Review found both full removals started at the
+marketplace. We reversed that loop too. Each order passed 39 inventory, 53 prior
+and eight scope cases. Of 136 faults, 124 needed explicit repair, 52 exposed mixed
+pairs and 32 left temporary files. The fixture cannot prove handler identity.
 Hold registration until readers, durable recovery intent and cleanup are protected.
 The official edit proves handler entry only. Never replay it. Require trusted
 code, isolated writes and proof linking input, branch, child, storage, fresh

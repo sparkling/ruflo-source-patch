@@ -49,6 +49,15 @@ remain eligible for repair. On Gene, 13 protected files had caused the
 monitor to recheck 185 owners. The [monitor decision](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md)
 describes how the monitor now distinguishes this case from other failures.
 
+**Pending release · Temporary files during patching**
+
+The CLI and plugin writers now check that the temporary file still belongs
+to the current operation before publishing or removing it. They also check
+for newly started Codex readers before replacing a protected cache file.
+Six tests reproduced file ownership failures. Two more cover a reader that
+starts during a hook or backup write. Keep new starts paused during upgrades.
+Separate checks cannot prevent a launch between observations.
+
 On 22 December the Mac, Gene and Beast verified release 4.46.281
 and passed all 26 scheduled suites. Direct monitor checks passed on the Mac
 and Beast. Gene narrowed the queue to four owners. Its next pass reported
@@ -130,10 +139,13 @@ In a follow-up trial, a missing hook manifest hid a peer. Seven cases changed
 files and four of those reported success. Reversing the write order could
 also destroy the only evidence needed to reconstruct a backup. The isolated
 prototype now checks both expected locations and prepares backups before
-changing either hook. It passed 39 inventory cases in each order. Of 136
-interruption and denial cases, 52 still exposed different hook versions
-before recovery and 32 left temporary files afterward. No live installer
-uses this prototype.
+changing either hook. Review found that both original full removals started
+with the marketplace copy. A separate test reversed the removal loop too
+and checked the actual write order for all six operations. Both orders
+passed 39 inventory cases each. Across 136 interruptions and denials, 52
+exposed different hook versions before recovery and 32 left temporary files
+afterward. Recovery required an explicit repeat. The live installer has
+no automatic recovery for this prototype.
 
 The [CLI group check](lib/ruflo-post-edit-status/group.mjs) verifies all three
 complete source files before and after an in-memory change. To test both

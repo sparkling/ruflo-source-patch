@@ -18,6 +18,7 @@ Object.assign(process.env, { RUFLO_SOURCE_PATCH_HOME: path.join(root, 'home'),
   RSP_CODEX_HOME: path.join(root, 'codex'), RSP_RUVNET_BRAIN_HOME: path.join(root, 'brain'),
   RSP_RUVNET_BRAIN_RUNTIME: path.join(root, 'runtime'), RSP_RUVNET_BRAIN_MARKETPLACE: path.join(root, 'marketplace') });
 const { apply } = await import('../lib/cwd/patch-library.mjs');
+const { writeIfChanged } = await import('../lib/pristine.mjs');
 const { captureInputs, sourceBoundProbe } = await import('../lib/composition-inputs.mjs');
 const preload = fileURLToPath(new URL('./guard-real-runtime.mjs', import.meta.url));
 const nodePreloads = process.env.NODE_OPTIONS ? [captureSourceWrite(preload)] : [];
@@ -146,6 +147,50 @@ try {
     })));
   });
   restoration = true;
+  for (const writer of ['plugin', 'cli']) for (const event of ['occupied', 'replaced', 'reused']) {
+    check(`${writer} leaves another writer's ${event} staging file intact`, () => {
+      reset();
+      const before = [snapshot(file), snapshot(backup)];
+      const peer = file + '.other-writer';
+      put(peer, 'independent output', 0o600);
+      const original = { openSync: fs.openSync, fsyncSync: fs.fsyncSync, renameSync: fs.renameSync };
+      const prefix = path.join(path.dirname(file), `.${path.basename(file)}.rsp-tmp-`);
+      let stage, injected, failed;
+      function insert() {
+        original.renameSync(peer, stage);
+        injected = snapshot(stage);
+      }
+      fs.openSync = (name, flags, ...args) => {
+        if (flags === 'wx' && String(name).startsWith(prefix)) {
+          stage = name;
+          if (event === 'occupied') insert();
+        }
+        return original.openSync(name, flags, ...args);
+      };
+      fs.fsyncSync = fd => {
+        original.fsyncSync(fd);
+        if (stage && !injected && event === 'replaced') insert();
+      };
+      fs.renameSync = (from, to) => {
+        original.renameSync(from, to);
+        if (from === stage && event === 'reused') insert();
+      };
+      try {
+        if (writer === 'cli') failed = restore().errors !== 0;
+        else {
+          try { writeIfChanged(file, 'new hook', { expectedCurrent: patched.toString() }); failed = false; }
+          catch (error) { assert.ok(['EEXIST', 'RSP_CONCURRENT_CHANGE'].includes(error.code)); failed = true; }
+        }
+      } finally { Object.assign(fs, original); }
+      try {
+        assert.ok(injected);
+        assert.equal(failed, event !== 'reused');
+        assert.deepEqual(snapshot(stage), injected);
+        if (failed) assert.deepEqual([snapshot(file), snapshot(backup)], before);
+        else assert.deepEqual(fs.readFileSync(file), writer === 'cli' ? pristine : Buffer.from('new hook'));
+      } finally { if (injected && fs.existsSync(stage)) fs.unlinkSync(stage); }
+    });
+  }
   check('restore atomically publishes exact backup bytes and mode with both grants', () => {
     reset(); const before = snapshot(file); succeeded(run([file, backup], restore));
     assert.deepEqual(fs.readFileSync(file), pristine); assert.equal(fs.statSync(file).mode & 0o7777, 0o751);
@@ -207,12 +252,16 @@ try {
       });
       assert.equal(injected, true); assert.equal(result.errors, 1, result.log.join('\n')); assert.equal(result.restored, 0);
       assert.deepEqual(fs.readFileSync(file), patched); assert.deepEqual(fs.readFileSync(backup), pristine);
-      const staged = path.join(path.dirname(file), `.${path.basename(file)}.rsp-tmp-${process.pid}`);
+      const prefix = `.${path.basename(file)}.rsp-tmp-${process.pid}`;
+      const staged = fs.readdirSync(path.dirname(file)).filter(name => name.startsWith(prefix));
       // Replacement of the admitted source also refuses its temporary cleanup.
       // Keep that honest partial effect; only this disposable fixture cleans up
       // after protection has unwound. The publisher does not bypass custody.
-      assert.equal(fs.existsSync(staged), target === file);
-      if (fs.existsSync(staged)) { assert.deepEqual(fs.readFileSync(staged), pristine); fs.unlinkSync(staged); }
+      assert.equal(staged.length, Number(target === file));
+      for (const name of staged) {
+        const entry = path.join(path.dirname(file), name);
+        assert.deepEqual(fs.readFileSync(entry), pristine); fs.unlinkSync(entry);
+      }
     }
   });
   check('post-publication body or mode readback failure preserves the backup', () => {

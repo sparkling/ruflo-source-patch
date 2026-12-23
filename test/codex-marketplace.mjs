@@ -162,6 +162,19 @@ try {
     fs.rmdirSync(emptyDir);
     const otherCache=now.replace('/.codex/','/.claude/');
     put(otherCache,'old'); assert.equal(writeIfChanged(otherCache,'new'),true);
+    // A reader can start during staging, after the first process check.
+    for (const target of [now, now+'.rsp-backup']) {
+      processes = 'S node\nZs codex\n';
+      const sync = fs.fsyncSync;
+      fs.fsyncSync = fd => { sync(fd); processes = 'Sl codex\n'; };
+      try { assert.throws(() => writeIfChanged(target,'edit'), {code:'RSP_CODEX_BUSY'}); }
+      finally { fs.fsyncSync = sync; }
+      assert.equal(processes, 'Sl codex\n');
+      assert.equal(read(now), 'current');
+      assert.equal(fs.existsSync(now+'.rsp-backup'), false);
+      assert.deepEqual(sample(),before);
+      assert.deepEqual(changes,[]);
+    }
     processes = 'S node\nZs codex\n';
     assert.equal(writeIfChanged(now,'edit'),true);
     assert.notDeepEqual(sample(),before);

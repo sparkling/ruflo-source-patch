@@ -482,6 +482,17 @@ edits its own copy during a passing and a failing test. Each reports once,
 keeps its exit status and removes its scratch directory. This protects the
 runner during execution. The test sources and their imports can still change.
 
+## 23 December 2026 • Temporary file ownership
+
+Both writers deleted a pre-existing temporary file after exclusive creation
+failed. They could also publish a replacement or remove a new file at the
+old name. All six cases failed before the fix and passed afterward. Use a
+unique name, hold the descriptor and match the single-link file identity
+before renaming or cleaning up. A new Codex reader during staging also
+escaped the first check. Recheck before publication. The cache and backup
+fixtures now refuse both changes. Process checks still require a maintenance
+window. A crash can leave files that need separate proof of ownership.
+
 ## Links
 
 - [ADR-003](ADR-003-the-stable-copy-is-the-executable.md)
