@@ -153,6 +153,16 @@ anchor refusal remain separately tested.
 
 ### Test environment checks, 23 December 2026
 
+The optional installed-package test expected AIDefence to flag ordinary
+pricing text whenever rule packs were active. AIDefence 3.2.2 accepts that
+text in both modes. Compare prose with the native detector configured for
+the same mode. Use the package's TI-001 example to check that both scans
+honour the startup selection. Forcing packs always on or always off failed
+the test on the Mac. The corrected suite passed on the Mac, Gene and Beast
+with identical package bytes. On Beast the first CLI check correctly
+refused a group-writable test directory. Extracting a fresh private copy
+with umask 077 passed with the publication guard unchanged.
+
 Gene rejected a usable fixture socket because the test capped the length
 of the temporary directory at 39 characters. Check the byte length of the
 complete nested socket name, including room for the terminating NUL, then
