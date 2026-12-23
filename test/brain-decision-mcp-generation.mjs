@@ -318,10 +318,13 @@ assert.equal(boundary.discover().find(s => s.root === shell).kind, 'full');
 // A retained policy helper is not prior ownership of these native lifecycle bodies.
 const savedServer = fs.readFileSync(path.join(shell, 'mcp/server.mjs'));
 const diagnosticFile = path.join(shell, 'mcp/managed-memory-diagnostic.mjs'), savedDiagnostic = fs.readFileSync(diagnosticFile);
+const diagnosticMode = fs.statSync(diagnosticFile).mode & 0o777;
 put(path.join(shell, 'scripts/hook-shim.mjs'), peripheral.nativeShim);
 put(path.join(shell, 'mcp/server.mjs'), nativeServer); fs.unlinkSync(diagnosticFile);
 assert.equal(boundary.discover().find(s => s.root === shell).kind, 'mcp', 'helper-only ownership cannot broaden the registered shell');
 put(path.join(shell, 'mcp/server.mjs'), savedServer); put(diagnosticFile, savedDiagnostic);
+fs.chmodSync(diagnosticFile, diagnosticMode);
+assert.equal(fs.statSync(diagnosticFile).mode & 0o777, diagnosticMode, 'restore diagnostic ownership mode after the missing-file case');
 for (const name of ['hook-shim.mjs', 'hijack-ruvnet.sh', 'hook-input.mjs']) fs.unlinkSync(path.join(shell, 'scripts', name));
 assert.equal(boundary.discover().find(s => s.root === shell).kind, 'mcp');
 const serverPath = path.join(shell, 'mcp/server.mjs'), exact = fs.readFileSync(serverPath, 'utf8');

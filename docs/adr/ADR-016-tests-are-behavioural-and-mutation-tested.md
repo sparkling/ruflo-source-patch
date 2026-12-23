@@ -106,6 +106,18 @@ precedence, and unchanged two-slot shedding without a new child or memory write.
 All dependent source members must qualify together; source reversal and unknown
 anchor refusal remain separately tested.
 
+### Test environment checks, 23 December 2026
+
+The full run under a private home and a `0077` umask exposed five test
+assumptions. Check every hook command against the actual fixture adapter
+and reject foreign paths. Establish and verify the read-only client fixture
+mode before testing preservation. Restore the original diagnostic helper
+mode along with its bytes after the missing-file test so that the composer
+can check ownership normally. Use a short socket name inside the private
+home to fit the macOS path limit. For split input, wait for the child's first
+readable event before sending more bytes. A fixed sleep sometimes delivered
+one complete JSON value and missed the original double read.
+
 ### Positive
 
 - Six vacuous tests were found and fixed, each by mutation.

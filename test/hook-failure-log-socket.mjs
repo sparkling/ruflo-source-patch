@@ -16,7 +16,8 @@ function frame(bytes, opcode = 1, final = true) {
   return Buffer.concat([prefix, bytes]);
 }
 async function server(mode = '') {
-  const socketPath = path.join(HOME_BASE, 'native-fixture-' + sequence++ + '.sock');
+  // Keep the private home. Darwin limits the entire Unix socket pathname.
+  const socketPath = path.join(HOME_BASE, 's' + sequence++);
   const requests = [], srv = http.createServer();
   srv.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });
   srv.on('upgrade', (request, socket) => {

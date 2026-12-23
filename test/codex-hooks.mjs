@@ -244,11 +244,16 @@ check('CH5 plugin is hook-only and cannot duplicate the existing MCP',
 check('CH6 manifest adapts Agent matching and SessionEnd budget',
   hooks.hooks.PreToolUse.some((g) => g.matcher === 'Agent')
     && hooks.hooks.SessionEnd[0].hooks[0].timeout === 3);
-check('CH7 hook commands use the stable patch entrypoint, never a versioned plugin path',
-  JSON.stringify(hooks).includes(STABLE_ADAPTER)
-    && !JSON.stringify(hooks).includes('${CLAUDE_PLUGIN_ROOT}')
-    && !JSON.stringify(hooks).includes('/Users/henrik')
-    && !JSON.stringify(hooks).includes('/Users/stuart'));
+const commands = Object.values(hooks.hooks).flat().flatMap((group) => group.hooks.map((hook) => hook.command));
+const stableCommand = (command) => {
+  const prefix = `node ${JSON.stringify(STABLE_ADAPTER)} `;
+  return command.startsWith(prefix) && /^(?:detach-flush|stop|shim(?: [A-Za-z0-9-]+)+)$/.test(command.slice(prefix.length));
+};
+check('CH7 all hooks use the stable patch entrypoint under the actual fixture home',
+  commands.length === 10 && commands.every(stableCommand));
+check('CH7b reject a versioned adapter and foreign paths in arguments',
+  !stableCommand(`node "${PLUGIN}/scripts/codex-hook-adapter.mjs" stop`)
+    && !stableCommand(`node ${JSON.stringify(STABLE_ADAPTER)} shim ${PLUGIN}/other`));
 write(path.join(PLUGIN, 'hooks', 'hooks.json'), fakeHooksSource(true));
 const shellRefresh = patcher.apply();
 const refreshedHooks = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'hooks', 'codex-hooks.json'), 'utf8'));

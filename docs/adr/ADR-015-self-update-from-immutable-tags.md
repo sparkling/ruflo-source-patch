@@ -141,6 +141,13 @@ Every rule is load-bearing and tested:
 
 ### One operator command
 
+The 23 December 2026 release rehearsal ran under a private `0077` umask.
+Archive extraction narrowed the mode of `LICENSE` and verification correctly
+refused the package. The rehearsal now uses the receiver's `0022` umask
+inside its private fixture and restores the incoming mask on exit. Exact
+file modes remain mandatory in production. Local packaging under a more
+restrictive mask can still refuse publication.
+
 `make release` now packages the committed `REF` (default `HEAD`) and publishes the framework locally.
 The same command uses native SSH for a remote host:
 

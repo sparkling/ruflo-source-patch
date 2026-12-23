@@ -42,7 +42,9 @@ const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-native-client-withdra
 const nativeFile = path.join(fixture, 'chunk-NATIVE.js');
 const discoveries = targets.map(target => target.descriptor.discover);
 try {
-  fs.writeFileSync(nativeFile, nativeExample.native, { mode: 0o444 });
+  fs.writeFileSync(nativeFile, nativeExample.native, { flag: 'wx', mode: 0o600 });
+  fs.chmodSync(nativeFile, 0o444);
+  assert.equal(fs.statSync(nativeFile).mode & 0o777, 0o444, 'fixture starts read-only under a restrictive umask');
   for (const target of targets) target.descriptor.discover = () =>
     nativeExample.owners.includes(target) ? [nativeFile] : [];
   const result = applyComposed(nativeExample.owners.map(target => target.NAME), { files: [nativeFile], cliTargets: [] });

@@ -32,8 +32,15 @@ const env = { ...process.env, HOME: sandbox, RUFLO_SOURCE_PATCH_HOME: sandbox,
   RSP_RUVNET_BRAIN_MARKETPLACE: path.join(sandbox, '.claude/plugins/marketplaces/ruvnet-brain'),
   RSP_RUVNET_BRAIN_RUNTIME: path.join(sandbox, '.claude/ruvnet-brain') };
 async function run(source, bytes, chunkSize, hold = false) {
-  const script = readerSource(source) + '\nprocess.stdout.write(await readHookInput(), () => process.exit(0));';
-  const child = spawn(process.execPath, ['--input-type=module', '-e', script], { env, stdio: ['pipe', 'pipe', 'pipe'] });
+  // A slow child can receive every write as one complete JSON value. Signal
+  // after the original readable handler drains the first incomplete piece.
+  const split = bytes.length > chunkSize;
+  const script = readerSource(source) + `
+    import { writeSync } from 'node:fs';
+    const pending = readHookInput();
+    if (${split}) process.stdin.once('readable', () => writeSync(3, '1'));
+    process.stdout.write(await pending, () => process.exit(0));`;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', script], { env, stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
   const chunks = []; let err = '';
   child.stdout.on('data', b => chunks.push(b)); child.stderr.on('data', b => { err += b; });
   child.stdin.on('error', () => {});
@@ -42,9 +49,10 @@ async function run(source, bytes, chunkSize, hold = false) {
     child.once('error', reject);
     child.once('close', code => { clearTimeout(timer); code === 0 ? resolve(Buffer.concat(chunks)) : reject(Error(err || 'exit ' + code)); });
   });
+  const first = split && new Promise(resolve => child.stdio[3].once('data', () => resolve(true)));
   for (let start = 0; start < bytes.length && child.exitCode === null; start += chunkSize) {
     child.stdin.write(bytes.subarray(start, start + chunkSize));
-    if (start + chunkSize < bytes.length) await new Promise(resolve => setTimeout(resolve, 20));
+    if (start === 0 && split) assert(await Promise.race([first, completed.then(() => false)]), 'first input reached the reader');
   }
   if (!hold) child.stdin.end();
   return completed;

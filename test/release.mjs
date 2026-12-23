@@ -44,6 +44,10 @@ const npmFixture = (cmd, args, options) => {
   return checkedRun(cmd, args, options);
 };
 const deploy = (built, run = npmFixture) => install({ ...built, prefix, run });
+// Keep the fixture private. Match the mode contract of the remote receiver
+// inside this process so archive readback also exercises 0644 and 0755.
+assert.equal(fs.statSync(root).mode & 0o077, 0);
+const callerMask = process.umask(0o022);
 try {
   fs.mkdirSync(source); fs.mkdirSync(prefix); fs.mkdirSync(home);
   fs.cpSync(repo + '/lib', source + '/lib', { recursive: true });
@@ -182,7 +186,10 @@ try {
     assert.ok(dry.includes('node scripts/release.mjs --ref "HEAD" --host "fixture@host"'));
     assert.ok(dry.includes('--prefix "/owned"')); assert.ok(dry.includes('--node "/native/node"'));
   });
-} finally { fs.rmSync(root, { recursive: true, force: true }); }
+} finally {
+  process.umask(callerMask);
+  fs.rmSync(root, { recursive: true, force: true });
+}
 console.log(JSON.stringify({ failures, nativePackCalls: packs, inertInstallCopies: installs,
   actualNpmInstallCalls: 0, actualSSHCalls: 0, ownedFixtureRemoved: !fs.existsSync(root) }));
 if (failures) process.exitCode = 1;
