@@ -169,10 +169,13 @@ await check('legacy missing provenance reports unavailable updates through the a
     const coverage = fs.mkdtempSync(path.join(sandbox, 'tick-'));
     // Neither stale diagnostics nor coverage from a nested child count.
     for (const file of [feed, logfile]) if (fs.existsSync(file)) fs.renameSync(file, path.join(coverage, path.basename(file)));
+    // Wait for this disposable tick and its V8 receipt. A fixed wall-clock
+    // cutoff could kill a valid run inside the fixture's mutation lock.
     const result = spawnSync(process.execPath, [path.join(cwd, 'monitor-run.mjs')], {
-      env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: isolatedHome, RSP_NO_SELF_UPDATE: updates ? '' : '1',
+      env: { ...process.env, HOME: isolatedHome, CODEX_HOME: path.join(isolatedHome, '.codex'),
+        RSP_CODEX_BIN: '/usr/bin/false', RUFLO_SOURCE_PATCH_HOME: isolatedHome, RSP_NO_SELF_UPDATE: updates ? '' : '1',
         RSP_NO_STALE_WRITER_KILL: '1', NODE_V8_COVERAGE: coverage },
-      encoding: 'utf8', timeout: 10000,
+      encoding: 'utf8',
     });
     assert.ifError(result.error);
     assert.equal(result.signal, null);

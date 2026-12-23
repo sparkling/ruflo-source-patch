@@ -135,6 +135,16 @@ anchor refusal remain separately tested.
 
 ### Test environment checks, 23 December 2026
 
+One parallel run stopped the first all-mode adoption check inside its
+fixture lock before V8 recorded coverage. The test killed its own child
+after ten seconds. A delay of 10.3 seconds before the first disposable
+tick reproduced the timeout. The fixture now waits for the actual exit
+and checks the child's own coverage, log and problem records. Bind its
+home and Codex directory to the fixture and keep registry calls off the
+real client. With the same delay the first tick took 15.458 seconds.
+Both incomplete cases exited 1, both clean cases exited 0 and all four
+paths ran exactly once per tick. Production monitor limits are unchanged.
+
 The full run under a private home and a `0077` umask exposed five test
 assumptions. Check every hook command against the actual fixture adapter
 and reject foreign paths. Establish and verify the read-only client fixture
