@@ -13,7 +13,7 @@ NODE     ?=
 OUT      ?=
 RELEASE_ARGS = --ref "$(REF)" $(if $(HOST),--host "$(HOST)") $(if $(PREFIX),--prefix "$(PREFIX)") $(if $(NODE),--node "$(NODE)") $(if $(OUT),--out "$(OUT)")
 
-.PHONY: help release install uninstall test install-global link unlink pack publish-local unpublish-local whoami
+.PHONY: help release install uninstall test codex install-global link unlink pack publish-local unpublish-local whoami
 
 # One command: global-install the package, then `all install` — every patch target (the three
 # CLI ones AND the ruflo-adr plugin ones), and the monitor that keeps them applied.
@@ -42,7 +42,8 @@ help:
 	@echo "  make install          global-install + apply ALL patch targets (CLI + ruflo-adr)"
 	@echo "                        + adr-reindex + schedule monitor"
 	@echo "  make uninstall        revert everything and remove the package"
-	@echo "  make test             property fuzz (npm test)"
+	@echo "  make codex            focused Ruflo and Codex development checks"
+	@echo "  make test             full regression for the integrated candidate"
 	@echo "  make release          pack committed REF, install and verify the framework"
 	@echo "                        remote: HOST=user@host PREFIX=/prefix NODE=/native/node"
 	@echo "  make install-global   same committed-artifact release on this host"
@@ -52,6 +53,9 @@ help:
 	@echo "  make publish-local    publish this version to \$$REGISTRY"
 	@echo "  make unpublish-local  remove this version from \$$REGISTRY"
 	@echo "  make whoami           who am I on \$$REGISTRY"
+
+codex:
+	bash scripts/run-tests.sh --codex
 
 test:
 	npm test

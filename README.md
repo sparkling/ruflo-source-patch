@@ -1,10 +1,11 @@
 # ruflo-source-patch
 
-The [Codex integration plan](docs/plans/codex-integration.md) tracks eight
-assignments through independent verification and release checks on the Mac,
-Gene and Beast. Revision 2 retains the original safeguards after a negative
-performance comparison. Edit attribution and lesson provenance require
-separate verification before the integration can ship.
+Use `make codex` for the focused edit, receipt, hook and prompt-input checks.
+The [Codex integration plan](docs/plans/codex-integration.md) assigns the
+edit and its check result to one integrator. A second author handles sourced
+lessons in parallel. Three of eight outcomes are accepted. Real consumer
+proof, one independent review and rollout remain open. Keep `npm test` for
+the assembled candidate and preserve the existing scheduled checks.
 
 The candidate hook logger checks its destination before creating files,
 protects receipts belonging to live processes and leaves replacement files

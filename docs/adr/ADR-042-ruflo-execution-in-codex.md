@@ -6,7 +6,7 @@
   now includes the existing 23 exports on all three hosts. The
   [clean comparison and headless checks](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
   cover both clients. Henrik authorised the
-  [integration plan and kickoff](../plans/codex-integration.md).
+  [delivery plan 3](../plans/codex-integration.md) with focused checks and one combined release review.
   The candidate still needs independent verification before release.
 - **Decision owner** Henrik Pettersen
 - **Implementation owner** ruflo-source-patch
@@ -476,7 +476,7 @@ predict user latency, explain an unrelated timeout or establish a speedup.
    gap. Never infer success from a missing result or promote an unverified lesson.
 4. **Independently qualify release and rollback.** Require the same decisions
    on positive, negative and withheld cases, one durable outcome per assignment,
-   zero missed required denials and lower measured cost. Verify the current
+   zero missed required denials and lower cost for any claimed optimisation. Verify the
    generation, effective trust and a fresh consumer on the Mac, Gene and Beast.
    Preserve the original manifests and restore the previous verified release if
    outcomes diverge. Preserve live work. Evolution and promotion require separate

@@ -1,119 +1,93 @@
-# Ruflo integration for Codex
+# Deliver Ruflo integration for Codex
 
-**Delivery plan RCI · revision 2 · 22 December 2026**
+**Delivery plan 3 · 23 December 2026**
 
-Henrik authorised planning and kickoff on 21 December. The first deliverable is
-a reproducible test of what happens after a Codex edit. Keep Codex as the
-primary client. Preserve Claude Code behaviour. Change Ruflo only when
-a supported configuration cannot close a measured gap.
+Finish two changes in the existing Mac Run. After a Codex edit, Ruflo
+must report what changed and whether a check covered that exact version.
+A relevant, approved project lesson must reach its intended recipient
+once, with its source. Preserve the working Claude Code path.
 
-[ADR-042](../adr/ADR-042-ruflo-execution-in-codex.md) defines the patch boundary.
-[ADR-043](../adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md) records the
-clean comparison, launcher checks and division of responsibilities.
-The starting revision is `93d731f`. Record a new baseline if package versions change.
+[ADR-042](../adr/ADR-042-ruflo-execution-in-codex.md) and
+[ADR-043](../adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md) are
+accepted. Functional acceptance and deployment remain separate decisions.
 
-## Mission and team
+## What is left
 
-Use one connected RuPro lead in the local ruflo-source-patch main checkout.
-The Mission is **Preserve edit evidence, verified learning and safeguards for
-Codex across all three hosts**. Save the dependency graph in Workflow Builder
-as **Codex integration and verification**. Use the **Ruflo integration** team.
-Match existing records by scope before creating any. The Run coordinates work.
-The lead links the Mission, Team, Workflow revision, board and dispatch IDs
-and checks each transition against its actual decision.
+| Task | Owner | Deliverable and exit condition |
+| --- | --- | --- |
+| 03 | Edit integrator | Connect the real Core event to the one existing Ruflo recorder. After a real local edit, verify the file effect, exact entry ID and content, then show consumption on the next prompt. |
+| 04 | Same integrator | Bind the check to the last edit. Prepare alongside 03 and accept after it. One durable outcome survives fresh retrieval. A further edit invalidates a previous pass. |
+| 05 | Lesson author | Work in parallel with 03 and 04. Use native ranking and an approved source. Prove one relevant delivery and actual use separately for the parent, a real child and after compaction. |
+| 07 | Independent reviewer | Review the combined revision after 04 and 05. Issue one signed accept or revise verdict with the evidence below. |
+| 08 | Lead | Release the accepted revision and verify actual clients and rollback on Mac, Gene and Beast. |
 
-| Role | Responsibility |
-| --- | --- |
-| Codex lead | Own the Run, task dependencies, release checks, handoffs and acceptance evidence. |
-| Integration engineer | Reproduce the gap, implement the smallest supported Ruflo correction and test restoration. |
-| Learning engineer | Verify outcome attribution, negative controls, storage and fresh recall. |
-| Safeguards reviewer | Independently audit tool coverage, refusals, data minimisation and overhead. |
-| Verification reviewer | Reproduce results on withheld cases without editing the candidate. |
+Keep 01 (reproduction), 02 (safeguards) and 06 (retain all 23 protections)
+closed. Reopen only the affected result if its inputs change. Preserve the
+old 05R refusal. A different turn does not authorise another attempt.
 
-Roles describe assignments. Launch only the agents needed for ready work.
-Use the configured native model and effort. Read them back for each dispatch.
-Assign one writer per file and serialize shared integration edits. Preserve
-unrelated working changes. Keep reviewers independent of the work they assess.
+## Work and decisions
 
-## Workflow and task contracts
+One native OpenAI Codex lead at xhigh owns the Run. The edit integrator
+owns shared code. The lesson author owns only the lesson path. Both use
+max effort. The architect at max resolves questions with the lead when a
+changed boundary needs a decision. The independent reviewer at max has
+read-only access. Verify the actual launch, permissions and model for each
+assignment. Preserve existing sessions. The assigned model is gpt-6.3-astra.
 
-| ID | Depends on | Assignment | Evidence required to accept |
-| --- | --- | --- | --- |
-| RCI-01 | None | Integration engineer · Reproduce Core edit capture in an isolated profile. | Identify the exact release and event. Compare command input with both path controls. Check the resulting files and recorder together. Separate real client events from direct fixtures. |
-| RCI-02 | None | Safeguards reviewer · Inventory the existing plugin checks and establish their cost. | Map native matchers, aliases and refusals across all 23 exports. Record matched and unrelated call latency, CPU and writes. Include malformed input and an independent withheld set. |
-| RCI-03 | RCI-01 | Integration engineer · Correct confirmed edit capture gaps. | Prefer upstream configuration. For a patch prove an upstream defect, link the issue, preserve original bytes, test add, multi-file, move, delete, malformed, failed and uncertain edits, then restore and reapply. |
-| RCI-04 | RCI-03 | Learning engineer · Connect the final revision to a verified outcome. | A check before the last edit is stale. Pass, fail, unknown, refused and repeated deliveries retain their meaning. One owner records once. Verify exact retrieval and independent fresh recall. |
-| RCI-05 | RCI-01 | Learning engineer · Qualify prompt enrichment, routing, decision handoff and continuity. | A relevant lesson with a source reaches the intended consumer. Unrelated, untrusted, stale and wrong-project items stay out. Check parent, child and compaction separately. Prefer the existing route helper. |
-| RCI-06 | RCI-02 | Integration engineer · Decide whether reducing redundant hook work is safe and worthwhile. | Compare unchanged writes and narrower matchers against the same corpus. Apply a change only with lower measured overhead, zero missed required denials, no new false denials and preserved diagnostics. An independently verified negative result can close the investigation with the original implementation retained and no speedup claimed. |
-| RCI-07 | RCI-04, RCI-05, RCI-06 | Independent verification reviewer · Qualify the exact candidate across launch paths. | Reproduce positive, negative and withheld cases in interactive and headless Codex, a native subagent and a RuPro worker. Check Claude parity controls. Publish gaps, rollback result and a release or revise verdict to the lead. |
-| RCI-08 | RCI-07 | Lead · Release only independently accepted changes, with rollback. | Verify the immutable release, installed generation, effective trust, running services and a fresh consumer on Mac, Gene and Beast. Report the actual result on each. |
+- Give each change one author and one existing parent task. Integrate once.
+  An investigation, message, backup or test run belongs in the task evidence.
+  Create a new assignment only for a distinct output with its own owner.
+- The lead checks each result against the actual consumer, updates the
+  parent and board and continues the next eligible step. Use the plan,
+  ADRs and verified memory for ordinary decisions. Resolve questions in
+  the Run. Preserve explicit permission decisions and cancellations.
+- Reconcile a blocked or pending dispatch against its actual turn,
+  pending requests, files and inbox. A working author keeps the assignment.
+  A receipt timeout alone never justifies a replacement. Reconcile
+  uncertain effects before any retry. Report the missing input, owner,
+  next action and condition for resuming only the affected task.
+- Use supported project or plugin hooks, an isolated trusted test root
+  and exact reviewed definitions. Keep credentials, prompts and private
+  paths out of evidence. Use synthetic data and one feedback owner.
+  Never patch the clients, weaken trust or introduce a parallel scheduler.
 
-RCI-01 and RCI-02 can start independently. Before a repair, inspect the
-upstream implementation and issue history. An optional missing capability
-requires a feature decision. If a native path passes, record the proof and
-skip that change. Hold only work that depends on missing evidence. Do not
-treat a ready flag, a completed worker turn or a successful hook exit as acceptance.
+## Tests and gates
 
-## Revision 2 decisions
+| Decision | Required evidence | On failure |
+| --- | --- | --- |
+| Development | Run `make codex` on a changed integration. It selects the Core parser, CLI receipt, Codex hook and Brain input suites through the protected runner. Use the affected suite alone for a narrow correction. | Give the failing case to its author. Keep independent work moving. |
+| 03 and 04 | Use one real command edit and a later check. Trace Core entry, existing CLI invocation, write, fresh lookup and prompt. Cover add, update, multiple files, move, delete, failed, unknown, malformed, refused, stale and duplicate cases. | A helper supplying the missing operation, ticket or receipt proves only the helper. Fix the first missing link. |
+| 05 | Bind project, worktree, revision, source digest, lesson ID and recipient to independent approval. Confirm relevant, paraphrased input works. Exclude wrong-project, unrelated, revoked, stale, untrusted and duplicate input. | Hold only the affected recipient. An exact fixture prompt or successful send alone gives no credit for use. |
+| 07 | One read-only review of the same frozen change. Include withheld cases, both Node 22 and 24 focused checks, interactive and headless Codex, a native child, RuPro worker, Claude controls and compaction. Run `npm test` once on the assembled candidate alongside review. Verify pristine, applied, restored and reapplied behaviour. | Return concrete defects to the author with the observed effect. Recheck the changed behaviour and dependencies. Refresh release evidence for changed bytes. No review of reviews. |
+| 08 | Confirm immutable release, installed bytes, running services, effective trust, scheduled reapplication and fresh consumption on each host. Record the prior generation and rollback outcome. | Stop the affected rollout, restore the prior verified generation where safe and keep that host open until verified. |
 
-Keep the same Run, identities, role assignments and dependency graph. Link this
-revision to the saved planning version and retain prior decisions. The owner
-approved the following recovery after independent review on 22 December.
+Check required denials, false denials, latency, CPU and writes against the
+accepted baseline. Claim an optimisation only when measured. Keep the
+registered safeguards intact. A user lesson requires separate explicit
+user scope. Managed advice requires signed independent evidence. No
+automatic training, evolution or promotion.
 
-- RCI-03 may instrument the Ruflo side of a synthetic edit using supported
-  plugin or project hooks. Measure handler entry and outcome separately from
-  the file effect and exact recorder readback. Use scoped identifiers and
-  hashes only. Keep real prompts, paths, credentials and project data out.
-  A separate probe cannot establish that the original handler ran. Preserve
-  unknowns, refusals and failed outcomes. If a host hides its internal
-  notifications, pursue the handler evidence independently.
-- RCI-05 may use an owner-approved project record binding the canonical Git
-  worktree, repository and current revision to the reviewed source, digest,
-  lesson ID and validity decision. Verify the binding independently of the
-  proposed advice. Exclude copied roots, mismatches, missing proof, expired
-  or revoked entries. Preserve the existing safety checks. Prove receipt in
-  each consumer before relying on it. A user lesson requires its own explicit
-  user scope and a separate verified store.
-- RCI-06 has a reviewed negative comparison. Retain the current behaviour.
-  Document that disposition against the task before advancing. RCI-07 must
-  still check the unchanged controls and all required functional results.
+## RuPro and task bindings
 
-Start independent assignments when their prerequisites hold. A completed
-investigation can leave implementation open. Reconcile the parent and the
-board after each result and keep every remaining eligible assignment moving.
-Give the owner a specific missing capability and supporting evidence when
-all supported approaches have been exhausted. Never retry a settled
-experiment solely because the Goal resumed.
+The original Run `run_a1e1dad19527` owns execution on Mac. Its mission
+`9e03f83c-4c70-49ec-963e-b3b5105e287e`, team
+`fb65b6ea-1c85-4e49-b7c9-e815330665e5` and workflow
+`a61cc9c1-f18c-48d5-bf81-b4337383de46` are at saved revision 2.
+Workflow version `4d945e77-8909-4c28-b85c-392c6d3b0db8` implements
+delivery plan 3. The earlier Git plan was revised without a desktop save.
+The eight original node IDs and dependency edges are retained.
 
-## Verification harness
+| Task | Run task | Ruflo card |
+| --- | --- | --- |
+| RCI-01 | `task_a1df1a6b5cc1` | `task-1797888644403-xhk790` |
+| RCI-02 | `task_57bdd3653a78` | `task-1797888605246-1dpsrx` |
+| RCI-03 | `task_3aec7840e160` | `task-1797888612591-3g1ntg` |
+| RCI-04 | `task_7c76b767ab12` | `task-1797888617887-imyuou` |
+| RCI-05 | `task_9bebbe202c90` | `task-1797888621936-3nxd59` |
+| RCI-06 | `task_5e8b215d611f` | `task-1797888626261-3ex5ky` |
+| RCI-07 | `task_4dca31dca630` | `task-1797888631622-2uu9ji` |
+| RCI-08 | `task_c0691a7b8868` | `task-1797888636288-s1a8np` |
 
-Use the existing Node fixtures and native Ruflo tools. MetaHarness recommended
-`vertical:coding` for this repository. Its initial fit was 60/100, tool safety
-82 and memory usefulness 42. These are diagnostics. The tests below decide
-whether the candidate works.
-
-1. Use disposable directories, synthetic event data and immutable fixtures.
-   Never feed private session logs or credentials into a fixture. Record
-   installed versions, trusted events, actual invocation and observed effects.
-2. Compare pristine, current, candidate and restored behaviour. Include
-   synthetic injection attempts and permitted ordinary usage. Keep client
-   code, native permission decisions, tool selection and model routing intact.
-3. Attribute each hook to its executing process. Check the actual worker's
-   permissions, prompts, selected model, results and received decisions.
-   A parent hook cannot certify the worker. Apply the host's verified
-   `rupro-uncertain-dispatch-reconciliation-v1` policy. Confirm live work,
-   late refusals and settlement independently of the initial receipt.
-4. Measure median and tail latency, cumulative CPU, writes, denial accuracy,
-   useful recall and delivery time. Compare matched workloads. Record UTC
-   times when observed. Preserve failed attempts and unknowns.
-5. Require an independent review of the exact revision, full relevant
-   regressions and an uninstall/reapply check. Run the repository suite
-   with its existing isolation protections before release. Retire a patch
-   when the native implementation passes the same tests.
-
-Use native intelligence trajectories and one feedback path per outcome.
-Record the assignment, revision, reviewer, task IDs, evidence and disposition
-at closeout. Verify project memory with an exact read and a fresh consumer.
-Managed learning currently has no configured verifier. Require independent
-signed evidence for managed advice. No automatic training, evolution,
-promotion, additional schedulers or parallel workflow engine are authorised.
+Record the candidate revision, owner, UTC, result, remaining condition
+and evidence location once. Reuse that record in the handoff. The lead
+checks final receipt and any pending operations before closing.

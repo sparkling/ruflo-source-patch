@@ -2,7 +2,7 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated** 2026-12-22. The [integration plan](../plans/codex-integration.md) retains the original Codex lead and records the recovery decisions.
+- **Updated** 2026-12-23. [Delivery plan 3](../plans/codex-integration.md) assigns two parallel changes, one integration owner and one independent release verdict to the original Run.
 - **Decision owner** Henrik Pettersen
 - **Tags**: ruflo, codex, claude-code, rupro, plugins, headless, learning
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) for the local patch boundary and learning controls.
@@ -165,6 +165,21 @@ the reviewed negative performance result. Only the optional optimisation
 can finish this way. Every required functional and release check still
 applies. The decision authorises engineering and testing. It conveys no
 claim of deployment or permission to modify a client.
+
+## Delivery decision on 23 December
+
+The Run completed 36 consecutive edit-capture subtasks without delivering
+the combined path. Work on installer recovery, reporting and scheduling
+was competing with the edit itself. A helper test could supply the very
+call binding missing from the running hook. A green helper test cannot
+close the edit task.
+
+Use `make codex` during implementation. Keep the edit and its outcome
+with one integrator. Work on sourced lessons in parallel. Review the
+assembled change once. Require the original release checks on that
+revision. The lead must reconcile blocked labels against actual native
+turns, outstanding approvals and delivered effects before any relaunch.
+The saved RuPro definitions describe the work. The existing Run executes it.
 
 ## Evidence record
 

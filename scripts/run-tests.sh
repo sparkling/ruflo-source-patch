@@ -7,6 +7,28 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# The edit loop uses the same runner and protections as release. Select it
+# explicitly so the default suite and the scheduled job retain their coverage.
+codex_check=0
+if [ "${1:-}" = --codex ]; then
+  [ "$#" -eq 1 ] || { echo "usage: scripts/run-tests.sh --codex" >&2; exit 2; }
+  codex_check=1
+  set -- --suite ruflo-core-codex-edit --suite ruflo-post-edit-status \
+    --suite ruflo-codex-hooks --suite brain-codex-input
+  umask 077
+  case "$(uname -s)" in
+    Darwin) scratch="$HOME/Library/Caches/project-scratch" ;;
+    *) scratch="$HOME/.rsp" ;;
+  esac
+  case "$scratch/" in /tmp/*|/private/tmp/*) echo 'Use private disk scratch' >&2; exit 2 ;; esac
+  mkdir -p "$scratch" || exit 1
+  scratch=$(cd "$scratch" && pwd -P) || exit 1
+  case "$scratch/" in /tmp/*|/private/tmp/*) echo 'Use private disk scratch' >&2; exit 2 ;; esac
+  [ -O "$scratch" ] && df -P "$scratch" | grep -q '^/dev/' ||
+    { echo 'Use an owned disk scratch directory' >&2; exit 2; }
+  export TMPDIR="$scratch"
+fi
+
 # Own physical fixture roots: macOS /var is an alias of /private/var. Preserve
 # production alias refusals; tests create their writable homes beneath the
 # canonical temporary base, including suites that allocate via os.tmpdir().
@@ -174,6 +196,10 @@ fi
 # Keep work and logs under one private directory for the existing cleanup.
 tmp=$(mktemp -d "$test_tmp_base/r.XXXXXXXX") || exit 1
 tmp=$(cd "$tmp" && pwd -P) || exit 1
+if [ "$codex_check" = 1 ]; then
+  export TMPDIR="$tmp" TEMP="$tmp" TMP="$tmp"
+  echo "Codex development checks on $(node --version). Live delivery and release require separate evidence."
+fi
 # Parse the entire run before starting children. If an editor changes the
 # suite list in place during a wait, Bash must never seek into a shifted
 # script to collect results or clean up. Exit inside the parsed function.
