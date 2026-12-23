@@ -4,13 +4,15 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-23
 
-**Pending, 23 December.** A monitor test with an active reader changed the
-Core marketplace shim and manifest while both cache writes were refused.
-Gene's cache matched both marketplace backups. Loaded versions are unknown.
-Apply the same guard to both Codex marketplace layouts and configured roots.
-In isolation, all four writes waited for idle. A reader arriving after one
-publication left three pending until idle. Preserve the start restriction
-during maintenance. Process checks cannot reserve the interval between writes.
+**Pending, 23 December.** A busy test changed the Core marketplace hook and
+manifest alone. Gene's cache matched both marketplace backups. Loaded versions
+are unknown. Both Codex layouts and configured roots now wait for idle. A
+reader arriving after one write held three. Keep starts paused during upgrades.
+
+Losing either Core directory gave a healthy result and two later writes to
+the survivor. The health proof now retains verified pairs. In tests the shared
+monitor and fresh SessionStart reported both losses. Other repairs proceeded.
+Matching copies cleared the hold. A missing proof cannot establish the pair.
 
 **4.46.283, shared learning file.** On Beast the direct plugin check
 reported four unpatched user learners after the scheduled tests and

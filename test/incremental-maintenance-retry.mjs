@@ -253,6 +253,73 @@ try {
     assert.equal(readHealthProof(health.HEALTH_PROOF).pending, undefined);
     assert.equal(observation().healthy, true);
     console.log('PASS a reader arriving after one publication holds the remaining three writes until idle');
+
+    // Losing a known directory must remain visible after discovery has
+    // refreshed. A subsequent repair cannot silently become single-copy.
+    const { runOnce, scheduledComposition, checkDrift } = await import('../lib/cwd/monitor.mjs');
+    const scheduled = () => scheduledComposition({ runtimeMode: 'shared-only', composeInstalled: true }, { problems: [] });
+    assert.equal(scheduled(), 0);
+    const fresh = () => JSON.parse(exec(process.execPath, ['--input-type=module', '-e', `
+      import { fileURLToPath } from 'node:url';
+      import { reapply } from ${JSON.stringify(new URL('../lib/cwd/commands.mjs', import.meta.url).href)};
+      import { captureSourceWrite } from ${JSON.stringify(new URL('../lib/protected-source-maintenance.mjs', import.meta.url).href)};
+      const guard = fileURLToPath(${JSON.stringify(new URL('./guard-real-runtime.mjs', import.meta.url).href)});
+      const nodePreloads = process.env.NODE_OPTIONS ? [captureSourceWrite(guard)] : [];
+      const result = reapply({ observe: true, protection: { writableSources: [], nodePreloads } });
+      console.log(JSON.stringify(result));
+    `], { encoding: 'utf8' }));
+    const losses = [];
+    for (const missing of copies) {
+      const absent = path.join(temporary, 'withdrawn-core');
+      const survivor = [...pair.keys()].filter(name => !name.startsWith(missing + path.sep));
+      fs.renameSync(missing, absent);
+      try {
+        const first = runOnce(), quiet = observation();
+        const again = runOnce();
+        assert.equal(scheduled(), 1);
+        assert.ok(checkDrift().drifting.some(line => line.includes('previously paired Codex Core')));
+        const cold = fresh();
+        assert.ok(cold.observed && cold.incomplete && !cold.patched, JSON.stringify(cold));
+        assert.ok(cold.log.some(line => line.includes('previously paired Codex Core 0.3.1 is incomplete')));
+        for (const name of survivor) fs.writeFileSync(name, pair.get(name));
+        fs.writeFileSync(file, declaration);
+        const changed = runOnce();
+        const overwritten = survivor.filter(name => fs.readFileSync(name, 'utf8') !== pair.get(name));
+        const independent = fs.readFileSync(file, 'utf8').includes('hook-failure-log');
+        if (!first.incomplete || quiet.healthy || !again.incomplete || !changed.incomplete ||
+            overwritten.length || !independent || observation().healthy)
+          losses.push({ missing: path.basename(missing), first: first.incomplete, quiet: quiet.healthy,
+            again: again.incomplete, changed: changed.incomplete, overwritten: overwritten.length, independent });
+      } finally { fs.renameSync(absent, missing); }
+      const returned = runOnce();
+      assert.equal(returned.errors + returned.incomplete, 0, returned.log.join('\n'));
+      assert.equal(returned.patched, survivor.length);
+      assert.equal(scheduled(), 0);
+      assert.equal(observation().healthy, true);
+      for (const [name, bytes] of targets) assert.equal(fs.readFileSync(name, 'utf8'), bytes);
+    }
+    assert.deepEqual(losses, []);
+    console.log('PASS previously observed Core pairs survive disappearance, independent repair and exact restoration');
+
+    // A catalogue revision is insufficient on its own. A complete new
+    // pair supersedes the earlier expectation, including across processes.
+    const metadata = dir => path.join(dir, '.claude-plugin/plugin.json');
+    const upgraded = path.join(path.dirname(copies[1]), '0.3.2');
+    const identity = JSON.stringify({ name: 'ruflo-core', version: '0.3.2' });
+    fs.writeFileSync(metadata(copies[0]), identity);
+    assert.ok(tick().incomplete);
+    assert.ok(fresh().incomplete);
+    fs.renameSync(copies[1], upgraded);
+    assert.ok(tick().incomplete);
+    assert.ok(fresh().incomplete);
+    fs.writeFileSync(metadata(upgraded), identity);
+    const upgrade = tick();
+    assert.equal(upgrade.errors + upgrade.incomplete, 0, upgrade.log.join('\n'));
+    assert.equal(fresh().healthy, true);
+    fs.renameSync(upgraded, copies[1]);
+    assert.ok(tick().incomplete);
+    assert.ok(fresh().log.some(line => line.includes('previously paired Codex Core 0.3.2 is incomplete')));
+    console.log('PASS fresh protected reapply retains the hold until both installed versions match');
   } finally { child.execFileSync = exec; syncBuiltinESMExports(); }
   console.log('PASS Codex reader keeps only the rejected file pending and rechecks before repair');
 } finally {

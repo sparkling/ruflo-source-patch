@@ -173,9 +173,12 @@ either. If one hook has been restored while the other still carries a patch,
 a conflicting backup now stops recovery and preserves both copies. The
 [recovery tests](test/ruflo-hooks-schema.mjs) reproduce six lost edits and
 three cases where a requested directory disappeared. When only one copy is
-installed and requested, it can still be serviced. Discovery alone cannot
-tell whether a second directory previously existed. Restore also
-checks file identity before discarding a plugin backup. The two retired CLI
+installed and requested, it can still be serviced. The incremental monitor
+remembers a previously verified pair in its source health record. Losing
+either directory keeps both Core hooks and their manifests on hold across
+checks while other repairs proceed. A complete matching pair can resume
+repair or establish a new version. This requires a valid prior record.
+Restore checks file identity before discarding a plugin backup. The two retired CLI
 storage patches recheck their backups before publication. The
 [regression tests](test/protected-native-corrections.mjs) exercise file
 replacement, hard links and competing edits. These checks leave a race after
