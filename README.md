@@ -224,9 +224,15 @@ digest by role. Three Mac and three Gene installations each rejected 15
 wrong pairs, 60 mixed combinations and 12 one-byte changes. This check has
 no installer registration.
 
-The `ruflo-post-edit-status` candidate remains unregistered and inactive
-on Mac, Gene and Beast at 4.46.283. The original official Codex edit
-still lacks an attributable recorder result. See the
+The [#5474](https://github.com/ruvnet/ruflo/issues/5474) candidate now returns
+`feedback.reference` for an acknowledged edit with a complete entry ID.
+Use its namespace and key to retrieve the exact record, then compare the ID
+and SHA-256 of the stored content. Two edits of the same path can have the
+same outcome. A path match alone cannot identify either edit.
+
+`ruflo-post-edit-status` remains unregistered and inactive on Mac, Gene
+and Beast at 4.46.283. The original official Codex edit still lacks an
+attributable recorder result. See the
 [verification record](docs/adr/ADR-042-ruflo-execution-in-codex.md#edit-recording)
 for the controls, earlier single edits and limits of the evidence.
 

@@ -291,13 +291,14 @@ parent exit, arguments to 23 reads and trace order. Official recording remains o
 
 ### Portable Core regression, 23 December 2026
 
-The dormant [Core test](../../test/ruflo-core-codex-edit.mjs) reproduced 1,304
-events, 612 intercepted requests, 320 CLI trials and 22 drift refusals.
-Separate checks accepted 2 of 6 mixed excerpts and 28 of 60 mixed triples.
-The [group check](../../lib/ruflo-post-edit-status/group.mjs) accepted swapped triples.
-Require the published 3.88.0 backup and local current files. Log both sets of digests.
-Three Mac and three Gene checks each rejected 15 wrong pairs, 60 mixes and 12
-single-byte changes. Both bases reversed exactly in memory.
+The [Core test](../../test/ruflo-core-codex-edit.mjs) covered 1,304 events, 612 requests,
+320 CLI trials and 22 drift refusals. Initial checks accepted 2/6 mixed excerpts,
+28/60 mixed triples and swapped inputs. Pinning each 3.88.0 backup and current file
+rejected 15 wrong pairs, 60 mixes and 12 one-byte changes on three Mac and three Gene
+installs. Both bases reversed exactly. Two edits of one path had distinct records.
+The [candidate](../../lib/ruflo-post-edit-status/feedback.mjs) now returns namespace,
+key, entry ID and content digest on confirmed edit stores with complete IDs. Node 22
+and 24 tests reject missing IDs and warnings. Fresh consumption remains unverified.
 The first three-owner trial needed 62 repairs in 68 failures. Missing manifests hid
 peers. Prepare both backups first. Both removals previously started at the marketplace.
 Each order passes 75 inventory (39 original and 36 added), 53 prior and eight scope

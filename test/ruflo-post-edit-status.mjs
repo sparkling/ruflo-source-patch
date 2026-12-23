@@ -49,6 +49,42 @@ const hooks = ['Edit', 'Task'].map(name => `export const hooksPost${name} = {
 };`).join('\n');
 const base = { bridge, hooks };
 const candidate = patchFeedback(base);
+// Two successes at the same path are different observations. The next reader
+// needs the actual stored key and complete entry ID, never a list prefix.
+const editId = 'entry_1700000000000_1122334455667788';
+const [editHook, taskHook] = runInNewContext(
+  candidate.hooks.replaceAll('export ', '') + '\n[hooksPostEdit, hooksPostTask]');
+async function checkReference(store, expected, success = true) {
+  let input;
+  const record = runInNewContext(candidate.bridge.slice(7) + '\nbridgeRecordFeedback', {
+    crypto: { createHash }, bridgeStoreEntry: async item => { input = item; return store; },
+  });
+  const options = { taskId: 'edit-src/calendar.js-1700000000000', success, quality: success ? 0.85 : 0.3 };
+  const result = await record(options);
+  assert.equal(input.value, JSON.stringify(options));
+  assert.equal(input.key, 'feedback-' + options.taskId);
+  const edit = JSON.parse(JSON.stringify(editHook.handler(result))).feedback;
+  assert.equal(Object.hasOwn(edit, 'reference'), expected);
+  assert.equal(Object.hasOwn(taskHook.handler(result).feedback, 'reference'), false);
+  if (expected) {
+    assert.deepEqual(edit.reference, { namespace: 'feedback', key: input.key, id: store.id,
+      contentSha256: createHash('sha256').update(input.value).digest('hex') });
+    return edit.reference;
+  }
+}
+// Same path, timestamp and content. A cached reference to the first write
+// would give the next prompt credit for the wrong edit.
+const firstEdit = await checkReference({ success: true, id: editId }, true);
+const secondEdit = await checkReference({ success: true, id: 'entry_1700000000000_aabbccddeeff0011' }, true);
+assert.equal(firstEdit.key, secondEdit.key);
+assert.equal(firstEdit.contentSha256, secondEdit.contentSha256);
+assert.notEqual(firstEdit.id, secondEdit.id);
+const failedEdit = await checkReference({ success: true, id: editId }, true, false);
+assert.notEqual(firstEdit.contentSha256, failedEdit.contentSha256);
+for (const id of [null, undefined, false, 5, {}, '', ' ', editId.slice(0, 20), editId + '\n'])
+  await checkReference({ success: true, id }, false);
+for (const props of [{ success: false }, { success: 1 }, { error: '' }, { persistWarning: undefined }])
+  await checkReference({ success: true, id: editId, ...props }, false);
 assert.notEqual(candidate.bridge, bridge);
 assert.notEqual(candidate.hooks, hooks);
 assert.deepEqual(reverseFeedback(candidate), base);

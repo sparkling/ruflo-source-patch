@@ -32,7 +32,7 @@ const endCommand = command.indexOf('export const discover =');
 assert.ok(startCommand >= 0 && endCommand > startCommand);
 cli.patcher = command.slice(startCommand, endCommand);
 cli.feedback = pinned(new URL('../lib/ruflo-post-edit-status/feedback.mjs', import.meta.url),
-  '36f553c5d3cf8807ac6d131d1e1b37af01e53aa39c87f8df158d62bf85bee280');
+  '90e35ec629a6e83e6df869943e808f947305a9a9e7684f3a8301177ea52d5672');
 const { patchSource, reverse, hasPatch, isPatched, NAME } = await import(source);
 assert.equal(NAME, 'ruflo-core-codex-edit');
 const mapped = [
