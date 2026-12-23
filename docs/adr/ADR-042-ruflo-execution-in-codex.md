@@ -305,9 +305,9 @@ cases. Exact declarations catch 30 misses. Handler resolution remains open.
 Of 136 faults, 124 needed repair, 52 exposed mixed pairs and 32 left temporary files.
 Direct two-owner reapply followed saved intent in 13 cases per series (six rollbacks).
 Earlier series lack revision proof. Verified inputs recovered all 23 second interruptions
-(10 mixed, 13 needed writes). Preserve disputed backups after one or both restores
-(six synthetic losses each). Missing-peer tests require a discovered same-version member.
-Recheck CLI backups and preserve plugin backups on changed file identity or links.
+(10 mixed, 13 needed writes). Synthetic backup losses after one restore were 6/8 at
+9b01d2e and after both were 6/8 at de641a8. All 16 preserved at dea3fa1.
+Missing-peer tests assume discovery. Recheck CLI backups and plugin identity and links.
 Hold registration for reader exclusion, durable intent and cleanup. Never replay the
 official edit. It proves entry only. Require trusted code, isolated logging and writes,
 and a trace from input through branch, child and storage to fresh lookup and use.

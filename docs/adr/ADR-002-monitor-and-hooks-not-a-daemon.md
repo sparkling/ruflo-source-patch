@@ -4,15 +4,15 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-23
 
-**Pending, 23 December.** A simulated reader allowed two marketplace writes.
-Gene's cache matched both backups. Loaded versions remain unknown. The incremental
-test now holds all four writes, or three after one write. Pause starts on upgrade.
-Losing either Core directory gave a healthy result and two writes to the survivor.
-With retained pair proof, shared composition and fresh SessionStart reported both
-losses. Matching copies cleared the hold. Missing proof cannot establish a pair.
-Full mode discarded composition status. Two isolated scheduled runs with missing
-targets exited 0. Both must exit 1, including unchanged refusals. The job still
-checks for releases, and a clean composition with updates disabled exits 0.
+**Pending, 23 December.** Gene's cache matched both backups. Loaded versions
+remain unknown. A simulated reader allowed two writes, now holds all four or
+the last three. Pause starts on upgrade.
+Losing a known Core directory allowed two writes to the survivor. Scheduled
+composition and fresh protected reapply flag either loss with retained proof.
+A disputed upgrade still rewrote the incoming hooks.json at dea3fa1. Hold Core
+hooks and manifests across cache versions until declarations agree, then retry
+drift. Other plugins proceed. Missing proof alone cannot establish a lost pair.
+Full mode now exits 1 on both refusals, still checks releases and exits 0 when clean.
 
 **4.46.283, shared learning file.** On Beast the direct plugin check
 reported four unpatched user learners after the scheduled tests and

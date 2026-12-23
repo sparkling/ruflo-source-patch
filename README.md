@@ -177,15 +177,19 @@ restarted for these tests.
 The source candidate checks a discovered pair of same-version Core hooks
 before changing either. After one or both hooks are restored, a conflicting
 backup stops recovery and preserves both copies. The [recovery tests](test/ruflo-hooks-schema.mjs)
-use synthetic edits. In each scenario six of eight repair attempts previously
-overwrote the disputed backup. The tests also cover three missing directories
+use synthetic edits. Six of eight repairs overwrote a disputed backup after
+one restore at `9b01d2e` and after both restores at `de641a8`. At `dea3fa1`
+all 16 attempts preserved every file. The tests also cover three missing directories
 where discovery still finds one requested member of the same pair. Empty
 discovery or a changed version can leave membership uncertain. An explicitly
 selected single installation can still be serviced. The incremental monitor
 remembers a previously verified pair in its source health record. Losing
 either directory keeps both Core hooks and their manifests on hold across
-checks while other repairs proceed. A complete matching pair can resume
-repair or establish a new version. This requires a valid prior record.
+checks while other repairs proceed. A conflict between installed declarations
+also holds the incoming and outgoing Core hooks and manifests, even if the
+record is unreadable. Once the declarations agree, the monitor rechecks
+outstanding repairs. With one directory missing and no valid record, the
+monitor cannot distinguish a lost copy from a single installation.
 Restore checks file identity before discarding a plugin backup. The two retired CLI
 storage patches recheck their backups before publication. The
 [regression tests](test/protected-native-corrections.mjs) exercise file

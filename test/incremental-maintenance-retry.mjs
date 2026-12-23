@@ -306,20 +306,49 @@ try {
     const metadata = dir => path.join(dir, '.claude-plugin/plugin.json');
     const upgraded = path.join(path.dirname(copies[1]), '0.3.2');
     const identity = JSON.stringify({ name: 'ruflo-core', version: '0.3.2' });
+    const hooks = dir => ['scripts/ruflo-hook.cjs', 'hooks/hooks.json'].map(name => path.join(dir, name));
+    const contents = dirs => dirs.flatMap(dir => [metadata(dir), ...hooks(dir).flatMap(f => [f, f + '.rsp-backup'])])
+      .map(name => fs.readFileSync(name, 'utf8'));
+    const reset = dir => {
+      const [shim, manifest] = hooks(dir);
+      fs.writeFileSync(shim, pristine);
+      fs.writeFileSync(manifest, declaration);
+    };
     fs.writeFileSync(metadata(copies[0]), identity);
     assert.ok(tick().incomplete);
     assert.ok(fresh().incomplete);
-    fs.renameSync(copies[1], upgraded);
-    assert.ok(tick().incomplete);
-    assert.ok(fresh().incomplete);
+    fs.cpSync(copies[1], upgraded, { recursive: true });
+    const disputed = [...copies, upgraded];
+    for (const dir of disputed) reset(dir);
+    const beforeUpgrade = contents(disputed);
+    fs.writeFileSync(file, declaration);
+    const conflict = runOnce();
+    assert.ok(conflict.incomplete);
+    assert.ok(fs.readFileSync(file, 'utf8').includes('hook-failure-log'));
+    const changes = contents(disputed).flatMap((bytes, i) => bytes === beforeUpgrade[i] ? [] : [i]);
+    assert.deepEqual(changes, [], 'pending upgrade altered a Core member');
+    assert.equal(scheduled(), 1);
+    const cold = fresh();
+    assert.ok(cold.incomplete && !cold.patched, JSON.stringify(cold));
+    assert.deepEqual(contents(disputed), beforeUpgrade);
+    // Even without prior membership, the conflicting declarations are
+    // present on disk. A new process must leave both cache versions alone.
+    fs.writeFileSync(health.HEALTH_PROOF, '{invalid');
+    assert.equal(readHealthProof(health.HEALTH_PROOF), null);
+    const unbound = fresh();
+    assert.ok(unbound.incomplete && !unbound.patched, JSON.stringify(unbound));
+    assert.deepEqual(contents(disputed), beforeUpgrade);
     fs.writeFileSync(metadata(upgraded), identity);
     const upgrade = tick();
     assert.equal(upgrade.errors + upgrade.incomplete, 0, upgrade.log.join('\n'));
+    for (const dir of disputed) for (const [index, name] of hooks(dir).entries())
+      assert.equal(fs.readFileSync(name, 'utf8'), targets.get(hooks(copies[0])[index]));
     assert.equal(fresh().healthy, true);
+    fs.renameSync(copies[1], path.join(temporary, 'old-cache'));
     fs.renameSync(upgraded, copies[1]);
     assert.ok(tick().incomplete);
     assert.ok(fresh().log.some(line => line.includes('previously paired Codex Core 0.3.2 is incomplete')));
-    console.log('PASS fresh protected reapply retains the hold until both installed versions match');
+    console.log('PASS Core upgrade holds both cache versions through conflicting declarations and repairs all after agreement');
   } finally { child.execFileSync = exec; syncBuiltinESMExports(); }
   console.log('PASS Codex reader keeps only the rejected file pending and rechecks before repair');
 } finally {
