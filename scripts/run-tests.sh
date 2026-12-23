@@ -204,7 +204,11 @@ run_selected_suites() {
     s=${SUITES[$i]}
     cat "$tmp/$i.out" || fail=1
     [ "$(cat "$tmp/$i.code" 2>/dev/null || echo 1)" = "0" ] || { fail=1; echo "✘ test/$s.mjs FAILED"; }
-    if grep -q 'RSP_TEST_PROTECTED_RUNTIME' "$tmp/$i.out"; then fail=1; echo "✘ test/$s.mjs attempted a real runtime mutation"; fi
+    if LC_ALL=C grep -Fq 'RSP_TEST_PROTECTED_RUNTIME' "$tmp/$i.out"; then
+      fail=1; echo "✘ test/$s.mjs attempted a real runtime mutation"
+    elif [ "$?" -ne 1 ]; then
+      fail=1; echo "✘ test/$s.mjs guard scan failed"
+    fi
   done
 
   node scripts/md-lint.mjs || fail=1

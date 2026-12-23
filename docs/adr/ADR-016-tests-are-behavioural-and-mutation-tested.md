@@ -22,6 +22,13 @@ slot, two visits to the same suite previously printed the second result
 twice and lost the first exit 255. The runner now reports both visits
 and fails the run. The hourly job keeps its single slot.
 
+Independent review found that the runner accepted a failed scan of a
+suite's output. A fixture returning grep status 2 reproduced the false
+pass. Only status 1 establishes that the guard marker is absent. Report
+a match and a scanner failure separately and fail the run in either
+case. The miniature runner uses the real protection preload and tests
+both failures alongside clean output.
+
 **2026-12-22.** The bridge suite failed on a host with an empty npx
 cache because its isolated writer prefix also hid the installed test source.
 Anchor-based fixture reads now check the user npm prefix last. A separate

@@ -87,7 +87,7 @@ try {
       fs.mkdirSync(path.join(demo, 'test'));
       for (const file of ['run-tests.sh', 'md-lint.mjs'])
         fs.copyFileSync(path.join(options.cwd, 'scripts', file), path.join(demo, 'scripts', file));
-      fs.writeFileSync(path.join(demo, 'test/guard-real-runtime.mjs'), '');
+      fs.copyFileSync(new URL('./guard-real-runtime.mjs', import.meta.url), path.join(demo, 'test/guard-real-runtime.mjs'));
       for (const [name, mib] of [['brain-host-recovery', 257], ['control', 32]]) {
         fs.writeFileSync(path.join(demo, 'test', name + '.mjs'), `
           import fs from 'node:fs';
@@ -144,6 +144,23 @@ try {
       assert.equal(repeated.status, 1, repeated.stderr);
       assert.deepEqual(repeated.stdout.split('\n').slice(0, 3),
         ['first visit', '✘ test/repeat.mjs FAILED', 'second visit']);
+      assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before);
+
+      // An otherwise successful suite still needs a conclusive guard check.
+      const tools = path.join(demo, 'tools');
+      fs.mkdirSync(tools);
+      fs.writeFileSync(path.join(tools, 'grep'), '#!/bin/sh\nexit 2\n', { mode: 0o700 });
+      fs.writeFileSync(path.join(demo, 'test/clean.mjs'), "console.log('clean output');");
+      fs.writeFileSync(path.join(demo, 'test/marker.mjs'), "console.log('RSP_TEST_PROTECTED_RUNTIME');");
+      const scan = (suite, env) => spawnSync(command, [...args.slice(0, 3), path.join(demo, 'scripts/run-tests.sh'),
+        '--suite', suite], { cwd: demo, env, encoding: 'utf8' });
+      const marker = scan('marker', options.env);
+      assert.equal(marker.status, 1, marker.stderr);
+      assert.match(marker.stdout, /marker\.mjs attempted a real runtime mutation/);
+      const unreadable = scan('clean', { ...options.env, PATH: tools + path.delimiter + options.env.PATH });
+      assert.equal(unreadable.status, 1, 'a guard scan error must fail the run');
+      assert.match(unreadable.stdout, /clean\.mjs guard scan failed/);
+      assert.doesNotMatch(unreadable.stdout, /attempted a real runtime mutation/);
       assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before);
 
       // Bash re-reads a script at byte offsets between compound commands.
