@@ -1,5 +1,12 @@
 # ADR-003: The stable copy is the executable; trust provenance, not location
 
+**23 December 2026.** A private test runner with umask `077` created the
+empty asset directory with mode `0700`. Publication preserved that mode
+and the test expected `0750`. Set the intended modes explicitly on the
+disposable directory, copied selectors, historical directories and adapter.
+Keep the original mode assertions. The same 21 publication checks passed
+under `077` and `022`. This changes fixture setup only.
+
 **13 December 2026.** Accept a uniform device-number change on Darwin only
 when comparing a completed retained library with the current control volume.
 All file digests, paths, inode numbers, modes, times and directory identities

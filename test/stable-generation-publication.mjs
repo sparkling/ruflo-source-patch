@@ -43,7 +43,9 @@ function sameLegacy(before, names) { for (const name of names) assert.equal(fs.r
 function check(name, fn) { reset(); fn(); checks.push(name); console.log('✓ ' + name); }
 try {
   check('complete generation, all assets, fixed selectors and truthful no-op provenance', () => {
-    const source = fixture(); fs.mkdirSync(path.join(source.lib, 'empty-asset'), { mode: 0o750 });
+    const source = fixture(), empty = path.join(source.lib, 'empty-asset');
+    fs.mkdirSync(empty);
+    fs.chmodSync(empty, 0o750); // A private runner's umask can strip the requested group bits.
     assert.equal(syncLibFrom(source.lib), 7);
     const current = publishedLibRoot(), record = fs.readFileSync(manifest, 'utf8');
     assert.notEqual(current, legacy); assert.equal(syncedFrom(), source.lib); assert.equal(syncedVersion(), '1.0.0');
@@ -60,10 +62,20 @@ try {
     fs.cpSync(path.join(repo, 'lib'), lib, { recursive: true });
     write(path.join(pkg, 'package.json'), JSON.stringify({ name: '@sparkleideas/ruflo-source-patch', version: '2.0.0', type: 'module' }));
     retainedLayout(oldLib);
+    for (const name of native.STABLE_ENTRYPOINTS) {
+      const selector = path.join(legacy, name);
+      assert.equal(fs.realpathSync(selector), selector);
+      fs.chmodSync(selector, 0o644);
+    }
     fs.chmodSync(path.join(legacy, 'codex-hooks/codex-hook-adapter.mjs'), 0o664);
     const historical = ['dual/codex-skills', ...['ruflo-memory-search', 'ruflo-memory-store', 'ruflo-swarm-init', 'search-ruvnet']
       .map(name => 'dual/codex-skills/' + name)];
-    for (const name of historical) fs.mkdirSync(path.join(legacy, name), { recursive: true, mode: 0o775 });
+    for (const name of historical) {
+      const dir = path.join(legacy, name);
+      fs.mkdirSync(dir, { recursive: true });
+      assert.equal(fs.realpathSync(dir), dir);
+      fs.chmodSync(dir, 0o775);
+    }
     const directories = [control, legacy, path.join(legacy, 'cwd'), ...historical.map(n => path.join(legacy, n))];
     const before = directories.map(d => stamp(d, true));
     const files = fs.readdirSync(legacy, { recursive: true, withFileTypes: true }).filter(d => d.isFile())
@@ -303,6 +315,7 @@ try {
   check('first transition preserves exact retained 0664 legacy members while staging strict new source', () => {
     const source = fixture('retained-modes'), name = 'codex-hooks/codex-hook-adapter.mjs';
     write(path.join(source.lib, name), fs.readFileSync(path.join(repo, 'lib', name)));
+    fs.chmodSync(path.join(source.lib, name), 0o644);
     fs.cpSync(source.lib, legacy, { recursive: true });
     const preserved = [path.join(legacy, name), path.join(legacy, 'cwd/asset.txt')];
     const stamp = file => Object.fromEntries(['dev', 'ino', 'uid', 'gid', 'mode', 'nlink', 'size', 'mtimeNs', 'ctimeNs']
