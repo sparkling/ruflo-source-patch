@@ -269,12 +269,8 @@ overflow and exit. It also checks both owner lifetimes for each record.
 Both observation orders passed. The checker rejected 15 new altered
 cases and all 15 earlier ones. The original events were never replayed.
 
-These observations use disposable test instrumentation and an external
-process observer. Both can affect timing. They cannot establish wire
-bytes, database transaction overlap or exactly-once physical writes.
-The original official edit still lacks a correlated input and recorder
-result. Keep that evidence gap open. The candidate remains unregistered
-and inactive on all three hosts.
+Instrumentation and the process observer can affect timing. They cannot
+establish wire bytes, transaction overlap or exactly-once physical writes.
 
 ### Legacy file paths and duplicate claims, 23 December 2026
 
@@ -304,6 +300,17 @@ computed from the tool invocation ID and differed from the session-based
 digest. This rules out that collision for the observed edit. Preserve
 duplicate protection. The original input, recorder result and downstream
 use remain unknown. The owner verified removal of the 104 test markers.
+
+### One mixed command, 23 December 2026
+
+On Gene we staged a deletion, update, addition and move before invoking
+Core once. The synthetic report grouped them as `A M M D` and kept both
+modifications in order. All four children exited normally. Eight uncached
+reads across restart confirmed the IDs and values in their receipts.
+Both complete lists included the move destination and excluded its source.
+Review exposed gaps in our offline checker. We now verify policy decisions,
+child receipts, the parent exit, the arguments to all 23 reads and trace order.
+All 95 alterations failed. Official recording still lacks proof.
 
 ## Context
 

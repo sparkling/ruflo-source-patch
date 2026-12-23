@@ -89,6 +89,12 @@ One recorded a failed edit correctly. A fifth event arrived while all
 four slots were busy. The hook exited zero and left a duplicate marker,
 but no fifth record appeared. Verify each expected record separately.
 
+A single synthetic `apply_patch` command also produced four records on Gene.
+The isolated Core and CLI candidates recorded the added file, the updated
+file, the move destination and the deleted file. Eight uncached reads
+matched across an owner restart. The test staged the file changes
+separately from the synthetic command.
+
 The `ruflo-post-edit-status` candidate remains unregistered and inactive
 on Mac, Gene and Beast at 4.46.283. The original official Codex edit
 still lacks an attributable recorder result. See the
