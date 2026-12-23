@@ -181,6 +181,25 @@ if (compositionProof) {
   const withdrawn = await import('../lib/brain-gemini-generations/patcher.mjs');
   const compose = await import('../lib/plugin-compose.mjs');
   assert(compose.COMPOSE_TARGETS.includes(patcher.NAME));
+  // The local CLI builds a complete library. A busy disk can outlast a
+  // wall-clock cutoff, leaving the fixture without a real installer result.
+  const cli = (action, launch = spawnSync) => {
+    const child = launch(process.execPath, [path.resolve('bin/cli.mjs'), patcher.NAME, action], {
+      encoding: 'utf8', env: { ...process.env, RSP_NO_SELF_UPDATE: '1',
+        RSP_NO_HOST_AUTO_UPDATE: '1', RSP_NO_LAUNCHCTL: '1', RSP_NO_MONITOR_RECOVER: '1' },
+    });
+    assert.ifError(child.error);
+    assert.equal(child.signal, null, `${action} interrupted by ${child.signal}`);
+    assert.equal(child.status, 0, `${action} exited ${child.status}\n${child.stdout}${child.stderr}`);
+  };
+  cli('install', (_, args, options) => {
+    assert.deepEqual(args.slice(1), [patcher.NAME, 'install']);
+    assert.equal(options.timeout, undefined);
+    return { status: 0, signal: null };
+  });
+  assert.throws(() => cli('install', () => ({ error: new Error('spawn failed') })), /spawn failed/);
+  assert.throws(() => cli('status', () => ({ status: null, signal: 'SIGTERM' })), /status interrupted by SIGTERM/);
+  assert.throws(() => cli('uninstall', () => ({ status: 2, signal: null, stdout: '', stderr: 'failed' })), /uninstall exited 2\nfailed/);
   for (const profile of [source, legacySource]) {
   const combined = profile + '\n' + lifecycle.fixtureSource().installer;
   write(installer, combined);
@@ -207,16 +226,12 @@ if (compositionProof) {
   const foreign = installed.replace('[19]', '[18]');
   assert(!withdrawn.descriptor.isPatched(foreign), 'inverse recognition cannot hide foreign predicate changes');
   write(path.join(testHome, '.claude/settings.json'), '{}\n');
-  const cli = action => spawnSync(process.execPath, [path.resolve('bin/cli.mjs'), patcher.NAME, action], {
-    encoding: 'utf8', timeout: 15000, env: { ...process.env, RSP_NO_SELF_UPDATE: '1',
-      RSP_NO_HOST_AUTO_UPDATE: '1', RSP_NO_LAUNCHCTL: '1', RSP_NO_MONITOR_RECOVER: '1' },
-  });
-  const install = cli('install'); assert.equal(install.status, 0, install.stdout + install.stderr);
+  cli('install');
   const stateFile = path.join(testHome, '.ruflo-source-patch/state.json');
   assert(JSON.parse(fs.readFileSync(stateFile)).pluginTargets.includes(patcher.NAME));
   assert(patcher.isPatched(fs.readFileSync(installer, 'utf8')));
-  const status = cli('status'); assert.equal(status.status, 0, status.stdout + status.stderr);
-  const uninstall = cli('uninstall'); assert.equal(uninstall.status, 0, uninstall.stdout + uninstall.stderr);
+  cli('status');
+  cli('uninstall');
   assert(!JSON.parse(fs.readFileSync(stateFile)).pluginTargets.includes(patcher.NAME));
   assert.equal(fs.readFileSync(installer, 'utf8'), combined);
   }

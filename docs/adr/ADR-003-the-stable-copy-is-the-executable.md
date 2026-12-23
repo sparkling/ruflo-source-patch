@@ -1,5 +1,14 @@
 # ADR-003: The stable copy is the executable; trust provenance, not location
 
+**23 December 2026. Lease test completion.** The plugin lease fixture
+builds the stable library on install. A full run reported a null exit
+status and lost the reason. In a controlled test a 16-second startup delay
+reproduced that symptom. The test terminated the child at 15 seconds with
+`ETIMEDOUT` and `SIGTERM`. The original signal remains unknown.
+The fixture now waits for the local CLI to finish and checks launch errors,
+signals and exit status separately. The delayed install completed in 27.4
+seconds and both profile cycles passed. Production timeouts are unchanged.
+
 **23 December 2026. Recovery after publisher exit.** The exception tests
 below ran cleanup. An abrupt exit just before renaming a selector or the
 logger left the staged file in the retained library. The next publisher
