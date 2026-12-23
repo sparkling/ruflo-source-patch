@@ -109,6 +109,43 @@ try {
       assert.equal(runner.status, 0, runner.stdout + runner.stderr);
       assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before, 'runner left fixture files behind');
 
+      // The first suite can only finish after the third one starts. The
+      // second fails quickly. Its slot must reopen and its failure survive.
+      const fixtures = {
+        first: `
+          const wait = new Int32Array(new SharedArrayBuffer(4));
+          for (let i = 0; i < 400 && !fs.existsSync('third-started'); i++) Atomics.wait(wait, 0, 0, 10);
+          if (!fs.existsSync('third-started')) throw Error('free slot stayed idle');
+          console.log('first done');`,
+        second: `console.log('second done'); process.exitCode = 7;`,
+        third: `
+          const run = process.argv[2] + '/..';
+          const receipts = fs.readdirSync(run).filter(name => name.endsWith('.code'));
+          if (receipts.length !== 1 || fs.readFileSync(run + '/' + receipts[0], 'utf8').trim() !== '7')
+            throw Error('worker limit exceeded');
+          fs.writeFileSync('third-started', 'yes', { flag: 'wx' });
+          console.log('third done');`,
+      };
+      for (const [name, source] of Object.entries(fixtures))
+        fs.writeFileSync(path.join(demo, 'test', name + '.mjs'), "import fs from 'node:fs';\n" + source);
+      const parallel = spawnSync(command, [...args.slice(0, 3), path.join(demo, 'scripts/run-tests.sh'),
+        ...Object.keys(fixtures).flatMap(name => ['--suite', name])],
+        { cwd: demo, env: { ...options.env, RSP_TEST_JOBS: '2' }, encoding: 'utf8' });
+      assert.equal(parallel.status, 1, parallel.stderr);
+      assert.deepEqual(parallel.stdout.split('\n').filter(line => / done$| FAILED$/.test(line)),
+        ['first done', 'second done', '✘ test/second.mjs FAILED', 'third done'], parallel.stdout);
+      fs.writeFileSync(path.join(demo, 'test/repeat.mjs'), `
+        import fs from 'node:fs';
+        if (fs.existsSync('prior')) console.log('second visit');
+        else { fs.writeFileSync('prior', '1'); console.log('first visit'); process.exitCode = 255; }
+      `);
+      const repeated = spawnSync(command, [...args.slice(0, 3), path.join(demo, 'scripts/run-tests.sh'),
+        '--suite', 'repeat', '--suite', 'repeat'], { cwd: demo, env: options.env, encoding: 'utf8' });
+      assert.equal(repeated.status, 1, repeated.stderr);
+      assert.deepEqual(repeated.stdout.split('\n').slice(0, 3),
+        ['first visit', '✘ test/repeat.mjs FAILED', 'second visit']);
+      assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before);
+
       // Bash re-reads a script at byte offsets between compound commands.
       // Grow the suite list in the disposable checkout after selection.
       const script = path.join(demo, 'scripts/run-tests.sh');

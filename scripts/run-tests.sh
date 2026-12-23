@@ -179,10 +179,14 @@ tmp=$(cd "$tmp" && pwd -P) || exit 1
 # suite list in place during a wait, Bash must never seek into a shifted
 # script to collect results or clean up. Exit inside the parsed function.
 run_selected_suites() {
-  pids=(); fail=0
-
-  for s in "${SUITES[@]}"; do
-    (
+  fail=0
+  # macOS Bash 3 lacks wait -n. Let xargs reuse any available slot.
+  # Pass data as arguments, including a unique index for repeated suites.
+  for i in "${!SUITES[@]}"; do
+    printf '%s\0%s\0' "$i" "${SUITES[$i]}"
+  done | /usr/bin/xargs -0 -n 2 -P "$jobs" /bin/bash -uc '
+    tmp=$1; index=$2; s=$3
+    {
       if [ "${RSP_HOURLY_FIXTURES:-}" = 1 ]; then
         # Bash counts KiB. Only the large executable proof needs a 257 MiB sparse file.
         blocks=32768
@@ -192,23 +196,15 @@ run_selected_suites() {
       test_sandbox=$(mktemp -d "$tmp/s.XXXXXXXX") &&
       test_sandbox=$(cd "$test_sandbox" && pwd -P) &&
       node "test/$s.mjs" "$test_sandbox"
-      echo $? >"$tmp/$s.code"
-    ) >"$tmp/$s.out" 2>&1 &
-    pids+=($!)
-    if [ "${#pids[@]}" -ge "$jobs" ]; then
-      wait "${pids[0]}"
-      pids=("${pids[@]:1}")
-    fi
-  done
-  # macOS Bash 3 treats expansion of an empty array as unbound under nounset.
-  if [ "${#pids[@]}" -gt 0 ]; then
-    for p in "${pids[@]}"; do wait "$p"; done
-  fi
+      echo $? >"$tmp/$index.code"
+    } >"$tmp/$index.out" 2>&1
+  ' suite "$tmp" || fail=1
 
-  for s in "${SUITES[@]}"; do
-    cat "$tmp/$s.out"
-    [ "$(cat "$tmp/$s.code" 2>/dev/null || echo 1)" = "0" ] || { fail=1; echo "✘ test/$s.mjs FAILED"; }
-    if grep -q 'RSP_TEST_PROTECTED_RUNTIME' "$tmp/$s.out"; then fail=1; echo "✘ test/$s.mjs attempted a real runtime mutation"; fi
+  for i in "${!SUITES[@]}"; do
+    s=${SUITES[$i]}
+    cat "$tmp/$i.out" || fail=1
+    [ "$(cat "$tmp/$i.code" 2>/dev/null || echo 1)" = "0" ] || { fail=1; echo "✘ test/$s.mjs FAILED"; }
+    if grep -q 'RSP_TEST_PROTECTED_RUNTIME' "$tmp/$i.out"; then fail=1; echo "✘ test/$s.mjs attempted a real runtime mutation"; fi
   done
 
   node scripts/md-lint.mjs || fail=1

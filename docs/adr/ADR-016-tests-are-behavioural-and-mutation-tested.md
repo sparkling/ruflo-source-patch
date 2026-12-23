@@ -12,6 +12,16 @@ path longer than Darwin's Unix socket limit. The synthetic flywheel
 assembler also uses an explicit private template and stops on allocation
 failure. Both changes are limited to tests.
 
+The four-slot release test left slots unused while it waited for the
+oldest process. A two-slot regression reproduces the stall. The first
+suite needs a marker from the third. The second fails early and frees
+its slot. Use the system `xargs -P` on Bash 3 and later to fill released
+slots. Keep the existing limit, individual sandboxes, protected child
+settings and ordered output. Index results by invocation. With one
+slot, two visits to the same suite previously printed the second result
+twice and lost the first exit 255. The runner now reports both visits
+and fails the run. The hourly job keeps its single slot.
+
 **2026-12-22.** The bridge suite failed on a host with an empty npx
 cache because its isolated writer prefix also hid the installed test source.
 Anchor-based fixture reads now check the user npm prefix last. A separate
