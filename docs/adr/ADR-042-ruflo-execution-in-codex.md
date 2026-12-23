@@ -305,9 +305,9 @@ cases. Exact declarations catch 30 misses. Handler resolution remains open.
 Of 136 faults, 124 needed repair, 52 exposed mixed pairs and 32 left temporary files.
 Direct two-owner reapply followed saved intent in 13 cases per series (six rollbacks).
 Earlier series lack revision proof. Verified inputs recovered all 23 second interruptions
-(10 mixed, 13 needed writes). Competing edits escaped the old recovery checks. Verify
-both hooks against one original before writes, recheck CLI backups and retain plugin
-backups on changed file identity or links. Eight conflict and six restore regressions pass.
+(10 mixed, 13 needed writes). Check both hooks. Keep disputed backups after one restore
+(six lost edits). Refuse missing directories on requested pairs. Allow single installs.
+Recheck CLI backups and preserve plugin backups on changed file identity or links.
 Hold registration for reader exclusion, durable intent and cleanup. Never replay the
 official edit. It proves entry only. Require trusted code, isolated logging and writes,
 and a trace from input through branch, child and storage to fresh lookup and use.

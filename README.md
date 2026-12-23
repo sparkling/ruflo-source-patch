@@ -168,9 +168,13 @@ recovery converged on the saved selection. Ten left different versions
 temporarily visible and 13 needed more writes. No scheduled service was
 restarted for these tests.
 
-In the source candidate, the installer checks both same-version Core hooks
-before changing either. A conflicting edit to a marked hook or its original
-backup now preserves both copies and reports incomplete work. Restore also
+The source candidate checks both same-version Core hooks before changing
+either. If one hook has been restored while the other still carries a patch,
+a conflicting backup now stops recovery and preserves both copies. The
+[recovery tests](test/ruflo-hooks-schema.mjs) reproduce six lost edits and
+three cases where a requested directory disappeared. When only one copy is
+installed and requested, it can still be serviced. Discovery alone cannot
+tell whether a second directory previously existed. Restore also
 checks file identity before discarding a plugin backup. The two retired CLI
 storage patches recheck their backups before publication. The
 [regression tests](test/protected-native-corrections.mjs) exercise file

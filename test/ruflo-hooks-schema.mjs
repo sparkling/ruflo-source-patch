@@ -167,6 +167,57 @@ for (const edited of members) for (const scoped of [false, true]) {
     findings.push({ edited: members.indexOf(edited), scoped, patched: result.patched, incomplete: result.incomplete });
 }
 assert.deepEqual(findings, []);
+// Withdrawal can restore one hook before it removes that hook's backup.
+// A later writer's change to that backup is not permission to replace it.
+const conflicts = [];
+for (const i of [0, 1]) {
+  const j = 1 - i;
+  for (const [scope, files] of [['pair', pair], ['clean', [pair[i]]], ['marked', [pair[j]]], ['all', undefined]]) {
+    fs.writeFileSync(pair[i], code);
+    fs.writeFileSync(pair[j], composed);
+    fs.writeFileSync(originals[i], code + '\n// other writer\n');
+    fs.writeFileSync(originals[j], code);
+    const before = snapshot();
+    const result = files ? resume(files) : applyComposed([gemini.NAME, wrapper.descriptor.name], { cliTargets: [] });
+    if (!result.incomplete || result.patched || result.errors || !result.log.join('\n').includes('saved original disagree')
+        || JSON.stringify(snapshot()) !== JSON.stringify(before))
+      conflicts.push({ i, scope, changed: snapshot().map((value, k) => value !== before[k]) });
+  }
+  for (const surviving of [[], [gemini.NAME]]) {
+    const before = snapshot();
+    const removed = [gemini.NAME, wrapper.descriptor.name].filter(name => !surviving.includes(name));
+    assert.ok(reconcile(surviving, removed).unresolved);
+    assert.deepEqual(snapshot(), before);
+  }
+  for (const saved of [true, false]) {
+    fs.writeFileSync(pair[i], code);
+    if (saved) fs.writeFileSync(originals[i], code);
+    else fs.unlinkSync(originals[i]);
+    const repaired = resume();
+    assert.equal(repaired.incomplete + repaired.errors, 0, repaired.log.join('\n'));
+    assert.deepEqual(snapshot(), [composed, composed, code, code]);
+  }
+  for (const file of pair) fs.writeFileSync(file, partial);
+  const before = snapshot();
+  for (const dir of i ? [cache, path.dirname(cache)] : [market]) {
+    const moved = path.join(root, 'absent-core');
+    fs.renameSync(dir, moved);
+    let result;
+    try { result = resume(pair); } finally { fs.renameSync(moved, dir); }
+    if (!result.incomplete || result.patched || result.errors || !result.log.join('\n').includes('directory missing')
+        || JSON.stringify(snapshot()) !== JSON.stringify(before))
+      conflicts.push({ i, scope: path.basename(dir), patched: result.patched });
+    fs.renameSync(dir, moved);
+    try {
+      const single = resume([pair[j]]);
+      assert.equal(single.incomplete + single.errors, 0, single.log.join('\n'));
+      assert.equal(fs.readFileSync(pair[j], 'utf8'), composed);
+    } finally { fs.renameSync(moved, dir); }
+    for (const file of pair) fs.writeFileSync(file, partial);
+  }
+}
+assert.deepEqual(conflicts, []);
+console.log('Shared recovery preserved eight mixed backups and refused three missing requested directories');
 for (const file of originals) fs.writeFileSync(file, code);
 fs.writeFileSync(pair[0], partial);
 fs.writeFileSync(pair[1], composed);
