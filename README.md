@@ -69,7 +69,9 @@ correction also requires `file_path` and `path` to agree when both are
 present. Independent review confirmed that on each base it suppressed
 17 ambiguous requests and preserved the other 79 outcomes. Core can
 claim the event before this check, so a rejected input can leave a
-duplicate marker. The recording and release checks remain open.
+duplicate marker. Independent review matched the observed Codex edit
+to its tool ID. Session-only collisions appeared in synthetic tests.
+The original recording and the release checks remain open.
 
 Six earlier two-file tests without a shared owner each retained only one
 feedback entry. Synchronous controls retained all 42 expected entries

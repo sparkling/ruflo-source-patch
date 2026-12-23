@@ -294,9 +294,16 @@ The corrected handler claimed a conflicting event before it rejected
 the paths. A subsequent valid input with the same tool ID and lifecycle
 produced no request. A distinct tool ID allowed the valid input through.
 With only a session ID, two distinct legacy paths produced one request
-even on the original handler. Preserve duplicate protection. Establish
-which clients can send that shape before attributing a missed edit.
-Neither the request nor the marker proves storage.
+even on the original handler.
+
+Two independent reviewers reconciled all 72 pairs. The second request
+was suppressed in all eight session-only cases. Neither reviewer found
+a genuine client edit that used only the session ID. The original Codex
+edit had four matching hook notifications. Its marker matched the digest
+computed from the tool invocation ID and differed from the session-based
+digest. This rules out that collision for the observed edit. Preserve
+duplicate protection. The original input, recorder result and downstream
+use remain unknown. The owner verified removal of the 104 test markers.
 
 ## Context
 
