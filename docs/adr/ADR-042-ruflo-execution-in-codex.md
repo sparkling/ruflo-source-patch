@@ -302,12 +302,12 @@ Check [all files](../../lib/ruflo-post-edit-status/group.mjs) against one review
 On three Mac and three Gene installations both directions rejected all 60
 mixes and 12 single-byte changes. Both bases reversed exactly in memory.
 
-The current recovery path recognises two owners. A third-owner prototype
-lost its recovery copy after a backup failure or partial selection. Stop on
-error and reject scopes that omit peers needing changes. The revised trial
-passed 53 checks and eight scope cases. All 34 interruptions and 34 denials
-recovered on a fresh pass. Each set left 15 mixed pairs until then. Sixteen
-interruptions left temporary files. Keep registration on hold.
+The three-owner prototype lost recovery evidence on backup failure or partial
+selection. Stopping on error and checking scope passed 53 checks and eight scope cases.
+Repeating the intended operation repaired 28 of 34 interruptions and all 34
+denials. Six were already complete. Thirty pairs differed before recovery.
+Only 52 reached the target without observed residue. Sixteen left temporary files.
+Before registration verify both copies independently and protect readers.
 The official edit proves handler entry only. Never replay it. Require trusted
 code, isolated writes and proof linking input, branch, child, storage, fresh
 lookup and use. Logging can affect other files. Protect readers before release.

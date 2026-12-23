@@ -119,9 +119,12 @@ The fixture includes [Ruflo 3.88.0 source](test/fixtures/ruflo-core-codex-edit/i
 under its [MIT licence](test/fixtures/ruflo-core-codex-edit/UPSTREAM-LICENSE).
 Independent review passed the offline test. The correction remains unregistered.
 An [isolated rollback trial](docs/adr/ADR-042-ruflo-execution-in-codex.md#portable-core-regression-23-december-2026)
-recovered all 68 simulated interruptions and denials on a fresh pass. In 30
-cases the two hooks differed until recovery. Protect readers during that gap
-and verify a new end-to-end Codex edit before release.
+simulated 34 interruptions and 34 denials. Repeating the intended operation
+repaired 62 cases. Six had already reached the target. In 30 cases readers
+could see different hook versions before recovery. Sixteen interruptions left
+temporary files after recovery. Only 52 of 68 cases finished without observed
+residue. Protect readers during publication and recovery, then verify a new
+end-to-end Codex edit before release.
 
 The [CLI group check](lib/ruflo-post-edit-status/group.mjs) verifies all three
 complete source files before and after an in-memory change. To test both
