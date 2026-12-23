@@ -297,17 +297,16 @@ All 95 alterations failed. Official recording still lacks proof.
 The dormant [Core test](../../test/ruflo-core-codex-edit.mjs) reproduced 1,304
 events, 612 intercepted requests, 320 CLI trials and 22 drift refusals.
 Separate checks accepted 2 of 6 mixed excerpts and 28 of 60 mixed triples.
-Check [all files](../../lib/ruflo-post-edit-status/group.mjs) against one reviewed
-3.88.0 revision before and after transformation.
-On three Mac and three Gene installations both directions rejected all 60
-mixes and 12 single-byte changes. Both bases reversed exactly in memory.
-
-The three-owner prototype lost recovery evidence on backup failure or partial
-selection. Stopping on error and checking scope passed 53 checks and eight scope cases.
-Repeating the intended operation repaired 28 of 34 interruptions and all 34
-denials. Six were already complete. Thirty pairs differed before recovery.
-Only 52 reached the target without observed residue. Sixteen left temporary files.
-Before registration verify both copies independently and protect readers.
+The [group check](../../lib/ruflo-post-edit-status/group.mjs) accepted swapped triples.
+Require the published 3.88.0 backup and local current files. Log both sets of digests.
+Three Mac and three Gene checks each rejected 15 wrong pairs, 60 mixes and 12
+single-byte changes. Both bases reversed exactly in memory.
+The first three-owner trial needed 62 repairs across 68 failures. A missing manifest
+then hid a peer. Reversing the order could destroy the sole recovery evidence.
+Check both expected locations and prepare backups first. The isolated revision
+passed 39 inventory, 53 prior and eight scope cases in each order. Of 136 fault
+cases, 124 needed repairs, 52 exposed mixed pairs and 32 left temporary files.
+Hold registration until readers, durable recovery intent and cleanup are protected.
 The official edit proves handler entry only. Never replay it. Require trusted
 code, isolated writes and proof linking input, branch, child, storage, fresh
 lookup and use. Logging can affect other files. Protect readers before release.

@@ -126,13 +126,25 @@ temporary files after recovery. Only 52 of 68 cases finished without observed
 residue. Protect readers during publication and recovery, then verify a new
 end-to-end Codex edit before release.
 
+In a follow-up trial, a missing hook manifest hid a peer. Seven cases changed
+files and four of those reported success. Reversing the write order could
+also destroy the only evidence needed to reconstruct a backup. The isolated
+prototype now checks both expected locations and prepares backups before
+changing either hook. It passed 39 inventory cases in each order. Of 136
+interruption and denial cases, 52 still exposed different hook versions
+before recovery and 32 left temporary files afterward. No live installer
+uses this prototype.
+
 The [CLI group check](lib/ruflo-post-edit-status/group.mjs) verifies all three
 complete source files before and after an in-memory change. To test both
 directions, run `node test/ruflo-post-edit-status.mjs --cli-root /absolute/path/to/@claude-flow/cli`
 on a physical 3.88.0 installation with the reviewed local patches and pristine
-`.rsp-backup` files. The regular suite uses fragments. The full check passed
-on three Mac and three Gene installations. It rejected 60 mixed combinations
-and 12 one-byte changes per installation. It has no installer registration.
+`.rsp-backup` files. The regular suite uses fragments. Independent review
+found that the standalone check accepted swapped groups. It now requires
+published backups and locally composed current files, and reports each
+digest by role. Three Mac and three Gene installations each rejected 15
+wrong pairs, 60 mixed combinations and 12 one-byte changes. This check has
+no installer registration.
 
 The `ruflo-post-edit-status` candidate remains unregistered and inactive
 on Mac, Gene and Beast at 4.46.283. The original official Codex edit

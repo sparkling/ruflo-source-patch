@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import { descriptor } from '../lib/ruflo-post-edit-status/patcher.mjs';
 import { patchFeedback, reverseFeedback } from '../lib/ruflo-post-edit-status/feedback.mjs';
-import { patchGroup, reverseGroup } from '../lib/ruflo-post-edit-status/group.mjs';
+import { patchGroup, qualifyInputs, reverseGroup } from '../lib/ruflo-post-edit-status/group.mjs';
 
 const source = readFileSync(new URL('./fixtures/ruflo-post-edit-3.88.0.js', import.meta.url), 'utf8');
 assert.equal(createHash('sha256').update(source).digest('hex'),
@@ -185,6 +185,7 @@ const fragments = { command: source, bridge, hooks };
 const mustReject = item => {
   for (const transform of [patchGroup, reverseGroup])
     assert.throws(() => transform(item), /unqualified Ruflo post-edit group/);
+  assert.throws(() => qualifyInputs(item, item), /unqualified Ruflo post-edit group/);
 };
 for (const item of [null, {}, base, fragments, { ...candidate, command: script },
   { ...fragments, hooks: null }, { ...fragments, bridge: Buffer.from(bridge) },
@@ -200,7 +201,8 @@ if (process.argv[2] === '--cli-root') {
   const read = rel => {
     const file = root + '/' + rel;
     assert.equal(realpathSync(file), file);
-    assert.ok(lstatSync(file).isFile());
+    const stat = lstatSync(file);
+    assert.ok(stat.isFile() && stat.nlink === 1);
     const bytes = readFileSync(file);
     assert.deepEqual(Buffer.from(bytes.toString()), bytes);
     return bytes.toString();
@@ -208,13 +210,14 @@ if (process.argv[2] === '--cli-root') {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.name, '@claude-flow/cli');
   assert.equal(pkg.version, '3.88.0');
+  const inputs = ['.rsp-backup', ''].map(suffix => Object.freeze({
+    bridge: read('dist/src/memory/memory-bridge.js' + suffix),
+    hooks: read('dist/src/mcp-tools/hooks-tools.js' + suffix),
+    command: read('dist/src/commands/hooks.js' + suffix),
+  }));
+  const receipt = qualifyInputs(...inputs);
   const variants = [];
-  for (const suffix of ['.rsp-backup', '']) {
-    const original = Object.freeze({
-      bridge: read('dist/src/memory/memory-bridge.js' + suffix),
-      hooks: read('dist/src/mcp-tools/hooks-tools.js' + suffix),
-      command: read('dist/src/commands/hooks.js' + suffix),
-    });
+  for (const original of inputs) {
     const fixed = Object.freeze(patchGroup(original));
     assert.deepEqual(fixed, { ...patchFeedback(original), command: descriptor.patchSource(original.command).next });
     assert.deepEqual(patchGroup(fixed), fixed);
@@ -222,6 +225,10 @@ if (process.argv[2] === '--cli-root') {
     assert.deepEqual(reverseGroup(original), original);
     assert.deepEqual(patchGroup(reverseGroup(fixed)), fixed);
     variants.push(original, fixed);
+  }
+  for (const backup of variants) for (const current of variants) {
+    if (backup === inputs[0] && current === inputs[1]) continue;
+    assert.throws(() => qualifyInputs(backup, current), /unqualified Ruflo post-edit group/);
   }
   let mixed = 0;
   for (const a of variants) for (const b of variants) for (const c of variants) {
@@ -235,5 +242,6 @@ if (process.argv[2] === '--cli-root') {
     mustReject({ ...item, extra: item.command });
     mustReject({ ...item, get hooks() { throw new Error('must not invoke an accessor'); } });
   }
-  console.log('Verified both CLI 3.88.0 groups, 60 mixed revisions and 12 one-byte changes in both directions.');
+  console.log(JSON.stringify({ root, version: pkg.version, inputs: receipt }));
+  console.log('Verified CLI 3.88.0 slots, rejected 15 incorrect pairs, 60 mixed revisions and 12 one-byte changes.');
 } else console.log('Complete CLI files require --cli-root with both the original and composed 3.88.0 sources.');
