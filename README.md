@@ -174,12 +174,14 @@ recovery converged on the saved selection. Ten left different versions
 temporarily visible and 13 needed more writes. No scheduled service was
 restarted for these tests.
 
-The source candidate checks both same-version Core hooks before changing
-either. If one hook has been restored while the other still carries a patch,
-a conflicting backup now stops recovery and preserves both copies. The
-[recovery tests](test/ruflo-hooks-schema.mjs) reproduce six lost edits and
-three cases where a requested directory disappeared. When only one copy is
-installed and requested, it can still be serviced. The incremental monitor
+The source candidate checks a discovered pair of same-version Core hooks
+before changing either. After one or both hooks are restored, a conflicting
+backup stops recovery and preserves both copies. The [recovery tests](test/ruflo-hooks-schema.mjs)
+use synthetic edits. In each scenario six of eight repair attempts previously
+overwrote the disputed backup. The tests also cover three missing directories
+where discovery still finds one requested member of the same pair. Empty
+discovery or a changed version can leave membership uncertain. An explicitly
+selected single installation can still be serviced. The incremental monitor
 remembers a previously verified pair in its source health record. Losing
 either directory keeps both Core hooks and their manifests on hold across
 checks while other repairs proceed. A complete matching pair can resume
