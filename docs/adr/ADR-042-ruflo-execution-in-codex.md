@@ -255,6 +255,14 @@ There was no fifth child, policy receipt or record. Core explicitly
 permits dropping telemetry at capacity. Preserve the limit. Credit
 only individually verified records.
 
+The independent reviewer checked all four processes and found that
+the offline checker would also accept an empty list. We reproduced
+that error on a copy of the evidence. The revised check requires all
+four distinct slots and matching process identities at admission,
+overflow and exit. It also checks both owner lifetimes for each record.
+Both observation orders passed. The checker rejected 15 new altered
+cases and all 15 earlier ones. The original events were never replayed.
+
 These observations use disposable test instrumentation and an external
 process observer. Both can affect timing. They cannot establish wire
 bytes, database transaction overlap or exactly-once physical writes.
