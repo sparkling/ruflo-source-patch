@@ -1,10 +1,11 @@
 // #5470. Exact postEditCommand block from @claude-flow/cli 3.88.0 dist/src/commands/hooks.js.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import { descriptor } from '../lib/ruflo-post-edit-status/patcher.mjs';
 import { patchFeedback, reverseFeedback } from '../lib/ruflo-post-edit-status/feedback.mjs';
+import { patchGroup, reverseGroup } from '../lib/ruflo-post-edit-status/group.mjs';
 
 const source = readFileSync(new URL('./fixtures/ruflo-post-edit-3.88.0.js', import.meta.url), 'utf8');
 assert.equal(createHash('sha256').update(source).digest('hex'),
@@ -178,3 +179,61 @@ for (const format of ['json', 'text']) {
     }
   }
 }
+
+// A fragment that passes the local checks cannot qualify a physical CLI group.
+const fragments = { command: source, bridge, hooks };
+const mustReject = item => {
+  for (const transform of [patchGroup, reverseGroup])
+    assert.throws(() => transform(item), /unqualified Ruflo post-edit group/);
+};
+for (const item of [null, {}, base, fragments, { ...candidate, command: script },
+  { ...fragments, hooks: null }, { ...fragments, bridge: Buffer.from(bridge) },
+  { ...fragments, get command() { throw new Error('must not invoke an accessor'); } }])
+  mustReject(item);
+
+// An explicit physical CLI supplies the six complete sources. Never discover
+// packages automatically or execute code from the installation under test.
+if (process.argv[2] === '--cli-root') {
+  assert.equal(process.argv.length, 4);
+  const root = process.argv[3];
+  assert.equal(realpathSync(root), root);
+  const read = rel => {
+    const file = root + '/' + rel;
+    assert.equal(realpathSync(file), file);
+    assert.ok(lstatSync(file).isFile());
+    const bytes = readFileSync(file);
+    assert.deepEqual(Buffer.from(bytes.toString()), bytes);
+    return bytes.toString();
+  };
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.name, '@claude-flow/cli');
+  assert.equal(pkg.version, '3.88.0');
+  const variants = [];
+  for (const suffix of ['.rsp-backup', '']) {
+    const original = Object.freeze({
+      bridge: read('dist/src/memory/memory-bridge.js' + suffix),
+      hooks: read('dist/src/mcp-tools/hooks-tools.js' + suffix),
+      command: read('dist/src/commands/hooks.js' + suffix),
+    });
+    const fixed = Object.freeze(patchGroup(original));
+    assert.deepEqual(fixed, { ...patchFeedback(original), command: descriptor.patchSource(original.command).next });
+    assert.deepEqual(patchGroup(fixed), fixed);
+    assert.deepEqual(reverseGroup(fixed), original);
+    assert.deepEqual(reverseGroup(original), original);
+    assert.deepEqual(patchGroup(reverseGroup(fixed)), fixed);
+    variants.push(original, fixed);
+  }
+  let mixed = 0;
+  for (const a of variants) for (const b of variants) for (const c of variants) {
+    if (a === b && b === c) continue;
+    mustReject(Object.freeze({ bridge: a.bridge, hooks: b.hooks, command: c.command }));
+    mixed++;
+  }
+  assert.equal(mixed, 60);
+  for (const item of variants) {
+    for (const k of Object.keys(item)) mustReject({ ...item, [k]: item[k] + ' ' });
+    mustReject({ ...item, extra: item.command });
+    mustReject({ ...item, get hooks() { throw new Error('must not invoke an accessor'); } });
+  }
+  console.log('Verified both CLI 3.88.0 groups, 60 mixed revisions and 12 one-byte changes in both directions.');
+} else console.log('Complete CLI files require --cli-root with both the original and composed 3.88.0 sources.');

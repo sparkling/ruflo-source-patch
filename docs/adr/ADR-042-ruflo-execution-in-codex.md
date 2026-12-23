@@ -294,23 +294,23 @@ All 95 alterations failed. Official recording still lacks proof.
 
 ### Portable Core regression, 23 December 2026
 
-Keep the [Core correction](../../lib/ruflo-core-codex-edit/source.mjs) dormant.
-The [offline test](../../test/ruflo-core-codex-edit.mjs) reproduced the reviewed
-output for 1,304 synthetic events, 612 intercepted requests, 320 CLI trials
-and 22 drift refusals. Individual checks accepted two mixed CLI revisions.
-The complete group check rejected all six. Require that check before writes.
+The dormant [Core test](../../test/ruflo-core-codex-edit.mjs) reproduced 1,304
+events, 612 intercepted requests, 320 CLI trials and 22 drift refusals.
+Separate checks accepted 2 of 6 mixed excerpts and 28 of 60 mixed triples.
+Check [all files](../../lib/ruflo-post-edit-status/group.mjs) against one reviewed
+3.88.0 revision before and after transformation.
+On three Mac and three Gene installations both directions rejected all 60
+mixes and 12 single-byte changes. Both bases reversed exactly in memory.
 
 The current recovery path recognises two owners. A third-owner prototype
-could lose the peer needed for recovery after a backup failure or a partial
-selection. Stop the group on error and reject a scope that omits a peer
-needing changes. The revised simulation passed 53 checks and eight scope
-cases. A fresh pass recovered all 34 interrupted and 34 denied writes.
-In each set 15 cases left mixed hooks until recovery. Sixteen interruptions
-left temporary files. Keep registration on hold until readers are protected.
-The original official edit proves handler entry only. Never replay it.
-Before a new event, verify trusted corrected code, isolated writes and a
-receipt linking input, branch, child, storage, fresh lookup and consumer use.
-The installed handler and CLI lack that path. Logging can affect other files.
+lost its recovery copy after a backup failure or partial selection. Stop on
+error and reject scopes that omit peers needing changes. The revised trial
+passed 53 checks and eight scope cases. All 34 interruptions and 34 denials
+recovered on a fresh pass. Each set left 15 mixed pairs until then. Sixteen
+interruptions left temporary files. Keep registration on hold.
+The official edit proves handler entry only. Never replay it. Require trusted
+code, isolated writes and proof linking input, branch, child, storage, fresh
+lookup and use. Logging can affect other files. Protect readers before release.
 
 ## Context
 

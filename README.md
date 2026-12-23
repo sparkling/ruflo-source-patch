@@ -123,6 +123,14 @@ recovered all 68 simulated interruptions and denials on a fresh pass. In 30
 cases the two hooks differed until recovery. Protect readers during that gap
 and verify a new end-to-end Codex edit before release.
 
+The [CLI group check](lib/ruflo-post-edit-status/group.mjs) verifies all three
+complete source files before and after an in-memory change. To test both
+directions, run `node test/ruflo-post-edit-status.mjs --cli-root /absolute/path/to/@claude-flow/cli`
+on a physical 3.88.0 installation with the reviewed local patches and pristine
+`.rsp-backup` files. The regular suite uses fragments. The full check passed
+on three Mac and three Gene installations. It rejected 60 mixed combinations
+and 12 one-byte changes per installation. It has no installer registration.
+
 The `ruflo-post-edit-status` candidate remains unregistered and inactive
 on Mac, Gene and Beast at 4.46.283. The original official Codex edit
 still lacks an attributable recorder result. See the
