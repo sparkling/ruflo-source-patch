@@ -15,6 +15,13 @@ now checks the original function and verifies that reapplying the reader
 reproduces the entire file. A changed helper or ownership check still
 fails. The hourly job includes this regression.
 
+On 23 December an edit to the test runner interrupted a Mac check before
+it could collect results. Bash now reads the full test and cleanup sequence
+before starting a suite. A [regression test](test/hourly-regression.mjs)
+changes the runner during both a passing and a failing check. See the
+[monitor decision](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md)
+for the reproduction and limits.
+
 On 23 December 2026 the Mac, Gene and Beast verified release `032da4f`
 and passed all 27 scheduled suites. All 12 learning files passed without
 a byte changing. Direct monitor checks passed on the Mac and Beast.

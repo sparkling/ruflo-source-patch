@@ -175,38 +175,44 @@ fi
 # Keep work and logs under one private directory for the existing cleanup.
 tmp=$(mktemp -d "$test_tmp_base/r.XXXXXXXX") || exit 1
 tmp=$(cd "$tmp" && pwd -P) || exit 1
-pids=(); fail=0
+# Parse the entire run before starting children. If an editor changes the
+# suite list in place during a wait, Bash must never seek into a shifted
+# script to collect results or clean up. Exit inside the parsed function.
+run_selected_suites() {
+  pids=(); fail=0
 
-for s in "${SUITES[@]}"; do
-  (
-    if [ "${RSP_HOURLY_FIXTURES:-}" = 1 ]; then
-      # Bash counts KiB. Only the large executable proof needs a 257 MiB sparse file.
-      blocks=32768
-      if [ "$s" = brain-host-recovery ]; then blocks=$((257 * 1024)); fi
-      ulimit -f "$blocks" || exit 1
+  for s in "${SUITES[@]}"; do
+    (
+      if [ "${RSP_HOURLY_FIXTURES:-}" = 1 ]; then
+        # Bash counts KiB. Only the large executable proof needs a 257 MiB sparse file.
+        blocks=32768
+        if [ "$s" = brain-host-recovery ]; then blocks=$((257 * 1024)); fi
+        ulimit -f "$blocks" || exit 1
+      fi
+      test_sandbox=$(mktemp -d "$tmp/s.XXXXXXXX") &&
+      test_sandbox=$(cd "$test_sandbox" && pwd -P) &&
+      node "test/$s.mjs" "$test_sandbox"
+      echo $? >"$tmp/$s.code"
+    ) >"$tmp/$s.out" 2>&1 &
+    pids+=($!)
+    if [ "${#pids[@]}" -ge "$jobs" ]; then
+      wait "${pids[0]}"
+      pids=("${pids[@]:1}")
     fi
-    test_sandbox=$(mktemp -d "$tmp/s.XXXXXXXX") &&
-    test_sandbox=$(cd "$test_sandbox" && pwd -P) &&
-    node "test/$s.mjs" "$test_sandbox"
-    echo $? >"$tmp/$s.code"
-  ) >"$tmp/$s.out" 2>&1 &
-  pids+=($!)
-  if [ "${#pids[@]}" -ge "$jobs" ]; then
-    wait "${pids[0]}"
-    pids=("${pids[@]:1}")
+  done
+  # macOS Bash 3 treats expansion of an empty array as unbound under nounset.
+  if [ "${#pids[@]}" -gt 0 ]; then
+    for p in "${pids[@]}"; do wait "$p"; done
   fi
-done
-# macOS Bash 3 treats expansion of an empty array as unbound under nounset.
-if [ "${#pids[@]}" -gt 0 ]; then
-  for p in "${pids[@]}"; do wait "$p"; done
-fi
 
-for s in "${SUITES[@]}"; do
-  cat "$tmp/$s.out"
-  [ "$(cat "$tmp/$s.code" 2>/dev/null || echo 1)" = "0" ] || { fail=1; echo "✘ test/$s.mjs FAILED"; }
-  if grep -q 'RSP_TEST_PROTECTED_RUNTIME' "$tmp/$s.out"; then fail=1; echo "✘ test/$s.mjs attempted a real runtime mutation"; fi
-done
+  for s in "${SUITES[@]}"; do
+    cat "$tmp/$s.out"
+    [ "$(cat "$tmp/$s.code" 2>/dev/null || echo 1)" = "0" ] || { fail=1; echo "✘ test/$s.mjs FAILED"; }
+    if grep -q 'RSP_TEST_PROTECTED_RUNTIME' "$tmp/$s.out"; then fail=1; echo "✘ test/$s.mjs attempted a real runtime mutation"; fi
+  done
 
-node scripts/md-lint.mjs || fail=1
-rm -rf "$tmp" || fail=1
-exit $fail
+  node scripts/md-lint.mjs || fail=1
+  rm -rf "$tmp" || fail=1
+  exit $fail
+}
+run_selected_suites

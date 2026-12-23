@@ -80,6 +80,29 @@ try {
         '--suite', 'brain-host-recovery', '--suite', 'control'], { cwd: demo, env: options.env, encoding: 'utf8' });
       assert.equal(runner.status, 0, runner.stdout + runner.stderr);
       assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before, 'runner left fixture files behind');
+
+      // Bash re-reads a script at byte offsets between compound commands.
+      // Grow the suite list in the disposable checkout after selection.
+      const script = path.join(demo, 'scripts/run-tests.sh');
+      const original = fs.readFileSync(script, 'utf8');
+      for (const code of [0, 1]) {
+        fs.writeFileSync(script, original);
+        fs.writeFileSync(path.join(demo, 'test/edit-runner.mjs'), `
+          import fs from 'node:fs';
+          const file = new URL('../scripts/run-tests.sh', import.meta.url);
+          const source = fs.readFileSync(file, 'utf8');
+          fs.writeFileSync(file, source.replace('SUITES=(', 'SUITES=(more-inflight-fixture '));
+          console.log('edited runner once');
+          process.exitCode = ${code};
+        `);
+        const changed = spawnSync(command, [...args.slice(0, 3), script, '--suite', 'edit-runner'],
+          { cwd: demo, env: options.env, encoding: 'utf8' });
+        assert.notEqual(fs.readFileSync(script, 'utf8'), original);
+        assert.equal(changed.status, code, changed.stdout + changed.stderr);
+        assert.equal(changed.stdout.match(/edited runner once/g)?.length, 1);
+        assert.equal(changed.stdout.includes('test/edit-runner.mjs FAILED'), code === 1);
+        assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before, 'edited runner left fixtures behind');
+      }
       const bad = '# Forbidden — heading\n';
       for (const archive of ['.rupro-ssh-target-evidence', '.shared-reports-20261107']) {
         const dir = path.join(demo, 'scripts', archive);
