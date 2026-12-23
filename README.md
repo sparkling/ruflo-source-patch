@@ -64,9 +64,12 @@ two reads ([Ruflo #5473](https://github.com/ruvnet/ruflo/issues/5473)).
 Independent review also found that the first isolated command handler
 accepted impossible durations and ambiguous events. The next revision
 passed the decoding checks but credited eight conflicting ID cases on
-each Core base. The latest isolated revision rejected all eight on both
-bases. Independent review accepted this correction in isolation. The
-recording and release checks remain open.
+each Core base. A later revision rejected all eight. The most recent
+correction also requires `file_path` and `path` to agree when both are
+present. Independent review confirmed that on each base it suppressed
+17 ambiguous requests and preserved the other 79 outcomes. Core can
+claim the event before this check, so a rejected input can leave a
+duplicate marker. The recording and release checks remain open.
 
 Six earlier two-file tests without a shared owner each retained only one
 feedback entry. Synchronous controls retained all 42 expected entries

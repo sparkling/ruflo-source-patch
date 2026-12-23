@@ -137,6 +137,12 @@ All 18 children exited zero with one exact feedback entry each. The issue
 predates the correction. Neither a complete stdin read nor a missing
 record follows from these results.
 
+Independent review on 23 December confirmed that the CLI 3.88.0
+post-edit action constructs the request from its file and outcome
+arguments. Core needs the full event to select those arguments.
+Preserve the transport diagnostic. No separate forwarding change
+is warranted by the 18 cases.
+
 Nine closing reads verified 70 distinct feedback keys in disposable
 storage. With no shared owner configured, six detached pairs admitted
 both paths and saved one entry per pair. Five traces identified an absent
@@ -270,6 +276,28 @@ The original official edit still lacks a correlated input and recorder
 result. Keep that evidence gap open. The candidate remains unregistered
 and inactive on all three hosts.
 
+### Legacy file paths and duplicate claims, 23 December 2026
+
+The preceding candidate accepted a legacy edit with conflicting
+`file_path` and `path` values. Require exact equality of the two
+decoded fields when both are present. Independent review reconciled
+576 outcomes across 96 inputs, three stages and two Core bases.
+On each base the correction suppressed eight conflicting strings,
+eight malformed alternatives and one conflicting failure. The other
+79 outcomes stayed unchanged. Accept the isolated selection change.
+The test substituted the claim and CLI calls.
+
+We then exercised the native claim function with private marker files
+and an inert CLI. Across both bases, before and after correction,
+restoration and reapplication, 144 synthetic events produced 104 markers.
+The corrected handler claimed a conflicting event before it rejected
+the paths. A subsequent valid input with the same tool ID and lifecycle
+produced no request. A distinct tool ID allowed the valid input through.
+With only a session ID, two distinct legacy paths produced one request
+even on the original handler. Preserve duplicate protection. Establish
+which clients can send that shape before attributing a missed edit.
+Neither the request nor the marker proves storage.
+
 ## Context
 
 A clean Codex installation can discover tools and skills without running a
@@ -386,6 +414,16 @@ Without an edit the three Claude controls all yielded unknown. The synthetic
 tests one reader's input contract. It does not establish that Codex passes
 live records into that reader, that records were lost or that other native
 learning paths fail. No training ran. Never feed a live history to this test.
+
+### Lesson selection, 23 December 2026
+
+Keep the existing three-item limit, ordering and ambiguity checks.
+In 1,168 isolated cases the helper selected 306 items and abstained
+862 times, matching the bounded rule. The broader relevance assessment
+identified 492 positive requests. The helper missed 186 of those and
+selected nothing for 676 negatives. Input order can push a named item below
+the cutoff. Independent review confirmed the counts. This leaves
+delivery to a parent, child or resumed session unverified.
 
 ### Cost of the current exports
 
