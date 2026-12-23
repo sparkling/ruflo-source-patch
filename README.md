@@ -11,8 +11,10 @@ protects receipts belonging to live processes and leaves replacement files
 alone during cleanup. An isolated upgrade kept the previous logger readable
 to existing readers and verified the new logger in fresh processes. See
 [the publication decision](docs/adr/ADR-003-the-stable-copy-is-the-executable.md)
-for interrupted upgrades. Recovery requires all four selectors and a match
-to the file identity recorded before rename. This change is pending release.
+for interrupted upgrades. The installer stages the four entry points and
+logger outside the retained library so an abrupt exit leaves its inventory
+intact. Recovery after the logger rename requires all four entry points
+and the recorded file identity. This change is pending release.
 
 The Mac hourly check now takes its test selection, scripts and imports
 from one Git commit. Its receipt records the commit, tree, file count

@@ -1,5 +1,22 @@
 # ADR-003: The stable copy is the executable; trust provenance, not location
 
+**23 December 2026. Recovery after publisher exit.** The exception tests
+below ran cleanup. An abrupt exit just before renaming a selector or the
+logger left the staged file in the retained library. The next publisher
+correctly refused the changed inventory and could never finish that upgrade.
+
+Stage these five files in the verified control directory on the same
+device. Check the destination again before rename and sync both directories.
+Recovery leaves any earlier stage alone. It still checks every retained
+member, including files whose names resemble temporary files. An existing
+unexpected file inside the library still requires reconciliation.
+
+The [exit tests](../../test/stable-publication-exit.mjs) stop a disposable
+publisher before and after each rename and resume in a fresh process.
+All 36 publication checks passed with the prior library under both
+`077` and `022`. Five import checks passed. A separate missing-identity
+case still refused recovery. These results cover isolated upgrades only.
+
 **23 December 2026. Candidate hook logger transition.** Four isolated
 tests reproduced writes through a linked parent and a relative home,
 eviction of a live writer's day-old receipt and deletion of a replacement
@@ -32,7 +49,7 @@ incomplete. A separate fixture replaces the file after all selectors
 have landed. Both unsolicited replacements now stay refused.
 
 With the prior library, 26 publication and five import checks passed.
-Interruptions on either side of rename recovered. A separate disposable
+Exceptions on either side of rename recovered. A separate disposable
 upgrade from a complete previous publication changed three of 493 library
 members, preserved all 488 unrelated retained files and kept the old
 descriptor readable. Fresh Node processes rejected the linked destination

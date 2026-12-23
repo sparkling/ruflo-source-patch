@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { checkPublicationExit } from './stable-publication-exit.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -311,6 +312,8 @@ try {
     assert.throws(() => syncLibFrom(source.lib), /internal selector dependency/);
     assert.ok(!fs.existsSync(manifest));
   });
+  checkPublicationExit({check, fixture, retainedLayout, legacy, repo, stamp, readManifest,
+    write, preload, oldBody, currentBody, upgrade, native});
   if (upgrade) check('reviewed preload migration reconciles interruptions on either side of the atomic rename', () => {
     for (const side of ['before', 'after']) {
       reset();
