@@ -283,14 +283,11 @@ differed from the session digest. Retain duplicate protection.
 
 ### One mixed command, 23 December 2026
 
-On Gene we staged a deletion, update, addition and move before invoking
-Core once. The synthetic report grouped them as `A M M D` and kept both
-modifications in order. All four children exited normally. Eight uncached
-reads across restart confirmed the IDs and values in their receipts.
-Both complete lists included the move destination and excluded its source.
-Review exposed gaps in our offline checker. We now verify policy decisions,
-child receipts, the parent exit, the arguments to all 23 reads and trace order.
-All 95 alterations failed. Official recording still lacks proof.
+One synthetic Gene invocation preserved `A M M D` order. Four children exited
+normally. Eight uncached reads across restart matched receipt IDs and values.
+Both inventories showed the move destination and omitted its source.
+The revised offline checker rejected 95 alterations to policy, child receipts,
+parent exit, arguments to 23 reads and trace order. Official recording remains open.
 
 ### Portable Core regression, 23 December 2026
 
@@ -301,16 +298,19 @@ The [group check](../../lib/ruflo-post-edit-status/group.mjs) accepted swapped t
 Require the published 3.88.0 backup and local current files. Log both sets of digests.
 Three Mac and three Gene checks each rejected 15 wrong pairs, 60 mixes and 12
 single-byte changes. Both bases reversed exactly in memory.
-The first three-owner trial needed 62 repairs across 68 failures. A missing manifest
-then hid a peer. Reversing the order could destroy the sole recovery evidence.
-Prepare both backups first. Review found both full removals started at the
-marketplace. Each order now passes 75 inventory (39 original and 36 added), 53 prior
-and eight scope cases. Exact declarations catch 30 misses. Handler resolution remains open.
+The first three-owner trial needed 62 repairs in 68 failures. Missing manifests hid
+peers. Prepare both backups first. Both removals previously started at the marketplace.
+Each order passes 75 inventory (39 original and 36 added), 53 prior and eight scope
+cases. Exact declarations catch 30 misses. Handler resolution remains open.
 Of 136 faults, 124 needed repair, 52 exposed mixed pairs and 32 left temporary files.
-Hold registration until readers, durable recovery intent and cleanup are protected.
-The official edit proves handler entry only. Never replay it. Require trusted
-code, isolated writes and proof linking input, branch, child, storage, fresh
-lookup and use. Logging can affect other files. Protect readers before release.
+Direct two-owner reapply followed saved intent in 13 cases per series (six rollbacks).
+Earlier series lack revision proof. Verified inputs recovered all 23 second interruptions
+(10 mixed, 13 needed writes). Competing edits escaped the old recovery checks. Verify
+both hooks against one original before writes, recheck CLI backups and retain plugin
+backups on changed file identity or links. Eight conflict and six restore regressions pass.
+Hold registration for reader exclusion, durable intent and cleanup. Never replay the
+official edit. It proves entry only. Require trusted code, isolated logging and writes,
+and a trace from input through branch, child and storage to fresh lookup and use.
 
 ## Context
 

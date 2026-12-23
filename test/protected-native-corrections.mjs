@@ -149,7 +149,7 @@ try {
   });
   restoration = true;
   for (const entry of WITHDRAWN_VECTOR_ENTRIES) {
-    check(`withdrawal keeps a concurrent edit to ${entry.id}`, () => {
+    for (const change of ['live', 'backup', 'replaced backup']) check(`withdrawal protects ${entry.id} from a concurrent change to ${change}`, () => {
       const source = path.join(root, 'global', ...entry.suffix), saved = source + '.rsp-backup';
       const upstream = entry.edits.map(edit => edit.find).join('\n');
       const prior = composeCliContribution(upstream, [entry]);
@@ -160,15 +160,20 @@ try {
       let inserted = false, result;
       fs.fsyncSync = fd => {
         sync(fd);
-        if (!inserted) { fs.appendFileSync(source, '\n// new edit'); inserted = true; }
+        if (inserted) return;
+        inserted = true;
+        if (change === 'replaced backup') {
+          put(saved + '.new', upstream);
+          fs.renameSync(saved + '.new', saved);
+        } else fs.appendFileSync(change === 'live' ? source : saved, '\n// new edit');
       };
       try { result = apply([], { files: [source] }); }
       finally { fs.fsyncSync = sync; }
       assert.ok(inserted);
       assert.equal(result.restored, 0);
       assert.equal(result.errors, 1);
-      assert.equal(fs.readFileSync(source, 'utf8'), prior.next + '\n// new edit');
-      assert.equal(fs.readFileSync(saved, 'utf8'), upstream);
+      assert.equal(fs.readFileSync(source, 'utf8'), prior.next + (change === 'live' ? '\n// new edit' : ''));
+      assert.equal(fs.readFileSync(saved, 'utf8'), upstream + (change === 'backup' ? '\n// new edit' : ''));
     });
   }
   for (const writer of ['plugin', 'cli']) for (const event of ['occupied', 'replaced', 'reused', 'rewritten', 'appended', 'mode-changed']) {
@@ -224,7 +229,7 @@ try {
       } finally { if (injected && fs.existsSync(stage)) fs.unlinkSync(stage); }
     });
   }
-  for (const change of ['content', 'mode', 'new backup']) {
+  for (const change of ['content', 'mode', 'new backup', 'new live inode', 'extra live link']) {
     check(`plugin restore retains recovery evidence on a late ${change} change`, () => {
       reset();
       const rename = fs.renameSync;
@@ -234,6 +239,11 @@ try {
         if (to !== file) return;
         if (change === 'content') fs.writeFileSync(file, 'concurrent update');
         if (change === 'mode') fs.chmodSync(file, 0o600);
+        if (change === 'new live inode') {
+          put(file + '.incoming', pristine, 0o644);
+          rename(file + '.incoming', file);
+        }
+        if (change === 'extra live link') fs.linkSync(file, file + '.linked');
         if (change === 'new backup') {
           put(backup + '.incoming', pristine, 0o751);
           rename(backup + '.incoming', backup);
@@ -244,11 +254,14 @@ try {
         result = restoreFromBackup(file, {
           isKnownPatched: (saved, current) => saved === pristine.toString() && current === patched.toString(),
         });
-      } finally { fs.renameSync = rename; }
-      assert.ok(observed);
-      assert.equal(result.restored, false);
-      assert.equal(result.unresolved, true);
-      assert.deepEqual([snapshot(file), snapshot(backup)], observed);
+        assert.ok(observed);
+        assert.equal(result.restored, false);
+        assert.equal(result.unresolved, true);
+        assert.deepEqual([snapshot(file), snapshot(backup)], observed);
+      } finally {
+        fs.renameSync = rename;
+        if (change === 'extra live link') fs.unlinkSync(file + '.linked');
+      }
     });
   }
   check('restore atomically publishes exact backup bytes and mode with both grants', () => {

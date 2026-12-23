@@ -86,7 +86,7 @@ const schema = await import('../lib/ruflo-hooks-schema/patcher.mjs');
 const gemini = await import('../lib/ruflo-gemini-outcomes/patcher.mjs');
 const wrapper = await import('../lib/ruflo-wrapper-guard/patcher.mjs');
 const { HOOK_ANCHOR_029 } = await import('../lib/ruflo-wrapper-guard/hooks.mjs');
-const { applyComposed } = await import('../lib/plugin-compose.mjs');
+const { applyComposed, reconcile } = await import('../lib/plugin-compose.mjs');
 const market = path.join(process.env.RSP_CODEX_HOME, '.tmp/marketplaces/ruflo/plugins/ruflo-core');
 const cache = path.join(process.env.RSP_CODEX_HOME, 'plugins/cache/ruflo/ruflo-core/0.3.1');
 const code = `function parseEventJson(stdinData) {
@@ -147,3 +147,55 @@ const repaired = restore();
 assert.equal(repaired.incomplete + repaired.errors + repaired.patched, 0, repaired.log.join('\n'));
 assert.equal(fs.readFileSync(backup, 'utf8'), code);
 assert.equal(fs.readFileSync(hook(market), 'utf8'), composed);
+
+// An interruption during removal leaves the prior selected owners on disk.
+// A subsequent recovery must not erase a marked edit or apply a changed backup.
+const pair = [market, cache].map(hook);
+const originals = pair.map(file => file + '.rsp-backup');
+const members = [...pair, ...originals];
+const snapshot = () => members.map(file => fs.readFileSync(file, 'utf8'));
+const partial = gemini.patchSource(code).next;
+const resume = (files = pair) => applyComposed([gemini.NAME, wrapper.descriptor.name], { files, cliTargets: [] });
+const findings = [];
+for (const edited of members) for (const scoped of [false, true]) {
+  for (const file of pair) fs.writeFileSync(file, partial);
+  for (const file of originals) fs.writeFileSync(file, code);
+  fs.appendFileSync(edited, '\n// other writer\n');
+  const prior = snapshot();
+  const result = resume(scoped ? [pair[1 - members.indexOf(edited) % 2]] : pair);
+  if (!result.incomplete || result.patched || JSON.stringify(snapshot()) !== JSON.stringify(prior))
+    findings.push({ edited: members.indexOf(edited), scoped, patched: result.patched, incomplete: result.incomplete });
+}
+assert.deepEqual(findings, []);
+for (const file of originals) fs.writeFileSync(file, code);
+fs.writeFileSync(pair[0], partial);
+fs.writeFileSync(pair[1], composed);
+const resumed = resume();
+assert.equal(resumed.errors + resumed.incomplete, 0, resumed.log.join('\n'));
+assert.deepEqual(snapshot(), [composed, composed, code, code]);
+for (const member of [pair[1], path.join(cache, 'hooks/hooks.json')]) {
+  fs.writeFileSync(pair[0], partial);
+  fs.renameSync(member, member + '.hidden');
+  try {
+    assert.ok(resume([pair[0]]).incomplete);
+    assert.equal(fs.readFileSync(pair[0], 'utf8'), partial);
+  } finally { fs.renameSync(member + '.hidden', member); }
+}
+fs.writeFileSync(pair[0], composed);
+fs.appendFileSync(pair[1], '\n// other writer\n');
+const beforeRemoval = snapshot();
+for (const surviving of [[], [gemini.NAME]]) {
+  const removed = [gemini.NAME, wrapper.descriptor.name].filter(name => !surviving.includes(name));
+  assert.ok(reconcile(surviving, removed).unresolved);
+  assert.deepEqual(snapshot(), beforeRemoval);
+}
+const other = path.join(path.dirname(cache), '0.2.6');
+for (const child of ['scripts', '.claude-plugin', 'hooks']) fs.mkdirSync(path.join(other, child), { recursive: true });
+fs.writeFileSync(metadata(other), identity.replace('0.3.1', '0.2.6'));
+fs.writeFileSync(hook(other), code);
+fs.writeFileSync(path.join(other, 'hooks/hooks.json'), dual);
+const separate = resume([...pair, hook(other)]);
+assert.ok(separate.incomplete);
+assert.deepEqual(snapshot(), beforeRemoval);
+assert.equal(fs.readFileSync(hook(other), 'utf8'), composed);
+console.log('Shared hook recovery retained competing writes and restored a known partial pair');

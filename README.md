@@ -153,13 +153,25 @@ exposed different hook versions before recovery and 32 left temporary files
 afterward. Recovery required an explicit repeat. The live installer has
 no automatic recovery for this prototype.
 
-In a separate test, the existing installer and monitor ran in isolated
-homes with two registered patches. After 13 interrupted operations, a new
-process read the saved target list and restored both copies to the recorded
-state. Seven cases kept the new selection and six reverted to the previous
-one. Removal records the new selection last, so even a completed file change
-can roll back before the state file changes. Five interruptions exposed
-different hook versions. The proposed third patch remains unregistered.
+In isolated homes, tests called the installer functions for two registered
+patches and then called `reapply({observe:true})` in a fresh process. Two
+series gave the same 13 results. Neither identified the loaded revision.
+Seven interruptions kept the new selection and six reverted to the previous
+one. Removal saves the selection last, so even completed file changes can
+roll back. Five interruptions exposed different hook versions.
+In a further test with verified source files, all 23 interruptions during
+recovery converged on the saved selection. Ten left different versions
+temporarily visible and 13 needed more writes. No scheduled service was
+restarted for these tests.
+
+In the source candidate, the installer checks both same-version Core hooks
+before changing either. A conflicting edit to a marked hook or its original
+backup now preserves both copies and reports incomplete work. Restore also
+checks file identity before discarding a plugin backup. The two retired CLI
+storage patches recheck their backups before publication. The
+[regression tests](test/protected-native-corrections.mjs) exercise file
+replacement, hard links and competing edits. These checks leave a race after
+the final comparison. The proposed third patch remains unregistered.
 
 The [CLI group check](lib/ruflo-post-edit-status/group.mjs) verifies all three
 complete source files before and after an in-memory change. To test both
