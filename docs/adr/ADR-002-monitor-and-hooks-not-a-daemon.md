@@ -4,6 +4,14 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-23
 
+**Pending, 23 December.** A monitor test with an active reader changed the
+Core marketplace shim and manifest while both cache writes were refused.
+Gene's cache matched both marketplace backups. Loaded versions are unknown.
+Apply the same guard to both Codex marketplace layouts and configured roots.
+In isolation, all four writes waited for idle. A reader arriving after one
+publication left three pending until idle. Preserve the start restriction
+during maintenance. Process checks cannot reserve the interval between writes.
+
 **4.46.283, shared learning file.** On Beast the direct plugin check
 reported four unpatched user learners after the scheduled tests and
 composition passed. The other two hosts had already retired this target.
@@ -27,23 +35,16 @@ monitor checks passed on the Mac and Beast. Gene's scheduled check at
 00:24:45 UTC kept the same 13 files pending for four owners. The protected
 files retained their original hashes. No session was restarted.
 
-**4.46.282, exited Codex processes.** On 22 December Gene listed 18
-exited Codex processes awaiting collection alongside 31 live readers.
-The name-only check still refused writes when given just those 18
-entries. In the monitor regression a file stayed pending after the
-last live reader left.
-
-Read status and command together on each check. Ignore only confirmed
-zombies. Preserve the check at each writer, including backup creation.
-Keep the hold for live readers, unknown Codex states and empty or
-malformed listings. Never signal processes to clear the queue.
-Both failing tests now pass. Seven focused suites verified the guard,
-the unchanged file during live use and the repair after the last
-live reader exited. On 23 December all three hosts verified the installed
-files, launch selectors and 26 scheduled suites. Gene's unchanged 13
-files remained with four owners because real readers were still present.
-The live guard accepted the 18 exited process rows alone. The Mac passed
-the direct monitor check. Beast identified the separate finding above.
+**4.46.282, exited Codex processes.** On 22 December Gene showed 18
+zombies and 31 live readers. The old check kept files pending even for
+the 18 exited rows alone. Check status and command at every writer,
+including backup creation. Ignore only confirmed zombies. Refuse live or
+unknown readers and empty or malformed listings. Never signal clients.
+Seven suites verified both regressions, held bytes and idle repair. On
+23 December all three hosts verified installed files, selectors and 26
+scheduled suites. Gene accepted the exited rows alone and held 13 files
+for four owners during live use. The Mac passed the direct monitor check.
+Beast identified the separate finding above.
 
 **4.46.281, active Codex readers.** On Gene a refusal to write 13 cached
 plugin files put the entire set of 185 owners back in the repair queue.
@@ -53,14 +54,11 @@ for each `RSP_CODEX_BUSY` refusal. Narrow the queue only when these account
 for every failure and the independent file checks agree. Keep the full
 scope for mixed failures and outstanding maintenance.
 
-Each unchanged check asks the live process guard again. While readers
-remain, report the files as incomplete and preserve the queue. Other
-drift or an idle result triggers qualification again. Check for readers
-at the writer before touching a file or backup. The regression verifies
-the held bytes, independent drift, idle repair, pristine backup and
-empty queue after repair. A further check caught a double count on the
-unchanged pass. Show the failed source check and the refusal together and
-count one incomplete file. Thirteen focused suites passed.
+Recheck readers on unchanged passes. Count each incomplete file once,
+showing both the failed source check and refusal. Preserve the queue
+until idle or independent drift triggers qualification. Thirteen suites
+verified pending bytes, the count, unrelated drift, idle repair, pristine
+backup and empty queue.
 
 On 22 December 2026 all three hosts matched the 490 library files and
 four selectors in release `1ded7e4`. The 26 scheduled suites passed on

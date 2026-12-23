@@ -177,6 +177,82 @@ try {
     assert.match(fs.readFileSync(file, 'utf8'), /hook-failure-log/);
     assert.equal(observation().healthy, true);
     assert.equal(readHealthProof(health.HEALTH_PROOF).pending, undefined);
+
+    // The same Core hook and manifest occur in both Codex trees. Refusing
+    // only the versioned cache would let an active reader see a split update.
+    const { pristine } = JSON.parse(fs.readFileSync(new URL('./fixtures/ruflo-core-codex-edit/inputs.json', import.meta.url)));
+    const copies = ['.tmp/marketplaces/ruflo/plugins/ruflo-core', 'plugins/cache/ruflo/ruflo-core/0.3.1']
+      .map(suffix => path.join(isolatedHome, '.codex', suffix));
+    const pair = new Map();
+    for (const dir of copies) {
+      for (const sub of ['.claude-plugin', 'scripts', 'hooks']) fs.mkdirSync(path.join(dir, sub), { recursive: true });
+      fs.writeFileSync(path.join(dir, '.claude-plugin/plugin.json'), JSON.stringify({ name: 'ruflo-core', version: '0.3.1' }));
+      pair.set(path.join(dir, 'scripts/ruflo-hook.cjs'), pristine);
+      pair.set(path.join(dir, 'hooks/hooks.json'), declaration);
+    }
+    for (const [name, bytes] of pair) fs.writeFileSync(name, bytes);
+    const owners = ['ruflo-gemini-outcomes', 'ruflo-wrapper-guard', 'hook-failure-log'];
+    state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME, ...owners], all: false });
+    liveReader = true;
+    const first = tick();
+    assert.equal(first.errors, pair.size, first.log.join('\n'));
+    const held = readHealthProof(health.HEALTH_PROOF).pending;
+    assert.deepEqual(new Set(held.files), new Set(pair.keys()));
+    assert.deepEqual(new Set(held.owners), new Set(owners));
+    assert.equal(held.codexCache, true);
+    const current = observation();
+    assert.equal(current.settled, true);
+    assert.equal(unchangedResult(current).incomplete, pair.size);
+    for (const [name, bytes] of pair) {
+      assert.equal(fs.readFileSync(name, 'utf8'), bytes);
+      assert(!fs.existsSync(name + '.rsp-backup'));
+    }
+    liveReader = false;
+    assert.equal(observation().settled, false);
+    const idle = tick();
+    assert.equal(idle.errors + idle.incomplete, 0, idle.log.join('\n'));
+    assert.equal(idle.patched, pair.size);
+    for (const [name, bytes] of pair) {
+      assert.equal(fs.readFileSync(name + '.rsp-backup', 'utf8'), bytes);
+      const content = fs.readFileSync(name, 'utf8');
+      assert.notEqual(content, bytes);
+      assert.equal(content, fs.readFileSync(name.replace(copies[0], copies[1]), 'utf8'));
+    }
+    assert.equal(readHealthProof(health.HEALTH_PROOF).pending, undefined);
+    assert.equal(observation().healthy, true);
+    console.log('PASS active Codex blocks both Core copies until the next idle repair');
+
+    // A new reader can still arrive between publications. Preserve the
+    // published file, report the split and repair only the remainder on idle.
+    const targets = new Map([...pair.keys()].map(f => [f, fs.readFileSync(f, 'utf8')]));
+    for (const [name, bytes] of pair) fs.writeFileSync(name, bytes);
+    const rename = fs.renameSync;
+    let published, interrupted;
+    fs.renameSync = (from, to) => {
+      rename(from, to);
+      if (!published && pair.has(to)) { published = to; liveReader = true; }
+    };
+    try { interrupted = tick(); } finally { fs.renameSync = rename; }
+    assert.ok(published);
+    assert.equal(interrupted.patched, 1);
+    assert.equal(interrupted.errors, pair.size - 1, interrupted.log.join('\n'));
+    const pending = readHealthProof(health.HEALTH_PROOF).pending;
+    assert.deepEqual(new Set(pending.files), new Set([...pair.keys()].filter(f => f !== published)));
+    const split = observation();
+    assert.ok(split.settled && !split.healthy);
+    assert.equal(unchangedResult(split).incomplete, pair.size - 1);
+    for (const [name, bytes] of pair) {
+      assert.equal(fs.readFileSync(name, 'utf8'), published === name ? targets.get(name) : bytes);
+      assert.equal(fs.readFileSync(name + '.rsp-backup', 'utf8'), bytes);
+    }
+    liveReader = false;
+    const resumed = tick();
+    assert.equal(resumed.errors + resumed.incomplete, 0, resumed.log.join('\n'));
+    assert.equal(resumed.patched, pair.size - 1);
+    for (const [name, bytes] of targets) assert.equal(fs.readFileSync(name, 'utf8'), bytes);
+    assert.equal(readHealthProof(health.HEALTH_PROOF).pending, undefined);
+    assert.equal(observation().healthy, true);
+    console.log('PASS a reader arriving after one publication holds the remaining three writes until idle');
   } finally { child.execFileSync = exec; syncBuiltinESMExports(); }
   console.log('PASS Codex reader keeps only the rejected file pending and rechecks before repair');
 } finally {

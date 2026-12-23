@@ -162,8 +162,49 @@ try {
     fs.rmdirSync(emptyDir);
     const otherCache=now.replace('/.codex/','/.claude/');
     put(otherCache,'old'); assert.equal(writeIfChanged(otherCache,'new'),true);
+    const markets = ['.tmp', 'plugins'].map(dir => path.join(home, '.codex', dir, 'marketplaces/ruflo/plugins/ruflo-core'));
+    const hooks = markets.map(root => path.join(root, 'scripts/ruflo-hook.cjs'));
+    for (const hook of hooks) {
+      put(hook, 'original');
+      assert.equal(writeIfChanged(hook, 'original'), false);
+      const sibling = hook.replace('/.codex/', '/.claude/');
+      put(sibling, 'old');
+      assert.equal(writeIfChanged(sibling, 'new'), true);
+    }
+    const override = process.env.RSP_RUFLO_CODEX_MARKETPLACE;
+    const custom = path.join(home, 'custom-ruflo');
+    try {
+      process.env.RSP_RUFLO_CODEX_MARKETPLACE = custom;
+      const hook = path.join(custom, 'plugins/ruflo-core/scripts/ruflo-hook.cjs');
+      put(hook, 'original');
+      assert.throws(() => writeIfChanged(hook,'edit'), {code:'RSP_CODEX_BUSY'});
+      assert.equal(read(hook), 'original');
+      const adjacent = path.join(custom + '-other', 'plugins/ruflo-core/scripts/ruflo-hook.cjs');
+      put(adjacent, 'old');
+      assert.equal(writeIfChanged(adjacent, 'new'), true);
+    } finally {
+      if (override === undefined) delete process.env.RSP_RUFLO_CODEX_MARKETPLACE;
+      else process.env.RSP_RUFLO_CODEX_MARKETPLACE = override;
+    }
+    for (const key of ['RSP_CODEX_HOME', 'CODEX_HOME']) {
+      const previous = process.env[key];
+      const profile = path.join(profiles, key);
+      const hook = path.join(profile, '.tmp/marketplaces/ruflo/plugins/ruflo-core/scripts/ruflo-hook.cjs');
+      put(hook, 'original');
+      try {
+        process.env[key] = profile;
+        assert.throws(() => resolvePristine(hook, s => s + '-edit'), { code: 'RSP_CODEX_BUSY' });
+        assert(!fs.existsSync(hook + '.rsp-backup'));
+        put(hook + '.rsp-backup', 'original');
+        assert.throws(() => restoreFromBackup(hook), { code: 'RSP_CODEX_BUSY' });
+        assert.equal(read(hook + '.rsp-backup'), 'original');
+      } finally {
+        if (previous === undefined) delete process.env[key];
+        else process.env[key] = previous;
+      }
+    }
     // A reader can start during staging, after the first process check.
-    for (const target of [now, now+'.rsp-backup']) {
+    for (const target of [now, ...hooks].flatMap(f => [f, f+'.rsp-backup'])) {
       processes = 'S node\nZs codex\n';
       const sync = fs.fsyncSync;
       fs.fsyncSync = fd => { sync(fd); processes = 'Sl codex\n'; };
@@ -172,6 +213,10 @@ try {
       assert.equal(processes, 'Sl codex\n');
       assert.equal(read(now), 'current');
       assert.equal(fs.existsSync(now+'.rsp-backup'), false);
+      for (const hook of hooks) {
+        assert.equal(read(hook), 'original');
+        assert(!fs.existsSync(hook+'.rsp-backup'));
+      }
       assert.deepEqual(sample(),before);
       assert.deepEqual(changes,[]);
     }

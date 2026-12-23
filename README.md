@@ -57,10 +57,14 @@ checks the restored bytes and permissions and rechecks the backup before
 deleting it. Removing either legacy vector path edit now preserves a
 concurrent source change. These checks cover 17 reproduced failures.
 
-The writers also check for new Codex readers before replacing a protected
-cache file. Two tests cover a reader starting during a hook or backup write.
+On hosts enrolled in Codex marketplace maintenance, the candidate checks
+for readers before changing either the versioned cache or the marketplace
+plugin files. The previous monitor could change the marketplace hook and
+manifest while refusing both cache writes. The [monitor regression](test/incremental-maintenance-retry.mjs)
+now verifies that all four wait for idle. When a reader starts after one
+write, the other three remain pending and the monitor reports the split.
 Keep new starts paused during upgrades. A reader can still start or a file
-can change between the final check and the rename.
+can change between the final check and the rename. This change awaits release.
 
 On 22 December the Mac, Gene and Beast verified release 4.46.281
 and passed all 26 scheduled suites. Direct monitor checks passed on the Mac
