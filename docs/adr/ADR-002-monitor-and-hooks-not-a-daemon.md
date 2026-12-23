@@ -4,6 +4,20 @@
 **Date**: 2026-07-14
 **Updated**: 2026-12-22
 
+**4.46.282, exited Codex processes.** On 22 December Gene listed 18
+exited Codex processes awaiting collection alongside 31 live readers.
+The name-only check still refused writes when given just those 18
+entries. In the monitor regression a file stayed pending after the
+last live reader left.
+
+Read status and command together on each check. Ignore only confirmed
+zombies. Preserve the check at each writer, including backup creation.
+Keep the hold for live readers, unknown Codex states and empty or
+malformed listings. Never signal processes to clear the queue.
+Both failing tests now pass. Seven focused suites verified the guard,
+the unchanged file during live use and the repair after the last
+live reader exited. Gene still has live readers.
+
 **4.46.281, active Codex readers.** On Gene a refusal to write 13 cached
 plugin files put the entire set of 185 owners back in the repair queue.
 An isolated test reproduced this with one blocked hook and one unrelated

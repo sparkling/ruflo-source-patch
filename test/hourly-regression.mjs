@@ -64,15 +64,22 @@ try {
         fs.writeFileSync(path.join(demo, 'test', name + '.mjs'), `
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
+          import path from 'node:path';
+          const sandbox = fs.realpathSync(process.argv[2]);
+          assert.equal(path.dirname(path.dirname(sandbox)), fs.realpathSync(process.env.TMPDIR),
+            'suite escaped the private scratch directory');
+          assert.equal(fs.statSync(sandbox).mode & 0o077, 0);
           const fd = fs.openSync(process.argv[2] + '/sparse', 'wx');
           fs.ftruncateSync(fd, ${mib} * 1024 * 1024);
           assert.throws(() => fs.ftruncateSync(fd, ${mib} * 1024 * 1024 + 1), { code: 'EFBIG' });
           fs.closeSync(fd);
         `);
       }
+      const before = fs.readdirSync(options.env.TMPDIR);
       const runner = spawnSync(command, [...args.slice(0, 3), path.join(demo, 'scripts/run-tests.sh'),
         '--suite', 'brain-host-recovery', '--suite', 'control'], { cwd: demo, env: options.env, encoding: 'utf8' });
       assert.equal(runner.status, 0, runner.stdout + runner.stderr);
+      assert.deepEqual(fs.readdirSync(options.env.TMPDIR), before, 'runner left fixture files behind');
       const bad = '# Forbidden — heading\n';
       for (const archive of ['.rupro-ssh-target-evidence', '.shared-reports-20261107']) {
         const dir = path.join(demo, 'scripts', archive);

@@ -371,7 +371,7 @@ try {
     const original = child.execFileSync;
     let running = true;
     try {
-      child.execFileSync = (exe, ...args) => exe === '/bin/ps' ? (running ? 'codex\n' : 'node\n') : original(exe, ...args);
+      child.execFileSync = (exe, ...args) => exe === '/bin/ps' ? (running ? 'S codex\n' : 'S node\n') : original(exe, ...args);
       syncBuiltinESMExports();
       const initial = reapply({ observe: true });
       assert.equal(initial.errors, 1, initial.log.join('\n'));

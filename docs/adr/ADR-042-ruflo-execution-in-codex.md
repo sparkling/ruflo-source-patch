@@ -127,7 +127,8 @@ entries. Each earlier projection credited eight conflicting tool or session
 IDs, including reversed and escaped names. Each corrected projection
 rejected all 31 ambiguous or contradictory cases, including those eight.
 The 109 additional controls produced the expected 20 entries on each base.
-Keep independent acceptance open.
+Independent review accepted only this isolated correction on 22 December.
+The recording path and integration remain unapproved.
 
 The Mac reported `EPIPE` during synchronous forwarding for all twelve
 legacy inputs of 65,575 or 98,304 bytes across the original handler and
@@ -144,7 +145,24 @@ and two a concurrent change refusal. Preserve those guards. The sixth
 omission has no matching child trace. The proposed CLI check signalled
 both traced omissions in its two trials. The original command exited zero
 for the other three. Sixteen synchronous controls retained all 42 expected
-entries. This leaves shared-owner delivery and slot admission unproved.
+entries. Those tests leave shared-owner delivery and slot admission unproved.
+
+### Single-owner control on Gene, 22 and 23 December 2026
+
+Independent review confirmed a synthetic single-path edit under pristine
+Core 0.3.1 and the isolated CLI 3.88.0 with owner forwarding. The first
+native slot admitted one detached child. The owner allowed its actual
+request separately from the preliminary policy check. The summary list
+shortened the ID to 20 characters. Content-inclusive listing and exact
+retrieval agreed on the full ID. Both exact reads returned the same
+73 bytes with a cache miss, including the read after a full owner restart.
+The missing key and wrong namespace both missed. Four trial directories
+were removed and the reviewer confirmed settlement.
+
+Accept persistence for that path only. The detached exit, explicit store
+receipt and physical file identity were unverified. Keep the pair on hold.
+Require distinct store acknowledgements and fresh reads before qualifying
+concurrent delivery. No official edit was repeated.
 
 In a separate test of the published bridge function and the two hook
 response expressions, the original responses discarded the proposed

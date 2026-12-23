@@ -6,7 +6,17 @@ Gene and Beast. Revision 2 retains the original safeguards after a negative
 performance comparison. Edit attribution and lesson provenance require
 separate verification before the integration can ship.
 
-**4.46.281 · Pending plugin files**
+**4.46.282 · Pending plugin files**
+
+The monitor now reads process status alongside the executable name.
+An exited Codex process can remain listed until its parent collects
+the exit status. Those entries alone used to prevent plugin updates
+indefinitely. Sleeping, stopped and running clients still protect the
+files. An empty or incomplete process listing also keeps writes on hold.
+The hourly test runner now keeps its per-suite files and logs together
+in the selected private directory. On macOS the previous command put
+test files outside the directory removed after each run. Both changes
+passed isolated tests. Fleet verification is pending.
 
 When Codex is using a cached plugin, the monitor keeps the affected files
 pending and reports them as incomplete. It checks for running Codex
@@ -15,7 +25,7 @@ remain eligible for repair. On Gene, 13 protected files had caused the
 monitor to recheck 185 owners. The [monitor decision](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md)
 describes how the monitor now distinguishes this case from other failures.
 
-On 22 December the Mac, Gene and Beast verified the same installed release
+On 22 December the Mac, Gene and Beast verified release 4.46.281
 and passed all 26 scheduled suites. Direct monitor checks passed on the Mac
 and Beast. Gene narrowed the queue to four owners. Its next pass reported
 the same 13 files once each. The check continues to exit nonzero while
@@ -38,13 +48,20 @@ Independent review also found that the first isolated command handler
 accepted impossible durations and ambiguous events. The next revision
 passed the decoding checks but credited eight conflicting ID cases on
 each Core base. The latest isolated revision rejected all eight on both
-bases. Independent review remains open.
+bases. Independent review accepted this correction in isolation. The
+recording and release checks remain open.
 
 In six two-file tests with capacity available, both background processes
 started but each test retained only one feedback entry. The synchronous
 controls retained all 42 expected entries across 16 tests. They bypass
 the background slot check. Keep the existing limits and verify each
 expected record separately. The integration remains on hold.
+
+On 22 December an independent reviewer confirmed one synthetic edit
+through a single isolated owner on Gene. After shutdown a fresh owner
+read the same 73 bytes without a cache hit. The detached process's exit
+status and explicit store acknowledgement remain unknown. Keep paired
+tests on hold.
 
 The separate `ruflo-post-edit-status` CLI candidate passed a local rollback
 and reapplication test with fresh reads. The framework includes its source

@@ -171,7 +171,9 @@ if ! [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || [ "$jobs" -gt 16 ]; then
   echo "RSP_TEST_JOBS must be an integer from 1 to 16" >&2
   exit 2
 fi
-tmp=$(mktemp -d) || exit 1
+# macOS mktemp without a template can ignore the selected fixture root.
+# Keep work and logs under one private directory for the existing cleanup.
+tmp=$(mktemp -d "$test_tmp_base/r.XXXXXXXX") || exit 1
 tmp=$(cd "$tmp" && pwd -P) || exit 1
 pids=(); fail=0
 
@@ -183,7 +185,7 @@ for s in "${SUITES[@]}"; do
       if [ "$s" = brain-host-recovery ]; then blocks=$((257 * 1024)); fi
       ulimit -f "$blocks" || exit 1
     fi
-    test_sandbox=$(mktemp -d) &&
+    test_sandbox=$(mktemp -d "$tmp/s.XXXXXXXX") &&
     test_sandbox=$(cd "$test_sandbox" && pwd -P) &&
     node "test/$s.mjs" "$test_sandbox"
     echo $? >"$tmp/$s.code"
@@ -206,5 +208,5 @@ for s in "${SUITES[@]}"; do
 done
 
 node scripts/md-lint.mjs || fail=1
-rm -rf "$tmp"
+rm -rf "$tmp" || fail=1
 exit $fail

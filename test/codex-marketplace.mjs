@@ -64,10 +64,14 @@ try {
   assert.throws(run,/digest/);
   assert.equal(read(config),source);
   assert.throws(()=>manageCodexMarketplace({...pin,revision:'../etc'},[],profiles),/pin/);
-  assert.throws(()=>requireIdle('node\n/usr/local/bin/codex\n'),/still running/);
-  assert.throws(()=>requireIdle('codex\n'),/still running/);
-  assert.throws(()=>requireIdle('codex-app-serve\n'),/still running/);
-  requireIdle('node\nsshd\n');
+  requireIdle('Ss node\nZs codex\nZ+ /usr/local/bin/codex\nZ codex-app-serve\n');
+  for (const row of ['S codex', 'Sl+ /usr/local/bin/codex', 'R codex-app-serve',
+    'T codex-exec', 'D codex-code-mode-host', '? codex', 'Zunknown codex',
+    'S /Applications/Some App/bin/codex', 'codex', 'S']) {
+    assert.throws(() => requireIdle('Zs codex\n' + row + '\n'), {code:'RSP_CODEX_BUSY'}, row);
+  }
+  assert.throws(() => requireIdle('  \n'), {code:'RSP_CODEX_BUSY'});
+  requireIdle('S node\nSs sshd\n');
   const repo = path.join(home,'.codex/.tmp/marketplaces/ruflo');
   const git = (...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim();
   put(path.join(repo,'.claude-plugin/marketplace.json'),read(manifest));
@@ -115,7 +119,7 @@ try {
   const { default: child } = await import('node:child_process');
   const { syncBuiltinESMExports } = await import('node:module');
   const original = child.execFileSync;
-  let processes = 'node\ncodex\n';
+  let processes = 'S node\nZs codex\nSl codex\n';
   child.execFileSync = (exe,...args) => exe === '/bin/ps' ? processes : original(exe,...args);
   syncBuiltinESMExports();
   try {
@@ -158,7 +162,7 @@ try {
     fs.rmdirSync(emptyDir);
     const otherCache=now.replace('/.codex/','/.claude/');
     put(otherCache,'old'); assert.equal(writeIfChanged(otherCache,'new'),true);
-    processes = 'node\n';
+    processes = 'S node\nZs codex\n';
     assert.equal(writeIfChanged(now,'edit'),true);
     assert.notDeepEqual(sample(),before);
     assert.deepEqual(changes,[]);
@@ -174,15 +178,15 @@ try {
     }]})});
     syncBuiltinESMExports();
     try {
-      processes='codex\n';
+      processes='S codex\n';
       const frozen=observeBundles([alias],{},[]);
       assert.match(skills.apply('ruflo-codex-skills').log.join(' '),/Codex still running/);
       assert.equal(fs.existsSync(path.join(root,'skills')),false);
       assert.deepEqual(observeBundles([alias],{},[]),frozen);
-      processes='node\n';
+      processes='S node\n';
       assert.equal(skills.apply('ruflo-codex-skills').patched,1);
       const added=observeBundles([alias],{},[]);
-      processes='codex\n';
+      processes='S codex\n';
       assert.match(skills.restore('ruflo-codex-skills').log.join(' '),/Codex still running/);
       assert.deepEqual(observeBundles([alias],{},[]),added);
       assert.equal(skills.status('ruflo-codex-skills').patched,1);

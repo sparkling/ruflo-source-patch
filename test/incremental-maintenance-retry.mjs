@@ -144,8 +144,12 @@ try {
   state.writeState({ patchTargets: [], pluginTargets: [patcher.NAME, 'hook-failure-log'], all: false });
   fs.unlinkSync(health.HEALTH_PROOF);
   const exec = child.execFileSync;
-  let reader = 'codex\n';
-  child.execFileSync = (bin, ...args) => bin === '/bin/ps' ? reader : exec(bin, ...args);
+  let liveReader = true;
+  child.execFileSync = (bin, ...args) => {
+    if (bin !== '/bin/ps') return exec(bin, ...args);
+    if (!args[0].includes('stat=,comm=')) return 'node\ncodex\n';
+    return 'S node\nZs codex\n' + (liveReader ? 'Sl+ codex\n' : '');
+  };
   syncBuiltinESMExports();
   try {
     const refused = tick();
@@ -165,7 +169,7 @@ try {
     assert.equal(observation().settled, false, 'other drift must remain eligible');
     fs.writeFileSync(member, desired.next);
     assert.equal(tick().errors, 1);
-    reader = 'node\n';
+    liveReader = false;
     assert.equal(observation().settled, false, 'idle should release only the actual retry');
     const applied = tick();
     assert.equal(applied.errors, 0, applied.log.join('\n'));

@@ -35,7 +35,7 @@ try {
   function withReader(fn) {
     const prior = snapshot();
     put(settings,JSON.stringify({enabled:true,codexMarketplace:{revision:'a'.repeat(40)}}));
-    child.execFileSync = (exe,...args) => exe === '/bin/ps' ? 'codex\n' : originalExec(exe,...args);
+    child.execFileSync = (exe,...args) => exe === '/bin/ps' ? 'S codex\n' : originalExec(exe,...args);
     syncBuiltinESMExports();
     try { fn(); assert.deepEqual(snapshot(),prior); } finally {
       child.execFileSync=originalExec; syncBuiltinESMExports(); fs.unlinkSync(settings);
