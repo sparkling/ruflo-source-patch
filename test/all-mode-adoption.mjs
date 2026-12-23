@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const sandbox = fs.realpathSync(process.argv[2]);
 const taskHome = path.join(sandbox, 'home');
@@ -163,27 +163,46 @@ await check('legacy missing provenance reports unavailable updates through the a
   fs.cpSync(path.join(repo, 'lib'), path.join(stable, 'lib'), { recursive: true });
   fs.writeFileSync(path.join(stable, 'lib-source.json'), JSON.stringify({ root: path.join(source, 'absent') }));
   fs.writeFileSync(path.join(stable, 'state.json'), JSON.stringify({ all: true, patchTargets: [], pluginTargets: [] }));
-  const tick = (disableUpdate = '') => spawnSync(process.execPath, [path.join(stable, 'lib', 'cwd', 'monitor-run.mjs')], {
-    env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: isolatedHome, RSP_NO_SELF_UPDATE: disableUpdate, RSP_NO_STALE_WRITER_KILL: '1' },
-    encoding: 'utf8', timeout: 10000,
-  });
-  const statuses = [];
-  for (let i = 0; i < 2; i++) {
-    const result = tick();
+  const cwd = path.join(stable, 'lib', 'cwd');
+  const feed = path.join(stable, 'problems.json'), logfile = path.join(stable, 'monitor.log');
+  const tick = (name, failed, updates) => {
+    const coverage = fs.mkdtempSync(path.join(sandbox, 'tick-'));
+    // Neither stale diagnostics nor coverage from a nested child count.
+    for (const file of [feed, logfile]) if (fs.existsSync(file)) fs.renameSync(file, path.join(coverage, path.basename(file)));
+    const result = spawnSync(process.execPath, [path.join(cwd, 'monitor-run.mjs')], {
+      env: { ...process.env, RUFLO_SOURCE_PATCH_HOME: isolatedHome, RSP_NO_SELF_UPDATE: updates ? '' : '1',
+        RSP_NO_STALE_WRITER_KILL: '1', NODE_V8_COVERAGE: coverage },
+      encoding: 'utf8', timeout: 10000,
+    });
     assert.ifError(result.error);
-    statuses.push(result.status);
-    const problems = fs.readFileSync(path.join(stable, 'problems.json'), 'utf8');
-    assert.match(problems, /all-mode adoption incomplete/);
-    // Release discovery must still run after a failed composition.
-    assert.match(problems, /synced release identity is unavailable/);
-  }
-  const log = fs.readFileSync(path.join(stable, 'monitor.log'), 'utf8');
-  assert.doesNotMatch(log, /staying on/);
-  assert.match(log, /PATCH-COMPOSE .*incomplete=[1-9]\d* .*observed=true/);
-  assert.deepEqual(statuses, [1, 1]);
+    assert.equal(result.signal, null);
+    assert.equal(result.status, failed ? 1 : 0, result.stderr);
+    const files = fs.readdirSync(coverage).filter(f => f.startsWith('coverage-' + result.pid + '-') && f.endsWith('-0.json'));
+    assert.equal(files.length, 1);
+    const scripts = JSON.parse(fs.readFileSync(path.join(coverage, files[0]), 'utf8')).result;
+    const calls = {};
+    for (const [file, fn] of [['monitor', 'scheduledComposition'], ['stale-writer', 'recoverStaleWriters'],
+      ['package-maintenance', 'runPackageMaintenance'], ['update-check', 'selfUpdate']]) {
+      const script = scripts.find(s => s.url === pathToFileURL(path.join(cwd, file + '.mjs')).href);
+      calls[fn] = script?.functions.find(f => f.functionName === fn)?.ranges[0].count;
+      assert.equal(calls[fn], 1, fn);
+    }
+    const log = fs.readFileSync(logfile, 'utf8');
+    const problems = fs.existsSync(feed) ? fs.readFileSync(feed, 'utf8') : '';
+    assert.doesNotMatch(log, /staying on|ERROR monitor tick failed|WARN (?:stale-writer recovery|package maintenance) failed/);
+    assert.equal(/all-mode adoption incomplete/.test(problems), failed);
+    assert.equal(/synced release identity is unavailable/.test(problems), updates);
+    const rows = log.match(/PATCH-COMPOSE .*/g);
+    assert.equal(rows?.length, 1);
+    assert.match(rows[0], failed ? /incomplete=[1-9]\d* errors=0 / : /patched=0 incomplete=0 errors=0 /);
+    if (failed) assert.ok(rows[0].endsWith('observed=' + (name === 'unchanged')), rows[0]);
+    console.log(JSON.stringify({ name, pid: result.pid, status: result.status, calls, composition: rows[0], updates }));
+  };
+  tick('missing', true, true);
+  tick('unchanged', true, true);
   fs.writeFileSync(path.join(stable, 'state.json'), JSON.stringify({ all: false, patchTargets: [], pluginTargets: [] }));
-  const clean = tick('1');
-  assert.equal(clean.status, 0, clean.stderr);
+  tick('clean', false, false);
+  tick('clean-without-release-identity', false, true);
 });
 
 await check('no downgrade, branch execution or install while disabled/offline', async () => {

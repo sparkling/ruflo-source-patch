@@ -5,14 +5,14 @@
 **Updated**: 2026-12-23
 
 **Pending, 23 December.** Gene's cache matched both backups. Loaded versions
-remain unknown. A simulated reader allowed two writes, now holds all four or
-the last three. Pause starts on upgrade.
+remain unknown. The simulated reader now holds all four writes or the last three.
 Losing a known Core directory allowed two writes to the survivor. Scheduled
 composition and fresh protected reapply flag either loss with retained proof.
 A disputed upgrade still rewrote the incoming hooks.json at dea3fa1. Hold Core
 hooks and manifests across cache versions until declarations agree, then retry
-drift. Other plugins proceed. Missing proof alone cannot establish a lost pair.
-Full mode now exits 1 on both refusals, still checks releases and exits 0 when clean.
+drift. Other plugins proceed. Pause starts on upgrade. Lost pair proof limits detection.
+Per-process V8 coverage confirms recovery, maintenance and update checks on four
+ticks. Both refusals exit 1. Clean runs exit 0 even with a separate update warning.
 
 **4.46.283, shared learning file.** On Beast the direct plugin check
 reported four unpatched user learners after the scheduled tests and

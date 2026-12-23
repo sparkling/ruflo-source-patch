@@ -69,8 +69,10 @@ can change between the final check and the rename. This change awaits release.
 The full scheduled job previously returned success with incomplete patches,
 even on the next unchanged run. The candidate returns exit code 1 for failed
 or incomplete composition and still runs recovery, maintenance and release
-discovery. The [scheduled job test](test/all-mode-adoption.mjs) checks both
-failures and a clean exit in an isolated installation. Deployment is pending.
+discovery. The [scheduled job test](test/all-mode-adoption.mjs) checks each
+process separately. Both incomplete runs exit 1. A clean composition exits
+0 even when release identity is missing. The monitor reports that update
+failure separately. No package was installed in this test. Deployment is pending.
 
 On 22 December the Mac, Gene and Beast verified release 4.46.281
 and passed all 26 scheduled suites. Direct monitor checks passed on the Mac
