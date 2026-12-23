@@ -8281,11 +8281,17 @@ neighbours.
 
 ## Tested
 
-The owner-requested hourly job uses `scripts/hourly-regression.mjs`, 26 focused
-fixture families, the canonical Product source fixtures, bounded read-only calls
-through existing Mac/HZ MCP sessions, one HZ source search, and a native OpenAI
-`gpt-6.1-sol` review at medium effort. Memory checks first discover and verify native
-AgentDB health, so successful list/exact reads through an unavailable backend or
+For release 4.46.283 all three hosts ran 27 protected suites hourly. Check
+the [suite list](scripts/hourly-regression.mjs) against the `suites` array
+in each completed run receipt. The Mac LaunchAgent reads the checkout
+directly. Gene and Beast use a verified Git archive. Their revision can
+differ from the Mac's after a commit. Compare the selected files before
+assuming that two runs tested the same code.
+
+The Mac also runs the Product source fixtures, bounded read-only calls
+through existing Mac and Gene MCP sessions, one Gene source search and a
+native OpenAI `gpt-6.1-sol` summary at medium effort. Memory checks first
+verify native AgentDB health, so successful reads through an unavailable backend or
 local ReasoningBank fallback cannot pass. Optional disabled controllers and durable
 SQLite tier composition remain valid. Source checks distinguish cached response
 proof from fresh inventory observations. The job keeps a single owner lock,
@@ -8293,14 +8299,22 @@ bounded fixture and protocol checks, an output limit and private receipts under
 `~/.local/state/ruflo-source-patch/hourly-regression`. The reviewer has no turn
 deadline. The job never starts a project session or sends a console prompt.
 
-The Mac LaunchAgent reads this checkout directly. Gene and Beast run the
-same 26 protected suites hourly from a verified Git archive. The Mac owns
-the additional live reads, Product checks and review. From pushed main,
-`python3 scripts/patch-fleet.py --apply` publishes the fixture snapshot and
-connects the Linux jobs. Run without arguments to compare the release,
-installed framework digest, schedules and latest results. Check the
-reported revision and suite outcome separately from deployment success.
-The 4.46.276 monitor runs inventory and installed patch checks in sequence
+Check `missingCoverage` and the test log. The native policy test requires
+an explicit `RSP_POLICY_NATIVE_ROOT` and runs on an isolated copy. On
+23 December 2026 the scheduled jobs omitted that check. We ran it
+separately on a copy of the global CLI from each host. A second test
+verified 32 synthetic records after an interrupted write and restart on
+each of eight isolated CLI copies. Nine paths led to eight installations
+because one Gene project shared its global CLI. Live clients still need
+separate verification.
+
+From reviewed, pushed `main`, `python3 scripts/patch-fleet.py --apply`
+publishes the fixture snapshot and connects the Linux jobs. Without
+arguments the command compares the servers against the current Git
+revision. If the checkout has advanced, verify the deployed revision
+before considering another publication.
+
+Since 4.46.276 the monitor runs inventory and installed patch checks in sequence
 on the existing five-minute schedule. Gene and Beast opt in through
 `composeInstalled` in shared-only mode. The two-minute hook approval
 check stays local to each host. Check `PATCH-COMPOSE` in the monitor log
