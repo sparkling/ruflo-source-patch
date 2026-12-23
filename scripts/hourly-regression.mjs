@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { acquireLock } from './hourly-regression-lock.mjs';
 
@@ -47,6 +47,58 @@ function diskScratch() {
       !/^\/dev\//m.test(execFileSync('/bin/df', ['-P', root], { encoding: 'utf8' })))
     throw Error('Hourly regression requires a private disk directory at ~/.rsp');
   return fs.mkdtempSync(path.join(root, 'h'));
+}
+
+// The Mac scheduler starts in an editable checkout. Pin once, then read raw
+// committed blobs without checkout filters, export substitutions or Git links.
+function committedFixtures(scratch) {
+  const git = (args, input) => execFileSync('git', ['--no-replace-objects', ...args], {
+    cwd: repo, input, maxBuffer: 64 * 1024 * 1024, stdio: 'pipe',
+    env: { PATH: process.env.PATH, HOME: os.homedir(), TMPDIR: scratch, GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0', GIT_NO_LAZY_FETCH: '1' },
+  });
+  if (git(['rev-parse', '--show-toplevel']).toString().trimEnd() !== repo) throw Error('unexpected repository');
+  const resolve = ref => {
+    const id = git(['rev-parse', '--verify', ref]).toString().trim();
+    if (!/^[0-9a-f]{40}$/.test(id)) throw Error('invalid Git object');
+    return id;
+  };
+  const revision = resolve('HEAD^{commit}');
+  const tree = resolve(revision + '^{tree}');
+  const root = path.join(scratch, 'tree');
+  const listing = new TextDecoder('utf-8', { fatal: true }).decode(git(['ls-tree', '-rz', tree])).split('\0');
+  if (listing.pop() !== '' || !listing.length) throw Error('invalid fixture tree');
+  const rows = listing.map(row => {
+    const match = /^(100644|100755) blob ([a-f0-9]{40})\t([^\x00-\x1f\\]+)$/.exec(row);
+    if (!match || match[3].split('/').some(s => !s || s === '.' || s === '..' || s.toLowerCase() === '.git'))
+      throw Error('unsupported fixture path or type');
+    return { file: path.join(root, match[3]), oid: match[2], mode: match[1] === '100755' ? 0o700 : 0o600 };
+  });
+  const batch = git(['cat-file', '--batch'], rows.map(row => row.oid + '\n').join(''));
+  fs.mkdirSync(root, { mode: 0o700 });
+  let offset = 0;
+  for (const { file, oid, mode } of rows) {
+    const end = batch.indexOf(10, offset);
+    const header = end < 0 ? null : /^([a-f0-9]{40}) blob (\d+)$/.exec(batch.toString('utf8', offset, end));
+    if (!header || header[1] !== oid) throw Error('missing fixture blob');
+    offset = end + 1 + Number(header[2]);
+    if (batch[offset++] !== 10) throw Error('invalid fixture size');
+    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(file, batch.subarray(end + 1, offset - 1), { flag: 'wx', mode });
+  }
+  if (offset !== batch.length) throw Error('unexpected fixture bytes');
+  const verify = () => {
+    const entries = fs.readdirSync(root, { recursive: true, withFileTypes: true });
+    if (entries.filter(e => !e.isDirectory()).length !== rows.length) throw Error('fixture inventory changed');
+    for (const { file, oid, mode } of rows) {
+      const stat = fs.lstatSync(file);
+      if (!stat.isFile() || stat.nlink !== 1 || (stat.mode & 0o7777) !== mode || fs.realpathSync(file) !== file ||
+          createHash('sha1').update('blob ' + stat.size + '\0').update(fs.readFileSync(file)).digest('hex') !== oid)
+        throw Error('fixture content or identity changed');
+    }
+  };
+  verify();
+  return { revision, tree, root, files: rows.length, verify };
 }
 
 export async function sourceFixtures(execute, cwd) {
@@ -148,32 +200,53 @@ export async function run({ state = defaultState, codex = 'codex', execute = bou
     fd = fs.openSync(path.join(state, `${name}.log`), 'wx', 0o600);
     const write = text => fs.writeSync(fd, text);
     const started = new Date().toISOString();
-    const revision = patchRevision ? { tail: patchRevision }
-      : await execute('git', ['rev-parse', 'HEAD'], { cwd: repo, env: process.env, timeoutMs: 5000 });
-    write(`Protected fixture regression.\nStarted ${started}\nRevision ${revision.tail.trim()}\nSuites ${suites.join(', ')}\n`);
-    scratch = diskScratch();
-    const fixtureTmp = path.join(scratch, 'f'); fs.mkdirSync(fixtureTmp, { mode: 0o700 });
-    const env = { ...process.env, TMPDIR: fixtureTmp, TEMP: fixtureTmp, TMP: fixtureTmp };
-    const test = await execute('/bin/bash', ['-c', 'ulimit -t 180 && ulimit -Sf 32768 && exec /bin/bash "$@"', 'hourly-regression',
-      path.join(repo, 'scripts/run-tests.sh'), ...suites.flatMap(s => ['--suite', s])], {
-      cwd: repo, env: { ...env, RSP_TEST_JOBS: '1', RSP_HOURLY_FIXTURES: '1',
-        NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --max-old-space-size=256` }, timeoutMs: 15 * 60 * 1000, output: write,
-    });
     const ok = result => result.code === 0 && !result.signal && !result.stopped;
     const finish = receipt => {
       fs.writeFileSync(path.join(state, `${name}.json`), JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600 });
       console.log(`${receipt.ok ? 'PASS' : 'FAIL'} ${path.join(state, `${name}.json`)}`);
       return receipt.ok ? 0 : 1;
     };
+    scratch = diskScratch();
+    let snapshot, fixtureSource, selected = suites, revision = patchRevision;
+    const failedSource = test => finish({ started, ended: new Date().toISOString(), revision: revision ?? null,
+      fixtureSource: { ...fixtureSource, verified: false }, ok: false, tests: { ...test, tail: undefined } });
+    if (!patchRevision) {
+      try {
+        snapshot = committedFixtures(scratch);
+        revision = snapshot.revision;
+        fixtureSource = { tree: snapshot.tree, files: snapshot.files, verified: true };
+        const module = await import(pathToFileURL(path.join(snapshot.root, 'scripts/hourly-regression.mjs')));
+        selected = module.suites;
+        if (!Array.isArray(selected) || !selected.length || new Set(selected).size !== selected.length ||
+            !selected.every(s => typeof s === 'string' && /^[a-z0-9-]+$/.test(s))) throw Error('invalid suite selection');
+      } catch {
+        write('Failed to prepare committed fixtures. No tests executed.\n');
+        return failedSource({ code: null, stopped: 'not-run' });
+      }
+    }
+    const fixtureRoot = snapshot?.root ?? repo;
+    write(`Protected fixture regression.\nStarted ${started}\nRevision ${revision}\nSuites ${selected.join(', ')}\n`);
+    const fixtureTmp = path.join(scratch, 'f'); fs.mkdirSync(fixtureTmp, { mode: 0o700 });
+    const env = { ...process.env, TMPDIR: fixtureTmp, TEMP: fixtureTmp, TMP: fixtureTmp };
+    const test = await execute('/bin/bash', ['-c', 'ulimit -t 180 && ulimit -Sf 32768 && exec /bin/bash "$@"', 'hourly-regression',
+      path.join(fixtureRoot, 'scripts/run-tests.sh'), ...selected.flatMap(s => ['--suite', s])], {
+      cwd: fixtureRoot, env: { ...env, RSP_TEST_JOBS: '1', RSP_HOURLY_FIXTURES: '1',
+        NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --max-old-space-size=256` }, timeoutMs: 15 * 60 * 1000, output: write,
+    });
     if (patchRevision) return finish({ started, ended: new Date().toISOString(), revision: patchRevision,
       suites, coverage: 'Ruflo/Brain fixtures only', missingCoverage: [...missingCoverage, 'live sessions and reviewer'],
       tests: { ...test, tail: undefined }, ok: ok(test) });
+    const verified = () => {
+      try { snapshot.verify(); return true; }
+      catch { write('\nCommitted fixture verification failed. Further checks stopped.\n'); return false; }
+    };
+    if (!verified()) return failedSource(test);
     const source = test.stopped === 'interrupted' ? { code: null, stopped: 'not-run-interrupted' }
-      : sourceEnabled ? await sourceFixtures(execute, repo) : { code: 0, report: { status: 'not-enabled' } };
+      : sourceEnabled ? await sourceFixtures(execute, fixtureRoot) : { code: 0, report: { status: 'not-enabled' } };
     write(`\nProduct source fixtures:\n${JSON.stringify(source)}\n`);
     const live = [test, source].some(result => result.stopped === 'interrupted') ? { code: null, stopped: 'not-run-interrupted' } : await execute('python3',
-      [path.join(repo, 'scripts/hourly-regression-live.py'), path.join(state, 'live-targets.json')],
-      { cwd: repo, env, timeoutMs: sourceEnabled ? 315000 : 125000, maxBytes: 65536 });
+      [path.join(fixtureRoot, 'scripts/hourly-regression-live.py'), path.join(state, 'live-targets.json')],
+      { cwd: fixtureRoot, env: { ...env, PYTHONDONTWRITEBYTECODE: '1' }, timeoutMs: sourceEnabled ? 315000 : 125000, maxBytes: 65536 });
     let liveReport;
     try { liveReport = JSON.parse(live.tail); } catch { liveReport = { status: 'not-verified', error: 'missing-or-invalid-live-result' }; }
     if (live.stopped === 'timeout') liveReport = { status: 'not-verified', error: 'monitor-deadline-completion-unknown' };
@@ -190,9 +263,10 @@ export async function run({ state = defaultState, codex = 'codex', execute = bou
     const receipt = { started, ended: new Date().toISOString(), coverage: sourceEnabled
       ? 'Ruflo/Brain and Product fixtures; bounded existing-session MCP exact reads and one source-owned document discovery (not a native-memory census)'
       : 'Ruflo/Brain fixtures and bounded existing-session MCP exact reads only', missingCoverage: runMissingCoverage,
-      revision: revision.tail.trim(), suites, model: 'gpt-6.1-sol', reasoning: 'medium', provider: 'openai',
+      revision, fixtureSource, suites: selected, model: 'gpt-6.1-sol', reasoning: 'medium', provider: 'openai',
       tests: { ...test, tail: undefined }, sourceFixtures: source, live: { ...live, tail: undefined, report: liveReport },
       review: { ...review, tail: undefined }, ok: ok(test) && ok(source) && (!sourceEnabled || source.report?.status === 'verified') && ok(live) && liveVerified && ok(review) };
+    if (!verified()) { receipt.ok = false; fixtureSource.verified = false; }
     return finish(receipt);
   } finally {
     if (fd !== undefined) fs.closeSync(fd);

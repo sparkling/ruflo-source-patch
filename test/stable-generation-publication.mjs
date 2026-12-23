@@ -362,6 +362,27 @@ try {
     finally { fs.renameSync = rename; }
     assert.deepEqual(stamp(file), replacement); assert.equal(readManifest().phase, 'prepared');
     assert.throws(publishedLibRoot, /incomplete/);
+    const pending = stamp(manifest);
+    assert.throws(() => syncLibFrom(source.lib), /selector changed|preload custody/);
+    assert.deepEqual(stamp(manifest), pending); assert.deepEqual(stamp(file), replacement);
+  });
+  if (upgrade) check('recovery requires the exact staged preload even after every selector landed', () => {
+    const source = fixture('replaced-after-rename'), file = path.join(legacy, preload);
+    write(path.join(source.lib, preload), currentBody);
+    retainedLayout(source.lib); fs.writeFileSync(file, oldBody); fs.chmodSync(file, 0o640);
+    const rename = fs.renameSync;
+    fs.renameSync = (from, to) => {
+      rename(from, to);
+      if (to === file) throw Error('interrupted after preload rename');
+    };
+    try { assert.throws(() => syncLibFrom(source.lib), /interrupted after preload rename/); }
+    finally { fs.renameSync = rename; }
+    const pending = stamp(manifest), incoming = path.join(root, 'substitute');
+    fs.writeFileSync(incoming, currentBody); fs.chmodSync(incoming, 0o640); rename(incoming, file);
+    const disputed = stamp(file);
+    assert.throws(() => syncLibFrom(source.lib), /preload custody/);
+    assert.deepEqual(stamp(manifest), pending); assert.deepEqual(stamp(file), disputed);
+    assert.throws(publishedLibRoot, /incomplete/);
   });
   check('unqualified external changes or missing members refuse before selectors', () => {
     const source = fixture('external');

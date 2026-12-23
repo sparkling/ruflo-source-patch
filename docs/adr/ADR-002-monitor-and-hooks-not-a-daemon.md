@@ -468,19 +468,18 @@ The application timeout and scheduler remain unchanged.
 
 ## 23 December 2026 • Test runner edits during a scheduled check
 
-The Mac check started at 10:44 UTC. Adding one suite to the runner during
-execution shifted Bash's next read into the middle of a command. The shell
-exited 2 before collecting results or cleaning up. Both script versions
-passed syntax checks. In a disposable checkout, the same in-place insertion
-reproduced the unmatched quote at line 214 and missing test output.
-Keep that check failed. The separate live reads and Product tests passed.
+At 10:44 UTC, adding a suite during execution shifted Bash's next read
+into a command. Both versions passed syntax checks. The in-place edit
+reproduced the unmatched quote at line 214 and exit 2 before cleanup.
+Keep that check failed. Separate live reads and Product tests passed.
 
-Group dispatch, waits, results, lint, cleanup and exit in a single function.
-Bash now parses those steps before starting children. The same insertion
-completed successfully on the corrected runner. The scheduler fixture also
-edits its own copy during a passing and a failing test. Each reports once,
-keeps its exit status and removes its scratch directory. This protects the
-runner during execution. The test sources and their imports can still change.
+Bash now parses dispatch through cleanup before starting children. The
+edit test preserves both success and failure. At 14:01 UTC, a later run
+loaded an edited logger under the previous commit ID. A fixture reproduced
+that mismatch. Pin the Mac suite list, runner, imports and live probe to
+one committed tree on private disk. Verify regular blobs before and after
+execution. All 27 suites passed with a broken local edit. Live and remote
+checks remain separate. Linux keeps its existing revision directories.
 
 ## 23 December 2026 • Temporary file ownership
 

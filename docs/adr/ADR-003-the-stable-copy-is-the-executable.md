@@ -18,14 +18,22 @@ and preserve its mode. The Codex adapter remains pinned separately.
 
 The first interruption test exposed a second problem. An unsolicited
 replacement with the right bytes could pass during publication. The
-publisher now checks the original inode throughout. Only a subsequent
-exact-source reconciliation of a prepared publication can admit the
-successor already present at the original mode. It binds that inode on
-entry. A complete record includes the new identity.
+publisher now checks the original inode throughout. Independent review
+identified a gap that the original fixture missed. A second call with
+the same source accepted the disputed replacement after just one of
+four selectors changed. The extended fixture reproduced this failure.
 
-With the prior library, 25 publication and five import checks passed.
+Before rename, record the staged file's identity from its open descriptor
+in the durable prepared manifest. Require all selectors and the staged
+identity on readback and on explicit recovery. Preserve birth and
+modification times in that check because the rename can advance ctime.
+If the proof is missing or the inode differs, leave the operation
+incomplete. A separate fixture replaces the file after all selectors
+have landed. Both unsolicited replacements now stay refused.
+
+With the prior library, 26 publication and five import checks passed.
 Interruptions on either side of rename recovered. A separate disposable
-upgrade from a complete previous publication changed two of 493 library
+upgrade from a complete previous publication changed three of 493 library
 members, preserved all 488 unrelated retained files and kept the old
 descriptor readable. Fresh Node processes rejected the linked destination
 and wrote to the direct one. Both exited 7 as requested. The old publisher

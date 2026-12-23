@@ -11,7 +11,13 @@ protects receipts belonging to live processes and leaves replacement files
 alone during cleanup. An isolated upgrade kept the previous logger readable
 to existing readers and verified the new logger in fresh processes. See
 [the publication decision](docs/adr/ADR-003-the-stable-copy-is-the-executable.md)
-for the interrupted upgrade tests and limits. This change is pending release.
+for interrupted upgrades. Recovery requires all four selectors and a match
+to the file identity recorded before rename. This change is pending release.
+
+The Mac hourly check now takes its test selection, scripts and imports
+from one Git commit. Its receipt records the commit, tree, file count
+and verification result. The [monitor decision](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md)
+describes the isolation test and the separate checks for live services.
 
 **4.46.283 · Shared learning file**
 

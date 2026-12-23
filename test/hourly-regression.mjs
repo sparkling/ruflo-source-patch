@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
-import { bounded, run, plist, suites, sourceFixtures, sourceFixtureCommand } from '../scripts/hourly-regression.mjs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { bounded, plist, suites, sourceFixtures, sourceFixtureCommand } from '../scripts/hourly-regression.mjs';
 import { acquireLock } from '../scripts/hourly-regression-lock.mjs';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rsp-hourly-test-'));
@@ -12,6 +13,26 @@ const liveSuccess = { ...success, tail: JSON.stringify({ status: 'verified', tar
 const sourceSuccess = { ...success, tail: '# tests 33\n# pass 33\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n' };
 const fixtureResult = command => command === 'python3' ? liveSuccess : command === 'ssh' ? sourceSuccess : success;
 try {
+  // Exercise the actual launcher from a disposable Git repository. The main
+  // suite must also work in a release archive without repository metadata.
+  const checkout = path.join(root, 'checkout');
+  for (const name of ['scripts/hourly-regression.mjs', 'scripts/hourly-regression-lock.mjs',
+    'lib/brain-capture-launch/ownership.mjs', 'scripts/run-tests.sh', 'scripts/md-lint.mjs',
+    'scripts/hourly-regression-live.py']) {
+    fs.mkdirSync(path.dirname(path.join(checkout, name)), { recursive: true });
+    fs.copyFileSync(new URL('../' + name, import.meta.url), path.join(checkout, name));
+  }
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid',
+    '-c', 'core.hooksPath=/dev/null', ...args], { cwd: checkout, encoding: 'utf8',
+    env: { PATH: process.env.PATH, HOME: checkout, GIT_CONFIG_NOSYSTEM: '1', TMPDIR: root } }).trim();
+  git('init', '-q');
+  const sentinel = path.join(checkout, 'dependency.cjs');
+  const commit = label => { fs.writeFileSync(sentinel, label); git('add', '.'); git('commit', '-qm', label); return git('rev-parse', 'HEAD'); };
+  const initial = commit('original');
+  const { run, suites: localSuites } = await import(pathToFileURL(path.join(checkout, 'scripts/hourly-regression.mjs')));
+  localSuites.push('uncommitted-selection');
+  fs.writeFileSync(sentinel, 'local edit');
+  let fixtureRoot;
   fs.writeFileSync(path.join(root, 'live-targets.json'), JSON.stringify({ enableSource: true }), { mode: 0o600 });
   const skippedSource = await sourceFixtures(async () => ({ ...sourceSuccess,
     tail: sourceSuccess.tail.replace('# skipped 0', '# skipped 1') }), process.cwd());
@@ -32,7 +53,6 @@ try {
   let count = 0;
   const execute = async (command, args, options) => {
     count++;
-    if (command === 'git') return { ...success, tail: 'fixture-revision' };
     if (command === 'ssh') {
       assert.equal(args.at(-1), sourceFixtureCommand);
       assert.equal(options.timeoutMs, 120000);
@@ -42,9 +62,17 @@ try {
     if (command === 'python3') {
       assert.equal(options.timeoutMs, 315000);
       assert(args[0].endsWith('/scripts/hourly-regression-live.py'));
+      assert.equal(options.cwd, fixtureRoot);
+      assert.equal(args[0], path.join(fixtureRoot, 'scripts/hourly-regression-live.py'));
       return liveSuccess;
     }
     if (command === '/bin/bash') {
+      fixtureRoot = options.cwd;
+      const copy = path.join(fixtureRoot, 'dependency.cjs');
+      assert.equal(fs.readFileSync(copy, 'utf8'), 'original');
+      assert.equal(args[3], path.join(fixtureRoot, 'scripts/run-tests.sh'));
+      assert.notEqual(commit('advanced'), initial);
+      assert.equal(fs.readFileSync(copy, 'utf8'), 'original', 'advance must not change an in-flight fixture');
       assert.equal(options.env.RSP_TEST_JOBS, '1');
       assert(options.env.TMPDIR.startsWith(path.join(os.homedir(), '.rsp', 'h')));
       assert.equal(options.env.TMP, options.env.TMPDIR);
@@ -135,14 +163,20 @@ try {
     return success;
   };
   assert.equal(await run({ state: root, codex: '/native/codex', execute }), 1);
-  assert.equal(count, 5);
+  localSuites.pop();
+  assert.equal(count, 4);
+  assert.ok(!fs.existsSync(fixtureRoot));
   assert(!fs.existsSync(path.join(root, 'running.lock')));
   const receiptFile = fs.readdirSync(root).find(f => f.startsWith('run-') && f.endsWith('.json'));
   const receipt = JSON.parse(fs.readFileSync(path.join(root, receiptFile)));
   assert.equal(receipt.ok, false);
+  assert.equal(receipt.revision, initial);
+  assert.equal(receipt.fixtureSource.tree, git('rev-parse', initial + '^{tree}'));
+  assert.equal(receipt.fixtureSource.verified, true);
+  assert.equal(receipt.fixtureSource.files, 7);
   assert.equal(receipt.tests.code, 1);
   assert.equal(receipt.live.report.status, 'verified');
-  for (const file of fs.readdirSync(root)) assert.equal(fs.statSync(path.join(root, file)).mode & 0o777, 0o600);
+  for (const file of fs.readdirSync(root)) if (file !== 'checkout') assert.equal(fs.statSync(path.join(root, file)).mode & 0o777, 0o600);
   assert.equal(fs.statSync(root).mode & 0o777, 0o700);
   // Reviewer errors must remain failures even when fixtures pass.
   let call = 0;
@@ -166,7 +200,7 @@ try {
     assert.deepEqual(record.suites, suites);
   }
   await assert.rejects(run({ state: root, patchRevision: '../bad', execute: () => assert.fail() }), /revision/);
-  const failingReview = async command => (++call === 5 ? { ...success, code: null, stopped: 'timeout' } : fixtureResult(command));
+  const failingReview = async command => (++call === 4 ? { ...success, code: null, stopped: 'timeout' } : fixtureResult(command));
   assert.equal(await run({ state: root, execute: failingReview }), 1);
   assert.equal(await run({ state: path.join(root, 'healthy'), execute: async command => fixtureResult(command) }), 0);
   const originalState = path.join(root, 'original-monitor');
@@ -190,9 +224,30 @@ try {
   let interruptedCalls = 0;
   assert.equal(await run({ state: path.join(root, 'interrupted'), execute: async () => {
     interruptedCalls++;
-    return interruptedCalls === 2 ? { ...success, stopped: 'interrupted' } : success;
+    return { ...success, stopped: 'interrupted' };
   } }), 1);
-  assert.equal(interruptedCalls, 2, 'interruption must not start a reviewer');
+  assert.equal(interruptedCalls, 1, 'interruption must not start a reviewer');
+  const broken = path.join(root, 'modified');
+  assert.equal(await run({ state: broken, execute: async (command, args, options) => {
+    assert.equal(command, '/bin/bash', 'a changed tree must never reach live checks');
+    fs.writeFileSync(path.join(options.cwd, 'dependency.cjs'), 'tampered');
+    return fixtureResult(command);
+  } }), 1);
+  const result = dir => JSON.parse(fs.readFileSync(path.join(dir, fs.readdirSync(dir).find(f => /^run-.*\.json$/.test(f)))));
+  assert.equal(result(broken).fixtureSource.verified, false);
+  const late = path.join(root, 'late');
+  assert.equal(await run({ state: late, execute: async (command, args, options) => {
+    if (command === 'python3') fs.writeFileSync(path.join(options.cwd, 'extra.js'), 'unexpected');
+    return fixtureResult(command);
+  } }), 1);
+  assert.equal(result(late).fixtureSource.verified, false);
+  assert.equal(fs.readFileSync(sentinel, 'utf8'), 'advanced');
+  fs.symlinkSync('dependency.cjs', path.join(checkout, 'alias')); commit('linked');
+  const unsafe = path.join(root, 'unsafe');
+  assert.equal(await run({ state: unsafe, execute: () => assert.fail('unverified input executed') }), 1);
+  assert.equal(result(unsafe).fixtureSource.verified, false);
+  assert.equal(result(unsafe).tests.code, null);
+  assert.ok(!fs.existsSync(path.join(unsafe, 'running.lock')));
   const lockState = path.join(root, 'owner-proofs'); fs.mkdirSync(lockState);
   const release = acquireLock(lockState);
   const ownerFile = path.join(lockState, 'running.lock/owner.json');
