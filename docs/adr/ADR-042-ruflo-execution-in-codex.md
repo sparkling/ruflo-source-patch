@@ -300,9 +300,13 @@ output for 1,304 synthetic events, 612 intercepted requests, 320 CLI trials
 and 22 drift refusals. Individual checks accepted two mixed CLI revisions.
 The complete group check rejected all six. Require that check before writes.
 
-The current recovery path recognises two owners. An isolated third-owner
-trial exposed partial changes during withdrawal. A prototype passed 53 checks
-twice. Registration still needs verified group recovery and interruption tests.
+The current recovery path recognises two owners. A third-owner prototype
+could lose the peer needed for recovery after a backup failure or a partial
+selection. Stop the group on error and reject a scope that omits a peer
+needing changes. The revised simulation passed 53 checks and eight scope
+cases. A fresh pass recovered all 34 interrupted and 34 denied writes.
+In each set 15 cases left mixed hooks until recovery. Sixteen interruptions
+left temporary files. Keep registration on hold until readers are protected.
 The original official edit proves handler entry only. Never replay it.
 Before a new event, verify trusted corrected code, isolated writes and a
 receipt linking input, branch, child, storage, fresh lookup and consumer use.

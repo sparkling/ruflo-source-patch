@@ -117,8 +117,11 @@ against the original and locally patched hooks. It uses synthetic edits and
 simulated storage. All six mixed CLI revisions were rejected as a group.
 The fixture includes [Ruflo 3.88.0 source](test/fixtures/ruflo-core-codex-edit/inputs.json)
 under its [MIT licence](test/fixtures/ruflo-core-codex-edit/UPSTREAM-LICENSE).
-The correction has no installer registration. Rollback with three patches on
-one hook and a new end-to-end Codex edit still need verification.
+Independent review passed the offline test. The correction remains unregistered.
+An [isolated rollback trial](docs/adr/ADR-042-ruflo-execution-in-codex.md#portable-core-regression-23-december-2026)
+recovered all 68 simulated interruptions and denials on a fresh pass. In 30
+cases the two hooks differed until recovery. Protect readers during that gap
+and verify a new end-to-end Codex edit before release.
 
 The `ruflo-post-edit-status` candidate remains unregistered and inactive
 on Mac, Gene and Beast at 4.46.283. The original official Codex edit

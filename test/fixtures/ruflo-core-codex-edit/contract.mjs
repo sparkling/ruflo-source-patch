@@ -1,5 +1,6 @@
-// Frozen CLI contract checks for #5470 and #5474. Only the hash-pinned local
-// source excerpts in inputs.json are used. All effects return controlled data.
+// Frozen CLI contract checks for #5470 and #5474. The runner combines pinned
+// inputs.json excerpts with the command block in patcher.mjs and feedback.mjs
+// from lib/ruflo-post-edit-status. All effects are simulated.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
