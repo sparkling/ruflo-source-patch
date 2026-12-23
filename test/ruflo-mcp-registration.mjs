@@ -85,15 +85,25 @@ fs.writeFileSync(file, source, { mode: 0o600 });
 const repo = fileURLToPath(new URL('../', import.meta.url));
 fs.mkdirSync(path.join(home, '.claude'));
 fs.writeFileSync(path.join(home, '.claude/settings.json'), '{}\n');
-const install = spawnSync(process.execPath, [path.join(repo, 'bin/cli.mjs'), 'ruflo-wrapper-guard', 'install'], {
-  cwd: home, encoding: 'utf8', timeout: 20000,
+// Publishing the stable library can take longer than the old fixture deadline.
+const options = {
+  cwd: home, encoding: 'utf8',
   env: { ...process.env, HOME: home, RUFLO_SOURCE_PATCH_HOME: home,
     RUFLO_NPX_ROOT: path.join(home, 'npx'), RUFLO_GLOBAL_ROOT: path.join(home, 'global'),
     CODEX_HOME: path.join(home, 'unrelated-codex'), RSP_NO_SELF_UPDATE: '1',
     RSP_NO_MONITOR_RECOVER: '1', RSP_NO_LAUNCHCTL: '1',
     RSP_NO_STALE_WRITER_KILL: '1', RSP_NO_HOST_AUTO_UPDATE: '1' },
-});
-assert.equal(install.status, 0, install.stdout + install.stderr);
+};
+function verifyInstall(child) {
+  assert.ifError(child.error);
+  assert.equal(child.signal, null, `install interrupted by ${child.signal}`);
+  assert.equal(child.status, 0, `install exited ${child.status}\n${child.stdout}${child.stderr}`);
+}
+assert.equal(options.timeout, undefined);
+assert.throws(() => verifyInstall({ error: new Error('spawn failed') }), /spawn failed/);
+assert.throws(() => verifyInstall({ signal: 'SIGTERM', status: null }), /interrupted by SIGTERM/);
+assert.throws(() => verifyInstall({ signal: null, status: 1, stdout: '', stderr: 'failed' }), /exited 1\nfailed/);
+verifyInstall(spawnSync(process.execPath, [path.join(repo, 'bin/cli.mjs'), 'ruflo-wrapper-guard', 'install'], options));
 assert.equal(fs.readFileSync(file, 'utf8'), next);
 assert(!fs.existsSync(path.join(home, 'unrelated-codex')));
 console.log('✓ missing global MCP recovery: narrow matching, preservation, backup, idempotency, refusal');

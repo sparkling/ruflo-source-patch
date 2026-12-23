@@ -1,5 +1,14 @@
 # ADR-003: The stable copy is the executable; trust provenance, not location
 
+**23 December 2026. MCP registration fixture.** The hourly test reported
+a null installer status twice while publishing a disposable library.
+The original signal was unavailable. With a controlled 21-second delay,
+the fixture killed its installer at 20 seconds with `ETIMEDOUT` and
+`SIGTERM`. Removing that fixture cutoff let the same delayed installation
+finish in 46.8 seconds. The test verifies the repaired registration and
+preserved settings. It also rejects launch errors, signals and nonzero
+exits separately. The scheduler and live MCP deadlines stay in force.
+
 **23 December 2026. Lease test completion.** The plugin lease fixture
 builds the stable library on install. A full run reported a null exit
 status and lost the reason. In a controlled test a 16-second startup delay
