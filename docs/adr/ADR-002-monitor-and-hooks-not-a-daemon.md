@@ -331,6 +331,18 @@ Keep the additional live checks and model review on the Mac. Inspect the
 actual receipts for each machine. A timer, a successful test fixture and a
 clean installed composition each answer a different question.
 
+**23 December 2026, checking an earlier release.** After the Mac advanced
+to `3c84bbd`, both servers reported “Fixture release missing” for that
+commit. Both retained the approved `v4.46.283` archive. Keep the default
+comparison against pushed main. Add a separate read-only
+`--verify-release` check for a published ancestor with matching package
+identity. Compare installed libraries and native generation checks on all
+three hosts. Verify exact Linux archives and receipt revisions. Require
+the Mac runner and direct suite sources to match at the reported commit
+and in the current checkout. This comparison leaves indirect test imports
+and live plugin behaviour outside its scope. Eight installer tests cover
+publication exclusion, tag mismatch, changed files, receipts and timers.
+
 Use private disk scratch under `~/.rsp` for short socket paths. The remote
 Product extension owns one temporary directory on the data volume per run.
 An identical rewrite on Gene left all observable timestamps unchanged in

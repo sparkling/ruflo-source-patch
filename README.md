@@ -8311,8 +8311,14 @@ separate verification.
 From reviewed, pushed `main`, `python3 scripts/patch-fleet.py --apply`
 publishes the fixture snapshot and connects the Linux jobs. Without
 arguments the command compares the servers against the current Git
-revision. If the checkout has advanced, verify the deployed revision
-before considering another publication.
+revision. When `main` advances, run
+`python3 -IB scripts/patch-fleet.py --verify-release v4.46.283` with the
+deployed tag. This read-only check compares both Linux archives and
+all three installed libraries with the published tag. It checks the
+schedules and the latest hourly results. On the Mac it compares the
+runner and direct test files at the recorded revision and in the
+checkout. Inspect the reported times, coverage gaps and monitor results
+separately. A passing fixture check can coexist with pending plugin work.
 
 Since 4.46.276 the monitor runs inventory and installed patch checks in sequence
 on the existing five-minute schedule. Gene and Beast opt in through

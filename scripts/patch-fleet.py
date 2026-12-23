@@ -2,6 +2,7 @@
 """Publish a reviewed, immutable fixture selection and check the three user schedulers."""
 import argparse
 import concurrent.futures
+from datetime import datetime
 import hashlib
 import io
 import json
@@ -119,17 +120,78 @@ def write_unit(path, content):
     return True
 
 
-def receipt(home):
+def release_commit(tag, head):
+    require(re.fullmatch(r'v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', tag), 'Expected vX.Y.Z')
+    ref = 'refs/tags/' + tag
+    oid = output('git', 'rev-parse', '--verify', ref)
+    require(output('git', 'ls-remote', '--refs', 'origin', ref) == oid + '\t' + ref,
+            'Local tag differs from published release')
+    revision = output('git', 'rev-parse', '--verify', oid + '^{commit}')
+    output('git', 'merge-base', '--is-ancestor', revision, head)
+    pkg = json.loads(output('git', 'show', revision + ':package.json'))
+    require(pkg['name'] == '@sparkleideas/ruflo-source-patch' and pkg['version'] == tag[1:],
+            'Release package differs from tag')
+    return revision
+
+
+def verify_runtime(home, packet, tag):
+    """Bind the installed source to Git before using its native publication check."""
+    manifest = json.loads((home / '.ruflo-source-patch/lib-source.json').read_text())
+    root = home / '.npm-global/lib/node_modules/@sparkleideas/ruflo-source-patch'
+    require(manifest['phase'] == 'complete' and manifest['version'] == tag[1:]
+            and manifest['root'] == str(root / 'lib'), 'Unexpected installed release')
+    with tarfile.open(fileobj=io.BytesIO(packet), mode='r:gz') as archive:
+        names = {m.name for m in archive if m.isfile() and m.name.startswith('lib/')}
+        require(names and names == {'lib/' + m['name'] for m in manifest['members']},
+                'Release library inventory differs')
+        for name in sorted(names | {'package.json'}):
+            path = root / name
+            require(path.resolve() == path and path.is_file() and path.read_bytes() == archive.extractfile(name).read(),
+                    'Installed release differs at ' + name)
+    program = 'const m=await import(process.argv[1]);console.log(JSON.stringify(m.stableLibDrift()))'
+    require(output('node', '--input-type=module', '-e', program, str(root / 'lib/cwd/stable.mjs')) == '[]',
+            'Installed generation or entry points differ')
+
+
+def mac_suites(release, recorded, head):
+    # The Mac launches its checkout. An unrelated commit can land between two hourly runs.
+    require(re.fullmatch('[0-9a-f]{40}', recorded or ''), 'Missing Mac receipt revision')
+    output('git', 'merge-base', '--is-ancestor', recorded, head)
+    runners = ['scripts/hourly-regression.mjs', 'scripts/hourly-regression-lock.mjs',
+               'scripts/run-tests.sh', 'test/guard-real-runtime.mjs']
+    output('git', 'diff', '--exit-code', release, '--', *runners)
+    program = 'import {suites} from "./scripts/hourly-regression.mjs";console.log(JSON.stringify(suites))'
+    suites = json.loads(output('node', '--input-type=module', '-e', program))
+    require(isinstance(suites, list) and suites and len(suites) == len(set(suites))
+            and all(re.fullmatch('[a-z0-9][a-z0-9-]*', s) for s in suites), 'Invalid suite selection')
+    tests = ['test/' + s + '.mjs' for s in suites]
+    require(all(Path(path).is_file() for path in tests), 'Missing hourly suite')
+    output('git', 'ls-files', '--error-unmatch', '--', *tests)
+    output('git', 'diff', '--exit-code', release, '--', *tests)
+    output('git', 'diff', '--exit-code', release, recorded, '--', *runners, *tests)
+    return suites
+
+
+def receipt(home, suites=None, revision=None):
     folder = home / '.local/state/ruflo-source-patch/hourly-regression'
     records = sorted(folder.glob('run-*.json'))
     latest = json.loads(records[-1].read_text()) if records else {}
+    if suites is not None:
+        tests = latest.get('tests', {})
+        require(latest.get('revision') == revision and latest.get('suites') == suites
+                and latest.get('ok') is True and type(tests.get('code')) is int and tests['code'] == 0
+                and not tests.get('signal') and not tests.get('stopped')
+                and datetime.fromisoformat((latest.get('ended') or '').replace('Z', '+00:00')).tzinfo,
+                'Latest hourly receipt does not verify the selected fixtures')
     check = home / '.ruflo-source-patch/diagnostics/auto-hook-approval-last.json'
     return dict(revision=latest.get('revision'), suites=len(latest.get('suites', [])),
                 tests=latest.get('tests', {}).get('code'), last=latest.get('ended'),
-                ok=latest.get('ok'), hooks=json.loads(check.read_text()).get('at'))
+                ok=latest.get('ok'), missingCoverage=latest.get('missingCoverage'),
+                hooks=json.loads(check.read_text()).get('at'))
 
 
-def install(user, revision, digest, generation, apply):
+def install(user, revision, digest, generation, apply, tag=None, suites=None):
+    require(tag is None or (not apply and suites), 'Release verification is read-only')
     os.umask(0o077)
     home = Path.home()
     require(user in HOSTS.values() and home == Path('/home') / user and home.owner() == user,
@@ -162,7 +224,10 @@ def install(user, revision, digest, generation, apply):
     require(root.is_dir() and root.resolve() == root and root.owner() == user and not root.stat().st_mode & 0o077 and
             all(output('df', '-P', path).splitlines()[-1].startswith('/dev/') for path in [root, home / '.rsp']),
             'Private disk installation unavailable')
-    dest = stage(root, revision, sys.stdin.buffer.read(), digest, apply)
+    packet = sys.stdin.buffer.read()
+    dest = stage(root, revision, packet, digest, apply)
+    if tag:
+        verify_runtime(home, packet, tag)
     current = root / 'current'
     require(not os.path.lexists(current) or (current.is_symlink() and current.resolve().parent == root),
             'Unexpected current release pointer')
@@ -205,19 +270,27 @@ def install(user, revision, digest, generation, apply):
     require(PATCH not in ctl('show', MONITOR, '-p', 'Wants', '--value').split()
             and ctl('is-active', HOURLY + '.timer') == 'active'
             and ctl('is-enabled', HOURLY + '.timer') == 'enabled', 'Missing scheduler link')
-    return dict(receipt(home), monitor=ctl('show', MONITOR, '-p', 'Result', '--value'))
+    return dict(receipt(home, suites, revision), monitor=ctl('show', MONITOR, '-p', 'Result', '--value'))
+
+
+def arguments(argv):
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--apply', action='store_true', help='publish fixtures from the current pushed main revision')
+    mode.add_argument('--verify-release', metavar='vX.Y.Z', help='check deployed fixtures and receipts without publishing')
+    return parser.parse_args(argv)
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--apply', action='store_true', help='publish fixtures from the current pushed main revision')
-    args = parser.parse_args()
+    args = arguments(sys.argv[1:])
     home = Path.home()
     require(sys.platform == 'darwin' and home.name == 'henrik', 'Run from the Mac owner account')
     os.chdir(Path(__file__).resolve().parent.parent)
-    revision = output('git', 'rev-parse', 'HEAD')
+    head = output('git', 'rev-parse', 'HEAD')
     require(output('git', 'branch', '--show-current') == 'main' and
-            revision == output('git', 'rev-parse', 'origin/main'), 'Expected pushed main')
+            head == output('git', 'rev-parse', 'origin/main'), 'Expected pushed main')
+    tag = args.verify_release
+    revision = release_commit(tag, head) if tag is not None else head
     source = subprocess.check_output(['git', 'show', 'HEAD:scripts/patch-fleet.py'])
     require(Path(__file__).read_bytes() == source, 'Use the committed installer')
     output('git', 'diff', '--exit-code', 'HEAD', '--', *[f for f in FILES if f not in ('README.md', 'package.json')])
@@ -230,14 +303,24 @@ def main():
         pl = plistlib.loads((home / 'Library/LaunchAgents' / (label + '.plist')).read_bytes())
         require(pl['StartInterval'] == seconds and f'run interval = {seconds} seconds' in
                 output('launchctl', 'print', f'gui/{os.getuid()}/{label}'), 'Mac timer differs ' + label)
+        if tag and seconds == 3600:
+            require(pl['ProgramArguments'][1:3] == [str(Path.cwd() / 'scripts/hourly-regression.mjs'), 'run'],
+                    'Wrong Mac regression checkout')
     packet = subprocess.check_output(['git', 'archive', '--format=tar.gz', revision, '--', *FILES])
     digest = hashlib.sha256(packet).hexdigest()
-    print('mac', revision, generation, receipt(home))
+    suites = None
+    mac = receipt(home)
+    if tag:
+        verify_runtime(home, packet, tag)
+        suites = mac_suites(revision, mac['revision'], head)
+        mac = receipt(home, suites, mac['revision'])
+        print('Verifying', tag, 'fixture selection and installed framework only. Check composition separately.')
+    print('mac', revision, generation, mac)
 
     def remote(host):
         program = source.decode().split('\ndef main():')[0]
-        program += '\nprint(json.dumps(install(*sys.argv[1:], ' + str(args.apply) + ')))'
-        cmd = shlex.join(['python3', '-c', program, HOSTS[host], revision, digest, generation])
+        program += f'\nprint(json.dumps(install(*sys.argv[1:], {args.apply!r}, {tag!r}, {suites!r})))'
+        cmd = shlex.join(['python3', '-IB', '-c', program, HOSTS[host], revision, digest, generation])
         result = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', host, cmd],
                                 input=packet, stdout=subprocess.PIPE, check=False)
         if result.returncode:
