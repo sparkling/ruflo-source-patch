@@ -250,7 +250,24 @@ that binding. If it is late, missing or mismatched, withhold the lesson.
 Existing tickets with a literal ID still require that exact turn.
 The [focused tests](../../test/ruflo-lesson-delivery.mjs) cover both
 cases, interrupted compaction, wrong recipients and attempted reuse.
-Child delivery and live restoration require their own evidence.
+On the isolated Mac the first real turn after manual compaction matched
+the completed item and earlier receipt. The hook took 414 ms and emitted
+one context. The receiver verified it once. The answer changed a proposed
+31 December to 1 January UTC and cited the new delivery digest. Automatic
+compaction in the middle of a turn remains a separate case.
+
+Codex 0.179.0 reported the nested agent through two `subAgentActivity`
+items. Its thread ID differed from the parent, it shared the parent's
+session ID and `canAcceptDirectInput` was false. Expecting a completed
+`spawnAgent` tool call and a direct child prompt excluded this recipient.
+Keep the direct check for clients that actually supply those events.
+Use the [native parent follow-up](https://developers.openai.com/codex/subagents/)
+for a nested agent. The owner verifies the original start and completion,
+the settled parent turn, the exact child and an observed parent lesson.
+Recheck the selection and source under a separate child grant. Reserve the
+same one-use lesson slot before returning the advisory to the parent.
+No child hook, send or receipt is inferred. Require an actual child answer
+to a new problem with the expected source and delivery identifier.
 
 ## Evidence record
 

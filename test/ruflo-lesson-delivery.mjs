@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { authority, decode, mark, sha } from '../lib/ruflo-lesson-delivery/authority.mjs';
-import { bindNextTurn, recipient } from '../lib/ruflo-lesson-delivery/recipient.mjs';
+import { prepareChildHandoff } from '../lib/ruflo-lesson-delivery/delivery.mjs';
+import { bindNextTurn, handoffSource, recipient } from '../lib/ruflo-lesson-delivery/recipient.mjs';
 
 const a = { version: 3 };
 const child = { kind: 'child', child: { id: 'child', parentThreadId: 'parent' },
@@ -94,6 +95,44 @@ const fixed = issue('fixed', { ...compacted, nextTurn: 'exact' });
 assert.throws(() => bindNextTurn(fixed, next));
 assert.throws(() => resumed(fixed, 'actual'));
 resumed(fixed, 'exact');
+
+// A nested Codex thread shares the parent's session and refuses direct turns.
+// Its parent can relay a decision from an observed lesson to that child alone.
+const activity = { type: 'subAgentActivity', kind: 'started', id: 'call',
+  threadId: 'parent', turnId: 'bootstrap', agentThreadId: 'child' };
+const viaParent = {
+  kind: 'handoff', started: activity,
+  completed: { ...activity, id: 'done', kind: 'completed' },
+  settled: { id: 'bootstrap', status: 'completed', threadId: 'parent' },
+  child: { id: 'child', parentThreadId: 'parent', sessionId: 'parent', canAcceptDirectInput: false },
+  previous: { ticket: fresh.ticket, pin: fresh.pin, frame, turn: 'actual' },
+};
+const linked = (transition, overrides = {}) => {
+  const owner = authority(fresh);
+  return handoffSource({ role: 'child' }, {
+    t: { ...owner.t, role: 'child', session: 'child', id: sha('handoff'), transition },
+    a: { ...owner.a, role: 'child', session: 'child', ...overrides },
+  });
+};
+assert.throws(() => verify('child', viaParent)); // Never a direct child hook.
+assert.throws(() => prepareChildHandoff(fresh, 'Review a parent-only request'));
+const restored = authority(fresh).t;
+mark(restored, 'sent-' + restored.id, frame);
+assert.throws(() => linked(viaParent));
+mark(restored, 'observed-' + restored.id, frame);
+assert.deepEqual(linked(viaParent).binding.t, restored);
+assert.throws(() => linked(viaParent, { head: 'other' }));
+for (const bad of [
+  { child: { ...viaParent.child, id: 'parent' } },
+  { child: { ...viaParent.child, sessionId: 'foreign' } },
+  { child: { ...viaParent.child, canAcceptDirectInput: true } },
+  { started: { ...activity, kind: 'interacted' } },
+  { completed: { ...viaParent.completed, agentThreadId: 'sibling' } },
+  { completed: { ...viaParent.completed, turnId: 'another' } },
+  { settled: { ...viaParent.settled, status: 'interrupted' } },
+  { previous: { ...viaParent.previous, turn: 'wrong' } },
+  { previous: { ...viaParent.previous, frame: sha('forged') } },
+]) assert.throws(() => linked({ ...viaParent, ...bad }));
 
 // A changed route needs explicit review and a matching pin in the delivery command.
 const route = readFileSync(new URL('../lib/ruflo-project-guidance/bound-route.mjs', import.meta.url));
