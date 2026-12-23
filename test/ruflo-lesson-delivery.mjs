@@ -1,8 +1,9 @@
 // Check the parent/child and compaction boundary without a client or a live grant.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { decode, sha } from '../lib/ruflo-lesson-delivery/authority.mjs';
-import { recipient } from '../lib/ruflo-lesson-delivery/recipient.mjs';
+import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { authority, decode, mark, sha } from '../lib/ruflo-lesson-delivery/authority.mjs';
+import { bindNextTurn, recipient } from '../lib/ruflo-lesson-delivery/recipient.mjs';
 
 const a = { version: 3 };
 const child = { kind: 'child', child: { id: 'child', parentThreadId: 'parent' },
@@ -23,6 +24,77 @@ for (const delta of [{ status: 'running' }, { senderThreadId: 'other' },
   assert.throws(() => verify('child', { ...child, spawn: { ...child.spawn, ...delta } }));
 }
 assert.throws(() => decode(Buffer.from('{"session":"a","\\u0073ession":"b"}')));
+
+// A native turn ID is allocated after the owner must pin the hook command.
+// No turn can use the new ticket until the owner observes turn/started.
+const base = realpathSync(process.argv[2]);
+function directory(path) {
+  mkdirSync(path, { mode: 0o700 });
+  const s = statSync(path, { bigint: true });
+  return { path, dev: String(s.dev), ino: String(s.ino) };
+}
+const store = directory(join(base, 'owner'));
+const worktree = directory(join(base, 'work'));
+const repository = directory(join(worktree.path, '.git'));
+const file = (name, value) => {
+  const path = join(store.path, name), bytes = JSON.stringify(value);
+  writeFileSync(path, bytes, { flag: 'wx', mode: 0o600 });
+  return { path, sha256: sha(bytes) };
+};
+function issue(name, transition) {
+  const approval = file(name + '.json', {
+    version: 3, scope: 'project', location: join(store.path, name + '.json'),
+    role: 'parent', session: 'parent', worktree, repository, gitDir: repository.path,
+    decision: { state: 'accepted' }, lesson: { state: 'accepted' },
+    validFrom: 0, expiresAt: Number.MAX_SAFE_INTEGER,
+  });
+  const ticket = file(name + '.ticket', {
+    version: 1, state: 'accepted', id: sha(name), store, gitDir: repository, approval,
+    role: 'parent', session: 'parent', transition,
+  });
+  return { ticket: ticket.path, pin: ticket.sha256, role: 'parent' };
+}
+const first = issue('first', { kind: 'prompt' });
+const { t } = authority(first), frame = sha('original frame');
+mark(t, 'sent-' + t.id, frame);
+const compacted = {
+  kind: 'afterCompaction',
+  item: { id: 'compact-item', type: 'contextCompaction', threadId: 'parent', turnId: 'compacting' },
+  settled: { id: 'compacting', threadId: 'parent', status: 'completed' },
+  previous: { ticket: first.ticket, pin: first.pin, frame },
+  nextTurn: { source: 'turn/started' },
+};
+const fresh = issue('resume', compacted);
+const resumed = (r, turn) => recipient(r, authority(r), 'parent', turn);
+const start = (threadId, id, status = 'inProgress') => ({
+  method: 'turn/started', params: { threadId, turn: { id, status, items: [] } },
+});
+const next = start('parent', 'actual');
+assert.throws(() => bindNextTurn(fresh, next)); // Prior send alone is insufficient.
+mark(t, 'observed-' + t.id, frame);
+for (const event of [start('other', 'actual'), start('parent', 'compacting'),
+  start('parent', 'actual', 'failed'), { ...next, method: 'turn/completed' },
+  { hook_event_name: 'UserPromptSubmit', session_id: 'parent', turn_id: 'actual' }]) {
+  assert.throws(() => bindNextTurn(fresh, event));
+}
+assert.throws(() => bindNextTurn(first, next));
+assert.throws(() => bindNextTurn(issue('incomplete', {
+  ...compacted, settled: { ...compacted.settled, status: 'interrupted' },
+}), next));
+assert.throws(() => bindNextTurn(issue('bad-receipt', {
+  ...compacted, previous: { ...compacted.previous, frame: sha('other frame') },
+}), next));
+assert.throws(() => resumed(fresh, 'actual'));
+bindNextTurn(fresh, next);
+resumed(fresh, 'actual');
+assert.throws(() => resumed(fresh, 'another'));
+assert.throws(() => bindNextTurn(fresh, next));
+assert.throws(() => bindNextTurn(fresh, start('parent', 'another')));
+const fixed = issue('fixed', { ...compacted, nextTurn: 'exact' });
+assert.throws(() => bindNextTurn(fixed, next));
+assert.throws(() => resumed(fixed, 'actual'));
+resumed(fixed, 'exact');
+
 // A changed route needs explicit review and a matching pin in the delivery command.
 const route = readFileSync(new URL('../lib/ruflo-project-guidance/bound-route.mjs', import.meta.url));
 const delivery = readFileSync(new URL('../lib/ruflo-lesson-delivery/delivery.mjs', import.meta.url), 'utf8');

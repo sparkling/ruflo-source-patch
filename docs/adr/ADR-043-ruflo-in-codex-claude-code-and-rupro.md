@@ -229,7 +229,28 @@ from a 28 February timestamp. Changed requests, wrong recipients and
 repeated delivery received no second lesson. Require an observed child
 relationship or completed compaction before accepting that specific path.
 The [registration](../../lib/ruflo-lesson-delivery/registration.mjs) is
-reversible and inactive by default. Live use remains open.
+reversible and inactive by default.
+
+The same Mac parent then rejected 1 March for a held-out offset timestamp
+and chose 29 February 2028. It cited the approved rule, lesson, evidence
+and source digest. Neither native history view exposed a separate
+`hookPrompt` item. The supervising process matched the actual
+`hook/completed` context to the thread, turn and command. Encoding that
+exact text in the hook's canonical envelope, including its final newline,
+matched the original send digest. The receiver verified the source and
+recorded one observation. The answer established use separately.
+
+For the first prompt after compaction, Codex assigns the new turn ID
+after hook registration. An owner cannot pin that ID in advance.
+The [recipient check](../../lib/ruflo-lesson-delivery/recipient.mjs)
+accepts a fresh ticket that explicitly selects `turn/started`. The
+supervisor binds the actual ID once, after checking the completed
+compaction and earlier observed receipt. The prompt hook can only read
+that binding. If it is late, missing or mismatched, withhold the lesson.
+Existing tickets with a literal ID still require that exact turn.
+The [focused tests](../../test/ruflo-lesson-delivery.mjs) cover both
+cases, interrupted compaction, wrong recipients and attempted reuse.
+Child delivery and live restoration require their own evidence.
 
 ## Evidence record
 
