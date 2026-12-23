@@ -2,7 +2,21 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-22
+**Updated**: 2026-12-23
+
+**4.46.283, shared learning file.** On Beast the direct plugin check
+reported four unpatched user learners after the scheduled tests and
+composition passed. The other two hosts had already retired this target.
+All 12 copies of `learning-store.mjs` had identical bytes. The exact
+reader added a helper inside the range used to recognise the native
+learner. Direct inspection then rejected the reviewed owner function.
+
+The regression failed with the published learner and our reader. Accept
+the reader only after reversing a complete known edit, checking the native
+owner boundary and reproducing every byte on reapplication. This leaves
+the separate native retirement proof intact. Refuse altered ownership,
+partial imports, changed helper code and duplicates. Keep this case in the
+hourly suite. No installed Brain code or store needs changing for this fix.
 
 **4.46.282, exited Codex processes.** On 22 December Gene listed 18
 exited Codex processes awaiting collection alongside 31 live readers.
@@ -16,7 +30,11 @@ Keep the hold for live readers, unknown Codex states and empty or
 malformed listings. Never signal processes to clear the queue.
 Both failing tests now pass. Seven focused suites verified the guard,
 the unchanged file during live use and the repair after the last
-live reader exited. Gene still has live readers.
+live reader exited. On 23 December all three hosts verified the installed
+files, launch selectors and 26 scheduled suites. Gene's unchanged 13
+files remained with four owners because real readers were still present.
+The live guard accepted the 18 exited process rows alone. The Mac passed
+the direct monitor check. Beast identified the separate finding above.
 
 **4.46.281, active Codex readers.** On Gene a refusal to write 13 cached
 plugin files put the entire set of 185 owners back in the repair queue.

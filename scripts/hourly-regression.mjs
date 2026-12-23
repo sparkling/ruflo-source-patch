@@ -12,7 +12,8 @@ const script = fileURLToPath(import.meta.url);
 const repo = path.dirname(path.dirname(script));
 export const label = 'com.sparkleideas.ruflo-source-patch.hourly-regression';
 export const suites = [
-  'brain-recall-owner-reuse', 'brain-recall-runtime', 'brain-learning-native-owner', 'brain-adr-envelope',
+  'brain-recall-owner-reuse', 'brain-recall-runtime', 'brain-learning-native-owner', 'brain-user-learning-root',
+  'brain-adr-envelope',
   'brain-capture-handoff', 'brain-capture-backpressure', 'brain-capture-read-first',
   'brain-capture-native-pair', 'brain-capture-diagnostics', 'brain-capture-idempotency',
   'brain-capture-launch', 'brain-capture-launch-ownership', 'brain-capture-launch-races',

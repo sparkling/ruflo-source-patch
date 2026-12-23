@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { nativeUserLearningSatisfied, probeNativeUserLearningSource, probeUserLearningReplacement } from '../lib/brain-user-learning-root/native.mjs';
+import * as reader from '../lib/brain-recall-owner-reuse/patcher.mjs';
 
 const SOURCE = `import fs from 'node:fs';
 import path from 'node:path';
@@ -143,6 +144,28 @@ try {
   assert.equal(reverseSource(nativeSource), nativeSource, 'native replacement is never locally rewritten');
   const nativeFile = path.join(sandbox, 'native/scripts/learning-store.mjs'); write(nativeFile, nativeSource);
   assert.equal(probeNativeUserLearningSource(nativeSource).state, 'proven');
+  // The reader is inserted between the learner and its former end anchor.
+  // Check the shared file without granting a marker-free retirement.
+  const composed = reader.patchSource(nativeSource);
+  assert.deepEqual(composed.missing, []);
+  assert.equal(reader.isPatched(composed.next), true);
+  assert.equal(isPatched(composed.next), true, 'exact reader preserves fixed user ownership');
+  assert.deepEqual(patchSource(composed.next), { next: composed.next, missing: [], applied: [] });
+  assert.equal(reverseSource(composed.next), composed.next);
+  assert.equal(reader.reverseSource(composed.next), nativeSource);
+  assert.notEqual(probeNativeUserLearningSource(composed.next).state, 'proven');
+  for (const altered of [
+    composed.next.replace('dbStat.nlink !== 1', 'false'),
+    composed.next.replace('if (!target) return null;', 'if (!target) return {};'),
+    composed.next.replace("import { resolveBatchTarget } from './agentdb-recall-process.mjs';", ''),
+    composed.next + composed.next,
+  ]) {
+    assert.notEqual(altered, composed.next);
+    assert.equal(isPatched(altered), false);
+    const refusal = patchSource(altered);
+    assert.ok(refusal.missing.length);
+    assert.equal(refusal.next, altered);
+  }
   assert.equal(probeUserLearningReplacement({ files: [nativeFile] }).state, 'superseded');
   assert.equal(probeUserLearningReplacement({ files: [] }).state, 'unknown');
   for (const drift of [nativeSource + nativeSource,

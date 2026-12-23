@@ -6,6 +6,15 @@ Gene and Beast. Revision 2 retains the original safeguards after a negative
 performance comparison. Edit attribution and lesson provenance require
 separate verification before the integration can ship.
 
+**4.46.283 · Shared learning file**
+
+Beast's scheduled tests passed while a direct monitor check reported four
+unpatched copies of `learning-store.mjs`. The reader for exact lookups adds
+a helper next to the function that selects the user store. The monitor
+now checks the original function and verifies that reapplying the reader
+reproduces the entire file. A changed helper or ownership check still
+fails. The hourly job includes this regression. Deployment is pending.
+
 **4.46.282 · Pending plugin files**
 
 The monitor now reads process status alongside the executable name.
@@ -15,8 +24,11 @@ indefinitely. Sleeping, stopped and running clients still protect the
 files. An empty or incomplete process listing also keeps writes on hold.
 The hourly test runner now keeps its per-suite files and logs together
 in the selected private directory. On macOS the previous command put
-test files outside the directory removed after each run. Both changes
-passed isolated tests. Fleet verification is pending.
+test files outside the directory removed after each run. On 23 December
+the Mac, Gene and Beast matched all 490 library files and four launch
+selectors and passed 26 scheduled suites each. The direct check passed
+on the Mac. Gene still protected 13 files. Beast reported the separate
+learning file discrepancy described above.
 
 When Codex is using a cached plugin, the monitor keeps the affected files
 pending and reports them as incomplete. It checks for running Codex
