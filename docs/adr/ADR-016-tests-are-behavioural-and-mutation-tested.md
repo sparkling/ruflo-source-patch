@@ -2,7 +2,17 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-22. The bridge suite failed on a host with an empty npx
+**Updated**: 2026-12-23. The hourly host recovery test still requested a
+socket directory in `/tmp`. A probe that rejected allocations outside the
+selected disk directory caught the request before creation. Bind a short
+relative socket name inside the existing private fixture, keep that working
+directory through socket cleanup and restore it even on failure. Verify the
+resolved socket path and removal. The same probe passed with a scratch
+path longer than Darwin's Unix socket limit. The synthetic flywheel
+assembler also uses an explicit private template and stops on allocation
+failure. Both changes are limited to tests.
+
+**2026-12-22.** The bridge suite failed on a host with an empty npx
 cache because its isolated writer prefix also hid the installed test source.
 Anchor-based fixture reads now check the user npm prefix last. A separate
 process with a synthetic home reproduces that layout, verifies that the

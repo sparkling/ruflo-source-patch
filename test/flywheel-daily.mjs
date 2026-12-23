@@ -305,7 +305,7 @@ check('FD18 retirement preserves and re-proves the upstream behavior',
 // Brain 4.5 moved the atomic claim to the final assembler so a deferred block
 // cannot consume its day. Keep the native condition and delivery claim exact.
 const ASSEMBLED = UPSTREAM.replace(UPSTREAM_CONDITION,
-  'BLK=$(mktemp -d)\nout_to() { cat > "$BLK/$1"; }\n'
+  'BLK=$(mktemp -d "${TMPDIR:?}/assembler.XXXXXXXX") || exit 1\nout_to() { cat > "$BLK/$1"; }\n'
     + 'if [ "$RUFLO_STATE" = "yes" ] && [ "$FLYWHEEL" != "on" ] && { [ -n "$BLK" ] || claim_flywheel_day; }; then')
   .replace("  printf '%s\\n' '[RuvNet Brain — the self-learning flywheel is available here and switched OFF]'",
     "  printf '%s\\n' '[RuvNet Brain — the self-learning flywheel is available here and is NOT running]' | out_to 2-3-flywheel")

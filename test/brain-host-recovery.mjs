@@ -311,12 +311,9 @@ try {
 
     const control = path.join(modernRoot, 'app-server-control'); fs.mkdirSync(control);
     const socket = path.join(control, 'app-server-control.sock'); const server = net.createServer();
-    // Darwin's UNIX socket name bound is shorter than its default TMPDIR. Match
-    // Codex's rendezvous symlink to a short physical socket rather than truncating.
-    const socketRoot = fs.mkdtempSync('/tmp/rsp-host-socket-');
-    const physicalSocket = path.join(socketRoot, 'socket');
-    await new Promise((resolve, reject) => { server.once('error', reject); server.listen(physicalSocket, resolve); });
-    fs.symlinkSync(physicalSocket, socket);
+    // Bind a short relative name even when the private scratch path exceeds
+    // Darwin's sun_path limit. Keep cwd stable through libuv's unlink on close.
+    const priorCwd = process.cwd(), physicalSocket = path.join(modernRoot, 'peer.sock');
     const requests = [];
     class MockSocket extends EventEmitter {
       closed = false;
@@ -334,10 +331,17 @@ try {
       close() { this.closed = true; }
       terminate() { this.closed = true; }
     }
+    process.chdir(modernRoot);
     try {
+      await new Promise((resolve, reject) => { server.once('error', reject); server.listen('peer.sock', resolve); });
+      assert(fs.statSync(physicalSocket).isSocket());
+      fs.symlinkSync(physicalSocket, socket);
       const client = new MockSocket();
-      assert.deepEqual(await modernReconcile.refreshSharedCodexAppServer({ codexHome: modernRoot, connect: async () => client }),
+      let selected;
+      const connect = async file => { selected = file; return client; };
+      assert.deepEqual(await modernReconcile.refreshSharedCodexAppServer({ codexHome: modernRoot, connect }),
         { state: 'refreshed', changed: false, approvalsGranted: 0 });
+      assert.equal(selected, path.join(fs.realpathSync(modernRoot), 'peer.sock'));
       assert(client.closed);
       assert.deepEqual(requests.map(row => row.method), ['initialize', 'config/read', 'config/batchWrite']);
       assert.deepEqual(requests[2].params, { filePath: configPath, expectedVersion: 'fixture', reloadUserConfig: true, edits: [] });
@@ -347,7 +351,11 @@ try {
       const silent = new MockSocket('silent');
       const timedOut = await modernReconcile.refreshSharedCodexAppServer({ codexHome: modernRoot, timeoutMs: 20, connect: async () => silent });
       assert.equal(timedOut.state, 'failed'); assert.match(timedOut.reason, /timed out/); assert(silent.closed);
-    } finally { await new Promise(resolve => server.close(resolve)); fs.rmSync(socketRoot, { recursive: true, force: true }); }
+    } finally {
+      try { if (server.listening) await new Promise(resolve => server.close(resolve)); }
+      finally { process.chdir(priorCwd); }
+    }
+    assert(!fs.existsSync(physicalSocket));
     assert.deepEqual(await modernReconcile.refreshSharedCodexAppServer({ codexHome: modernRoot }),
       { state: 'no-shared-server', changed: false });
   }
