@@ -246,11 +246,12 @@ identifier and the passing result on its next prompt. The two reviewed
 project commands were trusted for that exercise only.
 
 The [24 December review](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md#independent-review-corrections-on-24-december)
-found seven cases. The candidate follows a move and a separately
-recorded add at the old path. Each tool ID gets one batch, with a ticket
-for each distinct file. The consumer preserves verified edits when a
-check cannot be read, rejects interrupted prompts and binds child
-delivery to the approved query. Focused tests passed on Node 22 and 24.
+found eight cases. The candidate follows a move, a separately recorded
+add at the old path and subsequent updates to the new file. Each tool ID
+gets one batch, with a ticket for each distinct file. The consumer
+preserves verified edits when a check cannot be read, rejects interrupted
+prompts and binds child delivery to the approved query. Focused tests
+passed on Node 22 and 24.
 The offline checks on Mac, Gene and Beast used each host's installed
 Core and CLI files. Both hooks now select the same platform Git path.
 Applying, restoring and reapplying the changes in memory preserved the

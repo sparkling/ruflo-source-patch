@@ -42,7 +42,7 @@ async function call(name, args) {
     assert.deepEqual(args, { namespace: args.namespace, nativeResult: true, includeContent: true, limit: 32, offset: 0 });
     inventories.push(args.namespace);
     const rows = page([...entries.values()].filter(e => e.namespace === args.namespace).reverse());
-    return { success: true, entries: rows, total: rows.length };
+    return { success: true, entries: rows.slice(0, args.limit), total: rows.length };
   }
   if (name === 'hooks_post-edit') {
     const taskId = 'edit-' + args.filePath + '-' + (1700000000000 + entries.size);
@@ -252,4 +252,34 @@ for (const mode of ['valid', 'missing', 'changed-source', 'changed-destination']
   assert.match(delivered, /move succeeded\. Check pass\.\nRuflo edit [a-f0-9]{16} add succeeded\. Check pass\.$/);
 }
 assert.equal(writes, 8);
+// Later updates replace the current bytes, not the evidence explaining
+// how the path returned. An update alone is never evidence of creation.
+for (const mode of ['recorded', 'no-add', 'missing-receipt', 'drift']) {
+  const turn = 'later-' + mode, filePath = 'sample.mjs';
+  await prompt(turn);
+  const relocation = await move(await edit(turn, 0), turn + '.mjs');
+  writeFileSync(filePath, 'new file', { flag: 'wx' });
+  if (mode !== 'no-add') {
+    const added = { ...relocation, tool_use_id: 'create-' + turn };
+    const ticket = beginEdit(binding, added, { operation: 'add', outcome: 'succeeded', filePath });
+    assert.ok(ticket);
+    if (mode !== 'missing-receipt') await recordEdit(binding, ticket, { filePath, success: true }, call);
+  }
+  await edit(turn, 1, 'amend-' + turn);
+  const latest = await edit(turn, 0, 'last-' + turn);
+  if (mode === 'drift') writeFileSync(filePath, 'unrecorded');
+  if (mode !== 'recorded') {
+    await assert.rejects(runEditCheck(projection, latest, spec), /unverified edit evidence/);
+    continue;
+  }
+  const result = await runEditCheck(projection, latest, spec);
+  assert.ok([...entries.values()].filter(e => e.namespace === 'feedback').length > 32);
+  assert.equal(result.status, 'pass');
+  assert.equal(result.write, 'read-back');
+  const lines = (await prompt(turn + '-next')).hookSpecificOutput.additionalContext.split('\n');
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /move succeeded\. Check pass\.$/);
+  assert.match(lines[1], /update succeeded\. Check pass\.$/);
+}
+assert.equal(writes, 9);
 console.log('Edit checks passed with explicit exits, one-use delivery, missing results and invalidation after a recorded pass.');
