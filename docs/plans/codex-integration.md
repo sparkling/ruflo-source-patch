@@ -14,6 +14,29 @@ no supported seam for a Claude behaviour, the result must be recorded as an
 explicit upstream limitation with evidence. It must not be represented as
 complete parity and it must not be filled with a vendor-client patch.
 
+## Accepted research boundary
+
+The accepted [harness coverage report](../research/ruflo-codex-harness-deep-research-20261224.md)
+defines the only role a harness may have in this plan. It may broker work and
+provide bounded controls at a mandatory system boundary. It cannot turn those
+controls into native Codex parity.
+
+| Area | Harness contribution | Required status in this plan |
+| --- | --- | --- |
+| Budget | Reserve, account and stop new work at task boundaries | `bounded-equivalent` only. Exact live hard stop remains upstream-blocked |
+| Delivery | Screen and quarantine brokered Run handoffs | `bounded-equivalent` only. Direct paths require a bypass record |
+| Tool hints | Describe harness-owned wrapper tools | Partial wrapper behavior. Native descriptions remain unchanged |
+| Agent roster | Refuse dispatch outside the approved roster | Coordinator control. Codex's visible list remains unchanged |
+| Guidance | Send a versioned task context envelope | Additive context only. Full Claude mutation remains upstream-blocked |
+| UI | Show external status and receipts in RuPro or a TUI | External operational surface. No Claude UI emulation |
+| Function hooks | Translate supported Codex command-hook events | Host adaptation only. Claude callback semantics remain distinct |
+
+The release gate must preserve `native-equivalent`, `bounded-equivalent`,
+`unknown` and `upstream-blocked` as separate states. A harness route is eligible
+for `bounded-equivalent` only after mandatory-route enforcement, consumer
+readback, exact receipts and a direct-path bypass test. No task may add a second
+Codex scheduler, memory owner, client adapter or trust bypass.
+
 ## Correction to delivery plan 3
 
 Plan 3 delivered a narrow edit-check and sourced-lesson slice. Its isolated

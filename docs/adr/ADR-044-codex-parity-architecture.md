@@ -2,7 +2,7 @@
 
 - **Status** Proposed
 - **Date** 2026-12-24
-- **Updated** 2026-12-24
+- **Updated** 2026-12-24. Deep research accepted and integrated.
 - **Decision owner** Henrik Pettersen
 - **Tags** ruflo, codex, claude-code, hooks, parity, architecture
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) and [ADR-043](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
@@ -28,6 +28,39 @@ but records that the adapter and `--host` support are not built.
 The local research compared the Claude event surface, the Codex hook contract,
 the installed manifests, current client versions, local ADR-043 evidence and
 native RuvNet source retrieval. No implementation is authorized by this ADR.
+
+## Accepted research disposition
+
+The accepted report is
+[Deep research on harness coverage](../research/ruflo-codex-harness-deep-research-20261224.md).
+It establishes a boundary between system-level mitigation and strict
+Codex-native parity. A harness may provide the following controls when the
+affected operation is required to pass through its broker.
+
+| Gap | Accepted harness result | Native parity status |
+| --- | --- | --- |
+| Budget | Admission reservations, ledger accounting and task-boundary stopping | Exact live cost measurement and hard cancellation remain unavailable |
+| Delivery | Screened and quarantined Run handoffs with receipts | Direct peer, session and filesystem paths can bypass the broker |
+| Tool hints | Descriptions and context for harness-owned wrapper tools | Native Codex tool descriptions remain unchanged |
+| Agent roster | Approved dispatch roster and refusal of excluded workers | Codex's own visible agent list remains unchanged |
+| Guidance | Versioned task context envelope at launch or prompt submission | Full Claude guidance-object precedence remains unavailable |
+| UI | RuPro, TUI or dashboard status and receipts | Claude panes, toasts and segments do not appear inside Codex |
+| Function hooks | Shared policy invoked through supported command-hook events | Claude in-process callbacks, trust and timing semantics are not reproduced |
+
+The operational conclusion is six useful bounded behaviors out of seven rows.
+Budget control stops work at a safe boundary rather than at an exact live cost
+threshold. Tool hints apply only to owned wrappers. Strict Codex-native parity
+remains zero of seven. A direct Codex path, unmanaged handoff or unsupported
+event must therefore be reported as `bypassed`, `unknown` or
+`upstream-blocked`, never as success.
+
+Current Codex documentation supersedes the older “no hooks” description in the
+proposed MetaHarness host ADR. Current documentation confirms process-based
+hooks, `PreToolUse`, `PostToolUse`, context injection and lifecycle events, but
+also records the relevant boundaries. `PostToolUse` cannot undo a side effect,
+`SubagentStart` cannot be assumed to veto a start, `SessionEnd` is advisory,
+model-request hooks are diagnostic and background hooks cannot control the
+foreground operation. These are native seam gates for implementation.
 
 ## Evidence
 
@@ -83,6 +116,11 @@ Add a separate Codex plugin adapter only after the gates below pass. It must:
 The adapter must not patch Codex, add a second scheduler, add a second memory
 owner, emulate Claude UI, bypass Codex hook trust or silently change providers.
 
+An optional harness may sit outside this adapter as a broker for dispatch,
+delivery, budget admission and external status. It must use the same shared
+policy core and native Ruflo owner. It must not become a replacement Codex
+client or claim coverage for direct operations that bypass it.
+
 ### Capability planes
 
 | Plane | Claude contract | Codex design | Required proof |
@@ -135,6 +173,10 @@ new Codex capabilities or an explicitly accepted change to the parity contract.
 - The transcript is not a stable integration API.
 - Existing reader and collector schemas do not yet prove Codex learning parity.
 - The old ADR-491 evidence is version and platform specific.
+- A broker cannot guarantee controls for direct Codex paths that do not pass
+  through the broker.
+- A bounded harness result cannot satisfy the parity gate unless its mandatory
+  route, consumer readback and bypass behavior are proven.
 
 ## Pre-implementation proof plan
 
@@ -174,6 +216,10 @@ Implementation remains held until all required rows satisfy these gates.
 - **Parity gate**. Every required Claude row is `native-equivalent` or an
   explicitly accepted `bounded-equivalent`. Unknown and upstream-blocked rows
   cannot be promoted as parity.
+
+The `bounded-equivalent` label is permitted only for a harness-controlled route
+with an observed consumer result, exact receipt and a documented bypass test.
+It does not upgrade the corresponding native Codex row to `native-equivalent`.
 
 ## Consequences
 

@@ -3,7 +3,7 @@
 **Research date** 2026-12-24
 **Question** How much of the Claude-side Ruflo integration gap can a harness
 cover for Codex without claiming native parity?
-**Status** Research complete. Implementation remains unauthorized.
+**Status** Research accepted and integrated. Implementation remains unauthorized.
 **Initial assessment** [Harness coverage assessment](./ruflo-codex-harness-gap-coverage-20261224.md)
 **Architecture** [ADR-044](../adr/ADR-044-codex-parity-architecture.md)
 **Unknowns register** [Codex parity unknowns](./ruflo-codex-unknown-implementation-list-20261224.md)
