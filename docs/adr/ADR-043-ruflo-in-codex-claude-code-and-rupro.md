@@ -314,6 +314,27 @@ A separate Claude Code exercise recorded a failed check, a passing
 check and an unchecked edit. A fresh reader distinguished all three.
 The RuPro worker still needs its own evidence before release.
 
+### Verify the settled check on the next prompt
+
+In the first managed exercise both tests passed. The worker received
+the exact edit but saw an unknown check. The owner allowed the outcome
+lookup after verifying all edits. The client returned and never asked
+for a live outcome page. The returned fields were unavailable. A later
+successful lookup cannot establish which field failed on that turn.
+
+An incomplete cached ID reproduced the lost result with the original
+reader, even when the live row was complete. Keep the exact lookup at
+settlement. At delivery read one uncached, content-inclusive page of
+the latest 32 outcomes directly. Check the full namespace, key, ID,
+bytes and digest against the sealed reference and current effects.
+Refusals, exceptions, ambiguous rows, mismatches and outcomes outside
+the page still spend the attempt and yield unknown. Never retry via a
+second route. Keep file counts and a fixed result category in the
+sealed turn for diagnosis. These fields grant no later credit.
+
+The focused suite passed on Node 22.21.1 and 24.22.0. The original worker
+result remains a failure. A distinct managed observation is required.
+
 ### Platform checks before release
 
 Gene rejected its installed Core file even though the existing edit

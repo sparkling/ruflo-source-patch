@@ -6,7 +6,7 @@ import { mkdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beginEdit, freezeCheck, nextPrompt, recordEdit } from '../lib/ruflo-edit-consumer/index.mjs';
-import { sha } from '../lib/ruflo-edit-consumer/private.mjs';
+import { digest, session, sha } from '../lib/ruflo-edit-consumer/private.mjs';
 import { runEditCheck } from '../lib/ruflo-edit-consumer/check.mjs';
 import { runEditCheck as checkoutCheck } from '../scripts/codex-edit-check.mjs';
 
@@ -68,6 +68,7 @@ const source = "import { value } from '../sample.mjs'; process.exitCode = value;
 const spec = { testFile: 'test/sample.test.mjs', sha256: sha(source) };
 writeFileSync(spec.testFile, source);
 const common = { cwd: root, session_id: 'fixture' };
+const proof = () => session(binding, digest([root, common.session_id, null]), s => s.lastOutcome);
 const prompt = turn_id => nextPrompt(binding, {
   ...common, turn_id, hook_event_name: 'UserPromptSubmit', prompt: '',
 }, call);
@@ -83,8 +84,14 @@ const edit = async (turn_id, value, tool_use_id = 'edit-' + turn_id) => {
 assert.deepEqual(await prompt('one'), {});
 const first = await edit('one', 0);
 await assert.rejects(runEditCheck(projection, first, { ...spec, sha256: 'unreviewed' }));
-assert.equal((await runEditCheck(projection, first, spec)).status, 'pass');
+const settled = await runEditCheck(projection, first, spec);
+assert.equal(settled.status, 'pass');
+// Settlement read back the exact key. A warm key can lack its receipt ID
+// even when the authoritative content page has the complete immutable row.
+const frozen = [...entries.values()].find(row => sha(row.id) === settled.idSha256);
+cached.get(frozen.key).id = '';
 assert.match((await prompt('two')).hookSpecificOutput.additionalContext, /Check pass\./);
+assert.deepEqual(proof(), { files: 1, verified: 1, read: 'matched' });
 assert.deepEqual(inventories, ['feedback', 'feedback', 'edit-outcomes']);
 assert.deepEqual(await prompt('two'), {});
 const second = await edit('two', 1);
@@ -130,6 +137,7 @@ const last = await edit('outcome', 0);
 assert.equal((await runEditCheck(projection, last, spec)).status, 'pass');
 page = rows => rows.filter(e => e.namespace !== 'edit-outcomes');
 assert.match((await prompt('done')).hookSpecificOutput.additionalContext, /Check unknown\./);
+assert.deepEqual(proof(), { files: 1, verified: 1, read: 'absent' });
 assert.equal(writes, 3);
 // An already recorded pass covers only the file as it stood at check time.
 page = rows => rows;
@@ -183,16 +191,16 @@ for (const [i, failure] of [() => ({ refused: true }), () => { throw Error('unav
   }), null);
   const receipt = await runEditCheck(projection, event, spec);
   assert.equal(receipt.write, 'read-back');
-  let attempts = 0;
+  const attempts = [];
   const delivery = await nextPrompt(binding, {
     ...common, turn_id: turn + '-next', hook_event_name: 'UserPromptSubmit', prompt: '',
   }, (name, args) => {
     if (args.namespace !== 'edit-outcomes') return call(name, args);
-    attempts++;
-    assert.equal(name, 'memory_retrieve');
+    attempts.push(name);
     return failure();
   });
-  assert.equal(attempts, 1);
+  assert.deepEqual(attempts, ['memory_list']);
+  assert.deepEqual(proof(), { files: 1, verified: 1, read: i === 0 ? 'invalid-page' : 'unavailable' });
   assert.match(delivery.hookSpecificOutput?.additionalContext ?? '',
     /^Ruflo edit [a-f0-9]{16} update succeeded\. Check unknown\.$/);
   assert.deepEqual(await prompt(turn + '-after'), {});
@@ -286,4 +294,29 @@ for (const mode of ['recorded', 'no-add', 'missing-receipt', 'drift']) {
   assert.match(lines[1], /update succeeded\. Check pass\.$/);
 }
 assert.equal(writes, 9);
+// A sealed pass and a warm key are insufficient for every failed live read.
+expectedParents = 1;
+for (const [kind, change] of [
+  ['invalid-page', p => ({ ...p, cacheHit: true })],
+  ['ambiguous', p => ({ ...p, entries: [p.entries[0], ...p.entries], total: p.total + 1 })],
+  ['mismatch', p => ({ ...p, entries: [{ ...p.entries[0], content: 'other' }] })],
+]) {
+  const turn = 'bad-page-' + kind;
+  await prompt(turn);
+  const e = await edit(turn, 0);
+  assert.equal((await runEditCheck(projection, e, spec)).status, 'pass');
+  const reads = [];
+  const delivered = await nextPrompt(binding, {
+    ...common, turn_id: turn + '-next', hook_event_name: 'UserPromptSubmit', prompt: '',
+  }, async (name, args) => {
+    const response = await call(name, args);
+    if (args.namespace !== 'edit-outcomes') return response;
+    reads.push(name);
+    return change(response);
+  });
+  assert.deepEqual(reads, ['memory_list']);
+  assert.match(delivered.hookSpecificOutput.additionalContext, /Check unknown\.$/);
+  assert.deepEqual(proof(), { files: 1, verified: 1, read: kind });
+}
+assert.equal(writes, 12);
 console.log('Edit checks passed with explicit exits, one-use delivery, missing results and invalidation after a recorded pass.');

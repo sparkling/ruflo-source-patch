@@ -3,8 +3,11 @@
 Use `make codex` for the focused edit, receipt, check result, hook and prompt-input tests.
 The [isolated consumer](lib/ruflo-edit-consumer/combined.mjs) links a
 [reviewed Node test](lib/ruflo-edit-consumer/check.mjs) to the latest recorded edit.
-If Ruflo caches a lookup, the consumer requires the same full ID and content
-in a fresh list of the last 32 entries in that namespace.
+The checker reads back the exact key after writing. On the next prompt,
+the consumer verifies the immutable check against one fresh page of the
+last 32 outcomes. It requires one match on the full ID, namespace, key
+and bytes. A refused read or a missing match leaves the check unknown.
+Cached edit feedback also requires a matching live row.
 The [lesson hook](lib/ruflo-lesson-delivery/delivery.mjs) checks the
 recipient and uses Ruflo's native ranking on the actual request.
 Both candidates are inactive by default.
