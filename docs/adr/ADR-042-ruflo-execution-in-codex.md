@@ -2,16 +2,16 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated** 23 December 2026. The [shared Codex configuration](ADR-002-monitor-and-hooks-not-a-daemon.md)
-  now includes the existing 23 exports on all three hosts. The
-  [clean comparison and headless checks](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
-  cover both clients. Henrik authorised the
-  [delivery plan 3](../plans/codex-integration.md) with focused checks and one combined release review.
-  The candidate still needs independent verification before release.
+- **Updated** 24 December 2026. The existing 23 exports and native safeguards remain
+  the accepted baseline. Delivery plan 3's edit-check and lesson slice did not
+  meet the parity objective and is rolled back from the active source. The
+  [parity plan](../plans/codex-integration.md) now supersedes its delivery scope.
+  No client source is modified and no parity claim is made until actual Codex
+  consumers pass the six-row matrix. The expanded plan requires one sequential
+  writer, a foreground receipt harness and a zero-blocked-row release gate.
 - **Decision owner** Henrik Pettersen
 - **Implementation owner** ruflo-source-patch
 - **Scope** Ruflo 3.88.0, Codex CLI 0.179.0, Claude Code 2.1.346 and patch release 4.46.275
-
 [Read the offline report](../research/ruflo-execution-in-codex.html)
 
 ## Decision
@@ -49,14 +49,12 @@ Treat optional features as requests unless a contract and reproduction establish
   returned success, controller `none` and zero updates. In both versions a
   proposed count check and a separate store flag passed all four controlled
   combinations in isolation. They have no installation authority.
-
 After reproducing these defects on 22 December, we tested the proposed changes on 23 December.
 We paired [#5471](https://github.com/ruvnet/ruflo/pull/5471) at `86043fc6`
 with the return projection from [#5476](https://github.com/ruvnet/ruflo/pull/5476) at `48601ba8`.
 Across four synthetic trajectory and store combinations, both edit outcomes
 and both output formats, four of 16 cases reported success with `stored: false`.
 Require explicit store confirmation and fresh readback. We used no live recorder.
-
 In two isolated paired deliveries, both children started with capacity
 available. Each fresh read found one of the two expected entries. One
 observed child exited zero with an intelligence update and a failed store.
@@ -66,14 +64,12 @@ open and no feedback entry. A separate warm test returned exit 1 with
 the CLI candidate and still retained only one entry. These observations
 do not establish one cause across all failures. Require independent paired
 readback before accepting multi-file delivery.
-
 The first Core candidate remains withheld. Independent review matched 76
 distinct outcomes across 300 synthetic deliveries, including 35 command
 records. The candidate accepted impossible durations and could route
 ambiguous duplicate fields to the legacy handler. Both are defects in our
 candidate. Retain the counterexamples and require independent review of the
 correction. Those results do not establish an outcome for the original edit.
-
 The revised isolated handler passed all six interior UTF-8 splits on
 both baselines. Each baseline covered six accepted and 25 rejected
 durations. In the duplicate and alias matrix only the three legitimate
@@ -498,3 +494,14 @@ predict user latency, explain an unrelated timeout or establish a speedup.
 - [ADR-020](ADR-020-plugin-targets-compose.md) governs composition and restoration.
 - [ADR-029](ADR-029-metaharness-codex-project-hooks.md) covers the separate MetaHarness project hook renderer.
 - [ADR-040](ADR-040-incremental-patch-health-checks.md) governs patch health checks and startup costs.
+
+## 24 December 2026 correction
+
+Parity scope and rollback.
+
+Plan 3 proved only an isolated edit/check and sourced-lesson slice, not Claude
+parity or actual consumers, so its release task stayed blocked and its active
+source additions were rolled back. Evidence remains in Git history and `.local`.
+Delivery plan 4 defines the six behaviour rows, supported-seam rule and
+three-host release/rollback gate. Missing Codex hooks, lifecycle or interfaces
+remain explicit upstream limitations, never a client patch or second scheduler.

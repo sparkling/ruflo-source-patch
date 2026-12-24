@@ -95,31 +95,6 @@ function direct(lines = body, summary = 'A created.txt\nM edit.txt\nM to.txt\nD 
     tool_response: 'Exit code: 0\nWall time: 0.1 seconds\nOutput:\nSuccess. Updated the following files:\n' + summary };
 }
 const single = direct('*** Add File: a\n+hello', 'A a\n');
-// Exercise the actual combined shim without a live CLI. If Core cannot
-// claim the event, the same edit must still need its one-use ticket.
-const combined = readFileSync(new URL('../lib/ruflo-edit-consumer/combined.mjs', import.meta.url), 'utf8');
-const coreProjection = compileFunction(
-  combined.slice(combined.indexOf('function change('), combined.indexOf('function commandSource(')) +
-  '\nreturn coreSource;', ['consumer', 'fileURLToPath', 'requireProof'])(
-  new URL('file:///consumer/index.mjs'), fileURLToPath, assert.ok);
-const cliRoot = '/tools/lib/node_modules/@claude-flow/cli';
-const ownerConfig = '/owner/config';
-const render = coreProjection(patchSource(current).next, { root: project }, cliRoot, ownerConfig);
-const replay = handler(render, true).session();
-const ticket = 'a'.repeat(64) + '.' + 'b'.repeat(64);
-let admissions = 0;
-const options = {
-  env: { RUFLO_HOOK_CLI_OVERRIDE: '"/runtime/bin/node" "' + cliRoot + '/bin/cli.js"',
-    RUFLO_MEMORY_OWNER_CONFIG: ownerConfig },
-  dedupUnavailable: true, beginEdit: () => admissions++ === 0 ? ticket : null,
-};
-const admitted = replay(single, options);
-assert.equal(admitted.attempted.length, 1);
-assert.equal(admitted.claims.length, 0);
-assert.deepEqual(admitted.calls.map(c => c.stdin), [ticket]);
-const repeated = replay(single, options);
-assert.equal(admissions, 2);
-assert.deepEqual(repeated.calls, []);
 const inputs = [
   [single, ['a']],
   [direct('*** Delete File: gone', 'D gone\n'), ['gone']],

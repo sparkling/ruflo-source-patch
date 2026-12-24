@@ -1,48 +1,30 @@
 # ruflo-source-patch
 
-Use `make codex` for the focused edit, receipt, check result, hook and prompt-input tests.
-The [isolated consumer](lib/ruflo-edit-consumer/combined.mjs) links a
-[reviewed Node test](lib/ruflo-edit-consumer/check.mjs) to the latest recorded edit.
-The checker reads back the exact key after writing. On the next prompt,
-the consumer verifies the immutable check against one fresh page of the
-last 32 outcomes. It requires one match on the full ID, namespace, key
-and bytes. A refused read or a missing match leaves the check unknown.
-Cached edit feedback also requires a matching live row.
-The [lesson hook](lib/ruflo-lesson-delivery/delivery.mjs) checks the
-recipient and uses Ruflo's native ranking on the actual request.
-Both candidates are inactive by default.
-The [Codex integration plan](docs/plans/codex-integration.md) assigns the
-edit and its check result to one integrator. A second author handles sourced
-lessons in parallel. In the isolated Mac project, interactive Codex
-returned the exact check result on the following prompt. A native child
-used a lesson delivered through its parent. Claude Code recorded a failed
-check, a passing check and an unchecked edit. A managed RuPro worker
-also returned the exact check result on the next prompt. An independent
-reviewer accepted the combined behaviour at `f69259e`. Keep `npm test` for
-the assembled candidate and preserve the existing scheduled checks.
+Use `make codex` for the focused Codex hook and Ruflo compatibility tests.
+The current Codex/Ruflo delivery objective is documented in
+[Delivery plan 4](docs/plans/codex-integration.md). It requires parity with
+the Claude integration of Ruflo, measured through actual client consumers.
 
-**4.46.284 · Edit checks and project lessons**
+**Current rollback state**
 
-This release packages the reviewed checker and both opt-in integrations.
-The first managed run reported an unknown check. A separate run after
-the live lookup correction returned the exact 57-byte result. The
-[acceptance record](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md#verify-the-settled-check-on-the-next-prompt)
-distinguishes that result from installation and activation on each host.
+The 4.46.284 edit-check and sourced-lesson slice was a partial attempt and did
+not meet that parity objective. Its active source modules and test registrations
+have been rolled back to the pre-slice baseline. Evidence remains in Git history
+and `.local` for the parity review. The rollback release candidate is 4.46.285. Beast still needs the supported host rollback
+recorded by PARITY-00 before it is activated. Existing Ruflo, Brain,
+monitor and security safeguards remain active.
 
-The hook logger checks its destination before creating files,
-protects receipts belonging to live processes and leaves replacement files
-alone during cleanup. An isolated upgrade kept the previous logger readable
-to existing readers and verified the new logger in fresh processes. See
-[the publication decision](docs/adr/ADR-003-the-stable-copy-is-the-executable.md)
-for interrupted upgrades. The installer stages the four entry points and
-logger outside the retained library so an abrupt exit leaves its inventory
-intact. Recovery after the logger rename requires all four entry points
-and the recorded file identity.
+Do not describe the rollback candidate as parity. A row is complete only when
+Codex and Claude show the same supported Ruflo contract, including refusal and
+fresh-consumer evidence. Unsupported Codex seams are recorded as upstream
+limitations.
 
-The Mac hourly check now takes its test selection, scripts and imports
-from one Git commit. Its receipt records the commit, tree, file count
-and verification result. The [monitor decision](docs/adr/ADR-002-monitor-and-hooks-not-a-daemon.md)
-describes the isolation test and the separate checks for live services.
+**4.46.284 · Rolled-back candidate (historical evidence)**
+
+This release contained a reviewed edit-check and project-lesson experiment. It
+was not accepted as a Codex/Claude parity release and is retained only for its
+evidence and rollback history. The active source no longer registers those
+modules.
 
 **4.46.283 · Shared learning file**
 
@@ -1245,7 +1227,6 @@ preparation while preserving store/cwd authority. The guest cron service is
 currently inactive. No service restart, recurrence prevention or original-session
 memory/lifecycle recovery is claimed; native qualification remains origin-owned.
 
-
 The next native inventory identified thirteen logger-preload differences in four
 already-native ADR/DDD/SPARC/Core manifests outside that export footprint. The
 existing selected composer restored precisely those four manifests and four
@@ -1809,6 +1790,18 @@ owner subsequently verified one native Carbon/high startup turn with zero tools,
 project context injection and terminal success; that proof does not qualify the
 remaining gate, memory or lifecycle boundaries.
 
+**30 November live-generation recurrence:** the retained native host-update log
+records Claude's 5.5.2 to 5.5.3 update and pruning of 5.5.2, followed by required
+SessionEnd and PostToolUse path failures in existing sessions. The matching npm
+run resolved and fetched installer 5.0.0; the monitor later reapplied the existing
+lease-reader correction. Current patched files therefore do not establish which
+bytes the updater had already loaded. Published 5.5.3 still contains the numeric
+lease/date mismatch reported in [#153](https://github.com/stuinfla/ruvnet-brain/issues/153#issuecomment-7263141477).
+The removed generation's lease contents, exact deletion instant and predicate
+decision remain unproved. No new retention policy, cache restoration, manual update
+or recovery claim follows from this recurrence. Affected session custody remains
+with the originating roots; shared source activation is held.
+
 **29 November native lease identity (4.46.211):** `brain-plugin-lease-identity`
 repairs the current Linux lease-reader mismatch in Brain's installer
 ([#153](https://github.com/stuinfla/ruvnet-brain/issues/153#issuecomment-7263141477)). Native Claude leases
@@ -1959,6 +1952,21 @@ All 163 code suites pass, including 40 vendor-restoration cases. The full test
 command retains eight pre-existing Markdown findings in historical reports.
 Changed documentation passes separately.
 
+Activation verifies all 397 release files in three installations and all 392
+stable-library files on each host. The four withdrawn targets remain absent from
+both hosts' enabled sets. Stock Gemini still matches all 473 published files
+after monitor activation.
+
+Fresh stock-client qualification now passes on macOS and HZ: two disposable
+project roots run concurrently with distinct conversations and same-key/different-
+value memory, followed by a fresh invocation that recalls only its own checkpoint.
+Native hooks produce exact learning, turn, command-outcome and SessionEnd reads;
+the protected-settings write is refused. Each host settles all 18 direct calls.
+The native CLI and MCP/hook implementations are real; the model endpoint is an
+isolated synthetic provider. This does not qualify production compression,
+historical session recovery or hook-generation lifetime across a later upgrade.
+Native PreCompress still fires on no-op paths; the withdrawn correction stays off.
+
 The stock compression helper's exact `gemini-3.1-pro-preview-customtools` request
 was tested through the existing 9router Antigravity provider without substitution.
 Google returned `404 NOT_FOUND`; a routing alias alone cannot recover that model
@@ -1971,7 +1979,12 @@ canonical KB zip asset expected by the native refresh resolver, while npm still
 publishes 5.0.0. The exact failure and positive control are reported in
 [Brain #77](https://github.com/stuinfla/ruvnet-brain/issues/77#issuecomment-7255138960).
 The native code-only host synchronization route does not repair corpus freshness;
-no corpus mirror, cache deletion or replacement updater is introduced.
+no corpus mirror, cache deletion or replacement updater is introduced. The laptop
+has Brain 5.4.1 code and 13 trusted native Codex hooks. HZ's active Claude plugin
+remains 5.3.0 pending its native session lifecycle; no manual Brain upgrade is run.
+Separate native installer trust/dependency and fresh-host proof limits are updated
+in [#492](https://github.com/stuinfla/ruvnet-brain/issues/492#issuecomment-7256320206)
+and [#391](https://github.com/stuinfla/ruvnet-brain/issues/391#issuecomment-7256320465).
 
 **29 November Ruflo 3.80.12 qualification:** the published package passes all 110
 pristine patch-claim checks and the 73-file composed installation is idempotent.

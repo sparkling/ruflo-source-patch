@@ -2,7 +2,12 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated** 2026-12-24. [Delivery plan 3](../plans/codex-integration.md) assigns two parallel changes, one integration owner and one independent release verdict to the original Run.
+- **Updated** 2026-12-24. Delivery plan 3's narrow edit/lesson attempt was rolled back
+  after it failed to meet the parity objective. [Delivery plan 4](../plans/codex-integration.md)
+  reuses the original Run and team with one integration owner, one independent
+  reviewer and a small six-row parity matrix. The plan now has executable
+  runbooks, receipt fields, stop conditions, a single foreground harness
+  contract and a strict zero-blocked-row release gate.
 - **Decision owner** Henrik Pettersen
 - **Tags**: ruflo, codex, claude-code, rupro, plugins, headless, learning
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) for the local patch boundary and learning controls.
@@ -370,3 +375,32 @@ with SHA-256 `d2c340698b28abe342689f55f1175250b82a0c2b6ecae08fbe3468e6b085c44b`.
 The headless validation above followed that report. The existing
 [patch study](../research/ruflo-execution-in-codex.html) answers the
 separate question of local coverage and overhead.
+
+
+## 24 December 2026 correction
+
+Do not claim partial parity.
+
+The prior delivery decision was too narrow. It accepted evidence for edit capture
+and sourced lesson delivery while leaving prompt preparation, compaction,
+delegation, policy and interface parity unverified. Those results are retained as
+historical evidence only. The corresponding active source slice was rolled back.
+
+The governing objective is now exact: **implement parity with the Claude
+integration of Ruflo, as we have for Codex integration with Ruflo**. Parity is
+measured by the same user-visible Ruflo contract and actual client consumption.
+It does not require identical client internals. If the Codex loader rejects
+Claude's module manifest or the required lifecycle/interface is not exposed, the
+row is an explicit upstream limitation. A command-hook equivalent is accepted
+only after the actual Codex consumer, refusal path, persistence and next-prompt
+behaviour are observed.
+
+No extra capability is in scope. No client patch, second scheduler, second memory
+owner, automatic retry or broad permission change is authorised by this ADR.
+Release remains held until the independent parity review and the sequential
+Mac/Gene/Beast consumer and rollback checks in Delivery plan 4 pass.
+
+The detailed runbooks are part of this decision. They require actual Claude and
+Codex consumers, exact native readback, refusal cases, fresh-process or
+next-prompt evidence and one measured latency receipt per row. A documented
+upstream limitation is an incomplete row and cannot be promoted as parity.
