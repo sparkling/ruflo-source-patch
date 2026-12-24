@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { authority, decode, mark, sha } from '../lib/ruflo-lesson-delivery/authority.mjs';
 import { prepareChildHandoff } from '../lib/ruflo-lesson-delivery/delivery.mjs';
 import { bindNextTurn, handoffSource, recipient } from '../lib/ruflo-lesson-delivery/recipient.mjs';
+import { lessonProjection, macLessonProjection } from '../lib/ruflo-lesson-delivery/registration.mjs';
+import { projectGit } from '../lib/ruflo-edit-consumer/snapshot.mjs';
 
 const a = { version: 3 };
 const child = { kind: 'child', child: { id: 'child', parentThreadId: 'parent' },
@@ -56,6 +58,17 @@ function issue(name, transition) {
   return { ticket: ticket.path, pin: ticket.sha256, role: 'parent' };
 }
 const first = issue('first', { kind: 'prompt' });
+assert.equal(projectGit('darwin'), '/opt/homebrew/bin/git');
+assert.equal(projectGit('linux'), '/usr/bin/git');
+assert.throws(() => projectGit('other'), /unsupported/);
+assert.equal(macLessonProjection, lessonProjection);
+const runtime = { ...first, git: projectGit(), cli: join(base, 'cli'), compiler: join(base, 'compiler'),
+  route: join(base, 'route'), screen: join(base, 'screen') };
+const plan = { root: worktree.path, home: base, scratch: base, runtime };
+assert.ok(lessonProjection(plan).argv.includes(runtime.git));
+for (const git of ['git', '/unreviewed/git', projectGit(process.platform === 'linux' ? 'darwin' : 'linux')]) {
+  assert.throws(() => lessonProjection({ ...plan, runtime: { ...runtime, git } }));
+}
 const { t } = authority(first), frame = sha('original frame');
 mark(t, 'sent-' + t.id, frame);
 const compacted = {

@@ -251,6 +251,10 @@ recorded add at the old path. Each tool ID gets one batch, with a ticket
 for each distinct file. The consumer preserves verified edits when a
 check cannot be read, rejects interrupted prompts and binds child
 delivery to the approved query. Focused tests passed on Node 22 and 24.
+The offline checks on Mac, Gene and Beast used each host's installed
+Core and CLI files. Both hooks now select the same platform Git path.
+Applying, restoring and reapplying the changes in memory preserved the
+original bytes on all three hosts. These checks simulated dispatch.
 
 `ruflo-post-edit-status` remains unregistered and inactive on Mac, Gene
 and Beast at 4.46.283. The original official Codex edit still lacks an

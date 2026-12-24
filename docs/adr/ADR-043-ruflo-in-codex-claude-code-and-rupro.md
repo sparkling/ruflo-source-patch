@@ -297,6 +297,22 @@ A duplicate produced no second lesson or observation. The original full
 test run covers the earlier revision. These results establish neither
 live activation nor a new performance measurement.
 
+### Platform checks before release
+
+Gene rejected its installed Core file even though the existing edit
+transform recognised those exact bytes. Beast selected the Mac Git path.
+Both commands now use `/usr/bin/git` on Linux and `/opt/homebrew/bin/git`
+on macOS. The additional Core digest is accepted only on Linux. Unknown
+platforms and mismatched Git paths fail before registration.
+
+The isolated checks on Mac, Gene and Beast read each host's installed
+files and exercised the transform in memory. The simulated recorder ran
+zero times before application, once after application, zero times after
+restoration and once after reapplication. All three restored the original
+bytes exactly and refused mixed inputs. This exercise used a synthetic
+ticket and a simulated process launch. Live client and scheduled monitor
+verification remain separate.
+
 ## Evidence record
 
 The project research library holds the accepted findings and 14 references
