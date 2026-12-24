@@ -42,6 +42,26 @@ recorded.
 The lead owns the Run, decisions, dispatch, integration and release. Reuse
 three roles in the existing team and give each one file/decision boundary.
 
+### Run activation
+
+The detailed tasks are recorded in the existing Run. They are deliberately
+pending behind PARITY-00 so the old RCI records cannot be mistaken for current
+parity acceptance.
+
+| Task | Run record | Dependency | Initial state |
+| --- | --- | --- | --- |
+| PARITY-00 | `task_3810a99fbf3e` | none | ready |
+| PARITY-01 | `task_86b290f25f2e` | PARITY-00 | pending |
+| PARITY-02 | `task_5d4d7aab5a5c` | PARITY-01 | pending |
+| PARITY-03 | `task_e2937a389c0d` | PARITY-01 | pending |
+| PARITY-04 | `task_81ab0a4c412c` | PARITY-01 | pending |
+| PARITY-05 | `task_3a2c5f0cdcf6` | PARITY-01 | pending |
+| PARITY-06 | `task_da8a1f72d749` | PARITY-02, 03, 04, 05 | pending |
+| PARITY-07 | `task_9cd337e65d58` | PARITY-06 | pending |
+
+The lead must read the task result, update its parent and release the next
+eligible task. No task is dispatched merely because it is present in the Run.
+
 | Role | Responsibility | Model and effort |
 | --- | --- | --- |
 | Parity architect | Read-only Claude contract, Codex seam matrix, upstream limits | `gpt-6.3-astra`, max |
