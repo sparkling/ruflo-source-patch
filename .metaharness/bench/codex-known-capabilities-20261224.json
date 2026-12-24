@@ -1,20 +1,20 @@
 {
   "id": "repo-native",
-  "version": "0.1.0",
-  "createdAt": "2026-12-24T22:50:02.851Z",
-  "taskHash": "669472bf366dd37e7c741c3393b85db01db986911965b23eff798235da64e9c0",
+  "version": "0.2.0",
+  "createdAt": "2026-12-24T23:13:00.000Z",
+  "taskHash": "de2039ea7f81a0c7f098cb3ed4863c6fc80d444fbcb42fa0c7a51c29d384d2f2",
   "tasks": [
     {
       "id": "task-0001",
       "repo": "/Users/henrik/source/ruflo-source-patch",
       "commit": "WORKDIR",
-      "title": "Repo native smoke task",
-      "prompt": "Keep the repository test suite green.",
-      "publicTestCommand": "npm test",
-      "hiddenTestCommand": "npm test",
-      "regressionTestCommand": "npm test",
-      "timeoutMs": 300000,
-      "maxCostUsd": 2,
+      "title": "Verify the existing Codex/Ruflo consumer path",
+      "prompt": "Run the focused Codex/Ruflo packaging and lifecycle checks. Reuse the existing adapter and fail on missing receipts, changed registration or unsafe state.",
+      "publicTestCommand": "node scripts/codex-parity-check.mjs --phase consumer",
+      "hiddenTestCommand": "node scripts/codex-parity-check.mjs --phase lifecycle",
+      "regressionTestCommand": "node scripts/codex-parity-check.mjs --phase all",
+      "timeoutMs": 120000,
+      "maxCostUsd": 0,
       "allowedMutationFiles": [],
       "blockedFiles": [
         ".env",
@@ -24,14 +24,16 @@
         ".github/workflows"
       ],
       "successCriteria": [
-        "public test passes",
-        "hidden test passes",
-        "regression suite passes"
+        "the existing Codex plugin and hook consumer checks pass",
+        "lifecycle and registration checks pass in isolated fixtures",
+        "the focused check emits an evidence path and exact status"
       ],
-      "difficulty": 1,
+      "difficulty": 2,
       "tags": [
-        "smoke",
-        "repo-native"
+        "codex",
+        "ruflo",
+        "focused",
+        "consumer"
       ]
     }
   ]

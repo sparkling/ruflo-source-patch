@@ -2,11 +2,15 @@
 
 - **Status** Proposed
 - **Date** 2026-12-24
-- **Updated** 2026-12-24. Deep research accepted and integrated.
+- **Updated** 2026-12-24. Deep research accepted and integrated. Delivery machinery
+  reduced to one lead, one sequential writer, one reviewer and four bounded
+  tasks. The existing Codex adapter is the implementation baseline. No parity
+  claim or vendor-client change is authorized by this ADR.
 - **Decision owner** Henrik Pettersen
 - **Tags** ruflo, codex, claude-code, hooks, parity, architecture
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) and [ADR-043](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
 - **Known-capability plan** [Codex integration known-capabilities plan](../plans/codex-integration-known-capabilities-20261224.md)
+- **Baseline matrix** [Codex parity matrix](../plans/codex-parity-matrix.json)
 
 ## Context
 
@@ -54,6 +58,12 @@ threshold. Tool hints apply only to owned wrappers. Strict Codex-native parity
 remains zero of seven. A direct Codex path, unmanaged handoff or unsupported
 event must therefore be reported as `bypassed`, `unknown` or
 `upstream-blocked`, never as success.
+
+The delivery control plane is intentionally smaller than the capability
+matrix. A separate architect worker, swarm, auto-scaling pool, or second
+workflow adds no evidence for this repository. The lead owns the baseline and
+the release decision, one writer owns the approved source scope, and one
+read-only reviewer checks the final packet.
 
 Current Codex documentation supersedes the older “no hooks” description in the
 proposed MetaHarness host ADR. Current documentation confirms process-based

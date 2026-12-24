@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "status": "candidate",
+  "sourceRevision": "WORKDIR",
+  "generatedAt": "2026-12-24",
+  "note": "Baseline inventory only. Rows become accepted after an actual Codex consumer check and independent review.",
+  "rows": [
+    {
+      "id": "context",
+      "claudeControl": "Session context and prompt preparation",
+      "codexOperation": "SessionStart/UserPromptSubmit",
+      "consumer": "next Codex turn",
+      "negativeCase": "missing or malformed context",
+      "evidence": ["lib/codex-hooks/codex-hook-adapter.mjs"],
+      "status": "candidate"
+    },
+    {
+      "id": "tool-control",
+      "claudeControl": "Tool decision and refusal",
+      "codexOperation": "PreToolUse/PermissionRequest",
+      "consumer": "Codex tool admission",
+      "negativeCase": "denied, malformed and missing policy",
+      "evidence": ["lib/codex-hooks/codex-hook-adapter.mjs", "test/codex-hooks.mjs"],
+      "status": "candidate"
+    },
+    {
+      "id": "evidence",
+      "claudeControl": "Tool and turn evidence",
+      "codexOperation": "PostToolUse/Stop/SubagentStop/SessionEnd",
+      "consumer": "native Ruflo owner",
+      "negativeCase": "missing receipt and duplicate event",
+      "evidence": ["lib/codex-hooks/native.mjs", "test/codex-hooks.mjs"],
+      "status": "candidate"
+    },
+    {
+      "id": "persistence",
+      "claudeControl": "Durable Ruflo state",
+      "codexOperation": "native memory owner",
+      "consumer": "fresh-process memory readback",
+      "negativeCase": "wrong key or namespace",
+      "evidence": ["test/ruflo-codex-hooks.mjs"],
+      "status": "candidate"
+    },
+    {
+      "id": "bounded-controls",
+      "claudeControl": "Brokered delivery and task-boundary control",
+      "codexOperation": "focused harness",
+      "consumer": "Run handoff",
+      "negativeCase": "direct route bypass",
+      "evidence": ["scripts/codex-parity-check.mjs", ".metaharness/bench/codex-known-capabilities-20261224.json"],
+      "status": "bounded-candidate"
+    },
+    {
+      "id": "unsupported-claude-only",
+      "claudeControl": "Live cost hard stop, direct delivery interception, native tool/agent mutation, full guidance mutation, Claude UI and callback ABI",
+      "codexOperation": "none verified",
+      "consumer": "none",
+      "negativeCase": "unsupported seam",
+      "evidence": ["docs/adr/ADR-044-codex-parity-architecture.md"],
+      "status": "upstream-blocked"
+    }
+  ]
+}

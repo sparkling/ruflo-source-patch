@@ -1,217 +1,127 @@
-# Codex integration plan for known capabilities
+# Codex integration delivery plan for known capabilities
 
 **Date** 2026-12-24
-**Status** Planned only. No implementation or deployment is authorized by this document.
+**Status** Active delivery plan. The delivery machinery was reduced on 2026-12-24.
+**Parity claim** None until the actual Codex consumer and independent review pass.
 **Parent architecture** [ADR-044](../adr/ADR-044-codex-parity-architecture.md)
 **Accepted research** [Harness coverage deep research](../research/ruflo-codex-harness-deep-research-20261224.md)
-**Existing delivery plan** [Codex integration plan](codex-integration.md)
 
 ## Objective
 
-Implement the Ruflo Codex capabilities that already have a supported client
-seam or a controlled system boundary. Preserve the Claude behavior as the
-reference contract and use native Codex hooks, plugin interfaces and the
-existing Ruflo owner. Keep every unsupported Claude-only capability visible as
-an explicit limitation.
-
-This plan covers bounded behavior where the route can be made mandatory. It
-does not attempt to turn bounded behavior into native Codex parity.
+Deliver the Ruflo behaviour that the current Codex hook contract can express.
+Use the existing Codex adapter and native Ruflo owner as the baseline. A
+harness may enforce a bounded brokered route, but it is not a second Codex
+client, scheduler or memory owner. Unsupported Claude-only behaviour stays
+visible as `upstream-blocked` or `unknown`.
 
 ## Included scope
 
-| Capability | Planned implementation | Completion claim |
+| Area | Delivery result | Evidence required |
 | --- | --- | --- |
-| Context injection | Normalize accepted task context and emit Codex-valid `SessionStart` and `UserPromptSubmit` context | `native-equivalent` only after next-turn consumer proof |
-| Supported tool control | Translate supported `PreToolUse` and `PermissionRequest` decisions through the shared policy core | `native-equivalent` for each proven event and tool class |
-| Evidence capture | Normalize supported `PostToolUse`, `Stop`, `SubagentStop` and advisory `SessionEnd` events | Exact receipt and native consumer readback. `SessionEnd` is never the sole persistence point |
-| Native persistence | Use one existing Ruflo owner, stable event identity, exact namespace/key/value readback and fresh-process verification | `native-equivalent` for the verified record path |
-| Deduplication | Deduplicate project and plugin paths using one event identity and one policy decision | One side effect per event under overlap tests |
-| Run delivery broker | Screen, quarantine and receipt explicit Run handoffs before release | `bounded-equivalent` for brokered paths, with direct bypass recorded |
-| Dispatch roster | Enforce an approved roster before harness-owned worker dispatch | `bounded-equivalent` coordinator control |
-| Budget admission | Reserve budget before dispatch, record spend and stop new work at task boundaries | `bounded-equivalent` admission control |
-| Context envelope | Build a versioned envelope containing goal, scope, decisions, evidence rules and route | `bounded-equivalent` additive context |
-| External status | Show holds, receipts, budgets and unknown states through RuPro, the TUI or an existing dashboard | `bounded-equivalent` external operational surface |
-| Packaging and trust | Validate manifests, installed bytes, trust state, discovery and fresh-session activation | Release evidence only. Trust remains user-controlled |
+| Context | Existing `SessionStart` and `UserPromptSubmit` mappings | Next-turn Codex consumer sees the marker |
+| Tool control | Existing supported `PreToolUse` and permission decisions | Allowed, denied, malformed and missing-policy cases |
+| Evidence | Existing `PostToolUse`, `Stop`, `SubagentStop` and advisory `SessionEnd` mappings | Exact receipt and consumer readback |
+| Persistence | One native Ruflo owner | Fresh-process exact namespace, key and value readback |
+| Deduplication | One event identity across project and plugin paths | One policy decision and one side effect |
+| Bounded controls | Harness admission, task-boundary stop, roster and brokered Run delivery | Mandatory-route, bypass and receipt checks |
+| Packaging | Existing plugin bytes and trust flow | Installed bytes, discovery and fresh-session activation |
 
-## Explicitly excluded
+The repository already contains `lib/codex-hooks/codex-hook-adapter.mjs`,
+`lib/codex-hooks/native.mjs` and focused lifecycle tests. The implementation
+phase must baseline and reuse those files before proposing a new adapter.
 
-The following rows remain outside this implementation plan.
+## Explicit exclusions
+
+The current Codex contract does not prove these Claude behaviours. They are
+not replaced by extra machinery.
 
 - Exact live token measurement and a guaranteed in-flight cost hard stop.
 - Universal interception of direct peer, session or filesystem delivery.
-- Mutation of native Codex tool descriptions.
-- Mutation of Codex's visible agent list.
-- Full Claude `guidanceContext` object mutation and precedence.
+- Mutation of native Codex tool descriptions or the visible agent list.
+- Full Claude `guidanceContext` mutation and precedence.
 - Claude panes, toasts, segments and `/ruflo-mods` UI inside Codex.
-- Claude's in-process function-hook registration and callback ABI.
+- Claude in-process function-hook registration and callback ABI.
 
-These rows remain `upstream-blocked` or `unknown` according to their current
-evidence. No client patch, second scheduler, second memory owner, trust bypass
-or unsupported adapter is permitted as a substitute.
+## Lean delivery shape
 
-## Delivery phases
+One supervised lead owns the Run. One sequential writer owns the approved
+source files. One independent read-only reviewer checks the final evidence.
+The architect role is a review responsibility of the lead and reviewer, not a
+fourth worker or a separate phase. No swarm, fan-out, auto-scaling or second
+workflow is required for this delivery.
 
-### Phase 0 · Baseline and contract freeze
+### Phase 1 · Baseline and seam freeze
 
-**Owner** integration lead
-**Inputs** current checkout, ADR-044, Claude hook contract, current Codex
-version and installed manifests
-**Outputs** `known-capabilities-matrix.json`, baseline revision and clean-tree
-receipt
+Record the current client, provider, model, effort, approval mode, Ruflo and
+Brain versions, hook manifests, trust state and dirty-tree manifest. Read the
+existing adapter and focused tests. Freeze one Claude control, one Codex
+operation, one refusal case and one actual consumer for each included row.
 
-1. Record the actual Codex and Claude client versions, provider, model, effort,
-   approval mode and route.
-2. Inventory loaded plugin manifests, hook bytes, trust state and current
-   discovery. Preserve empty manifests as valid findings.
-3. Freeze one Claude control and one Codex target for each included row.
-4. Mark each row `native-equivalent-candidate`, `bounded-equivalent` or
-   `excluded` before any writer starts.
-5. Define the consumer and exact readback for every included row.
+**Exit** `docs/plans/codex-parity-matrix.json` is source-bound, names the existing adapter or an
+explicit missing seam, and has an owner and evidence path for every row.
 
-**Exit** The lead has read the matrix and every row has an owner, fixture,
-consumer, refusal case and evidence path.
+### Phase 2 · Minimal implementation
 
-### Phase 1 · Shared policy core
+Reuse or correct the existing adapter and shared policy boundaries only where
+the frozen matrix proves a gap. Do not add a second scheduler, recorder,
+memory owner, client patch or trust bypass. Keep `SessionEnd` advisory and
+persist durable evidence before it. Add focused regression coverage for the
+changed behaviour.
 
-**Owner** integration writer
-**Files** approved files under `lib/codex-hooks/` and the shared policy module
-identified by the matrix
-**Dependency** Phase 0
+**Exit** focused tests cover one positive, one denial, one malformed input and
+one timeout for each event class actually used.
 
-1. Separate pure policy decisions from Claude and Codex host wiring.
-2. Define a versioned event envelope with source host, event, session, turn,
-   tool, input digest, decision, receipt and uncertainty fields.
-3. Make malformed input, missing receipts, unsupported events and missing
-   consumer results explicit `unknown` or fail-closed results.
-4. Keep ownership with the existing Ruflo native store. Do not add a writer,
-   scheduler or alternate persistence path.
-5. Add stable event identity and deduplication before any host adapter calls.
+### Phase 3 · Consumer proof and bounded harness checks
 
-**Exit** Unit tests cover valid, malformed, missing-record, duplicate and
-unsupported envelopes without invoking a client.
+Run the actual Codex consumer through the existing plugin and hook path. Prove
+context delivery, a permitted tool, a denied tool, one exact native Ruflo
+readback and one overlap case. Exercise the harness only for brokered work.
+Record direct paths as `bypassed`; never call them screened by implication.
 
-### Phase 2 · Codex host adapter
+The checked-in focused harness is
+`scripts/codex-parity-check.mjs`. It runs the existing consumer and lifecycle
+fixtures once per requested phase. The MetaHarness suite in
+`.metaharness/bench/codex-known-capabilities-20261224.json` invokes those
+phases. The full `npm test` suite remains a release gate and is not repeated by
+the focused harness.
 
-**Owner** integration writer
-**Files** approved Codex adapter and manifest files
-**Dependency** Phase 1
+**Exit** the real consumer observes the result, the native owner returns an
+exact record from a fresh process, and the harness emits an evidence path.
 
-1. Read the native Codex hook envelope without changing the client.
-2. Normalize `SessionStart` and `UserPromptSubmit` into the shared context
-   operation and emit only Codex-valid additional context.
-3. Normalize supported `PreToolUse` and `PermissionRequest` events into the
-   policy decision. Deny malformed and missing-policy cases where the native
-   event supports a denial.
-4. Normalize `PostToolUse`, `Stop` and `SubagentStop` for evidence receipts.
-5. Treat `SessionEnd` as advisory. Persist earlier receipts and do not depend
-   on it for durable state.
-6. Return the documented Codex output for each event. Never invent fields that
-   the current hook contract does not accept.
+### Phase 4 · Independent review and release decision
 
-**Exit** Focused tests prove one positive, one denial, one malformed input and
-one timeout for every event class actually used. Unsupported event classes
-remain excluded.
+Use one read-only reviewer on a fresh route. Re-run one held-out positive and
+one held-out refusal for each included row, inspect installed bytes and trust,
+and classify every remaining row as `native-equivalent`,
+`bounded-equivalent`, `unknown` or `upstream-blocked`.
 
-### Phase 3 · Native consumer and learning verification
-
-**Owner** integration writer with read-only reviewer
-**Dependency** Phase 2
-
-1. Run one harmless context fixture and prove the next Codex turn received the
-   marker.
-2. Run one allowed and one denied tool fixture through the actual consumer.
-3. Run one successful and one failed tool receipt through the native Ruflo
-   owner.
-4. Read the exact record from a fresh process and verify namespace, key, value,
-   event identity and consumer result.
-5. Run the overlapping project/plugin path and prove one policy decision, one
-   receipt and one persisted record.
-
-**Exit** The actual consumer, not a direct adapter invocation, is observed and
-   the receipt is exact.
-
-### Phase 4 · Bounded harness boundary
-
-**Owner** coordinator
-**Dependency** Phase 0 and the native persistence contract from Phase 3
-
-1. Add budget reservation and task-boundary stopping before worker dispatch.
-2. Add the delivery broker for explicit Run handoffs. Screen source identity,
-   recipient, authorization and threat verdict before release.
-3. Add the approved dispatch roster and refuse excluded workers.
-4. Add the versioned task context envelope and record what was sent.
-5. Reuse the existing RuPro, TUI or dashboard surface for status. Do not build
-   a Codex UI extension.
-6. Add direct-path bypass tests. Any route outside the broker is recorded as
-   `bypassed`, not silently treated as screened.
-
-**Exit** Every bounded claim has mandatory-route evidence, exact receipts and
-   a bypass result.
-
-### Phase 5 · Packaging and trust
-
-**Owner** integration lead
-**Dependency** Phases 2–4
-
-1. Validate strict Codex manifest keys and supported hook event names.
-2. Verify installed bytes against the reviewed source revision.
-3. Verify trust review and changed-hook behavior in a fresh session.
-4. Verify plugin and skill discovery on the actual client route.
-5. Preserve user-controlled trust and approval. Do not auto-approve changed
-   hooks.
-
-**Exit** A fresh session loads the intended bindings and reports trust state
-   separately from registration, configuration, reachability and health.
-
-### Phase 6 · Review and release decision
-
-**Owner** independent read-only reviewer, then lead
-**Dependency** all included phases
-
-1. Re-run one held-out positive and one held-out refusal for each included
-   native row.
-2. Re-run one brokered handoff, one excluded dispatch and one budget-boundary
-   case.
-3. Check exact consumer readback, deduplication, malformed input and changed
-   trust behavior.
-4. Verify the excluded rows have no hidden substitute or inflated parity claim.
-5. Record each row as `native-equivalent`, `bounded-equivalent`, `unknown` or
-   `upstream-blocked`.
-
-**Exit** The lead accepts the evidence packet and records the remaining
-limitations. Release is blocked by an unknown included row.
+**Exit** the reviewer accepts the evidence packet, the release notes retain
+all limits, and no included row remains unknown.
 
 ## Required receipt
 
-Every phase receipt records `taskId`, source revision, client, provider, model,
-effort, approval mode, Ruflo and Brain revisions, fixture digest, operation,
-decision, consumer, evidence path, elapsed time, pending effects, bypass state
-and next owner.
+Each phase emits one JSON receipt containing the task ID, source revision,
+client, provider, model, effort, approval mode, Ruflo and Brain revisions,
+fixture digest, operation, decision, consumer, evidence path, elapsed time,
+pending effects, bypass state and next owner. A hook invocation without an
+observed consumer result is incomplete.
 
 ## Release gates
 
-- Contract matrix is frozen and linked to the Claude control.
-- Native Codex seam is proven for every included event class.
-- The actual consumer observes the result.
-- Malformed, denied, missing-record and timeout cases fail safely.
+- The matrix is frozen and linked to the Claude control.
+- The existing Codex seam is proven for every included row.
+- The actual Codex consumer observes the result.
+- Denied, malformed, missing-record and timeout cases fail safely.
 - One native Ruflo owner persists the result and a fresh process reads it back.
 - Project and plugin paths produce one side effect per event.
-- Bounded harness routes have mandatory-route and bypass evidence.
-- Installed bytes, trust, discovery and fresh-session activation match the
-  reviewed revision.
-- Independent review accepts all included rows and confirms excluded rows.
+- Brokered harness routes have mandatory-route and bypass evidence.
+- Installed bytes, trust, discovery and fresh-session activation match review.
+- Independent review accepts all included rows and confirms exclusions.
 
 ## Stop conditions
 
-Stop the affected row and record the exact boundary when any of the following
-occurs.
-
-- A proposed event is unsupported by the current Codex contract.
-- A hook fires but the actual consumer does not receive the result.
-- A native side effect occurs before a screening decision can be made.
-- A direct route bypasses a supposedly mandatory broker.
-- A second writer or scheduler would be required to continue.
-- Trust, provider, model, effort or approval would need to change.
-
-The plan continues independent rows after a stop. It does not spawn a second
-integration owner or turn an unknown into a successful parity result.
+Stop only the affected row when a proposed event is unsupported, the consumer
+does not receive the result, a direct route bypasses a supposedly mandatory
+broker, a second writer or scheduler would be required, or trust/provider/
+model/effort/approval would need to change. Continue independent eligible
+rows and record the exact boundary.
