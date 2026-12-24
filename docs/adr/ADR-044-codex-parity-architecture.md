@@ -6,6 +6,7 @@
 - **Decision owner** Henrik Pettersen
 - **Tags** ruflo, codex, claude-code, hooks, parity, architecture
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) and [ADR-043](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
+- **Known-capability plan** [Codex integration known-capabilities plan](../plans/codex-integration-known-capabilities-20261224.md)
 
 ## Context
 

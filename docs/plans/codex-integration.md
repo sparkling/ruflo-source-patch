@@ -2,6 +2,11 @@
 
 **Delivery plan 4 · 24 December 2026**
 
+The implementation scope for currently known capabilities is isolated in the
+[known-capabilities plan](codex-integration-known-capabilities-20261224.md).
+This document remains the broader parity plan and retains the upstream-blocked
+rows and release history.
+
 ## Objective
 
 Implement parity with the Claude integration of Ruflo, as we have for Codex
