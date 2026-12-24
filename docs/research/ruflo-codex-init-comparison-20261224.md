@@ -2,6 +2,7 @@
 
 **Audit date** 2026-12-24
 **Claude baseline** [`ruflo-claude-integration-audit-20261224.md`](ruflo-claude-integration-audit-20261224.md)
+**Plugin inventory** [`ruflo-plugin-init-inventory-20261224.md`](ruflo-plugin-init-inventory-20261224.md)
 **Source baseline** upstream main `497369ce8b090225285708bc6aaa2e2f89926465`
 
 This document compares source-level initialization. It does not claim that a
@@ -112,9 +113,11 @@ trust them. It does not auto-trust newly installed command hooks.
 Claude's function-hook modules are registered in-process by
 `ruflo-mods/hooks/register.ts`.
 
-Codex receives command-hook manifests through plugin installation. The current
-source contains 43 `hooks/codex-hooks.json` manifests. Only the ADR, DDD and
-SPARC manifests are non-empty in this snapshot. Each of those declares
+Codex receives command-hook manifests through plugin installation. The complete
+49-entry marketplace and per-plugin counts are in the
+[plugin inventory](ruflo-plugin-init-inventory-20261224.md). The in-tree source
+contains 43 `hooks/codex-hooks.json` manifests. Only the ADR, DDD and SPARC
+manifests are non-empty in this snapshot. Each of those declares
 `SessionStart` and `PreToolUse` command hooks. Many other packages carry an
 empty Codex hook manifest.
 

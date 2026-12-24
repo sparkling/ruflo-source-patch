@@ -170,21 +170,12 @@ The lifecycle design is documented in [ADR-404](https://github.com/ruvnet/ruflo/
 
 ## Plugin surfaces
 
-The marketplace currently enumerates these packages.
-
-`ruflo-adr`, `ruflo-agent`, `ruflo-agentdb`, `ruflo-agntcy`, `ruflo-ai-team`,
-`ruflo-aidefence`, `ruflo-arena`, `ruflo-autopilot`, `ruflo-bbs-federation`,
-`ruflo-browser`, `ruflo-business-pods`, `ruflo-chatgpt-federation`,
-`ruflo-console`, `ruflo-core`, `ruflo-cost-tracker`, `ruflo-daa`, `ruflo-ddd`,
-`ruflo-deepseek-harness`, `ruflo-docs`, `ruflo-federation`, `ruflo-goals`,
-`ruflo-graph-intelligence`, `ruflo-intelligence`, `ruflo-iot-cognitum`,
-`ruflo-jujutsu`, `ruflo-knowledge-graph`, `ruflo-loop-workers`,
-`ruflo-market-data`, `ruflo-metaharness`, `ruflo-migrations`, `ruflo-mods`,
-`ruflo-music`, `ruflo-neural-trader`, `ruflo-observability`,
-`ruflo-plugin-creator`, `ruflo-protector`, `ruflo-rag-memory`, `ruflo-ruos`,
-`ruflo-rure`, `ruflo-ruvector`, `ruflo-ruvllm`, `ruflo-rvf`,
-`ruflo-security-audit`, `ruflo-sparc`, `ruflo-swarm`, `ruflo-testgen`,
-`ruflo-workflows` and `ruflo-x-gateway`.
+The complete marketplace inventory is maintained in
+[`ruflo-plugin-init-inventory-20261224.md`](ruflo-plugin-init-inventory-20261224.md).
+It contains 49 entries, with 46 in the Ruflo checkout and three external Git
+subdirectory plugins. The inventory records manifests, MCP declarations,
+Claude and Codex hook files, component counts and plugin-local init-like
+surfaces.
 
 The core integration roles are:
 
