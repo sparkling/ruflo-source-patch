@@ -8,6 +8,9 @@
   reviewer and a small six-row parity matrix. The plan now has executable
   runbooks, receipt fields, stop conditions, a single foreground harness
   contract and a strict zero-blocked-row release gate.
+- Deep research and the Claude-template architecture are recorded in
+  [ADR-044](ADR-044-codex-parity-architecture.md). Implementation remains held
+  until its current Codex consumer gates pass.
 - **Decision owner** Henrik Pettersen
 - **Tags**: ruflo, codex, claude-code, rupro, plugins, headless, learning
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) for the local patch boundary and learning controls.

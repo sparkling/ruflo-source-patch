@@ -1,0 +1,206 @@
+# ADR-044 Codex parity architecture for the Ruflo Claude integration
+
+- **Status** Proposed
+- **Date** 2026-12-24
+- **Updated** 2026-12-24
+- **Decision owner** Henrik Pettersen
+- **Tags** ruflo, codex, claude-code, hooks, parity, architecture
+- **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) and [ADR-043](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
+
+## Context
+
+The goal is to reproduce the Claude-side Ruflo contract in Codex. The target is
+behavioral parity at the actual client boundary. Matching file names, plugin
+counts or hook exit codes is insufficient.
+
+Ruflo's Claude integration has two host-bound entry points.
+
+- `plugins/ruflo-mods/hooks/register.ts` registers in-process Claude function hooks.
+- `plugins/ruflo-core/scripts/ruflo-hook.cjs` adapts classic command-hook stdin to
+  Ruflo CLI calls.
+
+The Claude function-hook design is accepted in upstream
+[ADR-404](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-404-claude-code-mods-function-hooks.md).
+Upstream [ADR-491](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-491-ruflo-mods-host-integration-claude-and-codex.md)
+proposes extracting a host-neutral policy core and adding a thin Codex adapter,
+but records that the adapter and `--host` support are not built.
+
+The local research compared the Claude event surface, the Codex hook contract,
+the installed manifests, current client versions, local ADR-043 evidence and
+native RuvNet source retrieval. No implementation is authorized by this ADR.
+
+## Evidence
+
+- Current local clients are Codex CLI `0.180.0` and Claude Code `2.1.357`.
+- A read-only inventory found 28 cached Codex hook manifests. 27 non-empty
+  manifests expose only `SessionStart` and `PreToolUse`. The cached
+  `ruflo-swarm` manifest has an intentional empty `hooks` object.
+- The installed `ruflo-core` hook is a best-effort telemetry path. It swallows
+  CLI output and cannot establish a policy decision or durable learning record.
+- ADR-491's live matrix was measured on Codex `0.162.0` through OpenRouter on
+  Linux. Its results cannot be promoted automatically to Codex `0.180.0` on
+  macOS or to another provider route.
+- The local ADR-043 comparison found that all four Codex-shaped learning
+  fixtures produced zero rows in the existing reader. This is a consumer and
+  schema gap, not proof that no hook executed.
+- Static syntax checks passed for the local Codex adapter and the installed
+  `ruflo-core` hook. These checks prove parseability only.
+
+## Decision
+
+Use the Claude integration as the behavioral template and implement host
+adaptation explicitly.
+
+### Shared policy core
+
+Extract pure policy operations from Claude host wiring. The core owns route
+context, safety projection, edit-learning normalization, budget arithmetic,
+compaction payload construction, screening and receipt formation. It accepts
+plain data and returns a policy result without knowing which client called it.
+
+### Claude adapter
+
+Keep `register.ts` as the Claude function-hook adapter. It supplies Claude's
+`$` facts, registers the Claude event names and preserves existing Claude
+behavior.
+
+Keep the classic `ruflo-hook.cjs` path as a separate fallback. The function
+adapter and classic adapter must share ownership and never record one event
+twice.
+
+### Codex adapter
+
+Add a separate Codex plugin adapter only after the gates below pass. It must:
+
+1. Read the native Codex hook envelope.
+2. Normalize it into a versioned Ruflo event envelope.
+3. Invoke the shared policy core.
+4. Emit only the native Codex output shape.
+5. Use one stable event identity for deduplication.
+6. Persist through the existing native Ruflo owner.
+7. Return an explicit unknown result when a required receipt is missing.
+
+The adapter must not patch Codex, add a second scheduler, add a second memory
+owner, emulate Claude UI, bypass Codex hook trust or silently change providers.
+
+### Capability planes
+
+| Plane | Claude contract | Codex design | Required proof |
+| --- | --- | --- | --- |
+| Context | `prompt.submit` and session context | `UserPromptSubmit` and `SessionStart` additional context | Next-turn consumer repeats the intended marker or records a verified use |
+| Control | `tool.check` tightens decisions | `PreToolUse` and `PermissionRequest` | Bash, MCP and edit denial plus malformed and timeout cases |
+| Evidence | `tool.call`, turn and session completion | `PostToolUse`, `SubagentStop`, `Stop` and `SessionEnd` | Exact payload, outcome and durable readback |
+| Compaction | `session.compact` and compact carry | `PreCompact` and `PostCompact` | Carry, reload and next-prompt consumption |
+| Delegation | `agent.spawn` and cost hard stop | `SubagentStart` and `SubagentStop` | Child context, identity, completion and denial semantics |
+| Persistence | Claude-owned Ruflo state | Existing native Ruflo owner | One owner, exact key/value readback and restart proof |
+| Trust | `plugin.register` and mod trust | Codex's human-reviewed hook hash | Changed bytes remain inactive until human review |
+| Observability | status, delivery and session events | Codex lifecycle ledger | Complete event envelope without transcript dependence |
+
+## Blocker classification
+
+### Requires current Codex proof
+
+- Whether `PreToolUse` reaches MCP and `apply_patch` calls.
+- The complete `PostToolUse` payload for successful and failed edits.
+- Whether `SubagentStart` can deny a start.
+- Whether `PreCompact` can add carry instructions and whether the next session
+  reloads them.
+- Whether current Codex cost information supports a live budget ladder.
+- Whether the native plugin installation and trust state are active in the
+  current client route.
+- Whether current Codex command and skill discovery exposes the intended
+  installed bindings.
+
+### Explicit upstream boundaries
+
+The following Claude behaviors have no verified Codex equivalent in ADR-491 or
+the current local inventory.
+
+- Live `session.measure` cost updates and a guaranteed cost hard stop.
+- `session.send` and `session.receive` delivery screening.
+- Tool-description mutation for `toolHints`.
+- Agent-list mutation for `agentTrim`.
+- Full `guidanceContext` mutation.
+- Claude status lines, panes, toasts, `$.ruflo.segment` and `/ruflo-mods` UI.
+
+These rows remain incomplete for strict parity. They must be resolved through
+new Codex capabilities or an explicitly accepted change to the parity contract.
+
+### Cross-cutting runtime blockers
+
+- Codex command hooks run as processes and matching hooks run concurrently.
+- Hook ordering is not a safe ownership mechanism.
+- Hooks may run before MCP startup is complete.
+- SessionEnd is advisory and too late to be the only persistence point.
+- The transcript is not a stable integration API.
+- Existing reader and collector schemas do not yet prove Codex learning parity.
+- The old ADR-491 evidence is version and platform specific.
+
+## Pre-implementation proof plan
+
+The following bounded probes are required before code work begins.
+
+1. Inventory current manifests, trust state, hook versions and actual loaded
+   commands.
+2. Prove prompt routing reaches the next Codex model turn.
+3. Prove denial for Bash, MCP and `apply_patch`, including malformed output.
+4. Capture complete `PostToolUse` success and failure envelopes.
+5. Verify the real Ruflo reader accepts the Codex envelope and persists one row.
+6. Exercise manual and automatic compaction with a fresh next-turn read.
+7. Exercise subagent context, identity, completion and start denial.
+8. Verify changed-hook trust and fresh-session activation.
+9. Run overlapping project and plugin hooks and prove one side effect.
+10. Measure cold and warm control-hook latency and asynchronous evidence latency.
+
+Every probe records the client version, provider, model, effort, hook bytes,
+input digest, foreground result, receipt creation time, detached process exit,
+and next-turn or fresh-process evidence.
+
+## Release gates
+
+Implementation remains held until all required rows satisfy these gates.
+
+- **Contract gate**. The Claude behavior matrix is complete.
+- **Native seam gate**. Each proposed Codex event is proven on the current client.
+- **Consumer gate**. The actual Codex consumer observes the result.
+- **Safety gate**. Deny, malformed, timeout, missing-hook and changed-trust cases pass.
+- **Persistence gate**. One native owner stores the result and another exact read retrieves it.
+- **Deduplication gate**. Project and plugin paths produce one side effect per event.
+- **Performance gate**. Control hooks stay within a measured budget and evidence
+  hooks do not block the tool path.
+- **Packaging gate**. Installed bytes, trust, discovery and fresh-session
+  activation are verified.
+- **Independent review gate**. A read-only reviewer verifies the evidence.
+- **Parity gate**. Every required Claude row is `native-equivalent` or an
+  explicitly accepted `bounded-equivalent`. Unknown and upstream-blocked rows
+  cannot be promoted as parity.
+
+## Consequences
+
+### Positive
+
+- The Claude implementation is the behavioral reference instead of a source
+  file to copy blindly.
+- Host-specific ABI handling is isolated from Ruflo policy logic.
+- Missing Codex capabilities remain visible and cannot be disguised as success.
+- Existing native ownership, trust and persistence rules remain intact.
+
+### Negative
+
+- Full parity may require Codex upstream changes.
+- The same behavior needs separate Claude and Codex consumer verification.
+- Command-hook process overhead must be measured and controlled.
+
+### Neutral
+
+- This ADR authorizes research and architecture only. It does not authorize
+  implementation, installation, deployment or client configuration changes.
+
+## Links
+
+- [ADR-043](ADR-043-ruflo-in-codex-claude-code-and-rupro.md)
+- [ADR-042](ADR-042-ruflo-execution-in-codex.md)
+- [Upstream ADR-404](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-404-claude-code-mods-function-hooks.md)
+- [Upstream ADR-491](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-491-ruflo-mods-host-integration-claude-and-codex.md)
+- [Codex hooks documentation](https://developers.openai.com/codex/hooks/)
+- [Codex plugins documentation](https://developers.openai.com/codex/plugins/)
