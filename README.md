@@ -246,9 +246,10 @@ identifier and the passing result on its next prompt. The two reviewed
 project commands were trusted for that exercise only.
 
 The [24 December review](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md#independent-review-corrections-on-24-december)
-found five additional cases. The candidate now follows an edit through
-a move, requires a ticket for direct recording, preserves verified edits
-when a check cannot be read, rejects interrupted prompts and binds child
+found seven cases. The candidate follows a move and a separately
+recorded add at the old path. Each tool ID gets one batch, with a ticket
+for each distinct file. The consumer preserves verified edits when a
+check cannot be read, rejects interrupted prompts and binds child
 delivery to the approved query. Focused tests passed on Node 22 and 24.
 
 `ruflo-post-edit-status` remains unregistered and inactive on Mac, Gene

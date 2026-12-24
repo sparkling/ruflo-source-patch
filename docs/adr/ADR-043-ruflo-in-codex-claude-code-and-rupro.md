@@ -276,8 +276,8 @@ follow-up. It selected 30 April UTC, cited the source and returned the new
 delivery identifier. This was an isolated Mac exercise. The parent sent
 the lesson to the existing child, which had no direct input channel.
 
-The reviewer found five cases outside that successful exercise. Each
-failed a focused regression before correction.
+The reviewer found five cases outside that successful exercise and two
+more on the second pass. Each failed a focused regression before correction.
 
 | Case | Required behaviour |
 | --- | --- |
@@ -286,6 +286,8 @@ failed a focused regression before correction.
 | An outcome lookup fails or is refused | Keep the independently verified edit and show the check as unknown. Spend the attempt once. |
 | The prompt carries an interruption or rejection | Forward every rejection flag to the shared validator before spending the previous turn. Omit the prompt text. |
 | A child grant changes or omits the approved query | Require the same bounded query as the verified parent before preparing a handoff. Preserve the separate recipient and grant. |
+| A completed tool ID arrives with a different file | Claim the tool ID once. Only the same unfinished batch may admit more files, one ticket per file. Reuse after another batch or turn is refused. |
+| A recorded add recreates A after the move to B | Require both receipts and both current files. A missing receipt or an unexplained change to either file prevents check credit. |
 
 Focused checks passed on Node 22.21.1 and 24.22.0. Fresh synthetic
 projects on both versions accepted a paraphrased request once and

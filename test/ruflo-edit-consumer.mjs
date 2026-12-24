@@ -52,12 +52,13 @@ async function call(name, args) {
   }
   assert.equal(name, 'memory_store');
   assert.equal(args.appendOnly, true);
-  assert.equal(args.appendConditions.length, 1);
-  const parent = args.appendConditions[0];
-  assert.equal(sha(entries.get(parent.key).content), parent.sha256);
+  assert.equal(args.appendConditions.length, expectedParents);
+  for (const parent of args.appendConditions)
+    assert.equal(sha(entries.get(parent.key).content), parent.sha256);
   writes++;
   return { success: true, id: put(args.namespace, args.key, args.value).id };
 }
+let expectedParents = 1;
 const projection = { freezeCheck: spec => freezeCheck(binding, spec, call) };
 const source = "import { value } from '../sample.mjs'; process.exitCode = value;\n";
 const spec = { testFile: 'test/sample.test.mjs', sha256: sha(source) };
@@ -206,4 +207,49 @@ for (const flag of ['interrupted', 'rejected', 'isError', 'signal', 'cancelled']
 }
 assert.match((await prompt('after-wrapper')).hookSpecificOutput?.additionalContext ?? '',
   /^Ruflo edit [a-f0-9]{16} update succeeded\. Check unknown\.$/);
+// If Core cannot claim the event, a changed path must not buy another
+// recorder call with the same tool ID. A genuine batch still gets one per file.
+await prompt('claims');
+const claimed = await edit('claims', 0);
+const again = { filePath: 'also.mjs', operation: 'add', outcome: 'succeeded' };
+writeFileSync(again.filePath, 'also');
+assert.equal(beginEdit(binding, claimed, again), null);
+const pair = { ...claimed, tool_use_id: 'real-pair' };
+const part = { ...again, filePath: 'second.mjs' };
+writeFileSync(part.filePath, 'second');
+for (const effect of [again, part]) {
+  const ticket = beginEdit(binding, pair, effect, 2);
+  assert.ok(ticket);
+  await recordEdit(binding, ticket, { filePath: effect.filePath, success: true }, call);
+}
+assert.equal(beginEdit(binding, pair, { ...again, filePath: 'sample.mjs' }, 2), null);
+assert.equal(beginEdit(binding, claimed, part), null);
+assert.equal((await prompt('claims-end')).hookSpecificOutput.additionalContext.split('\n').length, 3);
+assert.equal(beginEdit(binding, { ...claimed, turn_id: 'claims-end' }, part), null);
+// A later, separately recorded add at the old name can explain its return.
+// Both receipts and both live targets are still needed for the check.
+expectedParents = 2;
+for (const mode of ['valid', 'missing', 'changed-source', 'changed-destination']) {
+  const turn = 'replace-' + mode, target = turn + '.mjs';
+  await prompt(turn);
+  const relocation = await move(await edit(turn, 0), target);
+  const addition = { ...relocation, tool_use_id: 'add-' + turn };
+  const filePath = 'sample.mjs', bytes = 'export const value = 0;\n';
+  writeFileSync(filePath, bytes, { flag: 'wx' });
+  const ticket = beginEdit(binding, addition, { operation: 'add', outcome: 'succeeded', filePath });
+  assert.ok(ticket);
+  if (mode !== 'missing') await recordEdit(binding, ticket, { filePath, success: true }, call);
+  if (mode === 'changed-source') writeFileSync(filePath, 'changed');
+  if (mode === 'changed-destination') writeFileSync(target, 'changed');
+  if (mode !== 'valid') {
+    await assert.rejects(runEditCheck(projection, addition, spec), /unverified edit evidence/);
+    continue;
+  }
+  const receipt = await runEditCheck(projection, addition, spec);
+  assert.equal(receipt.status, 'pass');
+  assert.equal(receipt.write, 'read-back');
+  const delivered = (await prompt(turn + '-next')).hookSpecificOutput.additionalContext;
+  assert.match(delivered, /move succeeded\. Check pass\.\nRuflo edit [a-f0-9]{16} add succeeded\. Check pass\.$/);
+}
+assert.equal(writes, 8);
 console.log('Edit checks passed with explicit exits, one-use delivery, missing results and invalidation after a recorded pass.');
