@@ -39,6 +39,18 @@ not expose an equivalent mechanism.
 | B-06 | Claude status lines, panes, toasts and `/ruflo-mods` UI | Codex does not expose a supported plugin UI extension surface for these Claude views | [ADR-491](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-491-ruflo-mods-host-integration-claude-and-codex.md) |
 | B-07 | Claude in-process function-hook registration | Codex loads command hooks as processes and does not expose Claude's `modules` registration model | [ADR-404](https://github.com/ruvnet/ruflo/blob/v3.88.0/v3/docs/adr/ADR-404-claude-code-mods-function-hooks.md), [PR 4050](https://github.com/ruvnet/ruflo/pull/4050), [PR 5206](https://github.com/ruvnet/ruflo/pull/5206) |
 
+## Impact of each strict-parity gap
+
+| ID | Direct impact | Operational consequence |
+| --- | --- | --- |
+| B-01 | No proven live cost signal or exact budget stop | A subagent or long task can exceed its intended budget before post-hoc accounting detects it. |
+| B-02 | No automatic interception point for every peer or session handoff | Unscreened instructions, secrets or prompt injection can cross a delivery path that does not pass through Ruflo. Explicit Run handoffs remain available, but they do not cover arbitrary client delivery. |
+| B-03 | Tool descriptions cannot receive dynamic Ruflo hints | The model may miss context-specific constraints. Safety depends on prompt context and separate policy checks. |
+| B-04 | The Codex-visible agent list cannot be narrowed dynamically | An unsuitable agent can remain visible and selectable. Coordinator-side dispatch restrictions can still prevent assignment. |
+| B-05 | Only additive prompt context has a known route | Guidance can be stale, incomplete or lower priority than the full Claude guidance object. Routing quality and policy consistency can degrade. |
+| B-06 | Ruflo state is absent from the Codex client UI | Operators need RuPro, the standalone TUI or another supported surface for status, warnings, budgets and lifecycle visibility. |
+| B-07 | Hooks run as separate processes with a different trust and state boundary | Per-event overhead increases, callback state is narrower and Claude-specific in-process behavior cannot be reproduced byte-for-byte. |
+
 ## Known bounded alternatives
 
 These alternatives are technically plausible, but none should be labelled
