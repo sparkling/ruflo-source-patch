@@ -2,8 +2,9 @@
 // in-memory receipts here do not prove client activation or durable storage.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beginEdit, freezeCheck, nextPrompt, recordEdit } from '../lib/ruflo-edit-consumer/index.mjs';
 import { sha } from '../lib/ruflo-edit-consumer/private.mjs';
 import { runEditCheck } from '../scripts/codex-edit-check.mjs';
@@ -140,4 +141,69 @@ assert.match(context, /^Ruflo edit [a-f0-9]{16} update succeeded\. Check unknown
 assert.equal(sha(entries.get(stored.key).content), passed.contentSha256);
 assert.equal(writes, 4);
 assert.deepEqual(await prompt('after-pass'), {});
+// Separate edits in one turn can update A, then move it to B. The move
+// supersedes A, but its snapshot must still prove that A remains absent.
+const move = async (event, filePath) => {
+  const moved = { ...event, tool_use_id: 'move-' + event.turn_id };
+  renameSync('sample.mjs', filePath);
+  const ticket = beginEdit(binding, moved, {
+    operation: 'move', outcome: 'succeeded', from: join(root, 'sample.mjs'), filePath,
+  });
+  await recordEdit(binding, ticket, { filePath, success: true }, call);
+  return moved;
+};
+const moved = await move(await edit('after-pass', 0), 'renamed.mjs');
+const movedSource = source.replace('sample.mjs', 'renamed.mjs');
+writeFileSync(spec.testFile, movedSource);
+const movedSpec = { ...spec, sha256: sha(movedSource) };
+const accepted = await runEditCheck(projection, moved, movedSpec);
+assert.equal(accepted.status, 'pass');
+assert.equal(accepted.write, 'read-back');
+assert.match((await prompt('recreated')).hookSpecificOutput.additionalContext,
+  /^Ruflo edit [a-f0-9]{16} move succeeded\. Check pass\.$/);
+const recreated = await move(await edit('recreated', 0), 'elsewhere.mjs');
+writeFileSync('sample.mjs', 'unexpected');
+await assert.rejects(runEditCheck(projection, recreated, movedSpec), /unverified edit evidence/);
+assert.deepEqual(await prompt('after-recreation'), {});
+assert.equal(writes, 5);
+writeFileSync(spec.testFile, source);
+// A denied outcome read cannot supply a pass. Preserve the verified edit
+// independently and spend the turn without retrying the denied operation.
+for (const [i, failure] of [() => ({ refused: true }), () => { throw Error('unavailable'); }].entries()) {
+  const turn = 'outcome-denied-' + i;
+  await prompt(turn);
+  const event = await edit(turn, 0);
+  assert.equal(beginEdit(binding, event, {
+    operation: 'update', outcome: 'succeeded', filePath: 'sample.mjs',
+  }), null);
+  const receipt = await runEditCheck(projection, event, spec);
+  assert.equal(receipt.write, 'read-back');
+  let attempts = 0;
+  const delivery = await nextPrompt(binding, {
+    ...common, turn_id: turn + '-next', hook_event_name: 'UserPromptSubmit', prompt: '',
+  }, (name, args) => {
+    if (args.namespace !== 'edit-outcomes') return call(name, args);
+    attempts++;
+    assert.equal(name, 'memory_retrieve');
+    return failure();
+  });
+  assert.equal(attempts, 1);
+  assert.match(delivery.hookSpecificOutput?.additionalContext ?? '',
+    /^Ruflo edit [a-f0-9]{16} update succeeded\. Check unknown\.$/);
+  assert.deepEqual(await prompt(turn + '-after'), {});
+}
+assert.equal(writes, 7);
+// A rejected prompt must not consume the preceding edit, even before
+// the hook can load a client. Exercise the actual stdin wrapper.
+await prompt('wrapper');
+await edit('wrapper', 0);
+const hook = fileURLToPath(new URL('../lib/ruflo-edit-consumer/hook.mjs', import.meta.url));
+for (const flag of ['interrupted', 'rejected', 'isError', 'signal', 'cancelled']) {
+  const input = JSON.stringify({ ...common, turn_id: 'blocked-' + flag, hook_event_name: 'UserPromptSubmit',
+    prompt: '', [flag]: true });
+  assert.equal(execFileSync(process.execPath, [hook, root, state, git, '/absent', sha('absent')],
+    { input, encoding: 'utf8' }), '{}\n');
+}
+assert.match((await prompt('after-wrapper')).hookSpecificOutput?.additionalContext ?? '',
+  /^Ruflo edit [a-f0-9]{16} update succeeded\. Check unknown\.$/);
 console.log('Edit checks passed with explicit exits, one-use delivery, missing results and invalidation after a recorded pass.');

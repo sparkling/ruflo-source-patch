@@ -23,10 +23,11 @@ export function handler(source, composed) {
   function session() {
     const files = new Map();
     const claims = new Set();
-    return function deliver(input, { env = {}, command = 'post-edit', readError = false, broken = false } = {}) {
+    return function deliver(input, { env = {}, command = 'post-edit', readError = false, broken = false,
+      dedupUnavailable = false, beginEdit } = {}) {
       const bytes = Buffer.isBuffer(input) ? input : Buffer.from(typeof input === 'string' ? input : JSON.stringify(input));
       const calls = [], diagnostics = [], unexpected = [], attempted = [];
-      const fds = new Map();
+      const fds = new Map(), opened = new Map();
       let fd = 3, offset = 0, exits = 0, pid = 27;
       const bad = value => { unexpected.push(value); throw new Error(String(value)); };
       const dirs = new Map([[root, '3.88.0'], [older, '3.87.0'], [beta, '3.89.0-rc.1']]);
@@ -53,12 +54,16 @@ export function handler(source, composed) {
         openSync(name, flags, mode) {
           if (flags === 'wx') {
             if (mode !== 0o600) bad(mode);
-            if (name.startsWith('/virtual/ruflo-hook-dedup-v1/')) attempted.push(path.basename(name));
-            else if (!name.startsWith('/virtual/ruflo-hook-slots-v1/')) bad(name);
+            if (name.startsWith('/virtual/ruflo-hook-dedup-v1/')) {
+              attempted.push(path.basename(name));
+              if (dedupUnavailable) throw error('EACCES');
+            } else if (!name.startsWith('/virtual/ruflo-hook-slots-v1/')) bad(name);
             if (files.has(name)) throw error('EEXIST');
             files.set(name, '');
             if (name.includes('dedup-v1/')) claims.add(path.basename(name));
           } else if (flags !== 'r' || !files.has(name)) bad(name);
+          // An unlinked ticket remains readable on the inherited open descriptor.
+          if (flags === 'r') opened.set(fd, files.get(name));
           fds.set(fd, name);
           return fd++;
         },
@@ -86,7 +91,7 @@ export function handler(source, composed) {
       const child = {
         spawnSync: () => bad('sync spawn'),
         spawn(exe, args, options) {
-          const stdin = files.get(fds.get(options.stdio[0]));
+          const stdin = opened.get(options.stdio[0]);
           calls.push({ exe, argv: Array.from(args), stdin, detached: options.detached, shell: options.shell });
           return { pid: pid++, on() {}, unref() {} };
         },
@@ -100,6 +105,7 @@ export function handler(source, composed) {
       const context = {
         Buffer, TextDecoder, __filename: hook, Date: { now: () => fixedTime },
         require(name) {
+          if (beginEdit && name === '/consumer/index.mjs') return { beginEdit };
           const k = name.replace(/^node:/, '');
           return Object.hasOwn(fake, k) ? fake[k] : bad(name);
         },

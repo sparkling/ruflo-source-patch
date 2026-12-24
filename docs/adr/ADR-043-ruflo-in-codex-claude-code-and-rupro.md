@@ -269,6 +269,32 @@ same one-use lesson slot before returning the advisory to the parent.
 No child hook, send or receipt is inferred. Require an actual child answer
 to a new problem with the expected source and delivery identifier.
 
+## Independent review corrections on 24 December
+
+The original child answered a new rollover question through one parent
+follow-up. It selected 30 April UTC, cited the source and returned the new
+delivery identifier. This was an isolated Mac exercise. The parent sent
+the lesson to the existing child, which had no direct input channel.
+
+The reviewer found five cases outside that successful exercise. Each
+failed a focused regression before correction.
+
+| Case | Required behaviour |
+| --- | --- |
+| One turn updates A, then moves it to B | Once a successful move proves A absent, its snapshot covers both paths. Recreating A outside that edit still invalidates the check. |
+| Core cannot create its duplicate marker | The combined Codex recorder requires an edit ticket. A second delivery without a ticket issues no CLI call. Preserve the separate legacy handler. |
+| An outcome lookup fails or is refused | Keep the independently verified edit and show the check as unknown. Spend the attempt once. |
+| The prompt carries an interruption or rejection | Forward every rejection flag to the shared validator before spending the previous turn. Omit the prompt text. |
+| A child grant changes or omits the approved query | Require the same bounded query as the verified parent before preparing a handoff. Preserve the separate recipient and grant. |
+
+Focused checks passed on Node 22.21.1 and 24.22.0. Fresh synthetic
+projects on both versions accepted a paraphrased request once and
+verified the source and decision in a separate receiver. Unrelated,
+wrong-project, revoked, stale and untrusted requests delivered no lesson.
+A duplicate produced no second lesson or observation. The original full
+test run covers the earlier revision. These results establish neither
+live activation nor a new performance measurement.
+
 ## Evidence record
 
 The project research library holds the accepted findings and 14 references

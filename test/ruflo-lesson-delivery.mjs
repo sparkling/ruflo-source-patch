@@ -47,7 +47,7 @@ function issue(name, transition) {
     version: 3, scope: 'project', location: join(store.path, name + '.json'),
     role: 'parent', session: 'parent', worktree, repository, gitDir: repository.path,
     decision: { state: 'accepted' }, lesson: { state: 'accepted' },
-    validFrom: 0, expiresAt: Number.MAX_SAFE_INTEGER,
+    resumeQuery: 'Review calendar in sample.mjs', validFrom: 0, expiresAt: Number.MAX_SAFE_INTEGER,
   });
   const ticket = file(name + '.ticket', {
     version: 1, state: 'accepted', id: sha(name), store, gitDir: repository, approval,
@@ -121,6 +121,9 @@ mark(restored, 'sent-' + restored.id, frame);
 assert.throws(() => linked(viaParent));
 mark(restored, 'observed-' + restored.id, frame);
 assert.deepEqual(linked(viaParent).binding.t, restored);
+for (const resumeQuery of [undefined, null, '', 'Test calendar in sample.mjs']) {
+  assert.throws(() => linked(viaParent, { resumeQuery }));
+}
 assert.throws(() => linked(viaParent, { head: 'other' }));
 for (const bad of [
   { child: { ...viaParent.child, id: 'parent' } },
