@@ -312,7 +312,7 @@ On the Mac, interactive Codex edited a fixture and both tests passed.
 The next prompt returned the exact 57-byte result without a tool call.
 A separate Claude Code exercise recorded a failed check, a passing
 check and an unchecked edit. A fresh reader distinguished all three.
-The RuPro worker still needs its own evidence before release.
+The managed worker exercise below tested the RuPro path separately.
 
 ### Verify the settled check on the next prompt
 
@@ -333,7 +333,17 @@ second route. Keep file counts and a fixed result category in the
 sealed turn for diagnosis. These fields grant no later credit.
 
 The focused suite passed on Node 22.21.1 and 24.22.0. The original worker
-result remains a failure. A distinct managed observation is required.
+result remains a failure. On 24 December a distinct managed worker made
+one edit. Both tests passed. The next prompt delivered a 57-byte result
+that matched the sealed check and the blind answer byte for byte. The
+live page contained one matching record. The owner removed the two
+temporary hook approvals and the test root approval, then verified that
+the original settings were restored. All 84 ordinary hooks remained enabled.
+
+The independent reviewer accepted the combined functional change at
+`f69259e`. Release 4.46.284 packages those modules without registering
+either hook globally. Verify installed bytes, the scheduled monitor, trust,
+fresh use and rollback separately on each machine.
 
 ### Platform checks before release
 

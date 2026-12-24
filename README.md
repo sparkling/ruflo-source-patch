@@ -16,11 +16,20 @@ edit and its check result to one integrator. A second author handles sourced
 lessons in parallel. In the isolated Mac project, interactive Codex
 returned the exact check result on the following prompt. A native child
 used a lesson delivered through its parent. Claude Code recorded a failed
-check, a passing check and an unchecked edit. RuPro worker verification,
-final review and rollout remain open. Keep `npm test` for
+check, a passing check and an unchecked edit. A managed RuPro worker
+also returned the exact check result on the next prompt. An independent
+reviewer accepted the combined behaviour at `f69259e`. Keep `npm test` for
 the assembled candidate and preserve the existing scheduled checks.
 
-The candidate hook logger checks its destination before creating files,
+**4.46.284 · Edit checks and project lessons**
+
+This release packages the reviewed checker and both opt-in integrations.
+The first managed run reported an unknown check. A separate run after
+the live lookup correction returned the exact 57-byte result. The
+[acceptance record](docs/adr/ADR-043-ruflo-in-codex-claude-code-and-rupro.md#verify-the-settled-check-on-the-next-prompt)
+distinguishes that result from installation and activation on each host.
+
+The hook logger checks its destination before creating files,
 protects receipts belonging to live processes and leaves replacement files
 alone during cleanup. An isolated upgrade kept the previous logger readable
 to existing readers and verified the new logger in fresh processes. See
@@ -28,7 +37,7 @@ to existing readers and verified the new logger in fresh processes. See
 for interrupted upgrades. The installer stages the four entry points and
 logger outside the retained library so an abrupt exit leaves its inventory
 intact. Recovery after the logger rename requires all four entry points
-and the recorded file identity. This change is pending release.
+and the recorded file identity.
 
 The Mac hourly check now takes its test selection, scripts and imports
 from one Git commit. Its receipt records the commit, tree, file count
