@@ -2,7 +2,7 @@
 
 Use `make codex` for the focused edit, receipt, check result, hook and prompt-input tests.
 The [isolated consumer](lib/ruflo-edit-consumer/combined.mjs) links a
-[reviewed Node test](scripts/codex-edit-check.mjs) to the latest recorded edit.
+[reviewed Node test](lib/ruflo-edit-consumer/check.mjs) to the latest recorded edit.
 If Ruflo caches a lookup, the consumer requires the same full ID and content
 in a fresh list of the last 32 entries in that namespace.
 The [lesson hook](lib/ruflo-lesson-delivery/delivery.mjs) checks the
@@ -10,9 +10,11 @@ recipient and uses Ruflo's native ranking on the actual request.
 Both candidates are inactive by default.
 The [Codex integration plan](docs/plans/codex-integration.md) assigns the
 edit and its check result to one integrator. A second author handles sourced
-lessons in parallel. A real edit and the following check reached the
-same Codex session on the isolated Mac project. Lesson delivery,
-independent review and rollout remain open. Keep `npm test` for
+lessons in parallel. In the isolated Mac project, interactive Codex
+returned the exact check result on the following prompt. A native child
+used a lesson delivered through its parent. Claude Code recorded a failed
+check, a passing check and an unchecked edit. RuPro worker verification,
+final review and rollout remain open. Keep `npm test` for
 the assembled candidate and preserve the existing scheduled checks.
 
 The candidate hook logger checks its destination before creating files,

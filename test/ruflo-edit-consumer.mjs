@@ -7,7 +7,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beginEdit, freezeCheck, nextPrompt, recordEdit } from '../lib/ruflo-edit-consumer/index.mjs';
 import { sha } from '../lib/ruflo-edit-consumer/private.mjs';
-import { runEditCheck } from '../scripts/codex-edit-check.mjs';
+import { runEditCheck } from '../lib/ruflo-edit-consumer/check.mjs';
+import { runEditCheck as checkoutCheck } from '../scripts/codex-edit-check.mjs';
+
+// The installed generation contains lib/ but excludes repository scripts.
+assert.equal(checkoutCheck, runEditCheck);
 
 const base = realpathSync(process.argv[2]);
 const root = join(base, 'work'), state = join(base, 'state');

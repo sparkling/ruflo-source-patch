@@ -2,7 +2,7 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated** 2026-12-23. [Delivery plan 3](../plans/codex-integration.md) assigns two parallel changes, one integration owner and one independent release verdict to the original Run.
+- **Updated** 2026-12-24. [Delivery plan 3](../plans/codex-integration.md) assigns two parallel changes, one integration owner and one independent release verdict to the original Run.
 - **Decision owner** Henrik Pettersen
 - **Tags**: ruflo, codex, claude-code, rupro, plugins, headless, learning
 - **Depends on** [ADR-042](ADR-042-ruflo-execution-in-codex.md) for the local patch boundary and learning controls.
@@ -191,7 +191,7 @@ in a fresh process. On the Mac, Codex 0.179.0 kept 83 other hooks unchanged.
 The two project commands were trusted for the exercise. All 84 original
 hooks remained enabled by default. The user configuration was unchanged.
 
-The [isolated check](../../scripts/codex-edit-check.mjs) binds one reviewed
+The [isolated check](../../lib/ruflo-edit-consumer/check.mjs) binds one reviewed
 Node test to the current edit before starting it. In the first handoff
 the identity validator rejected even a normal process result because it
 included `signal: null`. A passing process returned `unknown`. Validate
@@ -297,6 +297,22 @@ wrong-project, revoked, stale and untrusted requests delivered no lesson.
 A duplicate produced no second lesson or observation. The original full
 test run covers the earlier revision. These results establish neither
 live activation nor a new performance measurement.
+
+### Ship the same checker the checkout runs
+
+The release includes `lib/` and omits repository scripts. A package built
+from the original file list could not load the reviewed checker. Move
+the implementation into `lib/ruflo-edit-consumer/` and re-export it from
+the checkout script. The regression requires both imports to resolve to
+the same function. It passed on Node 22.21.1 and 24.22.0. An import from
+only the files selected by npm also passed. The checker was the sole
+addition to the package. Shipping this module leaves activation separate.
+
+On the Mac, interactive Codex edited a fixture and both tests passed.
+The next prompt returned the exact 57-byte result without a tool call.
+A separate Claude Code exercise recorded a failed check, a passing
+check and an unchecked edit. A fresh reader distinguished all three.
+The RuPro worker still needs its own evidence before release.
 
 ### Platform checks before release
 
