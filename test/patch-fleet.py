@@ -247,6 +247,21 @@ class PatchFleet(unittest.TestCase):
             self.assertIn('OnUnitActiveSec=1h', units[module['HOURLY'] + '.timer'])
             self.assertIn('hourly-regression.mjs patches', units[module['HOURLY'] + '.service'])
 
+    def test_approval_schedule_reactivates_only_its_held_line(self):
+        approval = '*/2 * * * * /usr/bin/python3 /home/ai/.ruflo-source-patch/diagnostics/auto-approve-authorized-hooks.py # rsp-authorized-hook-approvals'
+        held = '# disabled 2026-12-25: temporary mitigation | ' + approval
+        lines = ['MAILTO=', held, '17 * * * * unrelated']
+        old, active = module['approval_cron'](lines)
+        self.assertEqual(old, held)
+        self.assertEqual(active, approval)
+        with patch('subprocess.run') as run:
+            self.assertTrue(module['install_approval_cron'](lines))
+        run.assert_called_once_with(['crontab', '-'], input='MAILTO=\n' + approval + '\n17 * * * * unrelated\n',
+                                    text=True, check=True)
+        with patch('subprocess.run') as run:
+            self.assertFalse(module['install_approval_cron'](lines[:1] + [approval]))
+        run.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

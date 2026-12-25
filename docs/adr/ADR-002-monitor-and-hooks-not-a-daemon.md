@@ -493,6 +493,27 @@ ignored the expected source. The shared text writer now refuses both races.
 Two late-reader cases pass. Protect the maintenance window through rename and
 cleanup. A crash can leave files that need separate proof of ownership.
 
+## 25 December 2026 • Empty approval writes caused loaded-session prewarm
+
+The owner-authorized Codex hook approval job previously sent
+`config/batchWrite` with `edits: []` and `reloadUserConfig: true` on every
+two-minute tick. Codex treated the reload as a live configuration refresh,
+which prewarmed retained sessions and their MCP children even when the native
+hook inventory was unchanged. This produced a shared host overload on Gene,
+with the same older launcher present on Beast and the Mac.
+
+The scheduled reconciler now computes the native trust update set first. It
+skips both `config/batchWrite` and the reload when that set is empty. A real
+trust change still uses the existing version-checked write and readback path,
+including `reloadUserConfig: true`. The regression suite covers unchanged,
+changed and disabled inventories. The fleet installer publishes and verifies
+the same private script on all three hosts and re-enables the existing
+two-minute scheduler only after the corrected bytes are installed.
+
+The rollout does not restart Codex sessions or replay writes. A scheduler
+receipt proves the script and schedule, while the next native hook cycle is
+needed to measure the live child-count and memory recovery separately.
+
 ## Links
 
 - [ADR-003](ADR-003-the-stable-copy-is-the-executable.md)

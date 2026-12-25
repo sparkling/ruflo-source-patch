@@ -18,7 +18,10 @@ import tempfile
 
 HOSTS = {'hz': 'claude', 'beast': 'ai'}
 FILES = ['lib', 'bin', 'test', 'README.md', 'package.json', 'scripts/hourly-regression.mjs',
-         'scripts/hourly-regression-lock.mjs', 'scripts/run-tests.sh', 'scripts/md-lint.mjs']
+         'scripts/hourly-regression-lock.mjs', 'scripts/run-tests.sh', 'scripts/md-lint.mjs',
+         'scripts/auto-approve-authorized-hooks.py']
+APPROVAL_SCRIPT = 'scripts/auto-approve-authorized-hooks.py'
+APPROVAL_TARGET = 'diagnostics/auto-approve-authorized-hooks.py'
 MONITOR = 'ruflo-source-patch-monitor.service'
 PATCH = 'ruflo-source-patch-compose.service'
 HOURLY = 'ruflo-source-patch-hourly-regression'
@@ -42,6 +45,42 @@ def private(path):
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     require(path.resolve() == path and path.stat().st_uid == os.getuid()
             and not path.stat().st_mode & 0o077, 'Expected private directory ' + str(path))
+
+
+def write_managed(path, data, mode=0o700):
+    """Atomically install one owner-controlled private file without touching live clients."""
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        temp.write(data)
+        temp.flush()
+        os.fsync(temp.fileno())
+        os.chmod(temp.name, mode)
+        staged = Path(temp.name)
+    os.replace(staged, path)
+    directory = os.open(path.parent, os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def approval_cron(lines):
+    """Return the single managed approval line, accepting the documented temporary hold."""
+    matches = [line for line in lines if line.rstrip().endswith('# rsp-authorized-hook-approvals')]
+    require(len(matches) == 1, 'Approval schedule missing or duplicated')
+    line = matches[0]
+    if line.startswith('# disabled ') and ' | ' in line:
+        line = line.split(' | ', 1)[1]
+    require(line.startswith('*/2 * * * * '), 'Approval schedule differs')
+    return matches[0], line
+
+
+def install_approval_cron(lines):
+    old, active = approval_cron(lines)
+    if old == active:
+        return False
+    updated = [active if line == old else line for line in lines]
+    subprocess.run(['crontab', '-'], input='\n'.join(updated) + '\n', text=True, check=True)
+    return True
 
 
 def stage(root, revision, packet, digest, apply):
@@ -259,10 +298,11 @@ def install(user, revision, digest, generation, apply, tag=None, suites=None):
     timer = MONITOR.replace('.service', '.timer')
     require(ctl('is-active', timer) == 'active' and ctl('is-enabled', timer) == 'enabled'
             and 'OnUnitInactiveSec=300s' in ctl('cat', timer), 'Primary timer differs')
-    lines = [line for line in output('crontab', '-l').splitlines() if line.endswith('# rsp-authorized-hook-approvals')]
-    require(len(lines) == 1 and lines[0].startswith('*/2 * * * * ') and
-            str(monitor / 'diagnostics/auto-approve-authorized-hooks.py') in lines[0]
+    cron_lines = output('crontab', '-l').splitlines()
+    original_cron, approval_line = approval_cron(cron_lines)
+    require(str(monitor / APPROVAL_TARGET) in approval_line
             and output('systemctl', 'is-active', 'cron') == 'active', 'Approval schedule differs')
+    require(apply or original_cron == approval_line, 'Approval schedule is held')
     root = home / '.local/share/ruflo-source-patch/regression'
     if apply:
         private(root)
@@ -272,6 +312,22 @@ def install(user, revision, digest, generation, apply, tag=None, suites=None):
             'Private disk installation unavailable')
     packet = sys.stdin.buffer.read()
     dest = stage(root, revision, packet, digest, apply)
+    approval_source = dest / APPROVAL_SCRIPT
+    require(approval_source.is_file() and not approval_source.is_symlink(), 'Approval script missing from release')
+    approval_target = monitor / APPROVAL_TARGET
+    require(approval_target.parent.is_dir() and approval_target.parent.resolve() == approval_target.parent
+            and approval_target.parent.owner() == user, 'Approval diagnostics directory unavailable')
+    require(not approval_target.is_symlink()
+            and (not approval_target.exists() or approval_target.owner() == user),
+            'Refusing foreign approval script')
+    approval_bytes = approval_source.read_bytes()
+    if apply:
+        write_managed(approval_target, approval_bytes)
+        install_approval_cron(cron_lines)
+    require(approval_target.is_file() and not approval_target.is_symlink()
+            and approval_target.read_bytes() == approval_bytes
+            and approval_target.stat().st_mode & 0o777 == 0o700,
+            'Installed approval script differs')
     if tag:
         verify_runtime(home, packet, tag)
     current = root / 'current'
@@ -316,7 +372,11 @@ def install(user, revision, digest, generation, apply, tag=None, suites=None):
     require(PATCH not in ctl('show', MONITOR, '-p', 'Wants', '--value').split()
             and ctl('is-active', HOURLY + '.timer') == 'active'
             and ctl('is-enabled', HOURLY + '.timer') == 'enabled', 'Missing scheduler link')
-    return dict(receipt(home, suites, revision), monitor=ctl('show', MONITOR, '-p', 'Result', '--value'))
+    active_cron = approval_cron(output('crontab', '-l').splitlines())[1]
+    require(active_cron.startswith('*/2 * * * * '), 'Approval schedule is held')
+    return dict(receipt(home, suites, revision), monitor=ctl('show', MONITOR, '-p', 'Result', '--value'),
+                approvalScript=dict(path=str(approval_target), sha256=hashlib.sha256(approval_bytes).hexdigest(),
+                                    cron='*/2 minutes', reloadOnChangesOnly=True))
 
 
 def arguments(argv):
@@ -354,6 +414,7 @@ def main():
                     'Wrong Mac regression checkout')
     packet = subprocess.check_output(['git', 'archive', '--format=tar.gz', revision, '--', *FILES])
     digest = hashlib.sha256(packet).hexdigest()
+    approval_bytes = subprocess.check_output(['git', 'show', f'{revision}:{APPROVAL_SCRIPT}'])
     suites = None
     mac = receipt(home)
     if tag:
@@ -376,7 +437,19 @@ def main():
         return True
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        return int(not all(list(pool.map(remote, HOSTS))))
+        deployed = all(list(pool.map(remote, HOSTS)))
+    if not deployed:
+        return 1
+    approval_target = home / '.ruflo-source-patch' / APPROVAL_TARGET
+    require(not approval_target.is_symlink() and
+            (not approval_target.exists() or approval_target.owner() == home.name),
+            'Refusing foreign Mac approval script')
+    if args.apply:
+        write_managed(approval_target, approval_bytes)
+    require(approval_target.is_file() and approval_target.read_bytes() == approval_bytes
+            and approval_target.stat().st_mode & 0o777 == 0o700,
+            'Mac approval script differs')
+    return 0
 
 
 if __name__ == '__main__':

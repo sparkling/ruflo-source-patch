@@ -7,6 +7,11 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# The scheduled Codex trust reconciler is a Python entry point. Keep its
+# unchanged-inventory write boundary in the same regression run as the Node
+# suites, so a no-op cannot silently become a user-config reload again.
+python3 test/auto-approve-authorized-hooks.py || exit 1
+
 # The edit loop uses the same runner and protections as release. Select it
 # explicitly so the default suite and the scheduled job retain their coverage.
 codex_check=0

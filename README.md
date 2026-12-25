@@ -7404,7 +7404,7 @@ stops its server. It is conservative by construction:
 Keeps the patches applied when something overwrites them.
 
 **Codex hook approvals are a separate host operation.** The owner-authorized
-laptop approval job runs every 60 seconds against the shared Codex daemon. On
+laptop approval job runs every two minutes against the shared Codex daemon. On
 8 December, that daemon reported trusted hooks while a separate running TUI
 continued to reject changed plugin contents. Its native `/hooks` inventory was
 stale; a native UI configuration refresh recovered that session without restarting
@@ -7412,6 +7412,13 @@ agents, disabling security hooks, or bypassing trust. Successful daemon approval
 does not prove an embedded session refreshed or executed its hooks. Verify the
 affected session; automatic refresh of other embedded sessions remains unproved.
 This local recovery does not release HZ's independently suspended patch monitor.
+
+The approval reconciler is deliberately quiet when the native inventory is
+unchanged. It sends no empty `config/batchWrite`, so it does not request a
+user-config reload or prewarm retained sessions on a no-op tick. A changed or
+new trusted hook still goes through the existing version-checked write and
+readback. The reviewed script is published by `scripts/patch-fleet.py` and
+verified on the Mac, Gene and Beast before the two-minute scheduler is enabled.
 
 ```bash
 npx github:sparkling/ruflo-source-patch monitor install     # every 5 min (RSP_MONITOR_INTERVAL=secs)
