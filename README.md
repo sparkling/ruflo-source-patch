@@ -101,6 +101,17 @@ failure. The [scheduled job test](test/all-mode-adoption.mjs) checks each
 process separately. A clean composition exits 0 even when release identity is
 missing. The monitor reports update failure separately.
 
+**25 December 2026 · Unloaded read-only owner probe**
+
+The hourly native-memory check keeps its pinned owner as the authority. When a
+configured project owner is temporarily unloaded, a target may explicitly opt
+into one ephemeral, read-only Codex thread for that check. The probe uses the
+same project root and provider, sends no turn, performs the normal native
+health and memory reads, and unsubscribes before the result is accepted. A
+provider, root, sandbox, approval, owner or release mismatch fails the target.
+The default remains refusal when no loaded owner exists. This is a verification
+path, not a lead replacement or a session wake-up mechanism.
+
 On 22 December the Mac, Gene and Beast verified release 4.46.281
 and passed all 26 scheduled suites. Direct monitor checks passed on the Mac
 and Beast. Gene narrowed the queue to four owners. Its next pass reported

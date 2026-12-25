@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import AsyncExitStack
 import importlib.util
 import json
 import pathlib
@@ -109,6 +110,59 @@ class ReadOnlyProbe(unittest.TestCase):
         self.assertEqual([(c['method'], c['params']['threadId']) for c in calls
                           if c['method'].startswith('mcpServer')],
                          [('mcpServerStatus/list', tid), ('mcpServer/tool/call', tid)])
+
+    def test_unloaded_memory_probe_is_opt_in_read_only_and_released(self):
+        pin, new = ['00000000-0000-0000-0000-00000000000' + n for n in '12']
+        binding = {'cwd': str(pathlib.Path.cwd()), 'modelProvider': '9router'}
+        target = dict(label='fixture', host='hz', threadId=pin, projectBinding=binding,
+                      probeWhenUnloaded=True)
+        fresh = dict(binding, id=new, ephemeral=True, status={'type': 'idle'}, turns=[])
+        calls = []
+
+        async def exercise(rows=(), change=None, config=target, release='unsubscribed', fail=False):
+            calls.clear()
+
+            async def call(method, params):
+                calls.append((method, params))
+                if method == 'thread/loaded/list':
+                    return {'data': [t['id'] for t in rows]}
+                if method == 'thread/list':
+                    return {'data': list(rows)}
+                if method == 'thread/start':
+                    self.assertEqual(params, dict(binding, ephemeral=True, approvalPolicy='never',
+                                                  sandbox='read-only', allowProviderModelFallback=False))
+                    return dict(binding, approvalPolicy='never', sandbox={'type': 'readOnly'},
+                                thread=fresh) | (change or {})
+                if method == 'thread/unsubscribe':
+                    self.assertEqual(params, {'threadId': new})
+                    return {'status': release}
+                self.fail(method)
+
+            async with AsyncExitStack() as stack:
+                result = await live.probe_thread(config, call, stack)
+                if fail:
+                    raise live.Refused('tool-refusal')
+                return result
+
+        self.assertEqual(asyncio.run(exercise()), (new, 'fresh-read-only'))
+        self.assertEqual([m for m, _ in calls], ['thread/loaded/list', 'thread/start', 'thread/unsubscribe'])
+        self.refused('tool-refusal', lambda: asyncio.run(exercise(fail=True)))
+        self.assertEqual(calls[-1][0], 'thread/unsubscribe')
+        self.refused('probe-release-unconfirmed', lambda: asyncio.run(exercise(release='notSubscribed')))
+        disabled = dict(target, probeWhenUnloaded=False)
+        self.refused('no-loaded-project-session', lambda: asyncio.run(exercise(config=disabled)))
+        self.assertEqual([m for m, _ in calls], ['thread/loaded/list'])
+        valid = dict(fresh, ephemeral=False, source='cli')
+        self.refused('ambiguous-project-session', lambda: asyncio.run(exercise([valid, dict(valid, id='a'*36)])))
+        self.assertNotIn('thread/start', [m for m, _ in calls])
+        for change in [dict(thread=dict(fresh, cwd='/other')), dict(thread=dict(fresh, ephemeral=False)),
+                       dict(thread=dict(fresh, turns=[{}])), dict(thread=dict(fresh, modelProvider='other')),
+                       dict(sandbox={'type': 'workspaceWrite'}), dict(approvalPolicy='on-request')]:
+            self.refused('probe-session-mismatch', lambda: asyncio.run(exercise(change=change)))
+            self.assertEqual(calls[-1][0], 'thread/unsubscribe')
+        for wrong in [dict(target, probeWhenUnloaded='true'), dict(target, kind='knowledge-source',
+                      expectedSourceRoot=binding['cwd']), {k: v for k, v in target.items() if k != 'projectBinding'}]:
+            self.refused('invalid-unloaded-probe', lambda: live.validate_targets([wrong]))
 
     def setUp(self):
         self.entry = {'key': 'disposable', 'namespace': 'fixture', 'value': {'text': 'complete'}}

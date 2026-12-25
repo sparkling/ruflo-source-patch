@@ -526,5 +526,14 @@ Writable hardlinks, foreign descriptors, managed artifacts, vendor mutations and
 
 See [ADR-002](ADR-002-monitor-and-hooks-not-a-daemon.md) and [ADR-016](ADR-016-tests-are-behavioural-and-mutation-tested.md).
 
+- **25 December 2026 · Unloaded owner coverage.** The live-memory monitor may
+  perform one explicit, ephemeral read-only probe when a configured owner is
+  unloaded. It uses the bound root/provider, `approvalPolicy=never` and
+  `sandbox=read-only`, sends no turn, checks the native owner and exact
+  readback, then requires a successful unsubscribe receipt. It never resumes
+  history, changes the pinned identity, replaces a lead, or enables this path
+  by default. Provider, root, sandbox, approval, owner or release mismatches
+  remain failures.
+
 - [Framework performance issue #15](https://github.com/sparkling/ruflo-source-patch/issues/15)
 - `lib/incremental-health.mjs`, `lib/installed-source-health.mjs`, `lib/cwd/session-start.mjs`

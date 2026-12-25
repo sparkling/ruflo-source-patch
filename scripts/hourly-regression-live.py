@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Read-only composition of the existing owning app-server WebSocket protocol.
-Only handshake, session metadata and existing-thread read-only MCP calls are sent.
+Use a loaded owner or an explicitly enabled, turn-free read-only memory probe.
 Values, namespace/key pairs, thread IDs and native error text never leave workers.
 """
 import asyncio
+from contextlib import AsyncExitStack
 import datetime
 import hashlib
 import json
@@ -173,11 +174,18 @@ def validate_targets(targets):
                     or not os.path.isabs(binding['cwd']) or not isinstance(binding.get('modelProvider'), str)
                     or not re.fullmatch(r'[a-zA-Z0-9_.-]{1,80}', binding['modelProvider'])):
                 raise Refused('invalid-project-binding')
+        probe = target.get('probeWhenUnloaded', False)
+        if not isinstance(probe, bool) or (probe and ('projectBinding' not in target
+                                                      or target.get('kind', 'memory') != 'memory')):
+            raise Refused('invalid-unloaded-probe')
     return targets
 
 
 def configured_targets(configuration):
     targets = validate_targets(configuration.get('targets'))
+    if any(t.get('probeWhenUnloaded') and sum(x['threadId'] == t['threadId'] for x in targets) != 1
+           for t in targets):
+        raise Refused('invalid-unloaded-probe')
     sources = sum(t.get('kind') == 'knowledge-source' for t in targets)
     enabled = configuration.get('enableSource') is True
     if len(targets) != (5 if enabled else 4) or sources != (1 if enabled else 0):
@@ -213,12 +221,16 @@ async def resolve_thread(target, call):
             raise Refused('no-loaded-project-session')
         # Filter on the owning host before reading metadata. A partial list
         # cannot prove uniqueness. Never choose by recency or retry a tool.
-        page = await call('thread/list', {'includedThreadIds': loaded, 'limit': 100,
-                          'cwd': cwd, 'modelProviders': [provider], 'sourceKinds': ['cli', 'vscode']})
+        query = {'includedThreadIds': loaded, 'limit': 100, 'cwd': cwd}
+        if not target.get('probeWhenUnloaded'):
+            query.update(modelProviders=[provider], sourceKinds=['cli', 'vscode'])
+        page = await call('thread/list', query)
         if page.get('nextCursor') or not isinstance(page.get('data'), list):
             raise Refused('incomplete-thread-inventory')
         candidates = [t['id'] for t in page['data'] if eligible(t)]
         if not candidates:
+            if target.get('probeWhenUnloaded') and page['data']:
+                raise Refused('project-session-mismatch')
             raise Refused('no-loaded-project-session')
         if len(candidates) != 1:
             raise Refused('ambiguous-project-session')
@@ -227,6 +239,44 @@ async def resolve_thread(target, call):
     if not eligible(thread) or thread['id'] != chosen:
         raise Refused('project-session-mismatch')
     return chosen
+
+
+async def probe_thread(target, call, cleanup):
+    try:
+        thread = await resolve_thread(target, call)
+        return thread, 'pinned' if thread == target['threadId'] else 'same-project'
+    except Refused as error:
+        if error.category != 'no-loaded-project-session' or target.get('probeWhenUnloaded') is not True:
+            raise
+
+    # Only an empty inventory for this project can reach here. Never resume
+    # history, issue a turn, or retry a failed owner or tool on a new client.
+    binding = target['projectBinding']
+    cwd, provider = binding['cwd'], binding['modelProvider']
+    if os.path.realpath(cwd) != cwd:
+        raise Refused('invalid-project-binding')
+    started = await call('thread/start', {'cwd': cwd, 'modelProvider': provider,
+                          'allowProviderModelFallback': False, 'ephemeral': True,
+                          'sandbox': 'read-only', 'approvalPolicy': 'never'})
+    thread = started.get('thread') or {}
+    tid = thread.get('id')
+    if not isinstance(tid, str) or not re.fullmatch(r'[0-9a-f-]{36}', tid) or tid == target['threadId']:
+        raise Refused('probe-session-mismatch')
+
+    async def release():
+        receipt = await call('thread/unsubscribe', {'threadId': tid})
+        if receipt.get('status') not in ('unsubscribed', 'notLoaded'):
+            raise Refused('probe-release-unconfirmed')
+
+    cleanup.push_async_callback(release)
+    if (started.get('cwd') != cwd or started.get('modelProvider') != provider
+            or started.get('approvalPolicy') != 'never' or (started.get('sandbox') or {}).get('type') != 'readOnly'
+            or thread.get('cwd') != cwd or thread.get('modelProvider') != provider
+            or thread.get('ephemeral') is not True or thread.get('turns') != []
+            or (thread.get('status') or {}).get('type') != 'idle'
+            or any(thread.get(k) for k in ('parentThreadId', 'forkedFromId', 'attachedToThreadId', 'agentRole'))):
+        raise Refused('probe-session-mismatch')
+    return tid, 'fresh-read-only'
 
 
 async def worker(targets):
@@ -240,7 +290,7 @@ async def worker(targets):
         row = {'target': target['label'], 'kind': target.get('kind', 'memory'), 'status': 'not-verified'}
         try:
             async with websockets.unix_connect(socket, uri='ws://localhost/', max_size=MAX_BYTES,
-                                               open_timeout=5, close_timeout=1) as ws:
+                                               open_timeout=5, close_timeout=1) as ws, AsyncExitStack() as cleanup:
                 seq = 0
 
                 async def call(method, params):
@@ -257,18 +307,17 @@ async def worker(targets):
                                     raise Refused('app-server-error', response['error'])
                                 return response['result']
                     allowance = (SOURCE_TIMEOUT_SECONDS if target.get('kind') == 'knowledge-source'
-                                 else READ_TIMEOUT_SECONDS) if method == 'mcpServer/tool/call' else 5
+                                 else READ_TIMEOUT_SECONDS) if method in ('mcpServer/tool/call', 'thread/start') else 5
                     return await asyncio.wait_for(receive(), allowance)
 
                 await call('initialize', {'clientInfo': {'name': 'rsp-hourly-readonly', 'version': '1'},
                                           'capabilities': {'experimentalApi': True}})
                 await ws.send(json.dumps({'method': 'initialized'}))
 
-                thread = await resolve_thread(target, call)
+                thread, row['binding'] = await probe_thread(target, call, cleanup)
                 # Keep the paired document and memory checks on one owner.
                 if owners.setdefault(target['threadId'], thread) != thread:
                     raise Refused('project-session-changed')
-                row['binding'] = 'pinned' if thread == target['threadId'] else 'same-project'
 
                 async def tool(name, arguments):
                     return await call('mcpServer/tool/call', {'threadId': thread,
@@ -303,7 +352,8 @@ async def worker(targets):
                     raise Refused('missing-listed-identity')
                 read = body(await tool('memory_retrieve', {k: entry[k] for k in ('namespace', 'key')}), 'found')
                 row.update(verify(page, read))
-                row['status'] = 'verified'
+            # The release receipt is part of verification for a fresh probe.
+            row['status'] = 'verified'
         except Refused as error:
             row.update(error=error.category, errorDigest=error.evidence)
         except Exception as error:
