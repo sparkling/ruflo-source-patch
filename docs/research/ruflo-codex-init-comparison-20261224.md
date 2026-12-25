@@ -35,11 +35,17 @@ instruction relationship while retaining separate native host configuration.
 | Agents | `.claude/agents/` | Plugin-provided agents can load from `ruflo-core` |
 | Helpers | `.claude/helpers/` hook and runtime helpers | No Claude helper tree is generated |
 | Runtime files | `.claude-flow/config.yaml`, data, logs and sessions | `.claude-flow/` data and logs directories are created, but the Codex initializer is separate from the Claude runtime executor |
-| MCP registration | Project `.mcp.json` using the Ruflo MCP generator | `codex mcp add ruflo -- npx -y ruflo@latest mcp start` on Unix-like systems |
+| MCP registration | Project `.mcp.json` using the Ruflo MCP generator | Native `codex mcp add` registration on Unix-like systems |
 | Plugin registration | Claude marketplace settings and plugin install | `codex plugin marketplace add ruvnet/ruflo --ref main`, then `codex plugin add ruflo-core@ruflo` |
 | Hook trust | Claude plugin and mod trust flow | Codex requires a fresh session and explicit `/hooks` review before command hooks become active |
 | Services | Optional daemon, memory and swarm startup with `--start-daemon` or `--start-all` | No equivalent service-start sequence runs in the Codex initializer |
 | Validation | `ruflo init check`, settings and runtime checks | `claude-flow-codex validate`, `doctor`, and file-level validators |
+
+The Codex MCP registration uses this native command on Unix-like systems.
+
+```text
+codex mcp add ruflo -- npx -y ruflo@latest mcp start
+```
 
 ## What the Codex initializer writes
 
