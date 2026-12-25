@@ -77,19 +77,24 @@ class PatchFleet(unittest.TestCase):
                 Path('lib').mkdir()
                 helper = Path('lib/helper.mjs')
                 helper.write_text('export const result = true')
+                Path('package.json').write_text('{"name":"fixture","version":"1.0.0"}\n')
                 test.write_text("import '../lib/helper.mjs'")
                 git('add', '.')
                 git('commit', '-qm', 'release')
                 tag = git('rev-parse', 'HEAD')
-                source = dict(tree=git('rev-parse', 'HEAD^{tree}'), files=3, verified=True)
+                source = dict(tree=git('rev-parse', 'HEAD^{tree}'), files=4, verified=True)
                 verify = module['verify_fixture_source']
                 verify(source, tag)
-                for change in [dict(tree='a' * 40), dict(files=2), dict(files=3.0), dict(verified=False)]:
+                for change in [dict(tree='a' * 40), dict(files=2), dict(files=4.0), dict(verified=False)]:
                     with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'fixture source'):
                         verify(dict(source, **change), tag)
                 Path('notes.md').write_text('unrelated')
                 git('add', 'notes.md')
                 git('commit', '-qm', 'unrelated')
+                self.assertEqual(check(tag, git('rev-parse', 'HEAD'), 'HEAD'), ['one'])
+                Path('package.json').write_text('{"name":"fixture","version":"1.0.1"}\n')
+                git('add', 'package.json')
+                git('commit', '-qm', 'release metadata')
                 self.assertEqual(check(tag, git('rev-parse', 'HEAD'), 'HEAD'), ['one'])
                 helper.write_text('export const result = false')
                 git('commit', '-qam', 'change imported helper only')
@@ -110,7 +115,7 @@ class PatchFleet(unittest.TestCase):
                 Path('lib/link.mjs').symlink_to('helper.mjs')
                 git('add', 'lib/link.mjs')
                 git('commit', '-qm', 'linked import')
-                linked = dict(source, tree=git('rev-parse', 'HEAD^{tree}'), files=5)
+                linked = dict(source, tree=git('rev-parse', 'HEAD^{tree}'), files=6)
                 with self.assertRaisesRegex(ValueError, 'fixture source inventory'):
                     verify(linked, git('rev-parse', 'HEAD'))
             finally:

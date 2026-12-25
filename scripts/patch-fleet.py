@@ -198,7 +198,10 @@ def mac_suites(release, recorded, head):
     output('git', 'merge-base', '--is-ancestor', recorded, head)
     # The receipt covers the imported code in its own commit, even if a
     # later commit has already restored the released bytes in the checkout.
-    inputs = [f for f in FILES if f != 'README.md'] + ['scripts/hourly-regression-live.py']
+    # A release-only package version bump is expected between the immutable tag
+    # and the Mac fixture receipt. Compare executable and fixture bytes here,
+    # while package identity is checked separately by release_commit().
+    inputs = [f for f in FILES if f not in ('README.md', 'package.json')] + ['scripts/hourly-regression-live.py']
     output('git', '--no-replace-objects', 'diff', '--quiet', '--no-ext-diff', '--no-textconv',
            release, recorded, '--', *inputs)
     runners = ['scripts/hourly-regression.mjs', 'scripts/hourly-regression-lock.mjs',
