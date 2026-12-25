@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "kind": "ruflo-user-memory-logical-sync",
+  "ownerId": "user-patterns",
+  "ownerConfig": "~/.config/ruflo/memory-owners.json",
+  "canonical": {
+    "name": "mac",
+    "remoteHome": "/Users/henrik",
+    "dbPath": "/Users/henrik/.claude-flow/user-memory.db",
+    "sourceNamespace": "user-patterns"
+  },
+  "replicas": [
+    {
+      "name": "gene",
+      "sshHost": "gene",
+      "remoteHome": "/home/claude",
+      "dbPath": "/home/claude/.claude-flow/user-memory.db",
+      "sourceNamespace": "user-patterns"
+    },
+    {
+      "name": "beast",
+      "sshHost": "beast",
+      "remoteHome": "/home/ai",
+      "dbPath": "/home/ai/.claude-flow/user-memory.db",
+      "sourceNamespace": "user-patterns"
+    }
+  ],
+  "selection": {
+    "sourceNamespace": "user-patterns",
+    "anyTags": [
+      "lesson",
+      "procedure",
+      "reuse",
+      "validated",
+      "reviewed-candidate",
+      "user-preference",
+      "delivery",
+      "recovery",
+      "verification",
+      "learning",
+      "safety",
+      "configuration"
+    ],
+    "denyTags": ["secret", "credential", "private", "client-data", "client_data", "pii"],
+    "denyKeyPattern": "private|token|secret|password|credential|api[-_]?key|auth",
+    "includeExpired": false
+  },
+  "transport": {
+    "kind": "native-mcp-logical-records",
+    "remoteScript": ".cache/ruflo-user-memory-sync/ruflo-user-memory-sync.mjs",
+    "targetNamespaceTemplate": "user-patterns-source-{host}",
+    "minRequestIntervalMs": 550,
+    "merge": "upsert",
+    "verify": "exact-retrieve-and-count"
+  },
+  "policy": {
+    "direction": "replicas-to-canonical-then-canonical-to-replicas",
+    "copyDatabaseFiles": false,
+    "copyWalFiles": false,
+    "copyAgentDbFiles": false,
+    "timer": "manual",
+    "sourceNamespacesUntouched": true,
+    "projectRead": "ruflo_user.memory_search and memory_retrieve"
+  }
+}
