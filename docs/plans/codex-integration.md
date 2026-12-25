@@ -49,6 +49,23 @@ memory, security and monitor safeguards are outside this rollback. Any host
 candidate still requiring rollback must be verified independently before a
 release decision.
 
+## Monitored support publication
+
+The reviewed bounded modules are now restored as package-owned support in
+`lib/ruflo-edit-consumer/`, `lib/ruflo-lesson-delivery/` and
+`lib/ruflo-project-guidance/`. They are not a new patch target and they do not
+register client hooks by themselves. The source-patch stable publisher copies
+the complete `lib` graph into the immutable generation used by SessionStart.
+`stableLibDrift()` and the existing monitor therefore cover these modules with
+the same publication, drift and reapplication checks as every other runtime
+module. No second scheduler, installer or monitor is introduced.
+
+The checkout entry point `scripts/codex-edit-check.mjs` re-exports the packaged
+checker. Focused edit-consumer and lesson-delivery tests run through `make
+codex`, alongside the existing Codex lifecycle checks. Activation remains an
+explicit project decision because the reviewed evidence did not authorize a
+global hook registration.
+
 ## Four-task delivery path
 
 Use one supervised lead, one sequential writer and one independent reviewer.

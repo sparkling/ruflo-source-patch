@@ -2,12 +2,12 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated** 2026-12-24. Delivery plan 3's narrow edit/lesson attempt was rolled back
-  after it failed to meet the parity objective. [Delivery plan 4](../plans/codex-integration.md)
-  reuses the original Run and team with one integration owner, one independent
-  reviewer and a small six-row parity matrix. The plan now has executable
-  runbooks, receipt fields, stop conditions, a single foreground harness
-  contract and a strict zero-blocked-row release gate.
+- **Updated** 2026-12-25. Delivery plan 3's narrow edit/lesson attempt was rolled back
+  after it failed to meet the parity objective. Its reviewed bounded modules are now
+  restored as package-owned support in the immutable `lib` publication graph, with
+  the existing monitor checking publication and drift.
+  [Delivery plan 5](../plans/codex-integration.md) reuses the original Run with
+  one lead, a sequential writer and an independent reviewer.
 - Deep research and the Claude-template architecture are recorded in
   [ADR-044](ADR-044-codex-parity-architecture.md). Implementation remains held
   until its current Codex consumer gates pass.
@@ -407,3 +407,18 @@ The detailed runbooks are part of this decision. They require actual Claude and
 Codex consumers, exact native readback, refusal cases, fresh-process or
 next-prompt evidence and one measured latency receipt per row. A documented
 upstream limitation is an incomplete row and cannot be promoted as parity.
+
+## 25 December 2026 deployment-boundary correction
+
+The edit-consumer and lesson-delivery code is restored as bounded support,
+without global activation. These modules live under `lib/`, so the existing
+stable publisher copies their exact bytes into the immutable generation used by
+SessionStart. The existing monitor uses `stableLibDrift()` to check that graph
+and can publish a new generation from a refreshed installed package. It skips
+automatic publication from a mutable checkout. The hourly regression exercises
+the same modules and verifies detection of a changed distributor file.
+
+The package includes the support modules and `make codex` includes their focused
+regressions. Activation remains explicit and project-scoped. The bounded support
+is deployable and monitored, while the parity gate stays open for rows that need
+native Codex seams or fresh consumer evidence.

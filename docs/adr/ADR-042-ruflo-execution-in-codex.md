@@ -2,13 +2,10 @@
 
 - **Status** Accepted
 - **Date**: 2026-12-21
-- **Updated** 24 December 2026. The existing 23 exports and native safeguards remain
-  the accepted baseline. Delivery plan 3's edit-check and lesson slice did not
-  meet the parity objective and is rolled back from the active source. The
-  [parity plan](../plans/codex-integration.md) now supersedes its delivery scope.
-  No client source is modified and no parity claim is made until actual Codex
-  consumers pass the six-row matrix. The expanded plan requires one sequential
-  writer, a foreground receipt harness and a zero-blocked-row release gate.
+- **Updated** 25 December 2026. The 23 exports and native safeguards remain the
+  baseline. After the plan 3 rollback, 4.46.286 restores the edit and lesson
+  modules as opt-in support. [Plan 5](../plans/codex-integration.md) requires
+  actual consumer evidence and independent review before claiming parity.
 - **Decision owner** Henrik Pettersen
 - **Implementation owner** ruflo-source-patch
 - **Scope** Ruflo 3.88.0, Codex CLI 0.179.0, Claude Code 2.1.346 and patch release 4.46.275

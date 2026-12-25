@@ -2,29 +2,26 @@
 
 Use `make codex` for the focused Codex hook and Ruflo compatibility tests.
 The current Codex/Ruflo delivery objective is documented in
-[Delivery plan 4](docs/plans/codex-integration.md). It requires parity with
+[Delivery plan 5](docs/plans/codex-integration.md). It requires parity with
 the Claude integration of Ruflo, measured through actual client consumers.
 
-**Current rollback state**
+**4.46.286 · Structured startup and monitored Codex support**
 
-The 4.46.284 edit-check and sourced-lesson slice was a partial attempt and did
-not meet that parity objective. Its active source modules and test registrations
-have been rolled back to the pre-slice baseline. Evidence remains in Git history
-and `.local` for the parity review. The rollback release candidate is 4.46.285. Beast still needs the supported host rollback
-recorded by PARITY-00 before it is activated. Existing Ruflo, Brain,
-monitor and security safeguards remain active.
+On hosts with enabled `shared-only` maintenance and `composeInstalled: true`,
+structured Orca sessions with a session ID check patch health without taking
+the writer lock. The private observer has 12 seconds to verify the publication
+and report health. A timeout leaves health unverified. The regular monitor owns
+repairs. Installation replaces the exact temporary RuPro command in place.
+Ordinary sessions retain their existing repair path. See
+[ADR-040](docs/adr/ADR-040-incremental-patch-health-checks.md).
 
-Do not describe the rollback candidate as parity. A row is complete only when
-Codex and Claude show the same supported Ruflo contract, including refusal and
-fresh-consumer evidence. Unsupported Codex seams are recorded as upstream
-limitations.
-
-**4.46.284 · Rolled-back candidate (historical evidence)**
-
-This release contained a reviewed edit-check and project-lesson experiment. It
-was not accepted as a Codex/Claude parity release and is retained only for its
-evidence and rollback history. The active source no longer registers those
-modules.
+The opt-in edit checks and project lessons from 4.46.284 return in the same
+package as the existing Codex hooks. The five-minute monitor checks the stable
+generation against its installed package and can publish a refreshed package.
+It skips automatic publication from a mutable checkout. The hourly suite tests
+startup, publication, edit checks and lesson delivery. Use `make codex` for
+the focused Codex checks. No global hook is added. Actual Codex consumer
+verification and the parity decision remain separate.
 
 **4.46.283 · Shared learning file**
 

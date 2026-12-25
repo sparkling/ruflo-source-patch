@@ -18,7 +18,8 @@ codex_check=0
 if [ "${1:-}" = --codex ]; then
   [ "$#" -eq 1 ] || { echo "usage: scripts/run-tests.sh --codex" >&2; exit 2; }
   codex_check=1
-  set -- --suite ruflo-core-codex-edit --suite ruflo-post-edit-status \
+  set -- --suite ruflo-core-codex-edit --suite ruflo-post-edit-status --suite ruflo-edit-consumer \
+    --suite ruflo-lesson-delivery \
     --suite ruflo-codex-hooks --suite brain-codex-input
   umask 077
   case "$(uname -s)" in
@@ -78,7 +79,7 @@ SUITES+=(incremental-composition)
 SUITES+=(incremental-health)
 SUITES+=(composition-inputs-boundaries)
 SUITES+=(installed-health-scoping)
-SUITES+=(incremental-entrypoints)
+SUITES+=(incremental-entrypoints structured-startup)
 SUITES+=(incremental-native-probes)
 SUITES+=(incremental-maintenance-retry)
 SUITES+=(incremental-capacity)
@@ -117,7 +118,7 @@ SUITES+=(ruflo-aidefence-config)
 SUITES+=(ruflo-aidefence-schema)
 SUITES+=(ruflo-hook-id-schema)
 SUITES+=(ruflo-tier-value-schema)
-SUITES+=(ruflo-post-edit-status ruflo-core-codex-edit)
+SUITES+=(ruflo-post-edit-status ruflo-core-codex-edit ruflo-edit-consumer ruflo-lesson-delivery)
 SUITES+=(ruflo-mcp-subscriptions)
 SUITES+=(ruflo-mcp-notifications ruflo-swarm-lifetime)
 SUITES+=(ruflo-workflow-status ruflo-workflow-status-composition)

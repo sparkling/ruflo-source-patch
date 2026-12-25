@@ -101,6 +101,22 @@ try {
       .map(d => path.join(d.parentPath, d.name)).filter(f => !native.STABLE_ENTRYPOINTS.includes(path.relative(legacy, f)));
     const retained = files.map(file => ({ file, identity: stamp(file), sha256: createHash('sha256').update(fs.readFileSync(file)).digest('hex') }));
     syncLibFrom(lib); const published = publishedLibRoot(); assert.notEqual(published, legacy);
+    const codexSupport = [
+      'ruflo-edit-consumer/index.mjs',
+      'ruflo-edit-consumer/check.mjs',
+      'ruflo-lesson-delivery/delivery.mjs',
+      'ruflo-lesson-delivery/registration.mjs',
+      'ruflo-project-guidance/bound-route.mjs',
+    ];
+    for (const name of codexSupport) {
+      assert.equal(fs.readFileSync(path.join(published, name), 'utf8'),
+        fs.readFileSync(path.join(lib, name), 'utf8'));
+    }
+    const supportFile = path.join(lib, codexSupport[0]);
+    const supportBytes = fs.readFileSync(supportFile);
+    fs.appendFileSync(supportFile, '\n');
+    assert.ok(stableLibDrift().includes(codexSupport[0]));
+    fs.writeFileSync(supportFile, supportBytes);
     assert.deepEqual(directories.map(d => stamp(d, true)), before);
     for (const row of retained) {
       if (upgrade && row.file === path.join(legacy, preload)) {

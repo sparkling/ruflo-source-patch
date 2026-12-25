@@ -46,7 +46,8 @@ try {
   const checkout = path.join(root, 'checkout');
   for (const name of ['scripts/hourly-regression.mjs', 'scripts/hourly-regression-lock.mjs',
     'lib/brain-capture-launch/ownership.mjs', 'scripts/run-tests.sh', 'scripts/md-lint.mjs',
-    'scripts/hourly-regression-live.py']) {
+    'scripts/hourly-regression-live.py', 'scripts/auto-approve-authorized-hooks.py',
+    'test/auto-approve-authorized-hooks.py']) {
     fs.mkdirSync(path.dirname(path.join(checkout, name)), { recursive: true });
     fs.copyFileSync(new URL('../' + name, import.meta.url), path.join(checkout, name));
   }
@@ -129,8 +130,9 @@ try {
       const demo = path.join(root, 'mini');
       fs.mkdirSync(path.join(demo, 'scripts'), { recursive: true });
       fs.mkdirSync(path.join(demo, 'test'));
-      for (const file of ['run-tests.sh', 'md-lint.mjs'])
-        fs.copyFileSync(path.join(options.cwd, 'scripts', file), path.join(demo, 'scripts', file));
+      for (const file of ['scripts/run-tests.sh', 'scripts/md-lint.mjs',
+        'scripts/auto-approve-authorized-hooks.py', 'test/auto-approve-authorized-hooks.py'])
+        fs.copyFileSync(path.join(options.cwd, file), path.join(demo, file));
       fs.copyFileSync(new URL('./guard-real-runtime.mjs', import.meta.url), path.join(demo, 'test/guard-real-runtime.mjs'));
       for (const [name, mib] of [['brain-host-recovery', 257], ['control', 32]]) {
         fs.writeFileSync(path.join(demo, 'test', name + '.mjs'), `
@@ -327,7 +329,7 @@ try {
   assert.equal(receipt.revision, initial);
   assert.equal(receipt.fixtureSource.tree, git('rev-parse', initial + '^{tree}'));
   assert.equal(receipt.fixtureSource.verified, true);
-  assert.equal(receipt.fixtureSource.files, 7);
+  assert.equal(receipt.fixtureSource.files, git('ls-tree', '-r', '--name-only', initial).split('\n').length);
   assert.equal(receipt.tests.code, 1);
   assert.equal(receipt.live.report.status, 'verified');
   for (const file of fs.readdirSync(root)) if (file !== 'checkout') assert.equal(fs.statSync(path.join(root, file)).mode & 0o777, 0o600);

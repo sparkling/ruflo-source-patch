@@ -2,10 +2,12 @@
 
 **Status**: Implemented
 **Date**: 2026-12-01
-**Updated**: 2026-12-20. Laptop 4.46.272 retains exact npm search contexts until
-repair. Claude startup took 58.127 s then 2.844, 3.584 and 5.435 s across launchd
-checks. The original dispatch lacks a hook trace. In 4.46.274 only qualified
-Codex bundles wait for readers to exit. See ADR-002 for the retry conditions.
+**Updated** 2026-12-25. INC-1225-CLAUDE-START reproduced a 140.93 s repair after a
+stale pin. Four 60 s dispatch failures remain individually unattributed. In 4.46.286
+`hooks-migration` checks exact replacement and reinstall. `structured-startup` checks
+two generations, interrupted publication, unchanged proof under lock and ordinary
+repair. Only the private observer has a 12 s limit. It warns on failure and leaves
+scheduled repair pending on shared-only hosts with installed composition.
 
 On 8 December HZ verified 4.46.247. Its separately authorized protected pass refused
 an oversized proof before source repair or proof publication; current recovery is

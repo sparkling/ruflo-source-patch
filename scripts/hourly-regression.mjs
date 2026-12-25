@@ -22,6 +22,8 @@ export const suites = [
   'ruflo-policy-ledger', 'ruflo-policy-anchor-copy', 'memory-owned-fence',
   'ruflo-mcp-registration', 'hook-failure-log', 'brain-managed-cli-diagnostics',
   'ruflo-auto-memory-persistence',
+  'hooks-migration', 'structured-startup', 'incremental-entrypoints', 'stable-generation-publication',
+  'ruflo-edit-consumer', 'ruflo-lesson-delivery',
 ];
 export const missingCoverage = ['native-current policy qualification unless RSP_POLICY_NATIVE_ROOT is explicitly configured'];
 export const sourceFixtureCommand = `cd /home/claude/src/hm/semantic-product && python3 -c '

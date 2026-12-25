@@ -19,7 +19,7 @@ import tempfile
 HOSTS = {'hz': 'claude', 'beast': 'ai'}
 FILES = ['lib', 'bin', 'test', 'README.md', 'package.json', 'scripts/hourly-regression.mjs',
          'scripts/hourly-regression-lock.mjs', 'scripts/run-tests.sh', 'scripts/md-lint.mjs',
-         'scripts/auto-approve-authorized-hooks.py']
+         'scripts/auto-approve-authorized-hooks.py', 'scripts/codex-edit-check.mjs']
 APPROVAL_SCRIPT = 'scripts/auto-approve-authorized-hooks.py'
 APPROVAL_TARGET = 'diagnostics/auto-approve-authorized-hooks.py'
 MONITOR = 'ruflo-source-patch-monitor.service'

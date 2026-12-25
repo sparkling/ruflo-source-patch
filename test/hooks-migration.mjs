@@ -71,4 +71,34 @@ check(hooks('SessionStart').length === 1 && hooks('SessionStart')[0].command ===
   && hooks('UserPromptSubmit').length === 1 && hooks('UserPromptSubmit')[0].command === foreignNotify,
   'HM10 uninstall leaves only unrelated hooks');
 
+// The temporary structured-session command preceded the permanent observer.
+const wrapper = 'if [ "${ORCA_STRUCTURED_SESSION:-}" = 1 ] && [ -n "${ORCA_AGENT_SESSION_ID:-}" ]; ' +
+  `then exec node "${home}/.claude/rupro-structured-patch-check.mjs"; else exec ${currentStart}; fi`;
+const original = { type: 'command', command: wrapper, timeout: 5000 };
+const pinned = { matcher: 'startup', hooks: [original] };
+const extra = group({ ...original, command: wrapper + ' # foreign' });
+function seed(duplicate) {
+  const entries = [group({ type: 'command', command: foreignStart }), pinned, extra];
+  if (duplicate) entries.push(group({ ...original, command: currentStart, _rufloSourcePatch: true }));
+  fs.writeFileSync(settingsPath, JSON.stringify({ hooks: { SessionStart: entries, Stop: [group(original)] } }));
+}
+for (const duplicate of [false, true]) {
+  seed(duplicate);
+  installHook(settingsPath);
+  const before = fs.readFileSync(settingsPath, 'utf8');
+  const { SessionStart: groups } = JSON.parse(before).hooks;
+  check(groups.length === 3 && groups[1].matcher === 'startup' && groups[1].hooks[0].timeout === 5000 &&
+    groups[1].hooks[0]._rufloSourcePatch === true && groups[1].hooks[0].command === currentStart &&
+    hooks('SessionStart').filter(h => [currentStart, wrapper].includes(h.command)).length === 1,
+  'HM11 pinned startup migrates in place with one canonical invocation');
+  installHook(settingsPath);
+  check(fs.readFileSync(settingsPath, 'utf8') === before, 'HM12 migrated reinstall preserves exact settings');
+  removeHook(settingsPath);
+  check(hooks('SessionStart').length === 2 && hooks('SessionStart')[1].command === extra.hooks[0].command &&
+    hooks('Stop')[0].command === wrapper, 'HM13 uninstall preserves foreign and other-event commands');
+}
+seed(false);
+check(removeHook(settingsPath).removed === 1 && hooks('SessionStart').length === 2,
+  'HM14 uninstall also recognises the exact pre-migration command');
+
 console.log('\nAll hook migration tests passed');
