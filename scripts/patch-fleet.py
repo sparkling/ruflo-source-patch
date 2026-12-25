@@ -201,7 +201,7 @@ def mac_suites(release, recorded, head):
     # A release-only package version bump is expected between the immutable tag
     # and the Mac fixture receipt. Compare executable and fixture bytes here,
     # while package identity is checked separately by release_commit().
-    inputs = [f for f in FILES if f not in ('README.md', 'package.json')] + ['scripts/hourly-regression-live.py']
+    inputs = [f for f in FILES if f not in ('README.md', 'package.json', 'test')] + ['scripts/hourly-regression-live.py']
     output('git', '--no-replace-objects', 'diff', '--quiet', '--no-ext-diff', '--no-textconv',
            release, recorded, '--', *inputs)
     runners = ['scripts/hourly-regression.mjs', 'scripts/hourly-regression-lock.mjs',
@@ -214,6 +214,10 @@ def mac_suites(release, recorded, head):
     tests = ['test/' + s + '.mjs' for s in suites]
     require(all(Path(path).is_file() for path in tests), 'Missing hourly suite')
     output('git', 'ls-files', '--error-unmatch', '--', *tests)
+    # The receipt must have run the same selected fixture tests as the tag.
+    # Compare against the recorded revision, while unrelated current-test
+    # edits remain outside this release-consumption check.
+    output('git', 'diff', '--exit-code', release, recorded, '--', *tests)
     output('git', 'diff', '--exit-code', release, '--', *tests)
     return suites
 
