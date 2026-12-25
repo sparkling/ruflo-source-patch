@@ -50,6 +50,8 @@ const { scheduledComposition, monitorScratch, monitorEnvironment } = await impor
     ruflo: '3.88.0', registry: { ruflo: '3.88.1' } };
   const policy = { runtimeMode: 'shared-only', composeInstalled: true };
   const clean = { ...harness, compose: () => ({ patched: 0, incomplete: 0, errors: 0 }) };
+  const deferred = { ...harness,
+    compose: () => ({ patched: 0, incomplete: 13, errors: 13, deferred: true }) };
   for (const [config, inventory] of [[undefined, undefined], [{ runtimeMode: 'shared-and-normal' }, advisory], [policy, advisory]]) {
     assert.equal(scheduledComposition(config, inventory, clean), 0);
     for (const flag of ['incomplete', 'errors', 'skipped']) {
@@ -62,6 +64,8 @@ const { scheduledComposition, monitorScratch, monitorEnvironment } = await impor
   assert.equal(scheduledComposition(policy, { ...advisory, ownerBundle: undefined }, clean), 1);
   assert.equal(scheduledComposition(policy, { ...advisory, problems: [...advisory.problems, 'boot pending'] }, clean), 1);
   assert.equal(scheduledComposition(policy, advisory, harness), 1);
+  assert.equal(scheduledComposition(policy, { problems: [] }, deferred), 75,
+    'Codex-busy deferral uses EX_TEMPFAIL for the systemd success mapping');
 }
 const files = [api.USER_SERVICE, api.USER_TIMER].map(name => path.join(api.USER_UNIT_DIR, name));
 const options = { node: '/opt/node $x%y/bin/node', script: '/private tmp/monitor.mjs',
@@ -94,6 +98,7 @@ const bodies = api.userMonitorUnits(options);
 assert.match(bodies.timer, /OnActiveSec=300s\nOnUnitInactiveSec=300s/);
 assert.doesNotMatch(bodies.timer, /OnBootSec|OnStartupSec/);
 assert.match(bodies.service, /TimeoutStartSec=0/);
+assert.match(bodies.service, /SuccessExitStatus=75/);
 assert.doesNotMatch(bodies.service, /ExecStop|KillMode|Restart=/);
 assert.equal(api.installUserMonitor(options, run).ok, true);
 assert.deepEqual(api.recordedUserCommand(), { node: options.node, script: options.script });

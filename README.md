@@ -87,12 +87,15 @@ Keep new starts paused during upgrades. A reader can still start or a file
 can change between the final check and the rename. This change awaits release.
 
 The full scheduled job previously returned success with incomplete patches,
-even on the next unchanged run. The candidate returns exit code 1 for failed
-or incomplete composition and still runs recovery, maintenance and release
-discovery. The [scheduled job test](test/all-mode-adoption.mjs) checks each
-process separately. Both incomplete runs exit 1. A clean composition exits
-0 even when release identity is missing. The monitor reports that update
-failure separately. No package was installed in this test. Deployment is pending.
+even on the next unchanged run. It returns exit code 1 for failed or incomplete
+composition and still runs recovery, maintenance and release discovery. A pure
+Codex-reader hold is the safe exception. It returns `75` (`EX_TEMPFAIL`), keeps
+the affected files pending and records a visible deferral. The Linux user
+monitor declares only `75` successful, so systemd does not mark an expected
+hold as a failed service. Other incomplete or failed composition remains a
+failure. The [scheduled job test](test/all-mode-adoption.mjs) checks each
+process separately. A clean composition exits 0 even when release identity is
+missing. The monitor reports update failure separately.
 
 On 22 December the Mac, Gene and Beast verified release 4.46.281
 and passed all 26 scheduled suites. Direct monitor checks passed on the Mac

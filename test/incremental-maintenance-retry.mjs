@@ -154,6 +154,7 @@ try {
   try {
     const refused = tick();
     assert.equal(refused.errors, 1, refused.log.join('\n'));
+    assert.equal(refused.deferred, true, 'the initial Codex reader refusal is classified as deferred');
     const queue = readHealthProof(health.HEALTH_PROOF).pending;
     assert.deepEqual(queue.files, [file]);
     assert.deepEqual(queue.owners, ['hook-failure-log']);
@@ -163,6 +164,7 @@ try {
     assert.equal(busy.healthy, false);
     assert(busy.log.some(s => s.includes('Codex still running')));
     assert.equal(unchangedResult(busy).incomplete, 1, busy.log.join('\n'));
+    assert.equal(unchangedResult(busy).deferred, true, 'a pure Codex reader hold is an expected deferral');
     assert.equal(fs.readFileSync(file, 'utf8'), declaration);
     assert(!fs.existsSync(file + '.rsp-backup'));
     fs.appendFileSync(member, '\n');

@@ -2,7 +2,18 @@
 
 **Status**: Implemented
 **Date**: 2026-07-14
-**Updated**: 2026-12-23
+**Updated**: 2026-12-25
+
+**25 December 2026, expected Codex deferral and service health.** A live
+Codex reader still prevents the monitor from changing loaded plugin bytes.
+That refusal remains visible and the direct `monitor run` command remains
+nonzero. The scheduled job now returns `EX_TEMPFAIL` (75) only when the
+complete pending set is proven to be the same active-Codex hold. The Linux
+user service accepts 75 as `SuccessExitStatus`, so its oneshot service does
+not enter `failed` while the timer keeps retrying. Other incomplete,
+mixed, malformed or maintenance failures still return 1. This changes the
+service health classification only. It does not bypass `requireIdle`, write
+plugin files, restart sessions or clear the pending proof.
 
 **Pending, 23 December.** Gene's cache matched both backups. Loaded versions
 remain unknown. The simulated reader now holds all four writes or the last three.
@@ -12,7 +23,9 @@ A disputed upgrade still rewrote the incoming hooks.json at dea3fa1. Hold Core
 hooks and manifests across cache versions until declarations agree, then retry
 drift. Other plugins proceed. Pause starts on upgrade. Lost pair proof limits detection.
 Per-process V8 coverage confirms recovery, maintenance and update checks on four
-ticks. Both refusals exit 1. Clean runs exit 0 even with a separate update warning.
+ticks. Direct refusals remain nonzero. A pure Codex-reader deferral uses 75,
+which the Linux oneshot service accepts as expected, while mixed refusals exit
+1. Clean runs exit 0 even with a separate update warning.
 
 **4.46.283, shared learning file.** On Beast the direct plugin check
 reported four unpatched user learners after the scheduled tests and
