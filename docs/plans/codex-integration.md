@@ -67,7 +67,7 @@ explicit project decision because the reviewed evidence did not authorize a
 global hook registration.
 
 On 25 December 2026 the Mac, Gene and Beast installed the same tagged
-`4.46.286` package. Each passed the scheduled edit and lesson fixtures and
+`4.46.290` package. Each passed the scheduled edit and lesson fixtures and
 verified the installed checks for unapproved edits, recipient identity and
 unproven completion. The [deployment record](../adr/ADR-040-incremental-patch-health-checks.md)
 separates these results from the live session check. The next acceptance

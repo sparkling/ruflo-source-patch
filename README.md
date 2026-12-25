@@ -5,7 +5,7 @@ The current Codex/Ruflo delivery objective is documented in
 [Delivery plan 5](docs/plans/codex-integration.md). It requires parity with
 the Claude integration of Ruflo, measured through actual client consumers.
 
-**4.46.286 · Structured startup and monitored Codex support**
+**4.46.290 · Structured startup and monitored Codex support**
 
 On hosts with enabled `shared-only` maintenance and `composeInstalled: true`,
 structured Orca sessions with a session ID check patch health without taking
@@ -23,12 +23,15 @@ startup, publication, edit checks and lesson delivery. Use `make codex` for
 the focused Codex checks. No global hook is added. Actual Codex consumer
 verification and the parity decision remain separate.
 
-On 25 December the Mac, Gene and Beast verified the same 4.46.286 library
-and passed all 33 scheduled fixture suites. On Gene one supervised Opus 5.6
-Max start reached Claude readiness in 7.16 seconds. The hook reported all 13
-pending Codex files without delaying startup for repairs. The Mac's separate
-live check verified four of five targets. Gene had no loaded Business
-Architecture session, so the combined release check remains open.
+On 25 December the Mac, Gene and Beast verified the same 4.46.290 library
+and passed all 33 scheduled fixture suites. The installed release is tagged
+`v4.46.290` with generation digest
+`0d1589530153ba0302b84c69978c906a5a2c6bfe5fb696545dfecebcd0193684`.
+The Mac's live read-only check passed five targets. Gene's one-shot and
+hourly checks pass, while its persistent monitor remains held by the expected
+Codex-reader guard. Beast's monitor and hourly checks pass. A harmless
+structured Claude Opus 5.6 Max probe reached READY and all four SessionStart
+hooks exited successfully. This is startup evidence, not a parity claim.
 
 **4.46.283 · Shared learning file**
 

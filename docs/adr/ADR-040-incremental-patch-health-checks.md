@@ -3,7 +3,7 @@
 **Status**: Implemented
 **Date**: 2026-12-01
 **Updated** 2026-12-25. INC-1225-CLAUDE-START reproduced a 140.93 s repair after a
-stale pin. Four 60 s dispatch failures remain individually unattributed. In 4.46.286
+stale pin. Four 60 s dispatch failures remain individually unattributed. In 4.46.290
 `hooks-migration` checks exact replacement and reinstall. `structured-startup` checks
 two generations, interrupted publication, unchanged proof under lock and ordinary
 repair. Only the private observer has a 12 s limit. It warns on failure and leaves
@@ -11,9 +11,9 @@ scheduled repair pending on shared-only hosts with installed composition.
 
 ## Installation and consumer check on 25 December 2026
 
-Tag `v4.46.286` at `12bb825` installed 510 package files on each host.
+Tag `v4.46.290` installed 510 package files on each host.
 Mac, Gene and Beast verified all 505 library members in generation
-`3a3aa339611e3cc57299148cd94c0a7c79b2e30661e97fa06ebd906481e9daf2`.
+`0d1589530153ba0302b84c69978c906a5a2c6bfe5fb696545dfecebcd0193684`.
 The published entry points and source matched. The five-minute monitor ran on
 each host. The Mac and Beast completed composition with zero incomplete files.
 Gene deferred 13 files in four groups because Codex readers were active.
