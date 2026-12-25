@@ -74,6 +74,9 @@ It selected 57 Mac records, 141 Gene records and 15 Beast records. Gene's
 local target stored 27 changed records and verified all 141. Beast stored 15
 and verified all 15. Both replicas received and verified all three
 host-qualified snapshots through native list and exact retrieve checks.
+The pacing boundary has a regression suite in
+`test/ruflo-user-memory-sync.mjs`, which uses a fake native owner to prove that
+successive calls on one client are separated by the configured interval.
 
 The live `rupro agent hooks status --json` error is independent. Mac, Gene and
 Beast all run RuPro/Orca 1.4.214, whose bundled `orcad/out/cli/index.js`

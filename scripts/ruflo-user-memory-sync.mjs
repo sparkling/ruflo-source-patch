@@ -91,7 +91,7 @@ function decode(result) {
   return JSON.parse(text);
 }
 
-async function call(client, name, arguments_) {
+export async function call(client, name, arguments_) {
   const configuredInterval = Number(process.env.RUFLO_USER_MEMORY_SYNC_MIN_REQUEST_INTERVAL_MS);
   const intervalMs = Number.isSafeInteger(configuredInterval) && configuredInterval >= 1
     ? configuredInterval : DEFAULT_MIN_REQUEST_INTERVAL_MS;
@@ -315,8 +315,8 @@ function parseArgs(argv) {
   return args;
 }
 
-const args = parseArgs(process.argv.slice(2));
-try {
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArgs(argv);
   const mode = args.mode || 'run';
   const configFile = args.config || DEFAULT_CONFIG;
   if (mode === 'run') {
@@ -338,7 +338,12 @@ try {
     const receipt = await importLocal({ ownerConfig: args.owner_config, ownerId: args.owner_id, canonical: { dbPath: args.db_path } }, payload, args.namespace);
     process.stdout.write(`${json(receipt)}\n`);
   } else fail(`Unknown mode: ${mode}`);
-} catch (error) {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-  process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try { await main(); }
+  catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+  }
 }
