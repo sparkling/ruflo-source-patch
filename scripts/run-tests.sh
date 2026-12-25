@@ -181,6 +181,7 @@ SUITES+=(brain-decision-mcp-publisher)
 SUITES+=(brain-antigravity-hook-contract brain-antigravity-lifecycle brain-antigravity-distillation brain-antigravity-stop-order brain-antigravity-long-turn)
 SUITES+=(ruflo-codex-mod-exports ruflo-codex-mod-packaging)
 SUITES+=(release)
+SUITES+=(codex-parity-harness)
 # Explicit focused suites reuse every protection above; names cannot escape test/.
 if [ "$#" -gt 0 ]; then
   SUITES=()

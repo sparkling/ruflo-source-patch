@@ -83,7 +83,11 @@ The checked-in focused harness is
 fixtures once per requested phase. The MetaHarness suite in
 `.metaharness/bench/codex-known-capabilities-20261224.json` invokes those
 phases. The full `npm test` suite remains a release gate and is not repeated by
-the focused harness.
+the focused harness. Its optional `live-consumer` phase discovers the native
+surfaces in any existing RuPro checkout, runs one harmless read-only Codex
+turn, and emits a receipt without assuming a particular RuPro structure or
+adding another scheduler, owner or workflow. A warning item is retained in the
+receipt but does not fail acceptance; failed tool or turn items do.
 
 **Exit** the real consumer observes the result, the native owner returns an
 exact record from a fresh process, and the harness emits an evidence path.

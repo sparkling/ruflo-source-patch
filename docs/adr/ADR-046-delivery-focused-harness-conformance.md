@@ -63,8 +63,11 @@ omits an applicable saved compensation control, omits consumer verification,
 or adds machinery without a delivery need.
 
 The conformance check is one focused review of the generated harness and one
-harmless consumer run using the project’s existing tests and gates. A hook exit
-code, ready flag or submitted receipt alone cannot close the check.
+harmless consumer run using the project’s existing tests and gates. The
+structure-neutral live check is
+`node scripts/codex-parity-check.mjs --phase live-consumer --project-root
+<checkout> --receipt-root <disk-backed-evidence>`. A hook exit code, ready flag
+or submitted receipt alone cannot close the check.
 
 ## Consequences
 
@@ -93,7 +96,10 @@ code, ready flag or submitted receipt alone cannot close the check.
 Verify the pattern with one generated harness that discovers and reuses an
 existing RuPro structure, completes a harmless task through that structure,
 records the consumer result, passes independent review and performs exact
-readback.
+readback. The live check must report the observed Codex lifecycle and the
+native surfaces it found without requiring a particular RuPro entity layout.
+Advisory Codex warning items remain evidence and do not fail acceptance, while
+failed tool or turn items do.
 
 Revise this ADR when the delivery guide or supported host contract changes.
 

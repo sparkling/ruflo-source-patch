@@ -123,6 +123,18 @@ Run the focused delivery check with:
 
     node scripts/codex-parity-check.mjs --phase all
 
+Run the structure-neutral live consumer check for an existing RuPro checkout with:
+
+    node scripts/codex-parity-check.mjs --phase live-consumer --project-root <checkout> --receipt-root <disk-backed-evidence>
+
+The live phase discovers the RuPro/Codex surfaces that are actually present and
+does not require a Mission, Workflow, Team, Kanban, Run or any other optional
+RuPro object. It runs one read-only Codex turn through the existing native
+plugin and hook configuration, then records the observed event lifecycle and
+receipt. Non-fatal Codex advisory items do not turn a successful consumer into
+a failure, while failed tool or turn items do. It does not register hooks,
+change settings or create a second owner.
+
 Run the full source-patch regression suite once at the release gate:
 
     npm test

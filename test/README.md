@@ -37,6 +37,7 @@ Use `RSP_TEST_JOBS=1` to run serially or `bash scripts/run-tests.sh --suite sequ
 | `flywheel-daily.mjs` | The flywheel advisory's daily/project scope, concurrent atomic claim, fail-silent path, and byte-safe lifecycle. |
 | `codex-hooks.mjs` | Brain's additive Codex lifecycle plugin, adapter protocol, registration, and exact-owned uninstall. |
 | `codex-hooks-native.mjs` | Mixed upstream #52 rollout: source-only stays unhealthy; complete native wiring is preserved. |
+| `codex-parity-harness.mjs` | Structure-neutral discovery and safe consumer-acceptance checks for the focused Codex/Ruflo harness. |
 | `codex-skills.mjs` | Cache-local Ruflo/Brain skill parity: exact ownership, literal replacement-metacharacter handling, executable #76 native retirement with a missing-asset mutation, byte-perfect restoration, collision refusal, active-version updates, and no Brain update-plane mutation. |
 | `ruflo-codex-hooks.mjs` | Ruflo's canonical Codex plugin repair: idempotency, disabled-state preservation, collision refusal, loud failures, and zero MCP mutation. |
 | `plugin-hosts-discovery.mjs` | Cross-host executable and package-root boundaries: migrated `HOME` versus effective account home, narrow monitor PATH, bounded npm/pnpm/Volta/Bun/mise/asdf/Homebrew roots, persisted identity checks, Windows PATHEXT candidates, validated npm `.cmd` ownership, and forged-wrapper refusal. |
