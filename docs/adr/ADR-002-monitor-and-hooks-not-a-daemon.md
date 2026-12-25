@@ -514,6 +514,14 @@ The rollout does not restart Codex sessions or replay writes. A scheduler
 receipt proves the script and schedule, while the next native hook cycle is
 needed to measure the live child-count and memory recovery separately.
 
+The reviewed bytes were installed on all three owners on 25 December 2026.
+Mac checked 84 hooks. Gene checked 82 hooks in each of its two Codex profiles.
+Beast checked 81 hooks. Each profile reported `status=ok`, `approved=0`,
+`reloadRequested=false` and no pending hooks. The installed script hash was
+`9ba7ebd0aecae68eb0da90f26db005a9abad45df129658e696a541c73d6d2893` on every
+host. The Mac launch agent and both Linux crontabs are active at two-minute
+intervals.
+
 ## Links
 
 - [ADR-003](ADR-003-the-stable-copy-is-the-executable.md)
