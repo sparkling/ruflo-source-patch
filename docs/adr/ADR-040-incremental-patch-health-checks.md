@@ -9,6 +9,35 @@ two generations, interrupted publication, unchanged proof under lock and ordinar
 repair. Only the private observer has a 12 s limit. It warns on failure and leaves
 scheduled repair pending on shared-only hosts with installed composition.
 
+## Installation and consumer check on 25 December 2026
+
+Tag `v4.46.286` at `12bb825` installed 510 package files on each host.
+Mac, Gene and Beast verified all 505 library members in generation
+`3a3aa339611e3cc57299148cd94c0a7c79b2e30661e97fa06ebd906481e9daf2`.
+The published entry points and source matched. The five-minute monitor ran on
+each host. The Mac and Beast completed composition with zero incomplete files.
+Gene deferred 13 files in four groups because Codex readers were active.
+The hourly fixture jobs passed all 33 suites. The Mac's separate live check
+could not verify the absent Gene Business Architecture session.
+
+Gene's previous unmarked command selected a temporary observer by a digest
+that changed on publication. The former installer could also add a second
+hook alongside it. The installer now adopts the exact command for the current
+home, preserves its position and timeout, and leaves other hooks intact.
+Reinstallation produced identical bytes. Gene has one marked patch hook.
+With the writer lock held, the registered hook exited successfully in
+4.687 seconds and preserved the pending work and the health records.
+
+The Modelling lead verified one structured Claude Code 2.1.358 launch with
+Opus 5.6 Max. Four startup hooks succeeded. The patch hook took 5.126 seconds,
+Claude reported ready at 7.160 seconds from spawn, and the worker-start
+command returned in 28.371 seconds. The worker finished and was released.
+The request specified default permissions and the session reported
+`bypassPermissions`. This check establishes startup only. Permission
+enforcement, independent connector warnings and repeated load remain unverified.
+
+## Historical verification
+
 On 8 December HZ verified 4.46.247. Its separately authorized protected pass refused
 an oversized proof before source repair or proof publication; current recovery is
 not established. The schema-5 lossless serialization candidate below has parent

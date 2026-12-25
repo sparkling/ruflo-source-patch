@@ -23,6 +23,13 @@ startup, publication, edit checks and lesson delivery. Use `make codex` for
 the focused Codex checks. No global hook is added. Actual Codex consumer
 verification and the parity decision remain separate.
 
+On 25 December the Mac, Gene and Beast verified the same 4.46.286 library
+and passed all 33 scheduled fixture suites. On Gene one supervised Opus 5.6
+Max start reached Claude readiness in 7.16 seconds. The hook reported all 13
+pending Codex files without delaying startup for repairs. The Mac's separate
+live check verified four of five targets. Gene had no loaded Business
+Architecture session, so the combined release check remains open.
+
 **4.46.283 · Shared learning file**
 
 Beast's scheduled tests passed while a direct monitor check reported four

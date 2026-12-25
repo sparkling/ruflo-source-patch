@@ -66,6 +66,14 @@ codex`, alongside the existing Codex lifecycle checks. Activation remains an
 explicit project decision because the reviewed evidence did not authorize a
 global hook registration.
 
+On 25 December 2026 the Mac, Gene and Beast installed the same tagged
+`4.46.286` package. Each passed the scheduled edit and lesson fixtures and
+verified the installed checks for unapproved edits, recipient identity and
+unproven completion. The [deployment record](../adr/ADR-040-incremental-patch-health-checks.md)
+separates these results from the live session check. The next acceptance
+step is still to observe the result in the actual Codex consumer for each
+candidate row and obtain an independent review.
+
 ## Four-task delivery path
 
 Use one supervised lead, one sequential writer and one independent reviewer.
