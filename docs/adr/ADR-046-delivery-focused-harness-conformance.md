@@ -1,10 +1,14 @@
 # ADR-046 New harnesses apply the Codex/Ruflo compensation pattern
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-25
-- **Updated**: 2026-12-25. Narrowed to applying the saved Codex/Ruflo harness
-  controls within the existing RuPro delivery pattern. This ADR adds no schema,
-  control plane, timer or new gate family.
+- **Updated**: 2026-12-26. Implemented the focused conformance check while retaining
+  the structure-neutral decision. The check lives in
+  `scripts/codex-parity-check.mjs` and validates the six saved controls without
+  requiring a new project manifest or RuPro entity layout. A harness supplies its
+  existing structure through `--harness-spec`, then runs the existing consumer
+  check separately. This ADR adds no schema, control plane, timer or new gate
+  family.
 - **Deciders**: Henrik Pettersen
 - **Implementation owner**: ruflo-source-patch
 - **Tags**: harness, codex, ruflo, rupro, delivery
@@ -64,6 +68,17 @@ or adds machinery without a delivery need.
 
 The conformance check is one focused review of the generated harness and one
 harmless consumer run using the project’s existing tests and gates. The
+executable contract is `validateHarnessConformance` with the six
+`COMPENSATION_CONTROLS` exported by `scripts/codex-parity-check.mjs`.
+Each harness invokes:
+
+`node scripts/codex-parity-check.mjs --phase conformance --harness-spec
+<existing-structure-spec> --receipt-root <disk-backed-evidence>`
+
+before the existing consumer check. The spec records the native owner,
+delivery path, applied controls, consumer-check presence and any explicitly
+unsupported capability. It is an invocation input, not a required project
+file or a second control plane. The
 structure-neutral live check is
 `node scripts/codex-parity-check.mjs --phase live-consumer --project-root
 <checkout> --receipt-root <disk-backed-evidence>`. A hook exit code, ready flag

@@ -4,7 +4,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { discoverProjectSurface, parseEvents, consumerAccepted } from '../scripts/codex-parity-check.mjs';
+import {
+  COMPENSATION_CONTROLS,
+  discoverProjectSurface,
+  parseEvents,
+  consumerAccepted,
+  validateHarnessConformance,
+} from '../scripts/codex-parity-check.mjs';
 
 const scratchBase = process.platform === 'darwin'
   ? path.join(os.homedir(), 'Library', 'Caches', 'project-scratch')
@@ -50,7 +56,29 @@ try {
       + '{"type":"item.completed","item":{"type":"mcp_tool_call","status":"failed","error":{"message":"refused"}}}\n'
       + '{"type":"turn.completed"}\n',
   ), 0), false);
+  const validHarness = validateHarnessConformance({
+    owner: 'native-rupro-owner',
+    deliveryPath: 'existing-run',
+    controls: [...COMPENSATION_CONTROLS],
+    consumerCheck: true,
+    duplicateControlPlane: false,
+    unsupported: [{ capability: 'native-token-hard-stop', status: 'upstream-blocked' }],
+  });
+  assert.equal(validHarness.ok, true);
+  assert.equal(validateHarnessConformance({
+    owner: 'native-rupro-owner',
+    deliveryPath: 'existing-run',
+    controls: COMPENSATION_CONTROLS.slice(1),
+    consumerCheck: true,
+  }).ok, false);
+  assert.match(validateHarnessConformance({
+    owner: 'native-rupro-owner',
+    deliveryPath: 'existing-run',
+    controls: [...COMPENSATION_CONTROLS, 'admission'],
+    consumerCheck: false,
+  }).errors.join('\n'), /duplicate controls/);
   console.log('  ✓ structure-neutral discovery and consumer acceptance');
+  console.log('  ✓ harness compensation conformance rejects omissions and duplicates');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

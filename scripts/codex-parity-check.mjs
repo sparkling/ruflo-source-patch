@@ -17,7 +17,57 @@ const scratchRoot = path.resolve(
 );
 
 function usage() {
-  console.log('Usage: node scripts/codex-parity-check.mjs [--phase consumer|lifecycle|live-consumer|all] [--project-root <path>] [--receipt-root <path>]');
+  console.log('Usage: node scripts/codex-parity-check.mjs [--phase consumer|lifecycle|conformance|live-consumer|all] [--project-root <path>] [--harness-spec <path>] [--receipt-root <path>]');
+}
+
+// These are the saved Codex/Ruflo compensation controls. They describe the
+// behavior a harness must apply, without prescribing how a project models its
+// RuPro records.
+export const COMPENSATION_CONTROLS = Object.freeze([
+  'context-delivery',
+  'admission',
+  'output-screening',
+  'handoff-receipts',
+  'bounded-budget-accounting',
+  'consumer-readback',
+]);
+
+const UNSUPPORTED_STATUSES = new Set(['bypassed', 'unknown', 'upstream-blocked']);
+
+export function validateHarnessConformance(spec) {
+  const errors = [];
+  const rawControls = Array.isArray(spec?.controls) ? spec.controls : [];
+  const controls = rawControls.filter((control) => typeof control === 'string');
+  const duplicates = [...new Set(controls.filter((control, index) => controls.indexOf(control) !== index))];
+  const unknown = [...new Set(controls.filter((control) => !COMPENSATION_CONTROLS.includes(control)))];
+  const missingControls = COMPENSATION_CONTROLS.filter((control) => !controls.includes(control));
+
+  if (!Array.isArray(spec?.controls)) errors.push('controls must be an array');
+  if (duplicates.length) errors.push(`duplicate controls: ${duplicates.join(', ')}`);
+  if (unknown.length) errors.push(`unknown controls: ${unknown.join(', ')}`);
+  if (missingControls.length) errors.push(`missing controls: ${missingControls.join(', ')}`);
+  if (typeof spec?.owner !== 'string' || !spec.owner.trim()) errors.push('owner is required');
+  if (typeof spec?.deliveryPath !== 'string' || !spec.deliveryPath.trim()) errors.push('deliveryPath is required');
+  if (spec?.consumerCheck !== true) errors.push('consumerCheck must be true');
+  if (spec?.duplicateControlPlane === true) errors.push('duplicate execution/control plane is not allowed');
+
+  const unsupported = Array.isArray(spec?.unsupported) ? spec.unsupported : [];
+  unsupported.forEach((entry, index) => {
+    if (!entry || typeof entry !== 'object' || typeof entry.capability !== 'string'
+      || !UNSUPPORTED_STATUSES.has(entry.status)) {
+      errors.push(`unsupported[${index}] must include capability and status ${[...UNSUPPORTED_STATUSES].join('|')}`);
+    }
+  });
+
+  return {
+    ok: errors.length === 0,
+    controls,
+    missingControls,
+    duplicateControls: duplicates,
+    unknownControls: unknown,
+    errors,
+    unsupported,
+  };
 }
 
 function option(name, fallback = null) {
@@ -181,6 +231,22 @@ function runLiveConsumer(projectRoot, receiptRoot, prompt) {
   return receipt;
 }
 
+function runConformance(harnessSpecPath, receiptRoot) {
+  if (!harnessSpecPath) throw new Error('--harness-spec is required for the conformance phase');
+  const specPath = path.resolve(harnessSpecPath);
+  const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  const result = validateHarnessConformance(spec);
+  fs.mkdirSync(receiptRoot, { recursive: true, mode: 0o700 });
+  const receipt = {
+    kind: 'codex-ruflo-harness-conformance',
+    harnessSpecPath: specPath,
+    checkedAt: new Date().toISOString(),
+    ...result,
+  };
+  fs.writeFileSync(path.join(receiptRoot, 'conformance.json'), `${JSON.stringify(receipt, null, 2)}\n`, { mode: 0o600 });
+  return receipt;
+}
+
 function runFixture(label, file) {
   fs.mkdirSync(scratchRoot, { recursive: true, mode: 0o700 });
   const runDir = fs.mkdtempSync(path.join(scratchRoot, `${label}-`));
@@ -215,14 +281,21 @@ function runFixture(label, file) {
 function main() {
   const phase = option('--phase', 'all');
   const projectRoot = option('--project-root', null);
+  const harnessSpecPath = option('--harness-spec', null);
   const receiptRoot = option('--receipt-root', scratchRoot);
   if (phase === '--help' || process.argv.includes('-h')) {
     usage();
     return 0;
   }
-  if (!['consumer', 'lifecycle', 'live-consumer', 'all'].includes(phase)) {
+  if (!['consumer', 'lifecycle', 'conformance', 'live-consumer', 'all'].includes(phase)) {
     usage();
     return 2;
+  }
+
+  if (phase === 'conformance') {
+    const receipt = runConformance(harnessSpecPath, receiptRoot);
+    console.log(JSON.stringify(receipt, null, 2));
+    return receipt.ok ? 0 : 1;
   }
 
   if (phase === 'live-consumer') {
