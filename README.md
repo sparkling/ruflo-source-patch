@@ -23,6 +23,18 @@ startup, publication, edit checks and lesson delivery. Use `make codex` for
 the focused Codex checks. No global hook is added. Actual Codex consumer
 verification and the parity decision remain separate.
 
+New Codex/Ruflo harnesses use the structure-neutral compensation check before
+their consumer check. Supply the existing RuPro owner and delivery path in an
+invocation-local spec, then run
+`node scripts/codex-parity-check.mjs --phase conformance --harness-spec <spec>
+--receipt-root <disk-backed-evidence>`. The check requires context delivery,
+admission, output screening, handoff receipts, bounded budget accounting and
+consumer readback. It also rejects duplicate control planes and preserves
+unsupported capabilities as `bypassed`, `unknown` or `upstream-blocked`.
+It does not add a project manifest, scheduler or new RuPro structure. Run the
+existing `live-consumer` phase separately for the harmless consumer readback.
+See [ADR-046](docs/adr/ADR-046-delivery-focused-harness-conformance.md).
+
 On 25 December the Mac, Gene and Beast verified the same 4.46.290 library
 and passed all 33 scheduled fixture suites. The installed release is tagged
 `v4.46.290` with generation digest
