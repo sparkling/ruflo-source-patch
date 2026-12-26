@@ -2,8 +2,8 @@
   "version": 1,
   "status": "candidate",
   "sourceRevision": "WORKDIR",
-  "generatedAt": "2026-12-24",
-  "note": "Baseline inventory only. Rows become accepted after an actual Codex consumer check and independent review.",
+  "generatedAt": "2026-12-26T10:40:18.745Z",
+  "note": "Live ortecha consumer and disposable proof review completed in RuPro Run run_4fc9b6ba24e9 on 2026-12-26. U-01 is proven for Bash, MCP and edit admission. U-02, U-06 and U-09 have bounded live evidence. U-03, U-04 and U-08 remain unsupported or unobservable. This remains a bounded candidate, not a native Claude-parity claim.",
   "rows": [
     {
       "id": "context",
@@ -11,8 +11,11 @@
       "codexOperation": "SessionStart/UserPromptSubmit",
       "consumer": "next Codex turn",
       "negativeCase": "missing or malformed context",
-      "evidence": ["lib/codex-hooks/codex-hook-adapter.mjs"],
-      "status": "candidate"
+      "evidence": [
+        "lib/codex-hooks/codex-hook-adapter.mjs"
+      ],
+      "status": "candidate",
+      "proofNote": "No live context-carry assertion in this proof pass."
     },
     {
       "id": "tool-control",
@@ -20,8 +23,12 @@
       "codexOperation": "PreToolUse/PermissionRequest",
       "consumer": "Codex tool admission",
       "negativeCase": "denied, malformed and missing policy",
-      "evidence": ["lib/codex-hooks/codex-hook-adapter.mjs", "test/codex-hooks.mjs"],
-      "status": "candidate"
+      "evidence": [
+        "lib/codex-hooks/codex-hook-adapter.mjs",
+        "test/codex-hooks.mjs"
+      ],
+      "status": "bounded-live",
+      "proofNote": "Bash, MCP and apply_patch/edit PreToolUse paths passed in disposable runs. Matching PostToolUse envelopes were captured for successful Bash, failed Bash, successful edit and successful MCP cases. Edit/MCP failure classes and downstream persistence remain unproven."
     },
     {
       "id": "evidence",
@@ -29,8 +36,12 @@
       "codexOperation": "PostToolUse/Stop/SubagentStop/SessionEnd",
       "consumer": "native Ruflo owner",
       "negativeCase": "missing receipt and duplicate event",
-      "evidence": ["lib/codex-hooks/native.mjs", "test/codex-hooks.mjs"],
-      "status": "candidate"
+      "evidence": [
+        "lib/codex-hooks/native.mjs",
+        "test/codex-hooks.mjs"
+      ],
+      "status": "bounded-live",
+      "proofNote": "Native envelopes were captured for SessionStart, UserPromptSubmit, PreToolUse, PostToolUse and Stop. Successful Bash, failed Bash, successful apply_patch and successful ruflo_user MCP payloads include the expected fields. Full failure-class coverage and callback-side consumer persistence remain unverified."
     },
     {
       "id": "persistence",
@@ -38,8 +49,11 @@
       "codexOperation": "native memory owner",
       "consumer": "fresh-process memory readback",
       "negativeCase": "wrong key or namespace",
-      "evidence": ["test/ruflo-codex-hooks.mjs"],
-      "status": "candidate"
+      "evidence": [
+        "test/ruflo-codex-hooks.mjs"
+      ],
+      "status": "proven-live",
+      "proofNote": "Codex-shaped user memory store and exact fresh-process retrieval passed with native TTL."
     },
     {
       "id": "bounded-controls",
@@ -47,8 +61,12 @@
       "codexOperation": "focused harness",
       "consumer": "Run handoff",
       "negativeCase": "direct route bypass",
-      "evidence": ["scripts/codex-parity-check.mjs", ".metaharness/bench/codex-known-capabilities-20261224.json"],
-      "status": "bounded-candidate"
+      "evidence": [
+        "scripts/codex-parity-check.mjs",
+        ".metaharness/bench/codex-known-capabilities-20261224.json"
+      ],
+      "status": "proven-bounded",
+      "proofNote": "Read-only live consumer accepted with native lifecycle evidence and no pending effects."
     },
     {
       "id": "unsupported-claude-only",
@@ -56,8 +74,63 @@
       "codexOperation": "none verified",
       "consumer": "none",
       "negativeCase": "unsupported seam",
-      "evidence": ["docs/adr/ADR-044-codex-parity-architecture.md"],
-      "status": "upstream-blocked"
+      "evidence": [
+        "docs/adr/ADR-044-codex-parity-architecture.md"
+      ],
+      "status": "upstream-blocked",
+      "proofNote": "Native Codex seams remain unavailable or unverified."
+    }
+  ],
+  "proofRegister": [
+    {
+      "id": "U-01",
+      "status": "proven",
+      "note": "Bash, MCP and apply_patch/edit PreToolUse and successful edit effects passed in disposable Codex runs. Evidence is recorded in the U-01 and U-02 RuPro task receipts."
+    },
+    {
+      "id": "U-02",
+      "status": "bounded",
+      "note": "Full envelopes captured for successful Bash, failed Bash, successful apply_patch and successful ruflo_user memory_search. Edit/MCP failure classes and callback-side persistence remain unproven."
+    },
+    {
+      "id": "U-03",
+      "status": "unknown",
+      "note": "SubagentStart denial not exercisable on the supported foreground route."
+    },
+    {
+      "id": "U-04",
+      "status": "unknown",
+      "note": "Compaction carry not safely exercisable."
+    },
+    {
+      "id": "U-05",
+      "status": "bounded",
+      "note": "Post-turn token/elapsed accounting only, no native budget hard stop."
+    },
+    {
+      "id": "U-06",
+      "status": "bounded",
+      "note": "Trusted hook hashes and fresh SessionStart, UserPromptSubmit and Stop activation passed. Per-plugin trust decisions and semantic activation remain unobservable."
+    },
+    {
+      "id": "U-07",
+      "status": "bounded",
+      "note": "30 Ruflo/Brain plugins and nine lifecycle events discovered."
+    },
+    {
+      "id": "U-08",
+      "status": "unknown",
+      "note": "Project/plugin overlap deduplication not proven."
+    },
+    {
+      "id": "U-09",
+      "status": "bounded",
+      "note": "Fresh Beast run measured synchronous hook durations of 4.65 ms, 4.58 ms and 6.98 ms. Async evidence latency remains unisolated."
+    },
+    {
+      "id": "U-10",
+      "status": "proven",
+      "note": "Disposable Codex-shaped store and fresh exact retrieval passed."
     }
   ]
 }
