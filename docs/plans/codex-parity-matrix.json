@@ -2,8 +2,18 @@
   "version": 1,
   "status": "candidate",
   "sourceRevision": "WORKDIR",
-  "generatedAt": "2026-12-26T10:40:18.745Z",
-  "note": "Live ortecha consumer and disposable proof review completed in RuPro Run run_4fc9b6ba24e9 on 2026-12-26. U-01 is proven for Bash, MCP and edit admission. U-02, U-06 and U-09 have bounded live evidence. U-03, U-04 and U-08 remain unsupported or unobservable. This remains a bounded candidate, not a native Claude-parity claim.",
+  "generatedAt": "2026-12-26T11:38:48.112Z",
+  "note": "RuPro Run run_4fc9b6ba24e9. Two disposable interactive sessions on Beast exercised U-03, U-04 and U-08. SubagentStart cannot veto the tested child. Earlier tool admission and manual context restoration worked within the tested route. These probes changed no production policy. Full parity remains unverified.",
+  "interactiveProof": {
+    "route": "Herdr 0.9.5 on Beast, Codex CLI 0.180.0, 9router, gpt-6.3-astra low, read-only, on-request",
+    "receipt": "~/.local/state/ruflo-source-patch/codex-proof-20261226-run_4fc9b6ba24e9/receipt.json",
+    "sha256": "62d80d2c0c7fc0ffee200ebadcc97003508760c1307c266c1f4fde27648b6b64",
+    "tasks": {
+      "U-03": "task_ed250b2a5523",
+      "U-04": "task_e5b9ef9c34b4",
+      "U-08": "task_de4b28dda8b8"
+    }
+  },
   "rows": [
     {
       "id": "context",
@@ -14,8 +24,8 @@
       "evidence": [
         "lib/codex-hooks/codex-hook-adapter.mjs"
       ],
-      "status": "candidate",
-      "proofNote": "No live context-carry assertion in this proof pass."
+      "status": "bounded-live",
+      "proofNote": "U-04 verified the next answer after manual compaction with a session-scoped test checkpoint. Automatic compaction and a production Ruflo checkpoint reader remain unverified."
     },
     {
       "id": "tool-control",
@@ -28,7 +38,7 @@
         "test/codex-hooks.mjs"
       ],
       "status": "bounded-live",
-      "proofNote": "Bash, MCP and apply_patch/edit PreToolUse paths passed in disposable runs. Matching PostToolUse envelopes were captured for successful Bash, failed Bash, successful edit and successful MCP cases. Edit/MCP failure classes and downstream persistence remain unproven."
+      "proofNote": "Bash, MCP and apply_patch/edit PreToolUse paths ran. Project hooks refused a direct child request and a synthetic MCP read. The native spawn result and the parent shared the refusal. Other launch routes, edit refusal and error handling remain open."
     },
     {
       "id": "evidence",
@@ -84,8 +94,8 @@
   "proofRegister": [
     {
       "id": "U-01",
-      "status": "proven",
-      "note": "Bash, MCP and apply_patch/edit PreToolUse and successful edit effects passed in disposable Codex runs. Evidence is recorded in the U-01 and U-02 RuPro task receipts."
+      "status": "bounded",
+      "note": "Bash, MCP and apply_patch reached PreToolUse. The edit succeeded and U-08 verified one MCP denial. Edit denial, malformed output and timeout cases still need coverage."
     },
     {
       "id": "U-02",
@@ -94,13 +104,13 @@
     },
     {
       "id": "U-03",
-      "status": "unknown",
-      "note": "SubagentStart denial not exercisable on the supported foreground route."
+      "status": "upstream-blocked",
+      "note": "SubagentStart returned continue=false. One child still ran, used no tools, and returned the unique hook label to the parent. A separate PreToolUse denial of collaborationspawn_agent blocked spawn_agent before any child event. The native call ID and parent refusal matched. This earlier control only covers the tested direct tool."
     },
     {
       "id": "U-04",
-      "status": "unknown",
-      "note": "Compaction carry not safely exercisable."
+      "status": "bounded",
+      "note": "Two manual /compact runs produced PreCompact and PostCompact. Their systemMessage labels were absent from the next answers. SessionStart with source compact restored a saved PreCompact marker through additionalContext on the first following turn. UserPromptSubmit also restored a separate checkpoint in a later turn."
     },
     {
       "id": "U-05",
@@ -110,7 +120,7 @@
     {
       "id": "U-06",
       "status": "bounded",
-      "note": "Trusted hook hashes and fresh SessionStart, UserPromptSubmit and Stop activation passed. Per-plugin trust decisions and semantic activation remain unobservable."
+      "note": "U-08 verified the approved ruflo-rag-memory PreToolUse binding and plugin session state. The temporary project hooks reverted to untrusted after exit. All 81 non-project hook identities and trust states matched before and after. Other plugins need individual checks."
     },
     {
       "id": "U-07",
@@ -119,13 +129,13 @@
     },
     {
       "id": "U-08",
-      "status": "unknown",
-      "note": "Project/plugin overlap deduplication not proven."
+      "status": "bounded",
+      "note": "One synthetic ruflo_user memory_retrieve produced one project denial receipt and the same parent refusal. The ruflo-rag-memory 0.3.9 session counter advanced once from 0 to 1 and matched the status view. Separate policy and observation roles were tested. Two competing writers and retries remain unverified."
     },
     {
       "id": "U-09",
       "status": "bounded",
-      "note": "Fresh Beast run measured synchronous hook durations of 4.65 ms, 4.58 ms and 6.98 ms. Async evidence latency remains unisolated."
+      "note": "The Beast timing fixture measured stdin reads of 4.65 ms, 4.58 ms and 6.98 ms. End-to-end cold, warm and asynchronous hook latency remain unverified."
     },
     {
       "id": "U-10",

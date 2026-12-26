@@ -2,7 +2,8 @@
 
 - **Status** Proposed
 - **Date** 2026-12-24
-- **Updated** 2026-12-24. Deep research accepted and integrated. Delivery machinery
+- **Updated** 2026-12-26. Added interactive Codex evidence for U-03, U-04 and U-08.
+  The 2026-12-24 research remains the baseline. Delivery machinery
   reduced to one lead, one sequential writer, one reviewer and four bounded
   tasks. The existing Codex adapter is the implementation baseline. No parity
   claim or vendor-client change is authorized by this ADR.
@@ -69,7 +70,7 @@ Current Codex documentation supersedes the older “no hooks” description in t
 proposed MetaHarness host ADR. Current documentation confirms process-based
 hooks, `PreToolUse`, `PostToolUse`, context injection and lifecycle events, but
 also records the relevant boundaries. `PostToolUse` cannot undo a side effect,
-`SubagentStart` cannot be assumed to veto a start, `SessionEnd` is advisory,
+`SubagentStart` supplies child context but cannot veto a start, `SessionEnd` is advisory,
 model-request hooks are diagnostic and background hooks cannot control the
 foreground operation. These are native seam gates for implementation.
 
@@ -89,6 +90,42 @@ foreground operation. These are native seam gates for implementation.
   schema gap, not proof that no hook executed.
 - Static syntax checks passed for the local Codex adapter and the installed
   `ruflo-core` hook. These checks prove parseability only.
+
+### Beast interactive checks on 2026-12-26
+
+RuPro Run `run_4fc9b6ba24e9` used one temporary Herdr workspace and two fresh
+Codex CLI 0.180.0 sessions on Beast. Both ran `gpt-6.3-astra` at low effort
+through 9router with a read-only sandbox and on-request approvals. The
+[matrix](../plans/codex-parity-matrix.json) links the task IDs and private
+receipt. The test hooks ran only in this fixture.
+
+- **U-03**. Returning `continue: false` from
+  [SubagentStart](https://learn.chatgpt.com/docs/hooks#subagentstart) still
+  produced a child. It used no tools and returned a label generated inside
+  the hook. The child transcript, `SubagentStop` and parent answer agreed.
+  In the second session the project denied the earlier `PreToolUse` request.
+  The native call was `spawn_agent`, while the hook saw
+  `collaborationspawn_agent`. The refusal matched the call ID, the parent
+  received it and no child start or stop followed. Check the observed name on
+  each route before relying on this control. It cannot enforce a live cost cap.
+- **U-04**. Both manual `/compact` runs produced a native compaction record
+  between `PreCompact` and `PostCompact`. The next answer retained ordinary
+  conversation text and omitted both hooks' `systemMessage` labels. In the
+  second session `SessionStart` with source `compact` loaded the same session's
+  saved marker after `PostCompact` and returned it in `additionalContext`.
+  The first answer repeated the exact marker without a tool call.
+  `UserPromptSubmit` also worked as a separate reload in the first session.
+  Automatic compaction and the production Ruflo reader still require proof.
+- **U-08**. One project hook denied a synthetic `ruflo_user` read and recorded
+  one decision. The parent received that refusal. The installed
+  `ruflo-rag-memory` 0.3.9 plugin counted one observation in its session
+  record. Its status view matched. Keep one owner for each effect. This
+  check covered distinct roles and leaves competing writers untested.
+
+The eight project command hashes were scoped to each test process. On exit
+the commands were untrusted again. Cleanup removed the earlier disposable
+project trust entry. All other configuration keys and all 81 non-project
+hook identities, enablement and trust states matched the baseline.
 
 ## Decision
 
@@ -139,8 +176,8 @@ client or claim coverage for direct operations that bypass it.
 | Context | `prompt.submit` and session context | `UserPromptSubmit` and `SessionStart` additional context | Next-turn consumer repeats the intended marker or records a verified use |
 | Control | `tool.check` tightens decisions | `PreToolUse` and `PermissionRequest` | Bash, MCP and edit denial plus malformed and timeout cases |
 | Evidence | `tool.call`, turn and session completion | `PostToolUse`, `SubagentStop`, `Stop` and `SessionEnd` | Exact payload, outcome and durable readback |
-| Compaction | `session.compact` and compact carry | `PreCompact` and `PostCompact` | Carry, reload and next-prompt consumption |
-| Delegation | `agent.spawn` and cost hard stop | `SubagentStart` and `SubagentStop` | Child context, identity, completion and denial semantics |
+| Compaction | `session.compact` and compact carry | Save on `PreCompact`, confirm `PostCompact`, restore on `SessionStart` with source `compact` | First following answer uses the same session's saved value |
+| Delegation | `agent.spawn` and cost hard stop | Assess the spawn at `PreToolUse`, observe `SubagentStart` and `SubagentStop` | Parent receives the refusal and no child starts on that route |
 | Persistence | Claude-owned Ruflo state | Existing native Ruflo owner | One owner, exact key/value readback and restart proof |
 | Trust | `plugin.register` and mod trust | Codex's human-reviewed hook hash | Changed bytes remain inactive until human review |
 | Observability | status, delivery and session events | Codex lifecycle ledger | Complete event envelope without transcript dependence |
@@ -149,11 +186,11 @@ client or claim coverage for direct operations that bypass it.
 
 ### Requires current Codex proof
 
-- Whether `PreToolUse` reaches MCP and `apply_patch` calls.
+- Whether edit denials, malformed results and timeouts preserve the intended policy.
 - The complete `PostToolUse` payload for successful and failed edits.
-- Whether `SubagentStart` can deny a start.
-- Whether `PreCompact` can add carry instructions and whether the next session
-  reloads them.
+- Which additional launch paths expose a controllable pre-launch event.
+- Whether automatic compaction restores a real Ruflo checkpoint in the next turn.
+- Whether duplicate writers and retries preserve one durable effect.
 - Whether current Codex cost information supports a live budget ladder.
 - Whether the native plugin installation and trust state are active in the
   current client route.

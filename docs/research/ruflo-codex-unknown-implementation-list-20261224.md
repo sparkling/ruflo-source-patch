@@ -9,7 +9,14 @@ This register lists what is still unknown before implementation can be called
 complete. It distinguishes an unanswered Codex behavior from a capability that
 has already been identified as unavailable.
 
-## Current Codex behavior that still needs proof
+**2026-12-26 follow-up.** The [live proof register](../plans/codex-parity-matrix.json)
+and [ADR-044](../adr/ADR-044-codex-parity-architecture.md#beast-interactive-checks-on-2026-12-26)
+record the Beast results. U-03 found that `SubagentStart` cannot stop a child.
+The earlier `PreToolUse` event successfully denied a direct spawn. U-04 verified
+manual carry through `SessionStart` after compaction. U-08 verified one project
+refusal and one plugin observation for a single MCP request.
+
+## Original proof questions on 2026-12-24
 
 | ID | Unknown | Required proof | Upstream references |
 | --- | --- | --- | --- |
